@@ -789,6 +789,30 @@ class SheetTransitionTest {
         assertEquals(emptyList<Route>(), navigator.sheets)
     }
 
+    /** A sheet under the sheet a predictive back shrinks isn't drawn, so its going leaves the gesture be. */
+    @Test
+    fun `a sheet closed under a predictive back on a sheet leaves the gesture following`() {
+        show()
+        go { push(support) }
+        go { push(import) }
+        val buried = navigator.entries.first()
+
+        backStarted()
+        backAt(PART_WAY)
+        compose.waitForIdle()
+        val shrunk = at("Screen Import").y
+        assertTrue(shrunk > sheetRest)
+
+        go { close(buried.id) }
+        assertEquals(shrunk, at("Screen Import").y)
+        backAt(1f)
+        assertTrue(at("Screen Import").y > shrunk)
+
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        assertEquals(emptyList<Route>(), navigator.sheets)
+    }
+
     private companion object {
         const val OPEN_MS = ShellMotion.OPEN_MS.toLong()
         const val CLOSE_MS = ShellMotion.CLOSE_MS.toLong()

@@ -69,13 +69,12 @@ import com.casco.kettle.shell.form.dashedBorder
 import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.list.TextAction
-import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.LocalNavigator
 import com.casco.kettle.shell.nav.LocalStackEntry
 import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.Section
 import com.casco.kettle.shell.nav.rememberCloseThis
-import com.casco.kettle.shell.programdetail.PROGRAM_ID_PARAM
+import com.casco.kettle.shell.programdetail.isProgramDetailOf
 import com.casco.kettle.shell.theme.DialogAction
 import com.casco.kettle.shell.theme.KettleAlertDialog
 import com.casco.kettle.shell.theme.KettleTheme
@@ -110,10 +109,7 @@ fun ProgramEditorRoute(params: Map<String, String>) {
                 } else {
                     close()
                     val id = params["id"]
-                    navigator.closeBuried {
-                        it.destination == Destination.ProgramDetail &&
-                            it.params[PROGRAM_ID_PARAM] == id
-                    }
+                    navigator.closeBuried { it.isProgramDetailOf(id) }
                 }
             },
         ),

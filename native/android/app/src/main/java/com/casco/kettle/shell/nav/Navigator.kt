@@ -149,8 +149,9 @@ class Navigator(
      */
     private fun bury(gone: List<StackEntry>) {
         if (gone.isEmpty()) return
+        val before = entries
         entries = entries - gone.toSet()
-        moves?.buried()
+        moves?.buried(before)
     }
 
     /** [move] for a stacked [route], which a sheet or a pushed screen is; any other goes as [navigate] takes it. */
@@ -320,8 +321,11 @@ interface MoveListener {
     /** After [move] landed in the navigator's state, before anything has drawn it. */
     fun moved(move: Move)
 
-    /** After a screen under the top went without a move ([Navigator.close]): nothing showing changed. */
-    fun buried() = Unit
+    /**
+     * After screens under the top went without a move ([Navigator.close], [Navigator.closeBuried]), from
+     * the stack [before]: the top is the same, though a layer drawn under it can have gone.
+     */
+    fun buried(before: List<StackEntry>) = Unit
 }
 
 /** The current activity's [Navigator], for every screen that opens, closes or starts something. */

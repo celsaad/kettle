@@ -1,11 +1,16 @@
 package com.casco.kettle.shell.theme
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.window.DialogProperties
+import com.casco.kettle.shell.nav.LocalReachable
 
 /** One of a dialog's buttons: its words and what it does, or, not [enabled], that it does nothing now. */
 internal data class DialogAction(
@@ -22,6 +27,12 @@ internal data class DialogAction(
  * were never contrast-checked against it: `accentText` on `backgroundElement` is RN's checked pairing.
  * [dismiss] null for a notice with one button, as RN's buttonless `Alert` is. [onDismissRequest] null
  * for a question that has to be answered: back and a tap outside then do nothing.
+ *
+ * Shown only while its screen can be reached ([LocalReachable], #569): a stacked screen stays composed
+ * under what covers it, and its dialog's window would float over that, live, so a delete confirmed over
+ * a share would close the share. Hidden, not dismissed: what opened it holds, and it shows again on back.
+ * What it remembers inside itself is not held: a duration half-picked in [DurationDialog]'s steppers
+ * comes back at the value it opened with, since that state lives in the window that went.
  */
 @Composable
 internal fun KettleAlertDialog(
@@ -41,6 +52,7 @@ internal fun KettleAlertDialog(
     dismiss: DialogAction?,
     content: @Composable () -> Unit,
 ) {
+    if (!LocalReachable.current) return
     val colors = KettleTheme.colors
     val buttons = ButtonDefaults.textButtonColors(contentColor = colors.accentText)
     AlertDialog(
@@ -75,3 +87,21 @@ internal fun KettleAlertDialog(
             ),
     )
 }
+
+/**
+ * A menu in Kettle's way: Material's, shown only while its screen can be reached ([LocalReachable],
+ * #569). A popup window of its own, so a covered screen's open menu would float over what covers it,
+ * live. Hidden, not dismissed, as [KettleAlertDialog] is: it shows again on back.
+ */
+@Composable
+internal fun KettleDropdownMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    containerColor: Color = MenuDefaults.containerColor,
+    content: @Composable ColumnScope.() -> Unit,
+) = DropdownMenu(
+    expanded = expanded && LocalReachable.current,
+    onDismissRequest = onDismissRequest,
+    containerColor = containerColor,
+    content = content,
+)

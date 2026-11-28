@@ -142,6 +142,9 @@ private fun SheetBack(
     PredictiveBackHandler(enabled = navigator.place.stacked) { events ->
         // A transition cut short leaves the sheet where it had got to, and the gesture goes on from there.
         motion.grab(back = true)
+        // What the hand took: a share or a link arriving mid-gesture opens over it, and the release is no
+        // back off what arrived, which would flash in and leave. A burial under it still commits.
+        val held = navigator.entries.lastOrNull()
         val pushed = navigator.place == Place.Pushed
         val startX = motion.backX.floatValue
         val startScale = motion.backScale.floatValue
@@ -154,7 +157,9 @@ private fun SheetBack(
         // Enabled only while a sheet or a pushed screen shows, but the runner can open in the same turn, and
         // the navigator then drops the back: the shrink has to come undone rather than stay part way.
         val before = navigator.entries
-        navigator.back()
+        // Not `motion.following`: a burial under the top clears that, and its release still commits. A gesture
+        // begun on nothing (the stack emptied before it started) commits to nothing.
+        if (held != null && before.lastOrNull() == held) navigator.back()
         if (navigator.entries === before) motion.settleBack()
     }
 }

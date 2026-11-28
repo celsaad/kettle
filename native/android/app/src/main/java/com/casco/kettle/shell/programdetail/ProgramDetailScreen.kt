@@ -50,6 +50,10 @@ import kotlin.time.Clock
 /** The param that names Program detail's program, as Programs pushes it. */
 const val PROGRAM_ID_PARAM = "programId"
 
+/** Whether this route is Program detail of the program [id]; never for no id, as no Program detail is. */
+fun Route.isProgramDetailOf(id: String?): Boolean =
+    id != null && destination == Destination.ProgramDetail && params[PROGRAM_ID_PARAM] == id
+
 /** What the route table draws at `Destination.ProgramDetail`, opened from a Programs row. */
 @Composable
 fun ProgramDetailRoute(params: Map<String, String>) {

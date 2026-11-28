@@ -34,6 +34,9 @@ internal data class Shown(
 internal fun sheetUnderPushed(stack: List<StackEntry>): StackEntry? =
     stack.getOrNull(stack.size - 2)?.takeIf { stack.last().route.pushed && !it.route.pushed }
 
+/** What a predictive back over [stack]'s top can uncover: every layer drawn under it. */
+private fun uncovered(stack: List<StackEntry>) = shownBy(stack) to sheetUnderPushed(stack)
+
 internal fun shownBy(stack: List<StackEntry>): Shown {
     val top = stack.lastOrNull()
     val pushedAt = stack.indexOfLast { it.route.pushed }
@@ -121,6 +124,16 @@ internal class ShellMotion(
         before = shownBy(navigator.entries)
     }
 
+    /**
+     * Screens under the top went while a predictive back may be uncovering them: when one was drawn, the
+     * gesture lets go of the top, which settles back to rest, so it doesn't go on revealing what back no
+     * longer lands on. The commit still goes back, from rest. A sheet under a sheet isn't drawn, so its
+     * going leaves the gesture be.
+     */
+    override fun buried(before: List<StackEntry>) {
+        if (following && uncovered(before) != uncovered(navigator.entries)) settleBack()
+    }
+
     override fun moved(move: Move) {
         val now = shownBy(navigator.entries)
         val transition = transitionBetween(move.from, move.to, move.kind)
@@ -167,14 +180,17 @@ internal class ShellMotion(
 
     /**
      * A hand has taken the sheet, or the next move has: the transition playing stops where it has got
-     * to, which becomes where the hand has the sheet, and any settle stops with it.
+     * to, which becomes where the hand has the sheet, and any settle stops with it. A predictive back's
+     * start grabs with [back], which [followBack] then follows; any other grab, the next move's included,
+     * ends that.
      */
-    fun grab() {
+    fun grab(back: Boolean = false) {
         val cut = playing != null
         stop()
         settle?.cancel()
         settling = false
         grabbedAt = if (cut) dragY.floatValue else minOf(grabbedAt, dragY.floatValue)
+        following = back
     }
 
     /**
@@ -184,6 +200,12 @@ internal class ShellMotion(
      * strokes still adds up from rest, and a settling cut-short Open still counts from where it was caught.
      */
     private var grabbedAt = 0f
+
+    /**
+     * Whether a predictive back has the top, which [followBack] moves: from its [grab] until the next
+     * move or a settle, which its commit and its cancel each are, or until [buried] lets go of it.
+     */
+    private var following = false
 
     private fun stop() {
         val cut = playing
@@ -223,6 +245,7 @@ internal class ShellMotion(
 
     /** Back where it belongs, from wherever a drag or a predictive back left it. */
     fun settleBack() {
+        following = false
         settle?.cancel()
         val fromY = dragY.floatValue
         val fromScale = backScale.floatValue
@@ -250,6 +273,7 @@ internal class ShellMotion(
         startX: Float,
         startScale: Float,
     ) {
+        if (!following) return
         if (pushed) {
             backX.floatValue = startX + PREDICTIVE_SLIDE * endward * progress
         } else {

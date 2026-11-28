@@ -436,5 +436,18 @@ class NavigatorTest {
         assertTrue(navigator.runnerShown)
     }
 
+    /** A program deleted under a share takes its Program detail with it, and never the share on top. */
+    @Test
+    fun `closeBuried takes the matching screens under the top, never the top`() {
+        navigator.push(editor("pushups"))
+        navigator.push(support)
+        navigator.arrive(import("a"))
+
+        navigator.closeBuried { it.destination != Destination.Support }
+
+        assertEquals(listOf(support, import("a")), navigator.sheets)
+        assertEquals(Place.Sheet, navigator.place)
+    }
+
     private fun import(token: String) = Route(Destination.Import, mapOf("shared" to token))
 }

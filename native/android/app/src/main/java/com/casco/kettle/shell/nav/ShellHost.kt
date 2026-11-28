@@ -141,7 +141,7 @@ private fun SheetBack(
 ) {
     PredictiveBackHandler(enabled = navigator.place.stacked) { events ->
         // A transition cut short leaves the sheet where it had got to, and the gesture goes on from there.
-        motion.grab()
+        motion.grab(back = true)
         val pushed = navigator.place == Place.Pushed
         val startX = motion.backX.floatValue
         val startScale = motion.backScale.floatValue

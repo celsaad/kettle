@@ -35,6 +35,7 @@ import com.casco.kettle.shell.nav.shellRule
 import com.casco.kettle.shell.nav.showShell
 import com.casco.kettle.shell.nav.standInName
 import com.casco.kettle.shell.nav.tabRoute
+import com.casco.kettle.shell.programdetail.PROGRAM_ID_PARAM
 import com.casco.kettle.shell.programeditor.ProgramEditorRoute
 import com.casco.kettle.shell.programeditor.base
 import com.casco.kettle.shell.programeditor.dips
@@ -205,7 +206,35 @@ class ShareOverEditorTest {
         assertEquals(Section.PROGRAMS, navigator.tabRoute(Tab.Library).section(Tab.Library))
     }
 
+    /**
+     * A share landing between Delete confirmed and the write (#569): the editor is buried when it closes,
+     * so it goes on its own, and Program detail goes with it rather than staying under the share on the
+     * gone id.
+     */
+    @Test
+    @Config(qualifiers = "pt-w400dp-h4000dp")
+    fun `a program deleted under a share takes its Program detail with it`() {
+        programLibrary()
+        compose.showShell(navigator, latest) { route ->
+            when (route.destination) {
+                Destination.ProgramEditor -> ProgramEditorRoute(route.params)
+                else -> Text(standInName(route))
+            }
+        }
+        go { push(Route(Destination.ProgramDetail, mapOf(PROGRAM_ID_PARAM to "base"))) }
+        go { push(Route(Destination.ProgramEditor, mapOf("id" to "base"))) }
+        files.writing = { opener.open(SharedLibrary.Text("version: 1")) }
+        press("Excluir programa")
+        compose.onNode(hasText("Excluir") and hasAnyAncestor(isDialog())).performClick()
+        compose.waitForIdle()
+
+        assertEquals(listOf(Destination.Import), navigator.sheets.map { it.destination })
+        go { back() }
+        assertTrue(navigator.sheets.isEmpty())
+    }
+
     private class Files : FakeStoredFiles() {
+        var writing: () -> Unit = {}
         var exercises = emptyList<Exercise>()
         var workouts = emptyList<Workout>()
         var programs = emptyList<Program>()
@@ -217,6 +246,7 @@ class ShareOverEditorTest {
         override fun preferences() = preferences
 
         override fun writeLibrary(library: Library) {
+            writing()
             written += library
         }
     }

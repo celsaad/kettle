@@ -762,6 +762,57 @@ class SheetTransitionTest {
         assertEquals(emptyList<Route>(), navigator.sheets)
     }
 
+    /**
+     * A write closing the very screen a predictive back is uncovering (#569): the gesture lets go of the
+     * top, which settles back rather than go on peeling off a screen that's gone, and the commit still
+     * goes back.
+     */
+    @Test
+    fun `a screen closed under a predictive back settles the top back`() {
+        show()
+        go { push(support) }
+        go { arrive(settings) }
+        val sheet = navigator.entries.first()
+
+        backStarted()
+        backAt(1f)
+        compose.waitForIdle()
+        assertEquals(width * ShellMotion.PREDICTIVE_SLIDE, at("Screen Settings").x)
+
+        go { close(sheet.id) }
+        assertEquals(0f, at("Screen Settings").x)
+        backAt(1f)
+        assertEquals(0f, at("Screen Settings").x)
+
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        assertEquals(emptyList<Route>(), navigator.sheets)
+    }
+
+    /** A sheet under the sheet a predictive back shrinks isn't drawn, so its going leaves the gesture be. */
+    @Test
+    fun `a sheet closed under a predictive back on a sheet leaves the gesture following`() {
+        show()
+        go { push(support) }
+        go { push(import) }
+        val buried = navigator.entries.first()
+
+        backStarted()
+        backAt(PART_WAY)
+        compose.waitForIdle()
+        val shrunk = at("Screen Import").y
+        assertTrue(shrunk > sheetRest)
+
+        go { close(buried.id) }
+        assertEquals(shrunk, at("Screen Import").y)
+        backAt(1f)
+        assertTrue(at("Screen Import").y > shrunk)
+
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        assertEquals(emptyList<Route>(), navigator.sheets)
+    }
+
     private companion object {
         const val OPEN_MS = ShellMotion.OPEN_MS.toLong()
         const val CLOSE_MS = ShellMotion.CLOSE_MS.toLong()

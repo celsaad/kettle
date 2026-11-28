@@ -1,0 +1,50 @@
+package com.casco.kettle.shell.nav
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.res.stringResource
+import com.casco.kettle.shell.R
+import com.casco.kettle.shell.theme.DialogAction
+import com.casco.kettle.shell.theme.KettleAlertDialog
+
+/**
+ * Lets the navigator ask the stacked screen this is read in what it holds unsaved (#569), so a link that
+ * would remove it asks the user first ([Navigator.arrive]). [check] answers with the user's
+ * own name for what's being edited, shown verbatim in the question, or null while nothing is unsaved;
+ * the latest one given is asked. Nothing outside the stack: there is no opening to key it by, and
+ * nothing that arrives over a tab removes one.
+ */
+@Composable
+fun UnsavedChanges(check: () -> Unsaved?) {
+    // The entry first: a screen drawn on its own, as its tests draw it, has no navigator to ask for.
+    val id = LocalStackEntry.current?.id ?: return
+    val navigator = LocalNavigator.current
+    val latest by rememberUpdatedState(check)
+    DisposableEffect(navigator, id) {
+        navigator.watchUnsaved(id) { latest() }
+        onDispose { navigator.unwatchUnsaved(id) }
+    }
+}
+
+/**
+ * The question an arrival held by [Navigator.confirming] asks: discard the changes it would remove, or
+ * keep editing, which drops the arrival. In the shell, over every layer, since what it asks about is
+ * usually covered or about to be. Back and a tap outside keep editing: the draft is what can't come back.
+ */
+@Composable
+internal fun ArrivalConfirm(navigator: Navigator) {
+    val held = navigator.confirming ?: return
+    // The name is the user's, interpolated rather than translated.
+    val title =
+        held.name?.let { stringResource(R.string.unsaved_discardTitle, it) }
+            ?: stringResource(R.string.unsaved_discardTitleUnnamed)
+    KettleAlertDialog(
+        title = title,
+        body = stringResource(R.string.unsaved_discardBody),
+        onDismissRequest = navigator::keepEditing,
+        confirm = DialogAction(stringResource(R.string.unsaved_discard), navigator::discardAndArrive),
+        dismiss = DialogAction(stringResource(R.string.unsaved_keepEditing), navigator::keepEditing),
+    )
+}

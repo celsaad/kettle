@@ -61,7 +61,7 @@ import kotlin.coroutines.cancellation.CancellationException
  *
  * Every dismissal (the ×, hardware and predictive back, a grabber drag) is a back. Two of Material's are
  * left out on purpose: a scrim tap and a drag from the content would each drop an edit, and the editors
- * have no confirm.
+ * have no confirm of their own. Only an arrival asks before it drops one ([ArrivalConfirm]).
  */
 @Composable
 internal fun Shell(
@@ -126,6 +126,8 @@ internal fun Shell(
         NativeRunner(navigator, content)
         // The launch's Resume / Finish prompt (#307): a dialog, a window of its own over every layer.
         RecoveryPrompt()
+        // A link or a share that would remove unsaved changes, asking first (#569).
+        ArrivalConfirm(navigator)
     }
 }
 

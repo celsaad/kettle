@@ -99,6 +99,31 @@ class Navigator(
     }
 
     /**
+     * What each stacked screen that can hold changes not yet saved answers, by its opening's id (#569),
+     * as it registers ([UnsavedChanges]): what [arrive] asks before it removes one. Asked when an arrival
+     * lands rather than told on each change, so a keystroke the screen hasn't recomposed for yet counts.
+     * Not state, and a screen that leaves the stack takes its own off.
+     */
+    private val unsaved = HashMap<Long, () -> Unsaved?>()
+
+    /** An arrival waiting on the user, since it would remove a screen with [unsaved] changes; null for none. */
+    var confirming by mutableStateOf<HeldArrival?>(null)
+        private set
+
+    /** The screen opened as [id] answers [check]: what it holds unsaved now, or null for nothing. */
+    fun watchUnsaved(
+        id: Long,
+        check: () -> Unsaved?,
+    ) {
+        unsaved[id] = check
+    }
+
+    /** The screen opened as [id] has gone, or holds nothing that could go unsaved. */
+    fun unwatchUnsaved(id: Long) {
+        unsaved.remove(id)
+    }
+
+    /**
      * Opens [route] as it arrives from outside the app, a `kettle://` link or a share (#569): over the sheet
      * or pushed screen showing, so back returns to it with what was typed there still in it, where
      * [navigate] would throw the stack away. A tab's route still goes to its tab, since no tab shows over a
@@ -108,20 +133,79 @@ class Navigator(
      * Arrivals keep one screen of each destination on the stack: one equal to the top is no move, and any
      * other of the route's destination leaves as the route opens on top, in the top's place when it was
      * the top. So shares never stack Imports, links can't grow the stack past the route table, and back
-     * never walks through look-alikes. The price is a link to the destination of an editor that's open,
-     * on top or buried under what opened since, which removes that editor, draft and all: that link names
-     * that editor. A share likewise takes the place of an Import showing a library pasted by hand.
+     * never walks through look-alikes. A share likewise takes the place of an Import showing a library
+     * pasted by hand.
+     *
+     * When the arrival would remove a screen with [unsaved] changes, a tab's route clearing the stack or a
+     * route naming an open editor's own destination, it waits in [confirming] instead, for [discardAndArrive]
+     * or [keepEditing]. Only here: back, close and the × leave an editor as they always have. A share opens
+     * Import, which holds nothing a check answers for, so in practice only a link asks.
      */
     fun arrive(route: Route) {
+        val question = questionFor(route)
+        confirming = question
+        if (question == null) arriveNow(route)
+    }
+
+    /** The held arrival goes ahead, and the unsaved changes it removes go with their screens. */
+    fun discardAndArrive() {
+        val held = confirming ?: return
+        confirming = null
+        arriveNow(held.route)
+    }
+
+    /** The held arrival is dropped, and the screens with unsaved changes stay as they were. */
+    fun keepEditing() {
+        confirming = null
+    }
+
+    /**
+     * What [route]'s arrival has to ask first, or null when it removes nothing unsaved. The name is the
+     * one screen's that would lose something; with two or more, none, since one name would leave the
+     * other unmentioned. Nothing under the runner, which drops the arrival anyway.
+     */
+    private fun questionFor(route: Route): HeldArrival? {
+        if (runnerShown) return null
+        val kept = keptBy(route).toSet()
+        val losing = entries.filter { it !in kept }.mapNotNull { unsaved[it.id]?.invoke() }
+        return when (losing.size) {
+            0 -> null
+            1 -> HeldArrival(route, losing.single().name)
+            else -> HeldArrival(route, null)
+        }
+    }
+
+    /**
+     * A held question again after the stack changed under it (#569): an editor that closed itself, its
+     * Save landing, has nothing left to lose, and the arrival goes as asked; one still losing something
+     * is asked about as it is now.
+     */
+    private fun reconsider() {
+        val held = confirming ?: return
+        val now = questionFor(held.route)
+        confirming = now
+        if (now == null) arriveNow(held.route)
+    }
+
+    /**
+     * What [arriveNow] keeps of the stack for [route], under any screen it opens: one rule for the move and
+     * for [questionFor], so no arrival can remove a screen it didn't ask about. A tab's route keeps nothing,
+     * as [navigate] clears the stack; the runner's keeps everything, opening over it.
+     */
+    private fun keptBy(route: Route): List<StackEntry> =
+        when {
+            entries.isEmpty() || route.destination.presentation == Presentation.Runner -> entries
+            !route.stacked -> emptyList()
+            route == sheet -> entries
+            else -> entries.filter { it.route.destination != route.destination }
+        }
+
+    private fun arriveNow(route: Route) {
         if (entries.isEmpty()) return navigate(route)
         stacking(route) {
             if (route == sheet) return@stacking
             val kind = if (sheet?.destination == route.destination) MoveKind.Replace else MoveKind.Push
-            go(
-                kind,
-                entries =
-                    entries.filter { it.route.destination != route.destination } + StackEntry(nextId++, route),
-            )
+            go(kind, entries = keptBy(route) + StackEntry(nextId++, route))
         }
     }
 
@@ -145,13 +229,15 @@ class Navigator(
 
     /**
      * Takes [gone] off the stack without a move. The motion still hears it: a predictive back can be
-     * uncovering one of them, and would go on peeling the top off a screen that's no longer there.
+     * uncovering one of them, and would go on peeling the top off a screen that's no longer there. So does
+     * a held question, which can have been about one of them ([reconsider]).
      */
     private fun bury(gone: List<StackEntry>) {
         if (gone.isEmpty()) return
         val before = entries
         entries = entries - gone.toSet()
         moves?.buried(before)
+        reconsider()
     }
 
     /** [move] for a stacked [route], which a sheet or a pushed screen is; any other goes as [navigate] takes it. */
@@ -238,6 +324,10 @@ class Navigator(
         this.entries = entries
         this.runner = runner
         moves?.moved(move)
+        // Any move can have taken away what a held question was about. The runner opening drops it, as the
+        // runner drops every arrival: there [questionFor] asks nothing, and the move it lets go is dropped.
+        // Left up, the question floated over the runner, and its Discard did nothing.
+        reconsider()
     }
 }
 
@@ -284,6 +374,20 @@ private fun placeOf(
 data class StackEntry(
     val id: Long,
     val route: Route,
+)
+
+/** What a screen holds unsaved ([Navigator.watchUnsaved]): the [name] its confirm asks about, if it has one. */
+data class Unsaved(
+    val name: String?,
+)
+
+/**
+ * An arrival held for the user's answer ([Navigator.confirming]): its [route], and the [name] of the
+ * screen it would remove with unsaved changes, the user's own words, or null for one with none yet.
+ */
+data class HeldArrival(
+    val route: Route,
+    val name: String?,
 )
 
 /** What the runner's slot holds: the start it was opened with, null for none. */

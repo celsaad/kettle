@@ -124,7 +124,8 @@ private fun Close(
 
 /**
  * The grabber, the only place a drag starts that can close the sheet: one from the content would drop an
- * edit, as a scrim tap would, and the editors have no confirm. A finger's tap does nothing for the same
+ * edit, as a scrim tap would, and the editors have no confirm of their own: only a link that would
+ * remove one asks first ([ArrivalConfirm]). A finger's tap does nothing for the same
  * reason. TalkBack's click, dismiss and collapse each close it, as Material's handle offers them: the
  * sheet has one height, always fully open, so collapsing it is closing it. Wider than the bar, so the
  * drag is easy to start.

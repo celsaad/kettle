@@ -20,6 +20,13 @@
     "increase": "Aumentar {{label}}",
     "copied": "Copiado"
   },
+  "unsaved": {
+    "discardTitle": "Descartar as alterações em {{name}}?",
+    "discardTitleUnnamed": "Descartar as alterações não salvas?",
+    "discardBody": "O que você acabou de abrir fecharia o que você está editando, e suas alterações seriam perdidas.",
+    "discard": "Descartar",
+    "keepEditing": "Continuar editando"
+  },
   "search": {
     "noMatchTitle": "Nada encontrado",
     "noMatchBody": "Nenhum resultado para \"{{query}}\". Confira a grafia, ou limpe a busca para ver tudo de novo.",

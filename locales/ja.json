@@ -20,6 +20,13 @@
     "increase": "{{label}}を増やす",
     "copied": "コピーしました"
   },
+  "unsaved": {
+    "discardTitle": "{{name}}への変更を破棄しますか？",
+    "discardTitleUnnamed": "保存していない変更を破棄しますか？",
+    "discardBody": "今開いた画面に移ると、編集中の画面が閉じ、変更した内容は失われます。",
+    "discard": "破棄",
+    "keepEditing": "編集を続ける"
+  },
   "search": {
     "noMatchTitle": "一致するものがありません",
     "noMatchBody": "「{{query}}」の結果はありません。つづりを確認するか、検索をクリアするとすべて表示されます。",

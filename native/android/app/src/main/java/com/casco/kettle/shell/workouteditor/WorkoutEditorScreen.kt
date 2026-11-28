@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.DraftBlock
 import com.casco.kettle.domain.Exercise
+import com.casco.kettle.domain.ExerciseDraft
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.WorkoutBlock
@@ -79,6 +80,8 @@ import com.casco.kettle.shell.form.FormField
 import com.casco.kettle.shell.form.SheetColumn
 import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.list.ListRowSeparator
+import com.casco.kettle.shell.nav.Unsaved
+import com.casco.kettle.shell.nav.UnsavedChanges
 import com.casco.kettle.shell.nav.rememberCloseThis
 import com.casco.kettle.shell.theme.DialogAction
 import com.casco.kettle.shell.theme.KettleAlertDialog
@@ -132,6 +135,7 @@ fun WorkoutEditorScreen(
     // Taken from the first read and kept: the shell reads again while the sheet is up, and from then
     // on the draft is the user's.
     val editor = remember(id) { Editor(library.workouts.firstOrNull { it.id == id }, files, scope, actions) }
+    UnsavedChanges { if (editor.unsaved) Unsaved(editor.name) else null }
     Editing(editor, BlockContext(library.exercises, units))
 }
 
@@ -143,7 +147,17 @@ private class Editor(
     private val scope: CoroutineScope,
     private val actions: WorkoutEditorActions,
 ) {
-    var draft by mutableStateOf(workoutDraftOf(existing))
+    private val opened = workoutDraftOf(existing)
+    var draft by mutableStateOf(opened)
+
+    /**
+     * Whether the draft differs from what the editor opened with, or the quick-add holds something typed
+     * that isn't in the library yet: a link asks before dropping either.
+     */
+    val unsaved: Boolean get() = draft != opened || (pickers.quickAdd && pickers.form.draft != ExerciseDraft.New)
+
+    /** What the confirm names: the saved name, else the one typed so far, verbatim; null before either. */
+    val name: String? get() = existing?.name ?: draft.name.trim().ifEmpty { null }
     val pickers = Pickers()
     var problem by mutableStateOf<WorkoutProblem?>(null)
         private set

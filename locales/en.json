@@ -20,6 +20,13 @@
     "increase": "Increase {{label}}",
     "copied": "Copied"
   },
+  "unsaved": {
+    "discardTitle": "Discard your changes to {{name}}?",
+    "discardTitleUnnamed": "Discard your unsaved changes?",
+    "discardBody": "What you just opened would close what you're editing, and your changes there would be lost.",
+    "discard": "Discard",
+    "keepEditing": "Keep editing"
+  },
   "search": {
     "noMatchTitle": "Nothing matched",
     "noMatchBody": "No results for \"{{query}}\". Check the spelling, or clear the search to see everything again.",

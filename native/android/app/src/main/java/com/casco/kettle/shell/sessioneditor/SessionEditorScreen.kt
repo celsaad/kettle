@@ -60,6 +60,8 @@ import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.i18n.formatClock
 import com.casco.kettle.shell.i18n.formatMonthDay
 import com.casco.kettle.shell.library.ExerciseBadge
+import com.casco.kettle.shell.nav.Unsaved
+import com.casco.kettle.shell.nav.UnsavedChanges
 import com.casco.kettle.shell.nav.rememberCloseThis
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
@@ -123,6 +125,8 @@ fun SessionEditorScreen(
                 it,
             ) { Editor(it, units, files, scope, actions) }
         }
+    // Unnamed: the workout's name would read as the workout being edited, not one session of it.
+    UnsavedChanges { if (editor?.unsaved == true) Unsaved(name = null) else null }
     Column(Modifier.fillMaxSize().imePadding()) {
         Sheet {
             EditorTitleBar(
@@ -201,6 +205,12 @@ internal class Editor(
 ) {
     var drafts by mutableStateOf(editing.drafts)
         private set
+
+    /**
+     * Whether a set has changed since the editor opened: a link asks before dropping it. A
+     * removal Undo hasn't put back counts, since Save would write it.
+     */
+    val unsaved: Boolean get() = drafts != editing.drafts
 
     /** The set last removed, for the Undo bar; null once undone, or with nothing removed. */
     var lastRemoved by mutableStateOf<RemovedSet?>(null)

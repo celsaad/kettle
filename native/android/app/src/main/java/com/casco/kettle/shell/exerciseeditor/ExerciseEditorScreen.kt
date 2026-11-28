@@ -53,6 +53,8 @@ import com.casco.kettle.shell.files.text
 import com.casco.kettle.shell.form.EditorTitleBar
 import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.list.ListRowSeparator
+import com.casco.kettle.shell.nav.Unsaved
+import com.casco.kettle.shell.nav.UnsavedChanges
 import com.casco.kettle.shell.nav.rememberCloseThis
 import com.casco.kettle.shell.theme.DialogAction
 import com.casco.kettle.shell.theme.KettleAlertDialog
@@ -109,6 +111,7 @@ fun ExerciseEditorScreen(
     // with it (#569): the weight is never shown in one unit and converted back in the other, and a units
     // switch in Settings, pushed over the editor by a link, doesn't throw the draft away.
     val editor = remember(id) { Editor(library.exercises.firstOrNull { it.id == id }, units, files, scope, actions) }
+    UnsavedChanges { if (editor.unsaved) Unsaved(editor.name) else null }
     val title = if (editor.existing == null) R.string.exerciseEditor_newTitle else R.string.exerciseEditor_editTitle
     Column(Modifier.fillMaxSize().imePadding()) {
         // Save pinned above what scrolls, as the program and workout editors' (#438, #440): the × is the cancel.
@@ -145,7 +148,14 @@ private class Editor(
     private val scope: CoroutineScope,
     private val actions: ExerciseEditorActions,
 ) {
-    var draft by mutableStateOf(existing?.let { draftOf(it, units) } ?: ExerciseDraft.New.withDefaults())
+    private val opened = existing?.let { draftOf(it, units) } ?: ExerciseDraft.New.withDefaults()
+    var draft by mutableStateOf(opened)
+
+    /** Whether the draft differs from what the editor opened with: a link asks before dropping it. */
+    val unsaved: Boolean get() = draft != opened
+
+    /** What the confirm names: the saved name, else the one typed so far, verbatim; null before either. */
+    val name: String? get() = existing?.name ?: draft.name.trim().ifEmpty { null }
     var problem by mutableStateOf<ExerciseProblem?>(null)
         private set
     var failure by mutableStateOf<Failure?>(null)

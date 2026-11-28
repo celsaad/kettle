@@ -1236,7 +1236,10 @@ decision assembled across several commits. Open work belongs in the sections at 
   left "sounds off" meaning "some sounds off". So `stepEndNotification` is posted silent always (with
   sounds on the service has played the cue), and still posted, for the lock screen and the watch.
   Don't re-add a per-alert sound or a separate vibration setting to win back the screen-off nudge:
-  that is the cue's job, and the cue is what the switch turns off.
+  that is the cue's job, and the cue is what the switch turns off. The maintainer accepted that the
+  heads-up banner goes with sounds off, as it already did with sounds on (`setSilent` mutes by group
+  alert behaviour, which also stops the peek), and no second, silent channel is kept to preserve it:
+  that channel would strand the settings users already have for the cues channel.
 
 
 

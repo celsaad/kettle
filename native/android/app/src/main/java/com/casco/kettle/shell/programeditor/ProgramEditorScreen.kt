@@ -73,6 +73,8 @@ import com.casco.kettle.shell.nav.LocalNavigator
 import com.casco.kettle.shell.nav.LocalStackEntry
 import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.Section
+import com.casco.kettle.shell.nav.Unsaved
+import com.casco.kettle.shell.nav.UnsavedChanges
 import com.casco.kettle.shell.nav.rememberCloseThis
 import com.casco.kettle.shell.programdetail.isProgramDetailOf
 import com.casco.kettle.shell.theme.DialogAction
@@ -145,6 +147,7 @@ fun ProgramEditorScreen(
     // on the draft is the user's.
     val editor = remember(id) { Editor(library.programs.firstOrNull { it.id == id }, files, scope, actions) }
     val outline = remember(editor) { EditorOutline(editor) }
+    UnsavedChanges { if (editor.unsaved) Unsaved(editor.name) else null }
     Editing(editor, WeekContext(library, units), outline)
 }
 
@@ -177,8 +180,15 @@ internal class Editor(
     private val scope: CoroutineScope,
     private val actions: ProgramEditorActions,
 ) {
-    var draft by mutableStateOf(programDraftOf(existing))
+    private val opened = programDraftOf(existing)
+    var draft by mutableStateOf(opened)
         private set
+
+    /** Whether the draft differs from what the editor opened with: a link or a share asks before dropping it. */
+    val unsaved: Boolean get() = draft != opened
+
+    /** What the confirm names: the saved name, else the one typed so far, verbatim; null before either. */
+    val name: String? get() = existing?.name ?: draft.name.trim().ifEmpty { null }
     var problem by mutableStateOf<ProgramProblem?>(null)
         private set
     var failure by mutableStateOf<Failure?>(null)

@@ -393,6 +393,68 @@ class NavigatorTest {
         assertEquals(listOf(editor("pushups"), settings, import("d")), navigator.sheets)
     }
 
+    /** #569: an arrival that would remove unsaved changes waits for the answer, and goes only on Discard. */
+    @Test
+    fun `an arrival removing unsaved changes waits for discard`() {
+        navigator.push(editor("pushups"))
+        val dirty = navigator.entries.single()
+        navigator.watchUnsaved(dirty.id) { Unsaved("Pushups") }
+
+        navigator.arrive(Route.of(Section.SESSIONS))
+        assertEquals(HeldArrival(Route.of(Section.SESSIONS), "Pushups"), navigator.confirming)
+        assertEquals(listOf(dirty), navigator.entries)
+        assertEquals(Tab.Today, navigator.tab)
+
+        navigator.keepEditing()
+        assertNull(navigator.confirming)
+        assertEquals(listOf(dirty), navigator.entries)
+
+        navigator.arrive(Route.of(Section.SESSIONS))
+        navigator.discardAndArrive()
+        assertNull(navigator.confirming)
+        assertTrue(navigator.sheets.isEmpty())
+        assertEquals(Tab.Progress, navigator.tab)
+    }
+
+    /** Only what the arrival removes asks: one opening over a dirty editor keeps it, so goes at once. */
+    @Test
+    fun `an arrival that leaves unsaved changes on the stack goes at once`() {
+        navigator.push(editor("pushups"))
+        navigator.watchUnsaved(navigator.entries.single().id) { Unsaved(null) }
+
+        navigator.arrive(import("a"))
+
+        assertNull(navigator.confirming)
+        assertEquals(listOf(editor("pushups"), import("a")), navigator.sheets)
+    }
+
+    @Test
+    fun `a screen with nothing unsaved any more lets an arrival go`() {
+        navigator.push(editor("pushups"))
+        val id = navigator.entries.single().id
+        var unsaved: Unsaved? = Unsaved(null)
+        navigator.watchUnsaved(id) { unsaved }
+        unsaved = null
+
+        navigator.arrive(Route.of(Section.SESSIONS))
+
+        assertNull(navigator.confirming)
+        assertEquals(Tab.Progress, navigator.tab)
+    }
+
+    /** Under the runner an arrival is dropped as before, with no question to answer later. */
+    @Test
+    fun `an arrival under the runner asks nothing`() {
+        navigator.push(editor("pushups"))
+        navigator.watchUnsaved(navigator.entries.single().id) { Unsaved(null) }
+        navigator.openRunner(null)
+
+        navigator.arrive(Route.of(Section.SESSIONS))
+
+        assertNull(navigator.confirming)
+        assertEquals(listOf(editor("pushups")), navigator.sheets)
+    }
+
     /** An editor's Save landing while a share covers it closes the editor, not the share (#569). */
     @Test
     fun `close takes its own screen off the stack, wherever it is`() {

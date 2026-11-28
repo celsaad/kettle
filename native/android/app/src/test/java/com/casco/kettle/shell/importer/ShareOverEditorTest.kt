@@ -239,6 +239,25 @@ class ShareOverEditorTest {
         draftShown()
     }
 
+    /**
+     * A link put Program detail over the dirty exercise editor, and Edit pushed the program editor: Delete
+     * takes both and leaves the draft. Pins the order: closing the editor first makes Program detail the
+     * top, which `closeBuried` never touches, so it stayed on the gone id over the draft.
+     */
+    @Test
+    @Config(qualifiers = "pt-w400dp-h4000dp")
+    fun `a program deleted from a linked Program detail's editor leaves the draft under it`() {
+        programLibrary()
+        showEditor()
+        typeDraft()
+        go { arrive(Route.fromLink("kettle://program-detail?$PROGRAM_ID_PARAM=base")!!) }
+        go { push(Route(Destination.ProgramEditor, mapOf("id" to "base"))) }
+        deleteProgram()
+
+        assertEquals(listOf(Destination.ExerciseEditor), navigator.sheets.map { it.destination })
+        draftShown()
+    }
+
     private fun deleteProgram() {
         press("Excluir programa")
         compose.onNode(hasText("Excluir") and hasAnyAncestor(isDialog())).performClick()

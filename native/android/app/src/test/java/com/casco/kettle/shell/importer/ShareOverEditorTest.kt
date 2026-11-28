@@ -72,6 +72,12 @@ class ShareOverEditorTest {
         id: String? = null,
         editor: Destination = Destination.ExerciseEditor,
     ) {
+        showEditors()
+        go { push(Route(editor, listOfNotNull(id?.let { "id" to it }).toMap())) }
+    }
+
+    /** The shell with both editors real and everything else a stand-in, on a tab. */
+    private fun showEditors() =
         compose.showShell(navigator, latest) { route ->
             when (route.destination) {
                 Destination.ExerciseEditor -> ExerciseEditorRoute(route.params)
@@ -79,8 +85,6 @@ class ShareOverEditorTest {
                 else -> Text(standInName(route))
             }
         }
-        go { push(Route(editor, listOfNotNull(id?.let { "id" to it }).toMap())) }
-    }
 
     private fun press(label: String) =
         compose
@@ -206,6 +210,41 @@ class ShareOverEditorTest {
         assertEquals(Section.PROGRAMS, navigator.tabRoute(Tab.Library).section(Tab.Library))
     }
 
+    /** The common case: Program detail, then Edit, then Delete lands on Programs, not on the gone detail. */
+    @Test
+    @Config(qualifiers = "pt-w400dp-h4000dp")
+    fun `a program deleted from its Program detail's editor lands on Programs`() {
+        programLibrary()
+        showEditors()
+        go { push(Route(Destination.ProgramDetail, mapOf(PROGRAM_ID_PARAM to "base"))) }
+        go { push(Route(Destination.ProgramEditor, mapOf("id" to "base"))) }
+        deleteProgram()
+
+        assertTrue(navigator.sheets.isEmpty())
+        assertEquals(Tab.Library, navigator.tab)
+        assertEquals(Section.PROGRAMS, navigator.tabRoute(Tab.Library).section(Tab.Library))
+    }
+
+    /** A link put the program editor over a dirty exercise editor (#569): its Delete leaves that draft be. */
+    @Test
+    @Config(qualifiers = "pt-w400dp-h4000dp")
+    fun `a program deleted over the exercise editor leaves its draft`() {
+        programLibrary()
+        showEditor()
+        typeDraft()
+        go { arrive(Route.fromLink("kettle://program-editor?id=base")!!) }
+        deleteProgram()
+
+        assertEquals(listOf(Destination.ExerciseEditor), navigator.sheets.map { it.destination })
+        draftShown()
+    }
+
+    private fun deleteProgram() {
+        press("Excluir programa")
+        compose.onNode(hasText("Excluir") and hasAnyAncestor(isDialog())).performClick()
+        compose.waitForIdle()
+    }
+
     /**
      * A share landing between Delete confirmed and the write (#569): the editor is buried when it closes,
      * so it goes on its own, and Program detail goes with it rather than staying under the share on the
@@ -215,12 +254,7 @@ class ShareOverEditorTest {
     @Config(qualifiers = "pt-w400dp-h4000dp")
     fun `a program deleted under a share takes its Program detail with it`() {
         programLibrary()
-        compose.showShell(navigator, latest) { route ->
-            when (route.destination) {
-                Destination.ProgramEditor -> ProgramEditorRoute(route.params)
-                else -> Text(standInName(route))
-            }
-        }
+        showEditors()
         go { push(Route(Destination.ProgramDetail, mapOf(PROGRAM_ID_PARAM to "base"))) }
         go { push(Route(Destination.ProgramEditor, mapOf("id" to "base"))) }
         files.writing = { opener.open(SharedLibrary.Text("version: 1")) }

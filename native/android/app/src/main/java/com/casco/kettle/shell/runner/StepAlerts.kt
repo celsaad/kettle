@@ -53,11 +53,11 @@ fun stepEndAlert(
 
 /**
  * The step-end alert's gate (#296): posted only while the runner isn't on screen, where the user is
- * already looking, and cleared as soon as it is again. [post]'s `silent` is true when the service
- * plays the cue itself, so the alert doesn't sound a second time.
+ * already looking, and cleared as soon as it is again. Never by the sounds preference: the alert is
+ * always posted, for the lock screen and the watch, and always silent (`stepEndNotification`).
  */
 class StepAlerts(
-    private val post: (alert: StepEndAlert, silent: Boolean) -> Unit,
+    private val post: (alert: StepEndAlert) -> Unit,
     private val cancel: () -> Unit,
 ) {
     /** What the runner's screen reports (#306). Off until it says it's showing. */
@@ -67,11 +67,8 @@ class StepAlerts(
             if (value) cancel()
         }
 
-    fun stepEnded(
-        alert: StepEndAlert,
-        soundsOn: Boolean,
-    ) {
-        if (!runnerVisible) post(alert, soundsOn)
+    fun stepEnded(alert: StepEndAlert) {
+        if (!runnerVisible) post(alert)
     }
 
     fun clear() = cancel()

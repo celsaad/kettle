@@ -1229,6 +1229,15 @@ decision assembled across several commits. Open work belongs in the sections at 
   - **The brief carries every key**, since the schema's `equipment` description lists them, so a key
     is held to `AssistantBriefWordsTest`'s training words too: that is why `goal` became `net`.
 
+- **One switch quiets the whole runner: with sounds off, the step-end alert is silent too (#569).**
+  #296 had the alert carry its cues channel's sound and vibration when sounds were off, so a step
+  that ended with the screen off still announced itself; that rule was reversed on 2026-11-28. With
+  #301 the same switch already stopped the runner's buzz, and an alert that still rang and vibrated
+  left "sounds off" meaning "some sounds off". So `stepEndNotification` is posted silent always (with
+  sounds on the service has played the cue), and still posted, for the lock screen and the watch.
+  Don't re-add a per-alert sound or a separate vibration setting to win back the screen-off nudge:
+  that is the cue's job, and the cue is what the switch turns off.
+
 
 
 

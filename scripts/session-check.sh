@@ -458,8 +458,9 @@ quiet=$(cues_since "$from" | wc -l | tr -d ' ')
 interval=$(alert)
 case "$interval" in *'title=Interval complete'*'text=Check Hold'*) ok=0 ;; *) ok=1 ;; esac
 check 'an interval that ends off screen posts "Interval complete" and the next exercise' $ok "$interval"
-case "$interval" in '' | *SILENT*) ok=1 ;; *) ok=0 ;; esac
-check 'with sounds off, the alert sounds itself' $ok "$interval"
+# Posted silent all the same (#569): one switch quiets the runner, the alert's sound and buzz included.
+case "$interval" in *SILENT*) ok=0 ;; *) ok=1 ;; esac
+check 'with sounds off, the alert is posted silent' $ok "$interval"
 rc visible --ez value true >/dev/null
 close_session
 

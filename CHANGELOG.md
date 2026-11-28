@@ -52,6 +52,9 @@ here, next to what it describes.
   (#514).
 - **Sounds off stops the buzz too**: turning workout sounds off now also stops the vibration on each
   new step during a workout (#301).
+- **Sounds off is quiet with the screen off too**: with workout sounds off, the notification when a
+  step ends no longer plays a sound or vibrates. It still shows on your lock screen and your watch
+  (#569).
 - **Run your workout from the lock screen, or your watch**: the workout notification now has the
   buttons you need between sets, such as Log set, Skip rest, +30s, Done, Back (or Undo, right after
   a set) and Resume, and "Round N done" for an AMRAP. It leads with the exercise and what logging

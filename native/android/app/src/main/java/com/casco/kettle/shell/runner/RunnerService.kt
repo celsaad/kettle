@@ -219,12 +219,7 @@ class RunnerService : Service() {
             sounds = cues,
             alerts =
                 StepAlerts(
-                    post = {
-                        alert,
-                        silent,
-                        ->
-                        notifyIfAllowed(ALERT_ID, stepEndNotification(this, alert, silent, openRunner()))
-                    },
+                    post = { alert -> notifyIfAllowed(ALERT_ID, stepEndNotification(this, alert, openRunner())) },
                     cancel = { notifications.cancel(ALERT_ID) },
                 ),
             backUp = {

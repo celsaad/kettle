@@ -176,6 +176,18 @@ function Wait-For([string]$text) {
   $false
 }
 
+# Taps the centre of the first element whose text, or description, is $label: an unselected tab shows
+# no label, and its icon names it. False when nothing on screen reads $label.
+function Invoke-Tap([string]$label) {
+  $name = (Get-TextPattern $label) -replace '^text=', '(?:text|content-desc)='
+  $match = [regex]::Match((Get-Screen), "$name[^>]*bounds=`"\[(\d+),(\d+)\]\[(\d+),(\d+)\]`"")
+  if (-not $match.Success) { return $false }
+  $x = ([int]$match.Groups[1].Value + [int]$match.Groups[3].Value) / 2
+  $y = ([int]$match.Groups[2].Value + [int]$match.Groups[4].Value) / 2
+  & adb @target shell input tap $x $y | Out-Null
+  $true
+}
+
 # The texts carry "·", and adb's output is decoded with the console's encoding.
 $previousEncoding = [Console]::OutputEncoding
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -202,19 +214,23 @@ try {
       Start-App
     } elseif ($action.StartsWith('tap:')) {
       $label = $action.Substring(4)
-      # By its text, or by its description: an unselected tab shows no label, and its icon names it.
-      $name = (Get-TextPattern $label) -replace '^text=', '(?:text|content-desc)='
-      $match = [regex]::Match((Get-Screen), "$name[^>]*bounds=`"\[(\d+),(\d+)\]\[(\d+),(\d+)\]`"")
-      if (-not $match.Success) { throw "Step ${n}: nothing on screen reads '$label'" }
-      $x = ([int]$match.Groups[1].Value + [int]$match.Groups[3].Value) / 2
-      $y = ([int]$match.Groups[2].Value + [int]$match.Groups[4].Value) / 2
-      & adb @target shell input tap $x $y
+      if (-not (Invoke-Tap $label)) { throw "Step ${n}: nothing on screen reads '$label'" }
     } else {
       Send-Route $action
     }
     $shown = if ($null -eq $expect) { '(left the app)' } else { $expect }
-    if (-not (Wait-For $expect)) { throw "Step ${n}: '$action' should show '$shown', and didn't" }
-    Write-Host ('{0,3}  {1,-42} {2}' -f $n, $action, $shown)
+    $retried = ''
+    if (-not (Wait-For $expect)) {
+      # A tap that lands while a sheet is still leaving goes to its scrim, which takes touches until the
+      # close ends, so under host load it can be swallowed (#569's step 55, Start under the program
+      # editor's Close). The control doesn't move, so its bounds can't say when the close is over; one
+      # more tap, only if it's still there, is cheaper than a settle check before every tap.
+      if (-not $action.StartsWith('tap:') -or -not (Invoke-Tap $action.Substring(4)) -or -not (Wait-For $expect)) {
+        throw "Step ${n}: '$action' should show '$shown', and didn't"
+      }
+      $retried = '  (tapped twice)'
+    }
+    Write-Host ('{0,3}  {1,-42} {2}{3}' -f $n, $action, $shown, $retried)
   }
   Write-Host "`nAll $n steps landed where they should." -ForegroundColor Green
 } finally {

@@ -148,6 +148,17 @@ wait_for() {
   return 1
 }
 
+# Taps the centre of the first element whose text, or description, is $1: an unselected tab shows no
+# label, and its icon names it. Fails when nothing on screen reads $1.
+tap() {
+  local bounds x1 y1 x2 y2
+  bounds="$(screen | xpath "string((//node[@text='$1' or @content-desc='$1'])[1]/@bounds)")"
+  [ -n "$bounds" ] || return 1
+  # [x1,y1][x2,y2] -> the centre.
+  read -r x1 y1 x2 y2 <<<"$(echo "$bounds" | tr '[],' '   ')"
+  a shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
+}
+
 # The runner asks for it on its first start, and the prompt would sit over every later step. Only from
 # Android 13, which added it: below that the grant fails, and minSdk is 26 (#364).
 if [ "$(a shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ] 2>/dev/null; then
@@ -166,19 +177,22 @@ for step in "${steps[@]}"; do
   case "$action" in
     back) a shell input keyevent KEYCODE_BACK ;;
     front) start_app ;;
-    tap:*)
-      label="${action#tap:}"
-      # By its text, or by its description: an unselected tab shows no label, and its icon names it.
-      bounds="$(screen | xpath "string((//node[@text='$label' or @content-desc='$label'])[1]/@bounds)")"
-      [ -n "$bounds" ] || { echo "Step $n: nothing on screen reads '$label'" >&2; exit 1; }
-      # [x1,y1][x2,y2] -> the centre.
-      read -r x1 y1 x2 y2 <<<"$(echo "$bounds" | tr '[],' '   ')"
-      a shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
-      ;;
+    tap:*) tap "${action#tap:}" || { echo "Step $n: nothing on screen reads '${action#tap:}'" >&2; exit 1; } ;;
     *) send_route "$action" ;;
   esac
   shown="${expect:-(left the app)}"
-  wait_for "$expect" || { echo "Step $n: '$action' should show '$shown', and didn't" >&2; exit 1; }
-  printf '%3d  %-42s %s\n' "$n" "$action" "$shown"
+  retried=''
+  if ! wait_for "$expect"; then
+    # A tap that lands while a sheet is still leaving goes to its scrim, which takes touches until the
+    # close ends, so under host load it can be swallowed (#569's step 55, Start under the program
+    # editor's Close). The control doesn't move, so its bounds can't say when the close is over; one
+    # more tap, only if it's still there, is cheaper than a settle check before every tap.
+    if [ "${action#tap:}" = "$action" ] || ! tap "${action#tap:}" || ! wait_for "$expect"; then
+      echo "Step $n: '$action' should show '$shown', and didn't" >&2
+      exit 1
+    fi
+    retried='  (tapped twice)'
+  fi
+  printf '%3d  %-42s %s%s\n' "$n" "$action" "$shown" "$retried"
 done
 printf '\n\033[32mAll %d steps landed where they should.\033[0m\n' "$n"

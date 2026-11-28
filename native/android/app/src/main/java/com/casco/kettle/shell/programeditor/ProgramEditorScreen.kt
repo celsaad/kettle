@@ -69,11 +69,13 @@ import com.casco.kettle.shell.form.dashedBorder
 import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.list.TextAction
+import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.LocalNavigator
 import com.casco.kettle.shell.nav.LocalStackEntry
 import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.Section
 import com.casco.kettle.shell.nav.rememberCloseThis
+import com.casco.kettle.shell.programdetail.PROGRAM_ID_PARAM
 import com.casco.kettle.shell.theme.DialogAction
 import com.casco.kettle.shell.theme.KettleAlertDialog
 import com.casco.kettle.shell.theme.KettleTheme
@@ -100,12 +102,18 @@ fun ProgramEditorRoute(params: Map<String, String>) {
             close = close,
             // On top, navigate dismisses every sheet first, as RN's `dismissTo('/programs')` did: a back
             // would land on Program detail, which looks the program up by id and finds nothing. Under a
-            // share that arrived since (#569), only the editor goes, and the share stays where it is.
+            // share that arrived since (#569), the editor goes with the Program detail it opened from, which
+            // would open on the gone id, and the share stays where it is.
             deleted = {
                 if (entry == null || navigator.entries.lastOrNull() == entry) {
                     navigator.navigate(Route.of(Section.PROGRAMS))
                 } else {
                     close()
+                    val id = params["id"]
+                    navigator.closeBuried {
+                        it.destination == Destination.ProgramDetail &&
+                            it.params[PROGRAM_ID_PARAM] == id
+                    }
                 }
             },
         ),

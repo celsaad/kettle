@@ -121,6 +121,17 @@ internal class ShellMotion(
         before = shownBy(navigator.entries)
     }
 
+    /**
+     * A screen under the top went while a predictive back may be uncovering it: the gesture lets go of
+     * the top, which settles back to rest, so it doesn't go on revealing what back no longer lands on.
+     * The commit still goes back, from rest.
+     */
+    override fun buried() {
+        if (!following) return
+        following = false
+        settleBack()
+    }
+
     override fun moved(move: Move) {
         val now = shownBy(navigator.entries)
         val transition = transitionBetween(move.from, move.to, move.kind)
@@ -184,6 +195,12 @@ internal class ShellMotion(
      * strokes still adds up from rest, and a settling cut-short Open still counts from where it was caught.
      */
     private var grabbedAt = 0f
+
+    /**
+     * Whether a predictive back has the top, which [followBack] moves: from its start until it's committed
+     * or cancelled, or until [buried] lets go of it.
+     */
+    var following = false
 
     private fun stop() {
         val cut = playing
@@ -250,6 +267,7 @@ internal class ShellMotion(
         startX: Float,
         startScale: Float,
     ) {
+        if (!following) return
         if (pushed) {
             backX.floatValue = startX + PREDICTIVE_SLIDE * endward * progress
         } else {

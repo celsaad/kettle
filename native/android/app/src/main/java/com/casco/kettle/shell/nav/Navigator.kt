@@ -134,7 +134,23 @@ class Navigator(
      */
     fun close(id: Long) {
         val entry = entries.firstOrNull { it.id == id } ?: return
-        if (entry == entries.last()) back() else entries = entries - entry
+        if (entry == entries.last()) back() else bury(listOf(entry))
+    }
+
+    /**
+     * Closes every screen under the top whose route [matches], as [close] closes a buried one: a program
+     * deleted under a share takes its Program detail with it, which would otherwise open on a gone id.
+     */
+    fun closeBuried(matches: (Route) -> Boolean) = bury(entries.dropLast(1).filter { matches(it.route) })
+
+    /**
+     * Takes [gone] off the stack without a move. The motion still hears it: a predictive back can be
+     * uncovering one of them, and would go on peeling the top off a screen that's no longer there.
+     */
+    private fun bury(gone: List<StackEntry>) {
+        if (gone.isEmpty()) return
+        entries = entries - gone.toSet()
+        moves?.buried()
     }
 
     /** [move] for a stacked [route], which a sheet or a pushed screen is; any other goes as [navigate] takes it. */
@@ -303,6 +319,9 @@ interface MoveListener {
 
     /** After [move] landed in the navigator's state, before anything has drawn it. */
     fun moved(move: Move)
+
+    /** After a screen under the top went without a move ([Navigator.close]): nothing showing changed. */
+    fun buried() = Unit
 }
 
 /** The current activity's [Navigator], for every screen that opens, closes or starts something. */

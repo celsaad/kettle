@@ -151,7 +151,15 @@ class LibrarySchemaFileTest {
             "rest-week-with-workout" to "workout refused on a rest_day is statable (if/then), not stated",
             "rest-week-with-overrides" to "overrides refused on a rest_day is statable (if/then), not stated",
             "program-of-only-rest-weeks" to "at least one training week looks across the list",
-            "repeated-week-and-day" to "a unique week and day pair looks across the list",
+            // The slot rule (#461): a day required, and unique, per week number once a week has two.
+            "repeated-week-and-day" to "a day unique within its week looks across the list",
+            "slot-unlabelled-beside-a-labelled-one" to "a day required once a week has two slots looks across the list",
+            "two-unlabelled-slots" to "a day required once a week has two slots looks across the list",
+            "slot-with-a-blank-day" to "a day required once a week has two slots looks across the list",
+            "slot-repeating-a-day-once-trimmed" to "a day unique within its week looks across the list",
+            "slot-rule-counts-rest-days" to "a day required once a week has two slots looks across the list",
+            "slot-rule-reads-1-and-1.0-as-one-week" to "a day required once a week has two slots looks across the list",
+            "slot-rule-across-programs" to "a day unique within its week looks across the list",
             "override-naming-both-targets" to "exactly one of exercise and block is statable (oneOf), not stated",
             "override-naming-no-target" to "exactly one of exercise and block is statable (oneOf), not stated",
         )
@@ -181,7 +189,8 @@ class LibrarySchemaFileTest {
             "a rest_day week cannot name a workout",
             "a rest_day week has nothing to override",
             "needs at least one week that runs a workout",
-            "must not repeat the same (week, day) pair",
+            "a week with more than one slot labels each with a day",
+            "repeats another slot's day in its week",
             "must specify exactly one of exercise or block",
         )
 

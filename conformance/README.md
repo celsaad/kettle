@@ -36,7 +36,7 @@ shows up as a diff.
 | `library` | `parseLibraryYaml(input)`, or the file at `source` | parse result (below) |
 | `localize` | `localizeLibrary(library, translationFor(tables, language))`, the library inline or at `source`, each table inline or a JSON path | the localized library |
 | `session` | `parseSessionYaml(input)` | parse result |
-| `repair` | `repairLibraryBounds(input)` | `{ repaired: false }`, or `{ repaired: true, result }` where `result` is the parse result of the repaired text |
+| `repair` | `repairLibrary(input)` | `{ repaired: false }`, or `{ repaired: true, result }` where `result` is the parse result of the repaired text |
 | `merge` | `mergeLibraries(parse(existing), parse(incoming))` | `{ ok: true, library, summary }` or `{ ok: false, error }` |
 | `program` | `findProgramWeek` / `resolveWorkoutForWeek` per query, `programWeekNumbers` per program | `{ weekNumbers, queries: [{ query, found, resolved }] }` |
 | `overrides` | `mergeExerciseOverride`, `mergeBlockOverride`, `diffExerciseOverride`, `diffBlockOverride` per op | `[{ op, result }]` |
@@ -138,6 +138,9 @@ Every one of these has a case, because each is a default that differs between YA
 - **At most 1000 aliases** per document. The 1001st is a YAML error, raised before the schema runs.
 - **Repair clamps what the schema reports as past a ceiling, and the top of the safe-integer range
   is one.** `target_reps_min: 1e16` has no ceiling of its own, and still repairs to 2^53 − 1.
+- **Repair labels a slot the slot rule refuses with the next letter free in its whole week**, in slot
+  order, so an unlabelled slot before a slot labelled `A` becomes `B`, and the `A` stays the only one.
+  A label is blank, and two compare, after JavaScript's trim.
 - Rounding is JavaScript's `Math.round`: an exact half rounds **up**, toward +∞. Kotlin's
   `kotlin.math.round` rounds it to even instead. `roundToLong()` matches. Swift's default
   `rounded()` also matches for the non-negative values here, but rounds negative halves away from

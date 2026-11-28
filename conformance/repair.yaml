@@ -1,6 +1,7 @@
-# repairLibraryBounds: clamps counts past their ceiling back into range so a library written before
-# the ceilings existed loads instead of being reseeded. Expected is whether it repaired anything and,
-# if so, what the repaired text parses to. Only ceilings are repaired; every other defect is left.
+# repairLibrary: clamps counts past their ceiling back into range so a library written before
+# the ceilings existed loads instead of being reseeded, and labels the program slots the slot rule
+# refuses (#461) for the same reason. Expected is whether it repaired anything and, if so, what the
+# repaired text parses to. Only ceilings and slot labels are repaired; every other defect is left.
 cases:
   - name: already-valid
     input: |
@@ -78,3 +79,52 @@ cases:
 
   - name: not-yaml
     input: 'exercises: [unclosed'
+
+  # The slot rule (#461): in a week of two or more slots, one unlabelled, blank or repeating an
+  # earlier one's label gets the next letter free in its week, in slot order, and the rest is kept.
+  - name: slots-unlabelled
+    input: |
+      version: 1
+      exercises: []
+      workouts: [{ id: w, name: W, blocks: [] }]
+      programs:
+        - id: p
+          name: P
+          weeks: [{ week: 1, workout: w }, { week: 1, workout: w, notes: Kept }, { week: 2, workout: w }]
+
+  - name: slots-letter-skips-a-label-taken-later
+    why: the letter is free in the whole week, so a later slot's own A stays the only A
+    input: |
+      version: 1
+      exercises: []
+      workouts: [{ id: w, name: W, blocks: [] }]
+      programs: [{ id: p, name: P, weeks: [{ week: 1, workout: w }, { week: 1, day: A, workout: w }] }]
+
+  - name: slots-repeated-and-blank
+    input: |
+      version: 1
+      exercises: []
+      workouts: [{ id: w, name: W, blocks: [] }]
+      programs:
+        - id: p
+          name: P
+          weeks:
+            - { week: 1, day: Mon, workout: w }
+            - { week: 1, day: " Mon", workout: w }
+            - { week: 1, day: "", rest_day: true }
+            - { week: 1, day: Thu, workout: w }
+
+  - name: slots-left-where-a-day-is-not-text
+    why: a day that isn't a string is the parse's to refuse, and the repair doesn't guess
+    input: |
+      version: 1
+      exercises: []
+      workouts: [{ id: w, name: W, blocks: [] }]
+      programs: [{ id: p, name: P, weeks: [{ week: 1, day: 3, workout: w }, { week: 1, workout: w }] }]
+
+  - name: slots-and-ceilings-together
+    input: |
+      version: 1
+      exercises: [{ id: a, name: A, type: reps, config: { sets: 600, target_reps_min: 5, rest_sec: 60 } }]
+      workouts: [{ id: w, name: W, blocks: [{ type: exercise, exercise: a }] }]
+      programs: [{ id: p, name: P, weeks: [{ week: 1, workout: w }, { week: 1, workout: w }] }]

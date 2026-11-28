@@ -84,6 +84,41 @@ class ImportScreenTest : ImportHarness() {
         files.nothingWritten()
     }
 
+    // The slot rule (#461): a week of two sessions labels both, and the refusal names the week and day.
+    @Test
+    fun `names the week of a slot with no day label, and imports nothing`() {
+        picksText(slotted("[{ week: 1, workout: w }, { week: 2, workout: w }, { week: 2, day: Seg, workout: w }]"))
+        val files = chooseFile()
+
+        compose
+            .onNode(
+                hasText(
+                    "O programa \"p\" na semana 2 tem mais de uma sessão, " +
+                        "então cada uma precisa do próprio rótulo em day:",
+                ),
+            ).assertExists()
+        files.nothingWritten()
+    }
+
+    @Test
+    fun `names the week and the day two slots share, and imports nothing`() {
+        picksText(slotted("[{ week: 1, day: Seg, workout: w }, { week: 1, day: Seg, workout: w }]"))
+        val files = chooseFile()
+
+        compose
+            .onNode(
+                hasText(
+                    "O programa \"p\" na semana 1 tem duas sessões com o dia \"Seg\" — " +
+                        "cada sessão de uma semana precisa do próprio rótulo de dia",
+                ),
+            ).assertExists()
+        files.nothingWritten()
+    }
+
+    private fun slotted(weeks: String) =
+        "version: 1\nexercises: []\nworkouts: [{ id: w, name: W, blocks: [] }]\n" +
+            "programs: [{ id: p, name: P, weeks: $weeks }]\n"
+
     // Each file is valid on its own, and only the combination is broken: the check the schema can't make.
     @Test
     fun `refuses a file whose workout points at an exercise nobody has, leaving the ids untranslated`() {

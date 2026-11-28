@@ -782,9 +782,15 @@
                       <td>string · optional</td>
                       <td>
                         Freeform label (<code>Monday</code>, <code>Push</code>) for programs with more than one session a
-                        week. Each <code>(week, day)</code> pair must be unique. Omit it entirely for one session per week.
-                        The label is display text only — it is never parsed, and the days of a week run in the order you
-                        write them, so call them whatever you like but list them in the order you train them.
+                        week. A <code>(week, day)</code> pair is what a logged session records as its place, so it must name
+                        one entry: a week number with one entry may omit <code>day</code>, and a week number with two or more
+                        entries, rest days included, needs a <code>day</code> on every one, each different. Labels compare
+                        with surrounding spaces trimmed, and a label of only spaces counts as none. Import refuses a file
+                        that breaks this, naming the week and the day; a library already on the phone that breaks it is
+                        repaired at launch, each unlabelled or repeated entry of such a week getting the next letter that
+                        week doesn't use (<code>A</code>, <code>B</code>, <code>C</code>…). The label is display text only —
+                        it is never parsed, and the days of a week run in the order you write them, so call them whatever you
+                        like but list them in the order you train them.
                       </td>
                     </tr>
                     <tr>

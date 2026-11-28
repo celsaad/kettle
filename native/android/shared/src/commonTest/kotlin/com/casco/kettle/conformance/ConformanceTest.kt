@@ -40,7 +40,7 @@ import com.casco.kettle.domain.parseSupporterState
 import com.casco.kettle.domain.programWeekNumbers
 import com.casco.kettle.domain.rankByName
 import com.casco.kettle.domain.recordKey
-import com.casco.kettle.domain.repairLibraryBounds
+import com.casco.kettle.domain.repairLibrary
 import com.casco.kettle.domain.resolveWorkoutForWeek
 import com.casco.kettle.domain.serializeLibraryYaml
 import com.casco.kettle.domain.serializeSessionYaml
@@ -181,7 +181,7 @@ class ConformanceTest {
         )
 
     private fun runRepair(case: Case): Any =
-        when (val repaired = repairLibraryBounds(case.string("input")!!)) {
+        when (val repaired = repairLibrary(case.string("input")!!)) {
             null -> mapOf("repaired" to false)
             else -> mapOf("repaired" to true, "result" to golden(parseLibraryYaml(repaired), ::libraryJson))
         }

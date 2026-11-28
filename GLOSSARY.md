@@ -25,3 +25,12 @@ _Avoid_: gear, kit, props
 An item of equipment from Kettle's own vocabulary, which every reader sees in their own language. Any
 other item is the user's own words and reads exactly as written, as an exercise name does.
 _Avoid_: closed list, catalogue
+
+## Slot
+
+One entry of a program's `weeks`, and its identity: its `(week, day)`, the pair a logged session
+records as where it was in the program, which Today, Program detail and the runner resolve it by. A
+week with one slot may omit `day`; a week with two or more labels every slot, each differently. A
+slot has no id: the program editor's Save moves the log along when it moves one. `:shared`'s
+`ProgramSlots.kt`, the rule in `ProgramSchema.kt`. Decided in #461.
+_Avoid_: program week (for one entry of a week with several), day (for the pair)

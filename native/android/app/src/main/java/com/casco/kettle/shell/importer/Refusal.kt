@@ -95,6 +95,17 @@ private fun refusalText(refusal: ImportRefusal): String =
             stringResource(R.string.import_error_schemaMismatch, refusal.detail)
         }
 
+        // The program id and the day are the file's own, rendered verbatim inside the frame.
+        is ImportRefusal.SlotRule -> {
+            val clash = refusal.clash
+            val day = clash.day
+            if (day == null) {
+                stringResource(R.string.import_error_slotUnlabelled, clash.programId, "${clash.week}")
+            } else {
+                stringResource(R.string.import_error_slotRepeated, day, clash.programId, "${clash.week}")
+            }
+        }
+
         is ImportRefusal.Merge -> {
             mergeErrorText(refusal.error)
         }

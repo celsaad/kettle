@@ -284,10 +284,16 @@ programs:
   persist through week 5 and beyond, repeat the override in each of those later weeks too.
 - `notes` on a week is optional, same freeform-string idea as an exercise's `notes`.
 - A week entry can optionally carry a `day` (a freeform label like `Monday` or `Push` — not a
-  strict weekday enum) for programs that run more than one session per week. Add `day` when two or
-  more entries need to share the same `week` number; each `(week, day)` pair must be unique within
-  a program. Programs with one session per week (the common case) can omit `day` entirely, and
-  behave exactly as before. **The label is display text and is never parsed** — the days of one week
+  strict weekday enum) for programs that run more than one session per week. A `(week, day)` pair is
+  what a logged session records as its place in the program, so it has to name one entry: **a week
+  number with one entry may omit `day`; a week number with two or more entries needs a `day` on
+  every one of them, each different** (rest days included). Labels are compared with surrounding
+  spaces trimmed, so `Mon` and `Mon ` are the same label, and a label of only spaces counts as none.
+  Import refuses a file that breaks this, naming the week and the day. A library already on the
+  phone that breaks it (one written before the rule) is repaired at launch instead: each unlabelled
+  or repeated entry in such a week is labelled with the next letter its week doesn't use yet, `A`,
+  `B`, `C`…, in file order, and the rest of the file is kept. Programs with one session per week (the
+  common case) can omit `day` entirely. **The label is display text and is never parsed** — the days of one week
   number run in the order you list them, so name them however you like but write them in the order
   you train them. For example, a 2-day/week split:
 

@@ -220,6 +220,16 @@ sealed interface RunnerCommand {
     data class AddExercise(
         val exercise: Exercise,
     ) : StepEdit
+
+    /**
+     * The program editor saved [moves] to program [programId]'s slots (#461): a running session logged
+     * against a slot that moved records where it went, as the editor rewrites the finished ones. Sent
+     * here rather than written to the file, which the service would write back over with the next set.
+     */
+    data class Reslot(
+        val programId: String,
+        val moves: Map<Slot, Slot>,
+    ) : RunnerCommand
 }
 
 private const val SESSION_VERSION = 1L
@@ -277,47 +287,72 @@ fun reduceRunner(
     command: RunnerCommand,
     now: Long,
     context: RunnerContext = RunnerContext(),
-): RunnerTransition {
-    if (state.finished) return unchanged(state)
-    val moved =
-        when (command) {
-            is RunnerCommand.Advance -> {
-                val aimed = command.visit == state.snapshot.visit
-                if (aimed) advance(state, now) else unchanged(state)
-            }
-
-            is RunnerCommand.TimeUpdate -> {
-                timeUpdate(state, command.visit, now, context)
-            }
-
-            is RunnerCommand.Prev -> {
-                val aimed = command.visit == state.snapshot.visit
-                if (aimed) goPrev(state) else unchanged(state)
-            }
-
-            RunnerCommand.TogglePause -> {
-                togglePause(state, now)
-            }
-
-            is RunnerCommand.AddRestSeconds -> {
-                val aimed = command.visit == state.snapshot.visit
-                if (aimed) addRestSeconds(state, command.seconds, now) else unchanged(state)
-            }
-
-            is RunnerCommand.Finish -> {
-                finish(state, aimed = command.visit == state.snapshot.visit, now)
-            }
-
-            is RunnerCommand.InputEdit -> {
-                editInputs(state, command)
-            }
-
-            is RunnerCommand.StepEdit -> {
-                editSteps(state, command)
-            }
+): RunnerTransition =
+    when {
+        state.finished -> {
+            unchanged(state)
         }
-    return settled(state, moved, now, context, debounce = command is RunnerCommand.InputEdit)
-}
+
+        // Past [settled]: nothing about the step changed, and the snapshot's time is the last thing the
+        // user did, which a recovered Finish stamps as the end.
+        command is RunnerCommand.Reslot -> {
+            reslot(state, command)
+        }
+
+        else -> {
+            val moved = stepped(state, command, now, context)
+            settled(state, moved, now, context, debounce = command is RunnerCommand.InputEdit)
+        }
+    }
+
+/** What [command] does to the session's steps, before [settled] stamps and saves it. */
+private fun stepped(
+    state: RunnerState,
+    command: RunnerCommand,
+    now: Long,
+    context: RunnerContext,
+): RunnerTransition =
+    when (command) {
+        is RunnerCommand.Advance -> {
+            val aimed = command.visit == state.snapshot.visit
+            if (aimed) advance(state, now) else unchanged(state)
+        }
+
+        is RunnerCommand.TimeUpdate -> {
+            timeUpdate(state, command.visit, now, context)
+        }
+
+        is RunnerCommand.Prev -> {
+            val aimed = command.visit == state.snapshot.visit
+            if (aimed) goPrev(state) else unchanged(state)
+        }
+
+        RunnerCommand.TogglePause -> {
+            togglePause(state, now)
+        }
+
+        is RunnerCommand.AddRestSeconds -> {
+            val aimed = command.visit == state.snapshot.visit
+            if (aimed) addRestSeconds(state, command.seconds, now) else unchanged(state)
+        }
+
+        is RunnerCommand.Finish -> {
+            finish(state, aimed = command.visit == state.snapshot.visit, now)
+        }
+
+        is RunnerCommand.InputEdit -> {
+            editInputs(state, command)
+        }
+
+        is RunnerCommand.StepEdit -> {
+            editSteps(state, command)
+        }
+
+        // [reduceRunner] answers it before here.
+        is RunnerCommand.Reslot -> {
+            unchanged(state)
+        }
+    }
 
 internal fun unchanged(state: RunnerState) = RunnerTransition(state, emptyList())
 

@@ -1,5 +1,7 @@
 package com.casco.kettle.shell.programeditor
 
+import android.content.res.Resources
+import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -29,6 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -42,12 +46,16 @@ import com.casco.kettle.domain.ProgramDraft
 import com.casco.kettle.domain.ProgramOverride
 import com.casco.kettle.domain.ProgramProblem
 import com.casco.kettle.domain.ProgramSubmit
+import com.casco.kettle.domain.RunnerCommand
+import com.casco.kettle.domain.Slot
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.choosingWorkout
 import com.casco.kettle.domain.daysOf
 import com.casco.kettle.domain.programDraftOf
 import com.casco.kettle.domain.removingWeek
+import com.casco.kettle.domain.reslotted
+import com.casco.kettle.domain.slotMoves
 import com.casco.kettle.domain.submitProgram
 import com.casco.kettle.domain.togglingRest
 import com.casco.kettle.domain.weekNumbers
@@ -60,6 +68,7 @@ import com.casco.kettle.shell.files.LibraryWriteRefusal
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.libraryWriteOrRefusal
 import com.casco.kettle.shell.files.text
+import com.casco.kettle.shell.files.writeOrRefusal
 import com.casco.kettle.shell.form.EditorTitleBar
 import com.casco.kettle.shell.form.FieldKind
 import com.casco.kettle.shell.form.FieldOptions
@@ -77,6 +86,7 @@ import com.casco.kettle.shell.nav.Unsaved
 import com.casco.kettle.shell.nav.UnsavedChanges
 import com.casco.kettle.shell.nav.rememberCloseThis
 import com.casco.kettle.shell.programdetail.isProgramDetailOf
+import com.casco.kettle.shell.runner.RunnerHost
 import com.casco.kettle.shell.theme.DialogAction
 import com.casco.kettle.shell.theme.KettleAlertDialog
 import com.casco.kettle.shell.theme.KettleTheme
@@ -96,11 +106,17 @@ fun ProgramEditorRoute(params: Map<String, String>) {
     val navigator = LocalNavigator.current
     val entry = LocalStackEntry.current
     val close = rememberCloseThis()
+    val context = LocalContext.current
+    val resources = LocalResources.current
     ProgramEditorScreen(
         params["id"],
         LocalLatestFiles.current,
         ProgramEditorActions(
             close = close,
+            // A toast, since the sheet has closed by then and the notice isn't worth stopping anyone for.
+            sessionsNotMoved = { count ->
+                Toast.makeText(context, resources.sessionsNotMovedText(count), Toast.LENGTH_LONG).show()
+            },
             // The editor goes with the Program detail it opened from, which would open on the gone id, and
             // nothing else does (#569): a link that pushed the editor over another editor leaves that one
             // its draft, and a share that arrived over this one since stays where it is. Only when that
@@ -121,13 +137,23 @@ fun ProgramEditorRoute(params: Map<String, String>) {
     )
 }
 
+/** What a Save says when [count] logged sessions couldn't move with their slot (#461). */
+internal fun Resources.sessionsNotMovedText(count: Int): String =
+    pluralText(R.plurals.programEditor_sessionsNotMoved, R.string.programEditor_sessionsNotMoved_zero, count)
+
 /**
  * What the editor asks of the shell, as parameters so a test hears each one. [deleted] is the close
- * after a delete, past the detail sheet that opened the editor.
+ * after a delete, past the detail sheet that opened the editor. [sessionsNotMoved] is told how many
+ * logged sessions a Save couldn't carry along to their slot's new place, after the sheet has closed.
+ * [running] is the session the runner holds, if one, which [reslotRunning] moves in the runner rather
+ * than on the disk, since the runner would write its own copy back over the file.
  */
 class ProgramEditorActions(
     val close: () -> Unit,
     val deleted: () -> Unit,
+    val sessionsNotMoved: (Int) -> Unit = {},
+    val running: () -> String? = { RunnerHost.runningSessionId },
+    val reslotRunning: (RunnerCommand.Reslot) -> Unit = RunnerHost::send,
 )
 
 /**
@@ -275,7 +301,13 @@ internal class Editor(
             // Deleted elsewhere while the sheet was up, it goes back in with the edit, as a workout does.
             is ProgramSubmit.Built -> {
                 problem = null
-                write(Failure.Kind.Save, { it.withProgram(submitted.program) }, close)
+                val program = submitted.program
+                val moves = existing?.let { slotMoves(it, draft, program) }.orEmpty()
+                write(Failure.Kind.Save, { it.withProgram(program) }) {
+                    val failed = carryLog(files, actions, program.id, moves)
+                    close()
+                    if (failed > 0) actions.sessionsNotMoved(failed)
+                }
             }
         }
     }
@@ -284,18 +316,18 @@ internal class Editor(
         confirmingDelete = false
         if (closed) return
         val program = existing ?: return
-        write(Failure.Kind.Delete, { it.withoutProgram(program.id) }, actions.deleted)
+        write(Failure.Kind.Delete, { it.withoutProgram(program.id) }) { actions.deleted() }
     }
 
     /**
      * [change] applied to the library as it is now, not as it was when the sheet opened, then
      * [written], which closes the sheet. Not cancelled with the screen once it starts, since RN's
-     * stores must hear a file that changed.
+     * stores must hear a file that changed, and a Save's sessions follow its program.
      */
     private fun write(
         kind: Failure.Kind,
         change: (Library) -> Library,
-        written: () -> Unit,
+        written: suspend () -> Unit,
     ) {
         val library = files.library ?: return
         // A Delete confirmed while a Save is landing, or the reverse: a second write would close twice.
@@ -321,6 +353,31 @@ internal class Editor(
     ) {
         enum class Kind { Save, Delete }
     }
+}
+
+/**
+ * Each logged session of program [programId] moved with its slot (#461), once the program is written,
+ * so a slot renumbered, moved or renamed keeps its place in the log, and Today its place in the
+ * program. Program first, then sessions, and no rollback: a session that fails keeps its old pair,
+ * which the nearest-slot fallback still places, and only the count of those is returned. The runner's
+ * running session is moved by the runner, which would write its own copy back over a file written
+ * here; one the runner left behind, waiting on the launch's recovery, is a file like any.
+ */
+private suspend fun carryLog(
+    files: LatestFiles,
+    actions: ProgramEditorActions,
+    programId: String,
+    moves: Map<Slot, Slot>,
+): Int {
+    if (moves.isEmpty()) return 0
+    val running = actions.running()
+    if (running != null) actions.reslotRunning(RunnerCommand.Reslot(programId, moves))
+    return files.sessionLog
+        ?.sessions
+        .orEmpty()
+        .filter { it.id != running }
+        .mapNotNull { it.reslotted(programId, moves) }
+        .count { writeOrRefusal { files.writeSession(it) } != null }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -504,6 +561,10 @@ private fun problemText(problem: ProgramProblem): String =
 
         ProgramProblem.NoTrainingWeek -> {
             stringResource(R.string.programEditor_needsOneWorkoutWeek)
+        }
+
+        is ProgramProblem.UnlabelledDay -> {
+            stringResource(R.string.programEditor_unlabelledDay, "${problem.week}")
         }
 
         // RN's label: the number, and the day in brackets when there is one. The day is the user's.

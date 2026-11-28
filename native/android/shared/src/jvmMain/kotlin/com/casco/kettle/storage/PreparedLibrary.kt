@@ -4,7 +4,7 @@ import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.MAX_YAML_CODE_POINTS
 import com.casco.kettle.domain.ParseResult
 import com.casco.kettle.domain.parseLibraryYaml
-import com.casco.kettle.domain.repairLibraryBounds
+import com.casco.kettle.domain.repairLibrary
 import java.io.File
 import java.io.IOException
 import java.time.Instant
@@ -19,7 +19,10 @@ sealed interface PreparedLibrary {
     /** No file, as on a first launch: the seed was written. */
     data object Seeded : PreparedLibrary
 
-    /** Values past the ceilings, clamped back and saved, keeping everything else. [why] is the refusal. */
+    /**
+     * Values past the ceilings clamped back, and slots the slot rule refuses labelled (#461), then saved,
+     * keeping everything else. [why] is the refusal.
+     */
     data class Repaired(
         val why: String,
     ) : PreparedLibrary
@@ -41,7 +44,7 @@ sealed interface PreparedLibrary {
  *
  * A missing file is written from [seed], which the caller picks in the device language and which is
  * then the user's data, so a later language change never renames it. A refused one is repaired first,
- * since the ceilings turned files that used to parse into refusals ([repairLibraryBounds] says why),
+ * since the ceilings and the slot rule turned files that used to parse into refusals ([repairLibrary] says why),
  * and only what the repair can't save is reseeded, after the unreadable file is copied aside to
  * `exercises.invalid-<stamp>.yaml`: the recovery costs the user their access to the library, not the
  * library. A failed rescue doesn't block the reseed that gets the app running again.
@@ -97,7 +100,7 @@ fun prepareLibrary(
  */
 private fun repaired(text: String): Library? =
     try {
-        repairLibraryBounds(text)?.let { (parseLibraryYaml(it) as? ParseResult.Ok)?.value }
+        repairLibrary(text)?.let { (parseLibraryYaml(it) as? ParseResult.Ok)?.value }
     } catch (_: StackOverflowError) {
         null
     } catch (_: OutOfMemoryError) {

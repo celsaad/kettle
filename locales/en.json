@@ -703,6 +703,8 @@
     "error": {
       "invalidYaml": "Invalid YAML: {{detail}}",
       "schemaMismatch": "Doesn't match the exercises.yaml format — {{detail}}",
+      "slotUnlabelled": "Program \"{{program}}\" week {{week}} has more than one session, so each one needs its own day: label",
+      "slotRepeated": "Program \"{{program}}\" week {{week}} has two sessions with the day \"{{day}}\" — each session in a week needs its own day label",
       "unknownExercise": "Workout \"{{workout}}\" references unknown exercise \"{{exercise}}\"",
       "unknownWorkout": "Program \"{{program}}\" week {{week}} references unknown workout \"{{workout}}\"",
       "weekWithDay": "{{week}} ({{day}})",
@@ -924,6 +926,9 @@
     "needsOneWorkoutWeek": "At least one week has to run a workout.",
     "restDay": "Rest day",
     "duplicateWeek": "Week {{label}} is used twice — give one a different day, or remove the duplicate.",
+    "unlabelledDay": "Week {{week}} has more than one day, so each one needs a label.",
+    "sessionsNotMoved_one": "Program saved, but {{count}} logged session couldn't move with its day. It keeps its old week and day.",
+    "sessionsNotMoved_other": "Program saved, but {{count}} logged sessions couldn't move with their days. They keep their old week and day.",
     "deleteConfirmTitle": "Delete program?",
     "noWorkoutsHint": "No workouts yet — create one in Workouts first, then come back to add weeks here.",
     "dayPlaceholder": "e.g. Monday",

@@ -1,8 +1,9 @@
 package com.casco.kettle.domain
 
 // The program editor's week and day moves (#438): the draft stays the program's flat list of entries,
-// grouped by week number for the screen. A logged session records its week number, so a move that
-// renumbers weeks (duplicate, delete) shifts where an active program stands; agreed on #438.
+// grouped by week number for the screen. A logged session records its week and day, so a move that
+// renumbers weeks (duplicate, delete, move) or renames a day moves a slot out from under the log:
+// Save carries the log along (`slotMoves`, #461), keyed by each entry's key, which survives every move.
 
 /** The draft's week numbers, lowest first: the order the program runs them. */
 val ProgramDraft.weekNumbers: List<Long> get() = weeks.map { it.week.week }.distinct().sorted()
@@ -50,15 +51,25 @@ fun ProgramDraft.deletingWeek(week: Long): ProgramDraft =
  * A day at the end of week [week], labelled [label] (the screen's first free "Day N", [freeDayLabel], so
  * a new day never takes a label its week already has), running the first of [workouts], as a new week
  * does. The label is written in the editor's language: it's the reader's own default, theirs to change.
+ *
+ * Except in letters (#461): a week of one unlabelled day becomes A and B, since a week of two days
+ * labels both and the one already there may have sessions logged against it, which Save moves to A.
+ * A week labelled in letters already goes on in them, so A and B are followed by C, not by "Day 3".
  */
 fun ProgramDraft.addingDay(
     week: Long,
     label: String,
     workouts: List<Workout>,
 ): ProgramDraft {
-    val day = DraftWeek(nextKey, ProgramWeek.Training(week, label, workouts.firstOrNull()?.id.orEmpty()))
-    val after = weeks.indexOfLast { it.week.week == week } + 1
-    return copy(weeks = weeks.take(after) + day + weeks.drop(after), nextKey = nextKey + 1)
+    val days = daysOf(week)
+    val lone = days.singleOrNull()?.takeIf { it.week.day.isNullOrBlank() }
+    val labelled = if (lone == null) this else withDay(lone.key, slotLetter(0))
+    val labels = labelled.daysOf(week).map { it.week.day?.trim() }
+    val inLetters = labels.isNotEmpty() && labels.all(::isSlotLetter)
+    val name = if (inLetters) nextFreeLetter(labels.filterNotNull().toSet()) else label
+    val day = DraftWeek(nextKey, ProgramWeek.Training(week, name, workouts.firstOrNull()?.id.orEmpty()))
+    val after = labelled.weeks.indexOfLast { it.week.week == week } + 1
+    return labelled.copy(weeks = labelled.weeks.take(after) + day + labelled.weeks.drop(after), nextKey = nextKey + 1)
 }
 
 /**

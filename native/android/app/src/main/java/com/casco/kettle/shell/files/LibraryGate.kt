@@ -64,7 +64,7 @@ object LibraryGate {
                 }
 
                 is PreparedLibrary.Repaired -> {
-                    Log.w(TAG, "exercises.yaml held out-of-range values (${prepared.why}); clamped, the rest kept")
+                    Log.w(TAG, "exercises.yaml was refused (${prepared.why}); repaired in place, the rest kept")
                 }
 
                 is PreparedLibrary.Reseeded -> {

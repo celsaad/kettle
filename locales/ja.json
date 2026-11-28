@@ -655,6 +655,8 @@
     "error": {
       "invalidYaml": "不正な YAML: {{detail}}",
       "schemaMismatch": "exercises.yaml の形式に合いません — {{detail}}",
+      "slotUnlabelled": "プログラム「{{program}}」の週 {{week}} にはセッションが複数あるため、それぞれに day: ラベルが必要です",
+      "slotRepeated": "プログラム「{{program}}」の週 {{week}} に日「{{day}}」のセッションが2つあります — 同じ週のセッションにはそれぞれ別の日のラベルが必要です",
       "unknownExercise": "ワークアウト「{{workout}}」が不明なエクササイズ「{{exercise}}」を参照しています",
       "unknownWorkout": "プログラム「{{program}}」の週 {{week}} が不明なワークアウト「{{workout}}」を参照しています",
       "weekWithDay": "{{week}}（{{day}}）",
@@ -872,6 +874,8 @@
     "needsOneWorkoutWeek": "少なくとも1つの週はワークアウトを行う必要があります。",
     "restDay": "休養日",
     "duplicateWeek": "週 {{label}} が2回使われています — どちらかに別の日を指定するか、重複を削除してください。",
+    "unlabelledDay": "週 {{week}} には日が複数あるため、それぞれにラベルが必要です。",
+    "sessionsNotMoved_other": "プログラムを保存しましたが、記録済みのセッション{{count}}件を日に合わせて移動できませんでした。これらは元の週と日のままです。",
     "deleteConfirmTitle": "プログラムを削除しますか？",
     "noWorkoutsHint": "ワークアウトがまだありません — 先にワークアウトで1つ作ってから、ここで週を追加してください。",
     "dayPlaceholder": "例：月曜",

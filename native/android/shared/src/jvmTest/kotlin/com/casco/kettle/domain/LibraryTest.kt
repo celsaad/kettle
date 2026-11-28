@@ -83,12 +83,13 @@ class LibraryTest {
     @Test
     fun `a program's refinements run past a refused week, but not past a fatal one`() {
         val program = "programs.0"
+        val days = listOf("$program.weeks.0.day", "$program.weeks.1.day")
         assertEquals(
-            listOf("$program.weeks", "$program.weeks.0.workout", "$program.weeks.1.workout"),
+            (days + listOf("$program.weeks.0.workout", "$program.weeks.1.workout")).sorted(),
             paths(weeks("{ week: 1 }, { week: 1 }")),
         )
         assertEquals(
-            listOf("$program.weeks", "$program.weeks.0.week", "$program.weeks.1.week"),
+            (days + listOf("$program.weeks.0.week", "$program.weeks.1.week")).sorted(),
             paths(weeks("{ week: 0, workout: w }, { week: 0, workout: w }")),
         )
         assertEquals(
@@ -106,18 +107,18 @@ class LibraryTest {
     @Test
     fun `an empty id is a range refusal, so the program's refinements still run`() {
         assertEquals(
-            listOf("programs.0.weeks", "programs.0.weeks.0.workout"),
+            listOf("programs.0.weeks.0.day", "programs.0.weeks.0.workout", "programs.0.weeks.1.day"),
             paths(weeks("""{ week: 1, workout: "" }, { week: 1, workout: w }""")),
         )
     }
 
     @Test
     fun `weeks are the same slot when they are the same number or an absent day meets an empty one`() {
-        val repeated = listOf("programs.0.weeks")
+        val repeated = listOf("programs.0.weeks.0.day", "programs.0.weeks.1.day")
         assertEquals(repeated, paths(weeks("{ week: 1, workout: w }, { week: 1.0, workout: w }")))
         assertEquals(repeated, paths(weeks("""{ week: 1, workout: w }, { week: 1, day: "", workout: w }""")))
         assertEquals(
-            repeated + listOf("programs.0.weeks.0.week", "programs.0.weeks.1.week"),
+            (repeated + listOf("programs.0.weeks.0.week", "programs.0.weeks.1.week")).sorted(),
             paths(weeks("{ week: 0, workout: w }, { week: -0.0, workout: w }")),
         )
     }

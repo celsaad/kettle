@@ -71,6 +71,7 @@ class ProgramEditorWeeksTest : ProgramEditorHarness() {
     @Test
     fun `labels a new day with one its week doesn't have yet`() {
         val files = draftWith(1)
+        type("Rótulo do dia", "Dia 1")
         press("+ Adicionar dia")
         press("+ Adicionar dia")
         compose.onNode(hasText("Dia 1") and isControl).performClick()
@@ -107,9 +108,25 @@ class ProgramEditorWeeksTest : ProgramEditorHarness() {
         named("O nome é obrigatório.").assertIsDisplayed()
     }
 
+    /**
+     * The slot rule (#461): a week of two days labels both, so the lone unlabelled day becomes A and the
+     * new one B, in letters whatever the language, which carry on as C.
+     */
+    @Test
+    fun `labels a lone unlabelled day A as a second is added, the new one B, and goes on in letters`() {
+        val files = draftWith(1)
+        press("+ Adicionar dia")
+        press("+ Adicionar dia")
+
+        press("Salvar")
+
+        assertEquals(listOf("A", "B", "C"), files.savedWeeks().map { it.day })
+    }
+
     @Test
     fun `offers no move past either end of the week`() {
         draftWith(1)
+        type("Rótulo do dia", "Dia 1")
         press("+ Adicionar dia")
 
         compose.onNode(hasContentDescription("Mover Dia 2 para baixo") and isControl).assertIsNotEnabled()
@@ -160,6 +177,7 @@ class ProgramEditorWeeksTest : ProgramEditorHarness() {
     @Test
     fun `opens one day at a time, folding the open one when another opens`() {
         draftWith(1)
+        type("Rótulo do dia", "Dia 1")
         press("+ Adicionar dia")
         day(2).assertOpen(true)
         day(1).assertOpen(false)

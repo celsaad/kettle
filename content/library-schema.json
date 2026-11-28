@@ -428,7 +428,8 @@
                   "maximum": 9007199254740991
                 },
                 "day": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A label for one session of a week, shown as written. A (week, day) pair is where a logged session says it was in the program, so it must name one entry: a week number with one entry may leave day out, and a week number with two or more entries, rest days included, needs a day on every one of them, each different. Labels compare with surrounding whitespace trimmed, and a label of only whitespace counts as none. JSON Schema can't state a rule across the list, so the app checks it on import."
                 },
                 "workout": {
                   "type": "string",

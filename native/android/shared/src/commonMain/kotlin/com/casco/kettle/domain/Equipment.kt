@@ -51,7 +51,10 @@ fun workoutEquipment(
  * format doesn't depend on a platform's idea of whitespace: Kotlin's `trim()` keeps U+FEFF and drops
  * U+001C–U+001F, both unlike JS. The set is ECMAScript's WhiteSpace and LineTerminator.
  */
-internal fun trimEquipment(value: String): String = value.trim { it in JS_WHITESPACE }
+internal fun trimEquipment(value: String): String = jsTrim(value)
+
+/** JavaScript's trim, as [trimEquipment] spells out: a program's day label is trimmed by it too. */
+internal fun jsTrim(value: String): String = value.trim { it in JS_WHITESPACE }
 
 private const val JS_WHITESPACE =
     "\t\n\u000B\u000C\r \u00A0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009" +

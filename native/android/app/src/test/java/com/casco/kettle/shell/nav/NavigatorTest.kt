@@ -421,15 +421,19 @@ class NavigatorTest {
     }
 
     @Test
-    fun `close under the runner is dropped, as every move is`() {
+    fun `under the runner, close of the top is dropped and of a buried screen goes`() {
         navigator.push(editor("pushups"))
         val editor = navigator.entries.single()
         navigator.push(support)
+        val top = navigator.entries.last()
         navigator.openRunner(null)
 
-        navigator.close(editor.id)
-
+        navigator.close(top.id)
         assertEquals(listOf(editor("pushups"), support), navigator.sheets)
+
+        navigator.close(editor.id)
+        assertEquals(listOf(support), navigator.sheets)
+        assertTrue(navigator.runnerShown)
     }
 
     private fun import(token: String) = Route(Destination.Import, mapOf("shared" to token))

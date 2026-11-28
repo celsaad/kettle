@@ -129,7 +129,7 @@ fun ExerciseEditorScreen(
                     .padding(bottom = Spacing.four)
                     .navigationBarsPadding(),
             ) {
-                Editing(editor, editor.units)
+                Editing(editor)
             }
         }
     }
@@ -246,10 +246,8 @@ private class Editor(
 }
 
 @Composable
-private fun Editing(
-    editor: Editor,
-    units: UnitSystem,
-) {
+private fun Editing(editor: Editor) {
+    val units = editor.units
     val existing = editor.existing
     val previousKg = (existing?.config as? ExerciseConfig.Reps)?.targetWeightKg
     ExerciseSheetFields(

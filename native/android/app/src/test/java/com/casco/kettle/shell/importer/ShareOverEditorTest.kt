@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -17,20 +18,31 @@ import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.Preferences
+import com.casco.kettle.domain.Program
 import com.casco.kettle.domain.ThemePreference
 import com.casco.kettle.domain.UnitSystem
+import com.casco.kettle.domain.Workout
 import com.casco.kettle.shell.exerciseeditor.ExerciseEditorRoute
 import com.casco.kettle.shell.files.FakeStoredFiles
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.Navigator
 import com.casco.kettle.shell.nav.Route
+import com.casco.kettle.shell.nav.Section
+import com.casco.kettle.shell.nav.Tab
+import com.casco.kettle.shell.nav.section
 import com.casco.kettle.shell.nav.shellRule
 import com.casco.kettle.shell.nav.showShell
 import com.casco.kettle.shell.nav.standInName
+import com.casco.kettle.shell.nav.tabRoute
+import com.casco.kettle.shell.programeditor.ProgramEditorRoute
+import com.casco.kettle.shell.programeditor.base
+import com.casco.kettle.shell.programeditor.dips
+import com.casco.kettle.shell.programeditor.pushDay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -55,17 +67,31 @@ class ShareOverEditorTest {
     private val latest =
         LatestFiles(files, CoroutineScope(Dispatchers.Unconfined), io = Dispatchers.Unconfined).apply { reread() }
 
-    private fun showEditor(id: String? = null) {
+    private fun showEditor(
+        id: String? = null,
+        editor: Destination = Destination.ExerciseEditor,
+    ) {
         compose.showShell(navigator, latest) { route ->
-            if (route.destination ==
-                Destination.ExerciseEditor
-            ) {
-                ExerciseEditorRoute(route.params)
-            } else {
-                Text(standInName(route))
+            when (route.destination) {
+                Destination.ExerciseEditor -> ExerciseEditorRoute(route.params)
+                Destination.ProgramEditor -> ProgramEditorRoute(route.params)
+                else -> Text(standInName(route))
             }
         }
-        go { push(Route(Destination.ExerciseEditor, listOfNotNull(id?.let { "id" to it }).toMap())) }
+        go { push(Route(editor, listOfNotNull(id?.let { "id" to it }).toMap())) }
+    }
+
+    private fun press(label: String) =
+        compose
+            .onNode((hasText(label) or hasContentDescription(label)) and isButton)
+            .performScrollTo()
+            .performClick()
+
+    private fun programLibrary() {
+        files.exercises = listOf(pullUps, dips)
+        files.workouts = listOf(pushDay)
+        files.programs = listOf(base())
+        compose.runOnUiThread { latest.reread() }
     }
 
     private fun typeDraft() = compose.onNode(hasContentDescription(NAME)).performTextReplacement(DRAFT)
@@ -148,12 +174,45 @@ class ShareOverEditorTest {
         assertEquals(emptyList<Library>(), files.written)
     }
 
+    /** A menu is a popup window of its own: left open under a share, it floated over the share, live. */
+    @Test
+    fun `a share hides an open week menu, and back shows it again`() {
+        programLibrary()
+        showEditor("base", Destination.ProgramEditor)
+        press("Ações da semana 1")
+        compose.onNodeWithText("Excluir semana").assertExists()
+
+        share()
+        compose.onNodeWithText("Excluir semana").assertDoesNotExist()
+
+        go { back() }
+        compose.onNodeWithText("Excluir semana").assertExists()
+    }
+
+    /** On top, a program's delete still lands on Programs past everything, not back on Program detail. */
+    @Test
+    // Tall, as the program editor's own tests are: its delete sits past the weeks in a lazy list.
+    @Config(qualifiers = "pt-w400dp-h4000dp")
+    fun `a program deleted from the editor on top lands on Programs`() {
+        programLibrary()
+        showEditor("base", Destination.ProgramEditor)
+        press("Excluir programa")
+        compose.onNode(hasText("Excluir") and hasAnyAncestor(isDialog())).performClick()
+        compose.waitForIdle()
+
+        assertTrue(navigator.sheets.isEmpty())
+        assertEquals(Tab.Library, navigator.tab)
+        assertEquals(Section.PROGRAMS, navigator.tabRoute(Tab.Library).section(Tab.Library))
+    }
+
     private class Files : FakeStoredFiles() {
         var exercises = emptyList<Exercise>()
+        var workouts = emptyList<Workout>()
+        var programs = emptyList<Program>()
         var preferences: Preferences? = preferences(UnitSystem.METRIC)
         val written = mutableListOf<Library>()
 
-        override fun library() = Library(1, exercises, emptyList(), emptyList())
+        override fun library() = written.lastOrNull() ?: Library(1, exercises, workouts, programs)
 
         override fun preferences() = preferences
 

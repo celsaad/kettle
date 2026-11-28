@@ -30,13 +30,23 @@ internal class StackLayers(
      * The sheet in the frame: the top, or the one under a pushed screen a link opened over it, which stays
      * there so that screen slides off it and a predictive back uncovers it, as over a tab.
      */
-    val framed = shown.sheet ?: sheetUnderPushed(entries)
+    private val under = sheetUnderPushed(entries)
+    val framed = shown.sheet ?: under
 
     private val pushed = listOfNotNull(shown.beneath, shown.pushed, playing?.leavingPushed)
 
-    // Over the frame: the pushed screen over a sheet, and one leaving off a sheet or off a screen over one.
+    /**
+     * Over the frame, only what is above the sheet in it: the pushed screen on top of a sheet a link
+     * opened it over, and one leaving from above a framed sheet. A pushed screen under the sheet showing
+     * (Settings under Support) stays under the frame, where the sheet takes the touches. A pushed screen
+     * leaves with a sheet framed only from above it: back off one over a sheet (PushOut), or a move off
+     * one over a framed sheet; no move from a sheet leaves the pushed screen under it.
+     */
     private val overFrame =
-        if (framed != null) setOfNotNull(shown.pushed, playing?.leavingPushed) else emptySet()
+        setOfNotNull(
+            shown.pushed.takeIf { under != null },
+            playing?.leavingPushed.takeIf { framed != null },
+        )
 
     val pushedUnderFrame = pushed.filter { it !in overFrame }
     val pushedOverFrame = pushed.filter { it in overFrame }

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +36,7 @@ import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.list.ListRowVerticalPadding
 import com.casco.kettle.shell.list.TextAction
 import com.casco.kettle.shell.theme.Chevron
+import com.casco.kettle.shell.theme.KettleDropdownMenu
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
@@ -114,7 +114,7 @@ private fun WeekMenu(
         ) {
             TypeIcon(R.drawable.icon_more, KettleType.heading, KettleTheme.colors.textSecondary)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        KettleDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             val item = @Composable { text: Int, enabled: Boolean, action: () -> Unit ->
                 DropdownMenuItem(
                     text = { Text(stringResource(text), style = KettleType.default) },

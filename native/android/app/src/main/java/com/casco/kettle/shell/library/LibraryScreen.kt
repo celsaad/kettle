@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,6 +61,7 @@ import com.casco.kettle.shell.nav.LocalTabReselects
 import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.ScrollsToTopOnReselect
 import com.casco.kettle.shell.nav.Tab
+import com.casco.kettle.shell.theme.KettleDropdownMenu
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.MaxContentWidth
@@ -220,7 +220,7 @@ private fun TypeFilter(
                 color = colors.text,
             )
         }
-        DropdownMenu(open, { open = false }, containerColor = colors.backgroundElement) {
+        KettleDropdownMenu(open, { open = false }, containerColor = colors.backgroundElement) {
             Filters.forEachIndexed { index, item ->
                 DropdownMenuItem(
                     text = {

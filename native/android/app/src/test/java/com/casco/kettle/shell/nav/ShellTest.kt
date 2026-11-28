@@ -2,6 +2,7 @@ package com.casco.kettle.shell.nav
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
@@ -429,5 +430,24 @@ class ShellTest {
 
     private companion object {
         const val ANIMATIONS_SETTLED = 1_000L
+    }
+
+    /**
+     * A sheet over a pushed screen takes its own taps (#584): the pushed screen stays under the frame, as
+     * Settings under Support, Exercise detail and Program detail under their editors.
+     */
+    @Test
+    fun `a sheet over a pushed screen takes the taps meant for it`() {
+        var taps = 0
+        screen = { route ->
+            Text(standInName(route), Modifier.clickable { if (route.destination == Destination.Support) taps++ })
+        }
+        show()
+        go { push(Route(Destination.Settings)) }
+        go { push(Route(Destination.Support)) }
+
+        compose.onNodeWithText("Screen Support").performClick()
+
+        assertEquals(1, taps)
     }
 }

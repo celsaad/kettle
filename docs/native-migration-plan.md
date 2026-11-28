@@ -598,8 +598,9 @@ replacing `java.io.File`/`java.time`, is M8's.
 - First, two spikes. Does Robolectric's `@Config(qualifiers = "pt")` still pick Portuguese from CMP's
   `Res`, and does its plural lookup pick Portuguese zero? A failed `pt` spike blocks the resource
   migration until translation can be tested another way.
-- Then each as a sequential PR that ships to Play: `R` → `Res`, a common `pluralText`, `:strings`,
-  `:art` and `:theme` retargeted to `composeResources`, and the screens moved into a KMP UI module.
+- Then the cut into PRs, decided in #407's final comment: sequential tickets (#589–#601),
+  each behaviour-neutral, with Play releases at two milestones only (resources on CMP, then the UI
+  common). The order, the `:ui` module and the seam rule live there and in the tickets, not here.
 
 **Phase 2, iOS.** The simulator covers a Dynamic Type spike (a `UIFontMetrics`-derived `fontScale`
 past CMP's 1.8× linear cap; if it fails, the cap is accepted and documented), VoiceOver and the sheet

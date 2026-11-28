@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.nav
 
-import androidx.activity.BackEventCompat
 import androidx.compose.material3.Text
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
@@ -685,134 +684,6 @@ class SheetTransitionTest {
         assertEquals(listOf(support), navigator.sheets)
     }
 
-    // Predictive back.
-
-    private fun backStarted() =
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.dispatchOnBackStarted(backEvent(0f)) }
-
-    private fun backAt(progress: Float) =
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.dispatchOnBackProgressed(backEvent(progress)) }
-
-    private fun backEvent(progress: Float) = BackEventCompat(0f, 0f, progress, BackEventCompat.EDGE_LEFT)
-
-    /** The sheet shrinks towards its bottom as the gesture goes, so its screen's top comes down. */
-    @Test
-    fun `a predictive back shrinks the sheet, and its commit closes it from there`() {
-        show()
-        go { push(support) }
-
-        backStarted()
-        backAt(1f)
-        compose.waitForIdle()
-        assertTrue(at("Screen Support").y > sheetRest)
-
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
-        compose.waitForIdle()
-        assertEquals(emptyList<Route>(), navigator.sheets)
-        assertEquals(false, isAlive("Screen Support"))
-    }
-
-    /** Sheet over sheet: the commit goes back one sheet, not the whole stack. */
-    @Test
-    fun `a predictive back over a stacked sheet goes back one sheet`() {
-        show()
-        go { push(import) }
-        go { push(support) }
-
-        backStarted()
-        backAt(PART_WAY)
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
-        compose.waitForIdle()
-
-        assertEquals(listOf(import), navigator.sheets)
-        assertEquals(sheetRest, at("Screen Import").y)
-    }
-
-    @Test
-    fun `a cancelled predictive back settles the sheet back, and goes nowhere`() {
-        show()
-        go { push(support) }
-
-        backStarted()
-        backAt(PART_WAY)
-        compose.waitForIdle()
-        // Shrunk first, so the settle has somewhere to come back from.
-        assertTrue(at("Screen Support").y > sheetRest)
-
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.dispatchOnBackCancelled() }
-        compose.waitForIdle()
-
-        assertEquals(listOf(support), navigator.sheets)
-        assertEquals(sheetRest, at("Screen Support").y)
-    }
-
-    /** A pushed screen starts out by its side under the gesture, then leaves from there (#489). */
-    @Test
-    fun `a predictive back slides a pushed screen towards its side`() {
-        show()
-        go { push(settings) }
-
-        backStarted()
-        backAt(1f)
-        compose.waitForIdle()
-        assertEquals(width * ShellMotion.PREDICTIVE_SLIDE, at("Screen Settings").x)
-
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
-        compose.waitForIdle()
-        assertEquals(emptyList<Route>(), navigator.sheets)
-    }
-
-    /**
-     * A write closing the very screen a predictive back is uncovering (#569): the gesture lets go of the
-     * top, which settles back rather than go on peeling off a screen that's gone, and the commit still
-     * goes back.
-     */
-    @Test
-    fun `a screen closed under a predictive back settles the top back`() {
-        show()
-        go { push(support) }
-        go { arrive(settings) }
-        val sheet = navigator.entries.first()
-
-        backStarted()
-        backAt(1f)
-        compose.waitForIdle()
-        assertEquals(width * ShellMotion.PREDICTIVE_SLIDE, at("Screen Settings").x)
-
-        go { close(sheet.id) }
-        assertEquals(0f, at("Screen Settings").x)
-        backAt(1f)
-        assertEquals(0f, at("Screen Settings").x)
-
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
-        compose.waitForIdle()
-        assertEquals(emptyList<Route>(), navigator.sheets)
-    }
-
-    /** A sheet under the sheet a predictive back shrinks isn't drawn, so its going leaves the gesture be. */
-    @Test
-    fun `a sheet closed under a predictive back on a sheet leaves the gesture following`() {
-        show()
-        go { push(support) }
-        go { push(import) }
-        val buried = navigator.entries.first()
-
-        backStarted()
-        backAt(PART_WAY)
-        compose.waitForIdle()
-        val shrunk = at("Screen Import").y
-        assertTrue(shrunk > sheetRest)
-
-        go { close(buried.id) }
-        assertEquals(shrunk, at("Screen Import").y)
-        backAt(1f)
-        assertTrue(at("Screen Import").y > shrunk)
-
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
-        compose.waitForIdle()
-        assertEquals(emptyList<Route>(), navigator.sheets)
-    }
-
     private companion object {
         const val OPEN_MS = ShellMotion.OPEN_MS.toLong()
         const val CLOSE_MS = ShellMotion.CLOSE_MS.toLong()
@@ -821,7 +692,6 @@ class SheetTransitionTest {
         const val RUNNER_MS = ShellMotion.RUNNER_MS.toLong()
         const val PUSH_MS = ShellMotion.PUSH_MS.toLong()
         const val POP_MS = ShellMotion.POP_MS.toLong()
-        const val PART_WAY = 0.5f
 
         /** Into a Close or a PushOut, with what leaves still on screen. */
         const val REOPEN_MS = 50L

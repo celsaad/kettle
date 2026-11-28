@@ -240,7 +240,7 @@ hand-editing it and skipping `format` is what broke CI on #58.
 
 - [`CHANGELOG.md`](../CHANGELOG.md) `## Unreleased` — the user-facing write-up. This is the exception
   to "don't append shipped features to docs".
-- [`AGENTS.md`](../AGENTS.md) docs index — a line for this file.
+- [`docs/AGENTS.md`](AGENTS.md), the plan-file index — a line for this file.
 - [`docs/decisions.md`](decisions.md) — the elapsed-days rule and the two rejected alternatives. It
   qualifies: a constraint that shapes future work, and something rejected so it isn't re-proposed.
 - [`docs/open-work.md`](open-work.md) — nothing to prune; rest days were never on the backlog.

@@ -330,8 +330,8 @@ are the index, the banner is the contract.
 - `docs/building-android.md` — building the Play bundle on GitHub Actions rather than on EAS, and
   the keystore setup it needs first.
 - The other `docs/*-plan.md` files — the plans, executed and not, each kept for its rationale
-  and any device checks it leaves open. Indexed in [`docs/AGENTS.md`](docs/AGENTS.md), which loads
-  when you work under `docs/`; read a plan's banner before believing it.
+  and any device checks it leaves open. Indexed in [`docs/AGENTS.md`](docs/AGENTS.md), which Claude
+  loads when you work under `docs/`; read a plan's banner before believing it.
 
 Three rules about keeping the plan files honest, in the order they get broken:
 

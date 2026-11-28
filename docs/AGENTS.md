@@ -1,9 +1,9 @@
 # Plan files
 
-The index of `docs/`' plan files, split out of the root `AGENTS.md` so it loads only when a
-session works under `docs/`. Every plan opens with a banner saying what it is and whether it's
-live; the one-liners here are the index, the banner is the contract. The root file's rules about
-keeping the plan files honest apply here too.
+> **The index of the plan files in `docs/`.** Split out of the root [`AGENTS.md`](../AGENTS.md) so
+> Claude loads it only when a session works under `docs/`. Every plan opens with a banner saying
+> what it is and whether it's live; the one-liners here are the index, the banner is the contract.
+> The root file's rules about keeping the plan files honest apply here too.
 
 - `docs/testing-a11y-i18n-plan.md` — executed; kept for its rationale, not as a backlog.
 - `docs/watch-remote-plan.md` — **built (#552); kept for its rationale and its Wear OS 7 device
@@ -21,7 +21,7 @@ keeping the plan files honest apply here too.
   executed.** Shipping to the App Store, planned as an Expo build of the RN app: the code changes it
   counts as shipped went with RN at M7 (#357), and iOS is re-planned as M8 when that starts. Its
   banner says which sections are history and which reasoning carries: the background-cue, Files-app,
-  localization and store decisions. Names the claims in this file, the
+  localization and store decisions. Names the claims in the root `AGENTS.md`, the
   decision log and the README that stop being true the day it ships.
 - `docs/import-prominence-plan.md` — executed; kept for its rationale. Closing the gap between a
   listing that led with the file-you-own wedge and an app that reached it through a header link and a

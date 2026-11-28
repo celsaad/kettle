@@ -101,17 +101,20 @@ fun ProgramEditorRoute(params: Map<String, String>) {
         LocalLatestFiles.current,
         ProgramEditorActions(
             close = close,
-            // On top, navigate dismisses every sheet first, as RN's `dismissTo('/programs')` did: a back
-            // would land on Program detail, which looks the program up by id and finds nothing. Under a
-            // share that arrived since (#569), the editor goes with the Program detail it opened from, which
-            // would open on the gone id, and the share stays where it is.
+            // The editor goes with the Program detail it opened from, which would open on the gone id, and
+            // nothing else does (#569): a link that pushed the editor over another editor leaves that one
+            // its draft, and a share that arrived over this one since stays where it is. Only when that
+            // empties the stack does it land on Programs, as RN's `dismissTo('/programs')` did, rather than
+            // on whichever tab was under the sheets.
             deleted = {
-                if (entry == null || navigator.entries.lastOrNull() == entry) {
+                val id = params["id"]
+                val left = navigator.entries.filter { it != entry && !it.route.isProgramDetailOf(id) }
+                if (entry == null || left.isEmpty()) {
                     navigator.navigate(Route.of(Section.PROGRAMS))
                 } else {
-                    close()
-                    val id = params["id"]
+                    // Buried first, so the editor's own close, on top, is one back onto what's left.
                     navigator.closeBuried { it.isProgramDetailOf(id) }
+                    close()
                 }
             },
         ),

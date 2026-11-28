@@ -28,6 +28,9 @@ here, next to what it describes.
 - **A share no longer costs you what you were typing**: a library shared from another app, or a
   `kettle://` link to a screen, now opens over the editor you had open, and back takes you to it as you
   left it (#569).
+- **Deleting a program opened from a link keeps the editor under it**: when a `kettle://` link opened
+  a program over an exercise you were editing, deleting the program now takes you back to that
+  exercise as you left it, rather than to Programs (#569).
 - **Kettle asks before a link throws away your edits**: a `kettle://` link that would close an editor
   with changes you haven't saved now asks whether to discard them or keep editing (#569).
 - **An exercise can list its equipment in your library file**: `equipment: [barbell, bench]`. The

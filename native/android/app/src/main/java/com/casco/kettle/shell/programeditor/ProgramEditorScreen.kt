@@ -184,7 +184,7 @@ internal class Editor(
     var draft by mutableStateOf(opened)
         private set
 
-    /** Whether the draft differs from what the editor opened with: a link or a share asks before dropping it. */
+    /** Whether the draft differs from what the editor opened with: a link asks before dropping it. */
     val unsaved: Boolean get() = draft != opened
 
     /** What the confirm names: the saved name, else the one typed so far, verbatim; null before either. */

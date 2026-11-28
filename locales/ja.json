@@ -23,7 +23,7 @@
   "unsaved": {
     "discardTitle": "{{name}}への変更を破棄しますか？",
     "discardTitleUnnamed": "保存していない変更を破棄しますか？",
-    "discardBody": "今開いたものはエディタを閉じるため、そこで変更した内容は失われます。",
+    "discardBody": "今開いた画面に移ると、編集中の画面が閉じ、変更した内容は失われます。",
     "discard": "破棄",
     "keepEditing": "編集を続ける"
   },

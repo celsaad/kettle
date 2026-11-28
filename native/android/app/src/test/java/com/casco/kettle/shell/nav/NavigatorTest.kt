@@ -455,6 +455,138 @@ class NavigatorTest {
         assertEquals(listOf(editor("pushups")), navigator.sheets)
     }
 
+    /**
+     * The runner opening over a held question (its notification tapped) drops it, as it drops any arrival:
+     * left up, it floated over the runner, and its Discard did nothing.
+     */
+    @Test
+    fun `the runner opening drops a held question`() {
+        navigator.push(editor("pushups"))
+        navigator.watchUnsaved(navigator.entries.single().id) { Unsaved(null) }
+        navigator.arrive(Route.of(Section.SESSIONS))
+
+        navigator.openRunner(null)
+
+        assertNull(navigator.confirming)
+        navigator.closeRunner()
+        assertEquals(listOf(editor("pushups")), navigator.sheets)
+        assertEquals(Tab.Today, navigator.tab)
+    }
+
+    /** A link to the very screen showing moves nothing, so it removes nothing to ask about. */
+    @Test
+    fun `an arrival equal to a dirty top asks nothing`() {
+        navigator.push(editor("pushups"))
+        val shown = navigator.entries.single()
+        navigator.watchUnsaved(shown.id) { Unsaved("Pushups") }
+
+        navigator.arrive(editor("pushups"))
+
+        assertNull(navigator.confirming)
+        assertEquals(shown, navigator.entries.single())
+    }
+
+    /** One name would leave the other editor's loss unmentioned, so two or more ask unnamed. */
+    @Test
+    fun `an arrival removing two dirty screens names neither`() {
+        navigator.push(editor("pushups"))
+        navigator.watchUnsaved(navigator.entries.last().id) { Unsaved("Pushups") }
+        navigator.push(Route(Destination.WorkoutEditor))
+        navigator.watchUnsaved(navigator.entries.last().id) { Unsaved("Push day") }
+        navigator.push(Route(Destination.SessionEditor, mapOf("id" to "s1")))
+        // Clean: it goes too, but doesn't count.
+        navigator.watchUnsaved(navigator.entries.last().id) { null }
+
+        navigator.arrive(Route.of(Section.SESSIONS))
+
+        assertEquals(HeldArrival(Route.of(Section.SESSIONS), null), navigator.confirming)
+    }
+
+    @Test
+    fun `an arrival removing one dirty screen among clean ones names it`() {
+        navigator.push(editor("pushups"))
+        navigator.watchUnsaved(navigator.entries.last().id) { null }
+        navigator.push(Route(Destination.WorkoutEditor))
+        navigator.watchUnsaved(navigator.entries.last().id) { Unsaved("Push day") }
+        navigator.push(support)
+
+        navigator.arrive(Route.of(Section.SESSIONS))
+
+        assertEquals("Push day", navigator.confirming?.name)
+    }
+
+    /**
+     * The question and the move can't disagree: over every stack and arrival here, an arrival over screens
+     * all unsaved asks exactly when the same arrival over clean ones removes something.
+     */
+    @Test
+    fun `an arrival asks exactly when it removes something`() {
+        val stacks =
+            listOf(
+                emptyList(),
+                listOf(editor("pushups")),
+                listOf(editor("pushups"), support),
+                listOf(editor("pushups"), import("a")),
+                listOf(support, settings),
+                listOf(settings, editor("pushups")),
+                listOf(editor("pushups"), Route(Destination.WorkoutEditor), import("a")),
+            )
+        val arrivals =
+            listOf(
+                Route.of(Section.SESSIONS),
+                Route(Destination.Today),
+                editor("pushups"),
+                editor("squats"),
+                import("b"),
+                support,
+                settings,
+                Route(Destination.Session, mapOf("workoutId" to "bench")),
+            )
+        for (stack in stacks) {
+            for (route in arrivals) {
+                val clean = Navigator().apply { stack.forEach(::push) }
+                val before = clean.entries
+                clean.arrive(route)
+                val removed = before - clean.entries.toSet()
+
+                val dirty = Navigator().apply { stack.forEach(::push) }
+                dirty.entries.forEach { entry -> dirty.watchUnsaved(entry.id) { Unsaved(null) } }
+                dirty.arrive(route)
+
+                assertEquals("$stack + $route", removed.isNotEmpty(), dirty.confirming != null)
+            }
+        }
+    }
+
+    /** The editor closed itself under the question (its Save landed): nothing is lost, so the link goes. */
+    @Test
+    fun `a held question whose editor closes lets the arrival go`() {
+        navigator.push(editor("pushups"))
+        val dirty = navigator.entries.single()
+        navigator.watchUnsaved(dirty.id) { Unsaved("Pushups") }
+        navigator.arrive(Route.of(Section.SESSIONS))
+
+        navigator.close(dirty.id)
+
+        assertNull(navigator.confirming)
+        assertEquals(Tab.Progress, navigator.tab)
+    }
+
+    @Test
+    fun `a held question whose buried editor closes lets the arrival go`() {
+        navigator.push(editor("pushups"))
+        val dirty = navigator.entries.single()
+        navigator.watchUnsaved(dirty.id) { Unsaved("Pushups") }
+        navigator.arrive(import("a"))
+        navigator.arrive(editor("squats"))
+        assertTrue(navigator.confirming != null)
+
+        navigator.close(dirty.id)
+
+        assertNull(navigator.confirming)
+        assertEquals(listOf(import("a"), editor("squats")), navigator.sheets)
+    }
+
     /** An editor's Save landing while a share covers it closes the editor, not the share (#569). */
     @Test
     fun `close takes its own screen off the stack, wherever it is`() {

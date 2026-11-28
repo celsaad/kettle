@@ -151,7 +151,7 @@ private class Editor(
     private val opened = existing?.let { draftOf(it, units) } ?: ExerciseDraft.New.withDefaults()
     var draft by mutableStateOf(opened)
 
-    /** Whether the draft differs from what the editor opened with: a link or a share asks before dropping it. */
+    /** Whether the draft differs from what the editor opened with: a link asks before dropping it. */
     val unsaved: Boolean get() = draft != opened
 
     /** What the confirm names: the saved name, else the one typed so far, verbatim; null before either. */

@@ -10,8 +10,8 @@ import com.casco.kettle.shell.theme.DialogAction
 import com.casco.kettle.shell.theme.KettleAlertDialog
 
 /**
- * Lets the navigator ask the stacked screen this is read in what it holds unsaved (#569), so a link or a
- * share that would remove it asks the user first ([Navigator.arrive]). [check] answers with the user's
+ * Lets the navigator ask the stacked screen this is read in what it holds unsaved (#569), so a link that
+ * would remove it asks the user first ([Navigator.arrive]). [check] answers with the user's
  * own name for what's being edited, shown verbatim in the question, or null while nothing is unsaved;
  * the latest one given is asked. Nothing outside the stack: there is no opening to key it by, and
  * nothing that arrives over a tab removes one.

@@ -207,7 +207,7 @@ internal class Editor(
         private set
 
     /**
-     * Whether a set has changed since the editor opened: a link or a share asks before dropping it. A
+     * Whether a set has changed since the editor opened: a link asks before dropping it. A
      * removal Undo hasn't put back counts, since Save would write it.
      */
     val unsaved: Boolean get() = drafts != editing.drafts

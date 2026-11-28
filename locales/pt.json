@@ -23,7 +23,7 @@
   "unsaved": {
     "discardTitle": "Descartar as alterações em {{name}}?",
     "discardTitleUnnamed": "Descartar as alterações não salvas?",
-    "discardBody": "O que você acabou de abrir fecharia o editor, e o que você alterou nele seria perdido.",
+    "discardBody": "O que você acabou de abrir fecharia o que você está editando, e suas alterações seriam perdidas.",
     "discard": "Descartar",
     "keepEditing": "Continuar editando"
   },

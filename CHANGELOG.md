@@ -28,8 +28,8 @@ here, next to what it describes.
 - **A share no longer costs you what you were typing**: a library shared from another app, or a
   `kettle://` link to a screen, now opens over the editor you had open, and back takes you to it as you
   left it (#569).
-- **Kettle asks before a link throws away your edits**: a `kettle://` link or a share that would close
-  an editor with changes you haven't saved now asks whether to discard them or keep editing (#569).
+- **Kettle asks before a link throws away your edits**: a `kettle://` link that would close an editor
+  with changes you haven't saved now asks whether to discard them or keep editing (#569).
 - **An exercise can list its equipment in your library file**: `equipment: [barbell, bench]`. The
   exercise screens don't show it yet, but editing the exercise in the app doesn't lose it, and Import's
   preview lists the items a file adds or takes away, with a warning for those it takes away. The

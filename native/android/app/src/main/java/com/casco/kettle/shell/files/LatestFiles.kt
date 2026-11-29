@@ -62,9 +62,11 @@ interface StoredFiles {
     fun writePreferences(preferences: Preferences)
 
     /**
-     * Replaces `exercises.yaml` with [library], whole or not at all: native's library editors and
-     * Import, and the runner's adopt, from the library flip (#245) on, when native became the file's
-     * only writer. Throws [IOException] when the disk refuses, and the last library stays as it was.
+     * Replaces `exercises.yaml` with [library], whole or not at all. Only [changeLibrary] calls it, under
+     * [LibraryWrites]' lock and with a library it worked out from [library] read under the same lock, so
+     * no write is computed from a copy another write has since replaced (#610). Native is the file's only
+     * writer from the library flip (#245) on. Throws [IOException] when the disk refuses, and the last
+     * library stays as it was.
      */
     fun writeLibrary(library: Library)
 }
@@ -114,7 +116,7 @@ class DiskFiles(
  *
  * Native writes every file since the flip release (#308): its runner writes new sessions, its session
  * editor edits finished ones ([writeSession], #240), native Settings writes the preferences
- * ([writePreferences], #238), and native writes the library ([writeLibrary]), the runner's adopt
+ * ([writePreferences], #238), and native changes the library ([changeLibrary]), the runner's adopt
  * included. Each write is put into what's shown once it has landed, with no read of the folder (#324):
  * a screen's own here, and the runner's service's and its adopt's as the shell hears of them
  * ([sessionWritten], [libraryWritten]). The files are read in full ([reread]) when the app comes back
@@ -222,25 +224,25 @@ class LatestFiles(
         showSession(sessionFileName(written.value.id), written.stamp) { it.withSession(written.value) }
 
     /**
-     * Writes [library] over the file, and shows it once the write lands, before this returns: an editor
-     * writing again builds on the library from this write, not the one before it, which the workout
-     * editor's Save once dropped a quick-added exercise by (#242). Throws [IOException] when the disk
-     * refuses, and the library is left as it was.
+     * [change] applied to the library as the file has it under [LibraryWrites]' lock, not as it is
+     * shown ([StoredFiles.changeLibrary]), and a [LibraryChange.Write] shown once it lands, before this
+     * returns, so the screen that asked shows its own write when it next looks. A [LibraryChange.Keep]
+     * writes and shows nothing. Returns the change's result. Throws [IOException] when the disk refuses,
+     * and the library is left as it was, written and shown.
      */
-    suspend fun writeLibrary(library: Library) {
-        val written =
-            LibraryWrites.write {
-                withContext(io) { files.writeLibrary(library) }
-                library
-            }
-        everywhere { libraryWritten(written) }
+    suspend fun <T> changeLibrary(change: (Library) -> LibraryChange<T>): T {
+        val written = files.changeLibrary(library, io, change)
+        val value = written.value
+        if (value is LibraryChange.Write) everywhere { libraryWritten(Stamped(value.library, written.stamp)) }
+        return value.result
     }
 
     /**
      * A library written outside a screen, the runner's adopt's, on [scope]'s thread. Shown unless a
-     * newer write is: an editor saves the whole library it shows, so an older one shown last would be
-     * written back over the newer file by the next save. A read under way is left to land: it keeps its
-     * library only if it counted this write, and the log it carries is no older for it.
+     * newer write is: an older one shown last would leave every screen a write behind the file, and an
+     * editor's checks, its taken names and its "used by", reading a library that's gone. A read under
+     * way is left to land: it keeps its library only if it counted this write, and the log it carries
+     * is no older for it.
      */
     fun libraryWritten(written: Stamped<Library>) {
         if (written.stamp <= libraryShownAt) return
@@ -392,9 +394,11 @@ open class StampedWrites {
 }
 
 /**
- * The process's one lock on writing `exercises.yaml`. The runner's adopt reads the file and writes it
- * back (`adoptTargetWeight`), so an editor's or Import's save landing between the two would be lost,
- * or would lose the adopt. Every library write takes it, one after another.
+ * The process's one lock on writing `exercises.yaml`. Every library write is a [changeLibrary]: the file
+ * is read, changed and written back under it, one after another, so each change builds on the one
+ * before it. A change worked out before the lock was taken, from a library a screen showed, would undo
+ * whatever landed between: an adopt not yet posted to the screens, or an edit saved over Import's
+ * preview.
  */
 object LibraryWrites : StampedWrites()
 

@@ -15,10 +15,10 @@ import kotlinx.coroutines.launch
  */
 object LibraryAdopt {
     /**
-     * The write itself, blocking: the library it wrote, or null for none. Set once, on the application's
-     * context rather than an activity's.
+     * The write itself, a change under the library's one lock ([changeLibrary]): the library it wrote
+     * and its stamp, or null for none. Set once, on the application's context rather than an activity's.
      */
-    @Volatile var adoptTargetWeight: ((exerciseId: String, weightKg: Double) -> Library?)? = null
+    @Volatile var adoptTargetWeight: (suspend (exerciseId: String, weightKg: Double) -> Stamped<Library>?)? = null
 
     /**
      * Native wrote the library, on the main thread, handed over as written so the screens show it: an
@@ -34,8 +34,9 @@ object LibraryAdopt {
 
     /**
      * [weightKg] becomes [exerciseId]'s target load in the library, off the main thread, and every screen
-     * shows it. The runner calls it directly (#297), and it takes the library's one lock. An adopt that
-     * wrote nothing still takes a stamp, which shows nothing and only counts it as landed.
+     * shows it. The runner calls it directly (#297), and it is a change under the library's one lock, as
+     * a screen's is. An adopt that wrote nothing still takes a stamp, which shows nothing and only counts
+     * it as landed.
      */
     fun adoptLoad(
         exerciseId: String,
@@ -48,9 +49,8 @@ object LibraryAdopt {
             return
         }
         background.launch {
-            val written = LibraryWrites.write { write(exerciseId, weightKg) }
-            val library = written.value ?: return@launch
-            main.post { onLibraryWritten?.invoke(Stamped(library, written.stamp)) }
+            val written = write(exerciseId, weightKg) ?: return@launch
+            main.post { onLibraryWritten?.invoke(written) }
         }
     }
 

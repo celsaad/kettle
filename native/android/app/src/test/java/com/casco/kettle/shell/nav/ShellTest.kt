@@ -81,11 +81,18 @@ class ShellTest {
     private fun unreadFiles() =
         LatestFiles(
             object : FakeStoredFiles() {
+                // A change reads the library it writes (#610), so what this takes is what it gives back.
+                private var library: Library? = null
+
+                override fun library() = library
+
                 override fun deleteSession(id: String) = Unit
 
                 override fun writeSession(session: Session) = Unit
 
-                override fun writeLibrary(library: Library) = Unit
+                override fun writeLibrary(library: Library) {
+                    this.library = library
+                }
 
                 override fun writePreferences(preferences: Preferences) = Unit
             },

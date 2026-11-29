@@ -64,6 +64,7 @@ import com.casco.kettle.domain.withProgram
 import com.casco.kettle.domain.withoutProgram
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LatestFiles
+import com.casco.kettle.shell.files.LibraryChange
 import com.casco.kettle.shell.files.LibraryWriteRefusal
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.libraryWriteOrRefusal
@@ -345,23 +346,24 @@ internal class Editor(
     }
 
     /**
-     * [change] applied to the library as it is now, not as it was when the sheet opened, then
-     * [written], which closes the sheet. Not cancelled with the screen once it starts, since RN's
-     * stores must hear a file that changed, and a Save's sessions follow its program.
+     * [change] applied to the library as it is now, read under its lock, not as it was when the sheet
+     * opened, then [written], which closes the sheet. The library first: a Save's sessions are written
+     * after it, by [written]. Not cancelled with the screen once it starts, since a write that lands is
+     * shown only by the call that made it, and a Save's sessions follow its program.
      */
     private fun write(
         kind: Failure.Kind,
         change: (Library) -> Library,
         written: suspend () -> Unit,
     ) {
-        val library = files.library ?: return
+        files.library ?: return
         // A Delete confirmed while a Save is landing, or the reverse: a second write would close twice.
         if (writing) return
         writing = true
         scope.launch {
             withContext(NonCancellable) {
                 val refused =
-                    libraryWriteOrRefusal { files.writeLibrary(change(library)) }
+                    libraryWriteOrRefusal { files.changeLibrary { LibraryChange.Write(change(it), Unit) } }
                 failure = refused?.let { Failure(kind, it) }
                 writing = false
                 if (refused == null) {

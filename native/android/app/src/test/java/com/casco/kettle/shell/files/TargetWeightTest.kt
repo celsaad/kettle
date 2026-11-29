@@ -3,6 +3,7 @@ package com.casco.kettle.shell.files
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.Library
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -37,7 +38,7 @@ class TargetWeightTest {
     fun `writes the adopted load over the file as it is`() {
         val files = Files(library(bench))
 
-        val adopted = files.adoptTargetWeight("bench", 62.5)
+        val adopted = runBlocking { files.adoptTargetWeight("bench", 62.5) }?.value
 
         val config = bench.config as ExerciseConfig.Reps
         assertEquals(listOf(library(bench.copy(config = config.copy(targetWeightKg = 62.5)))), files.written)
@@ -50,13 +51,13 @@ class TargetWeightTest {
 
         val cases = listOf(Files(null) to "bench", Files(library(plank)) to "plank", Files(library(bench)) to "gone")
         for ((files, id) in cases) {
-            assertNull(files.adoptTargetWeight(id, 62.5))
+            assertNull(runBlocking { files.adoptTargetWeight(id, 62.5) })
             assertEquals(emptyList<Library>(), files.written)
         }
     }
 
     @Test
     fun `a disk that refuses is silent, and says nothing changed`() {
-        assertNull(Files(library(bench), refuse = true).adoptTargetWeight("bench", 62.5))
+        assertNull(runBlocking { Files(library(bench), refuse = true).adoptTargetWeight("bench", 62.5) })
     }
 }

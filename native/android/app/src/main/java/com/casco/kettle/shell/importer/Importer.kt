@@ -16,6 +16,7 @@ import com.casco.kettle.domain.librarySlotClash
 import com.casco.kettle.domain.mergeLibraries
 import com.casco.kettle.domain.parseLibraryYaml
 import com.casco.kettle.shell.files.LatestFiles
+import com.casco.kettle.shell.files.LibraryChange
 import com.casco.kettle.shell.files.LibraryWriteRefusal
 import com.casco.kettle.shell.files.libraryWriteOrRefusal
 import kotlinx.coroutines.CoroutineScope
@@ -200,11 +201,51 @@ private val ImportSource.site: RefusalSite
             is ImportSource.Pack -> RefusalSite.Pack(id)
         }
 
-/** A preview waiting on Merge: what it came from, and what merging it would write. */
+/**
+ * A preview waiting on Merge: what it came from, the library it parsed to, and what merging it into the
+ * library as Review saw it would write. Merge merges [incoming] again, into the library as it is then
+ * (#610), so [preview] is what it writes only while nothing else has.
+ */
 data class ReadyMerge(
     val source: ImportSource,
+    val incoming: Library,
     val preview: ImportPreview,
 )
+
+/** What Merge came to, once the lock was had. */
+private sealed interface Merged {
+    class Applied(
+        val preview: ImportPreview,
+    ) : Merged
+
+    class Refused(
+        val error: MergeError,
+    ) : Merged
+}
+
+/**
+ * The incoming library merged into [latest]: written, with what Applied lists, or refused. The preview
+ * Review made while [latest] is still the library it was made against, else one of this merge.
+ */
+private fun ReadyMerge.into(
+    latest: Library,
+    knownEquipment: Set<String>,
+): LibraryChange<Merged> =
+    when (val result = mergeLibraries(latest, incoming)) {
+        is MergeResult.Ok -> {
+            val shown =
+                if (latest == preview.before) {
+                    preview
+                } else {
+                    ImportPreview(latest, result.library, result.summary, knownEquipment)
+                }
+            LibraryChange.Write(result.library, Merged.Applied(shown))
+        }
+
+        is MergeResult.Refused -> {
+            LibraryChange.Keep(Merged.Refused(result.error))
+        }
+    }
 
 /**
  * One visit to Import (#244), as RN's Import screen held it in hooks: the sources, the preview, the one
@@ -330,10 +371,17 @@ internal class Importer(
     }
 
     /**
-     * Writes the preview's library, then says what landed rather than closing: the change is a few ids
-     * folded into dozens, so a sheet that vanished was the only sign it happened, and read the same as a
-     * button that did nothing. Not cancelled with the screen once it starts: a write that lands is shown
-     * only by the call that made it, so one cut off after the disk would leave the old library on screen.
+     * Merges the incoming library into the library as it is under its lock, and writes that, then says
+     * what landed rather than closing: the change is a few ids folded into dozens, so a sheet that
+     * vanished was the only sign it happened, and read the same as a button that did nothing.
+     *
+     * Not the library merged at Review (#610): the preview stays up under anything a link opens over it,
+     * and an edit saved there, or a session's adopt, would be undone by writing it. Nearly always nothing
+     * has, and what's written is what was previewed; otherwise Applied lists the merge as made. Incoming
+     * items replace by id either way, so the difference is only the other writes this keeps. A merge the
+     * library now refuses, an exercise deleted since Review, writes nothing and is refused under the
+     * preview. Not cancelled with the screen once it starts: a write that lands is shown only by the call
+     * that made it, so one cut off after the disk would leave the old library on screen.
      */
     fun merge() {
         val merge = ready ?: return
@@ -341,16 +389,25 @@ internal class Importer(
         writing = true
         scope.launch {
             withContext(NonCancellable) {
+                var outcome: Merged? = null
                 val saveError =
-                    libraryWriteOrRefusal { files.writeLibrary(merge.preview.merged) }
+                    libraryWriteOrRefusal { outcome = files.changeLibrary { merge.into(it, knownEquipment) } }
                 writing = false
-                if (saveError == null) {
-                    // A retry after a failed write: the failure's slot is still drawn under Applied.
-                    refused = null
-                    applied = merge.preview
-                    ready = null
-                } else {
-                    refuse(ImportRefusal.SaveFailed(saveError), RefusalSite.Preview)
+                when (val landed = outcome) {
+                    is Merged.Applied -> {
+                        // A retry after a failed write: the failure's slot is still drawn under Applied.
+                        refused = null
+                        applied = landed.preview
+                        ready = null
+                    }
+
+                    is Merged.Refused -> {
+                        refuse(ImportRefusal.Merge(landed.error), RefusalSite.Preview)
+                    }
+
+                    null -> {
+                        saveError?.let { refuse(ImportRefusal.SaveFailed(it), RefusalSite.Preview) }
+                    }
                 }
             }
         }
@@ -410,7 +467,11 @@ internal class Importer(
         when (val merged = mergeLibraries(current, incoming)) {
             is MergeResult.Ok -> {
                 ready =
-                    ReadyMerge(source, ImportPreview(current, merged.library, merged.summary, knownEquipment))
+                    ReadyMerge(
+                        source,
+                        incoming,
+                        ImportPreview(current, merged.library, merged.summary, knownEquipment),
+                    )
             }
 
             is MergeResult.Refused -> {

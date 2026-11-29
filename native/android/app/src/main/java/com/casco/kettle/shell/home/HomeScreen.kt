@@ -79,8 +79,7 @@ fun HomeScreen(
     val log = files.sessionLog
     ReportDrawnWhen { library != null }
 
-    // Logged, not raw, as the card's own reading is. RN's card stayed put until a file changed; this one
-    // is read again on every full read, since a turned day alone moves a rest day on.
+    // Logged, not raw: the same sessions rememberProgramPlaces reads the card from.
     val sessions = log?.logged.orEmpty()
     val nextUp = rememberProgramPlaces(files, clock)?.nextUp
     // Keyed on the card as well: the workout it offers can move with the day alone, and the list has to

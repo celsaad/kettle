@@ -522,6 +522,19 @@ class ProgramPlacesTest {
             )
         }
 
+        // Narrowed on purpose: a week-2 session logged with no day, once the user hand-adds day names, no
+        // longer stands, so Today starts week 2 again from its first entry (#456) and Start again runs
+        // the bare workout, where it used to run week 2's first entry under the program.
+        @Test
+        fun `starts the bare workout for a session whose week has since been given day names`() {
+            val library = library(ProgramWeek.Training(2, "A", "push-day"), ProgramWeek.Training(2, "B", "push-day"))
+            val sessions = listOf(session("base", 2, null, id = "unnamed"))
+
+            assertEquals(listOf(StartAgain.Start(SessionParams.Workout("push-day"))), again(library, sessions))
+            val places = ProgramPlaces(library, sessions, Instant.parse("2026-07-01T09:00:00Z"), zone)
+            assertEquals(ProgramPosition(library.programs.single(), 0), places.today)
+        }
+
         // #461's unplaced session, one whose slot a Save removed, starts its workout alone.
         @Test
         fun `starts an unplaced session's workout alone`() {

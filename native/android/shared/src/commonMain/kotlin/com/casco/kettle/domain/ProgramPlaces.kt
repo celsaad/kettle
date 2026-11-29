@@ -7,27 +7,23 @@ import kotlin.time.Instant
 
 /**
  * A program's place in the log, read once for every screen that shows it (#611): Today's card, Program
- * detail, Programs, Workouts, the receipt and History's Start again. They used to read it in two copies,
- * which disagreed (#581). [sessions] is newest first, as every training view reads the log, and [now]
- * and [zone] are the caller's, so the rest-day rule is testable without faking a clock.
+ * detail, Programs, Workouts, the receipt and History's Start again. [sessions] is newest first, as
+ * every training view reads the log, and [now] and [zone] are the caller's, so the rest-day rule is
+ * testable without faking a clock.
  *
  * The active program is the program of the newest session run under any, placed or not (#569): an
  * unplaced session, one whose slot a Save removed (#461), still says which program is being followed.
  * When that program is gone, it is the library's first.
  */
 class ProgramPlaces(
-    library: Library,
+    private val library: Library,
     private val sessions: List<Session>,
-    now: Instant,
-    zone: TimeZone,
+    private val now: Instant,
+    private val zone: TimeZone,
 ) {
     private val active: Program? = activeProgram(library, sessions)
 
-    private val place: Session? =
-        active?.let { program ->
-            val weeks = rotation(program)
-            sessions.firstOrNull { it.program == program.id && standingIndex(weeks, it) != null }
-        }
+    private val place: Session? = active?.let { newestStanding(rotation(it), it, sessions)?.value }
 
     /**
      * Home's card: the next slot of the active program, or a library workout when there is no program to
@@ -38,8 +34,10 @@ class ProgramPlaces(
      * spent. With `R` rest slots in a row, `restsServed = max(0, daysSince(lastSession) - 1)`, and the card
      * shows rest slot `restsServed + 1` until that reaches `R`. A persisted "rested" flag was RN's rejected
      * alternative; the card's [NextUp.Rest.skipTo] is the way out when this disagrees with the user's week.
+     *
+     * Lazy, so the screens that read only [isPlace] don't work out the card.
      */
-    val nextUp: NextUp? = nextUp(library, active, sessions, now, zone)
+    val nextUp: NextUp? by lazy { cardFor(library, active, sessions, now, zone) }
 
     /**
      * Where the card's slot sits in the active program, rests already served and all: what "Active,
@@ -61,9 +59,9 @@ class ProgramPlaces(
 
     /**
      * Whether [session] is the one the active program's place is read from: its newest session whose
-     * slot still stands (#456), as [nextIndexAfter] reads it, so a session whose day was since removed
-     * hands the place to the one before it. Start again on this row alone may run its slot, since
-     * repeating it moves nothing.
+     * slot still stands (#456), [newestStanding]'s, as [nextIndexAfter] reads it, so a session whose day
+     * was since removed hands the place to the one before it. Start again on this row alone may run its
+     * slot, since repeating it moves nothing.
      *
      * Not [lastTracked], the rest-day anchor, which is the newest session with any week, standing or
      * not: the two answer different questions, and merging them would move either the place or the
@@ -72,7 +70,7 @@ class ProgramPlaces(
     fun isPlace(session: Session): Boolean = place?.id == session.id
 }
 
-private fun nextUp(
+private fun cardFor(
     library: Library,
     active: Program?,
     sessions: List<Session>,
@@ -107,14 +105,14 @@ private fun restOwed(
     if (restRun == 0) return null
     val training = weeks[(start + restRun) % weeks.size].takeIf { restRun < weeks.size }
     // Whole calendar days in [zone], so a DST day of 23 or 25 hours still counts as one.
-    val today = now.toLocalDateTime(zone).date
+    val date = now.toLocalDateTime(zone).date
     val daysSince =
         last?.let {
             it
                 .startedInstant()
                 ?.toLocalDateTime(zone)
                 ?.date
-                ?.daysUntil(today)
+                ?.daysUntil(date)
         }
     val restsServed = if (last == null) 0 else daysSince?.let { maxOf(0, it - 1) }
     val owed = training == null || (restsServed != null && restsServed < restRun)

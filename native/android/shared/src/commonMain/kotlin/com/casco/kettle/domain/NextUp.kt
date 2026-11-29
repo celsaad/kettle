@@ -76,29 +76,41 @@ internal fun nextWeekAfter(
 fun rotation(program: Program): List<ProgramWeek> = program.weeks.sortedBy { it.week }
 
 /**
- * The index into the program's rotation after its place, read as [ProgramPlaces.isPlace] reads it: the
- * newest of [sessions] whose slot still stands.
+ * The index into the program's rotation after its place, the session [newestStanding] finds, as
+ * [ProgramPlaces.isPlace] reads it.
  */
 internal fun nextIndexAfter(
     weeks: List<ProgramWeek>,
     program: Program,
     sessions: List<Session>,
 ): Int {
-    val tracked = sessions.filter { it.program == program.id && it.programWeek != null }
-    val lostWeek = tracked.firstOrNull()?.programWeek ?: return 0
+    val lostWeek = sessions.firstOrNull { it.program == program.id && it.programWeek != null }?.programWeek ?: return 0
     // The newest session whose slot still stands (#456): one deleted or renamed under the reader hands
     // the place back to the slot logged before it, so a lost day C after A and B carries on after B.
-    val standing = tracked.firstNotNullOfOrNull { standingIndex(weeks, it) }
+    val standing = newestStanding(weeks, program, sessions)?.index
     // None standing, a hand-edited file say: the first slot at or after the week logged, rather than
     // over from Week 1. Past the end, the program wraps as a finished one does.
     return standing?.let { (it + 1) % weeks.size } ?: weeks.indexOfFirst { it.week >= lostWeek }.coerceAtLeast(0)
 }
 
-/** [session]'s slot's index in [weeks], or null once that (week, day) no longer stands. */
-internal fun standingIndex(
+/**
+ * The newest of [sessions] run under [program] whose (week, day) still stands in [weeks], its rotation,
+ * with that slot's index there: the program's place. Null when none stands. The one reading of it, for
+ * Today's next slot and History's Start again alike, so the two can't drift apart (#611).
+ */
+internal fun newestStanding(
     weeks: List<ProgramWeek>,
-    session: Session,
-): Int? =
-    session.programWeek?.let { week ->
-        weeks.indexOfFirst { it.week == week && it.day == session.programDay }.takeIf { it != -1 }
+    program: Program,
+    sessions: List<Session>,
+): IndexedValue<Session>? =
+    sessions.firstNotNullOfOrNull { session ->
+        val week = session.programWeek
+        if (session.program != program.id || week == null) {
+            null
+        } else {
+            weeks
+                .indexOfFirst { it.week == week && it.day == session.programDay }
+                .takeIf { it != -1 }
+                ?.let { IndexedValue(it, session) }
+        }
     }

@@ -37,6 +37,11 @@
 .PARAMETER Package
   The install to steer: com.casco.kettle.dev, or com.casco.kettle.bench2 for a release-built shell.
 
+.NOTES
+  A tap the app swallowed is tapped once more (see the loop), and the run ends by counting the steps
+  that needed it. $env:ROUTE_CHECK_STRICT = '1' fails the run on any, so a scrim that keeps eating
+  taps can't hide behind the retry.
+
 .EXAMPLE
   ./scripts/route-check.ps1 -Device RXCY204V03W
 #>
@@ -164,16 +169,32 @@ function Test-Foreground {
   $top -match [regex]::Escape($package)
 }
 
+# Whether a step's expect holds now: its text, or with none, the app out of front.
+function Test-Landed([string]$text) {
+  if ($null -eq $text) { -not (Test-Foreground) } else { Test-Screen (Get-Screen) $text }
+}
+
 # Polls rather than sleeping a fixed time. A dump takes about a second on the S25+, which sets the
 # pace, and 8 s covers a modal's animation plus the runner's first render with room to spare.
 function Wait-For([string]$text) {
   $deadline = (Get-Date).AddSeconds(8)
   do {
     Start-Sleep -Milliseconds 500
-    if ($null -eq $text) { if (-not (Test-Foreground)) { return $true } }
-    elseif (Test-Screen (Get-Screen) $text) { return $true }
+    if (Test-Landed $text) { return $true }
   } while ((Get-Date) -lt $deadline)
   $false
+}
+
+# Taps the centre of the first element whose text, or description, is $label: an unselected tab shows
+# no label, and its icon names it. False when nothing on screen reads $label, or as adb fails.
+function Invoke-Tap([string]$label) {
+  $name = (Get-TextPattern $label) -replace '^text=', '(?:text|content-desc)='
+  $match = [regex]::Match((Get-Screen), "$name[^>]*bounds=`"\[(\d+),(\d+)\]\[(\d+),(\d+)\]`"")
+  if (-not $match.Success) { return $false }
+  $x = ([int]$match.Groups[1].Value + [int]$match.Groups[3].Value) / 2
+  $y = ([int]$match.Groups[2].Value + [int]$match.Groups[4].Value) / 2
+  & adb @target shell input tap $x $y | Out-Null
+  $LASTEXITCODE -eq 0
 }
 
 # The texts carry "·", and adb's output is decoded with the console's encoding.
@@ -193,6 +214,7 @@ try {
   if (-not (Wait-For 'tab:Today')) { throw "$package isn't showing Home. Start it first." }
 
   $n = 0
+  $retries = 0
   foreach ($step in $steps) {
     $n++
     $action, $expect = $step
@@ -202,21 +224,37 @@ try {
       Start-App
     } elseif ($action.StartsWith('tap:')) {
       $label = $action.Substring(4)
-      # By its text, or by its description: an unselected tab shows no label, and its icon names it.
-      $name = (Get-TextPattern $label) -replace '^text=', '(?:text|content-desc)='
-      $match = [regex]::Match((Get-Screen), "$name[^>]*bounds=`"\[(\d+),(\d+)\]\[(\d+),(\d+)\]`"")
-      if (-not $match.Success) { throw "Step ${n}: nothing on screen reads '$label'" }
-      $x = ([int]$match.Groups[1].Value + [int]$match.Groups[3].Value) / 2
-      $y = ([int]$match.Groups[2].Value + [int]$match.Groups[4].Value) / 2
-      & adb @target shell input tap $x $y
+      if (-not (Invoke-Tap $label)) { throw "Step ${n}: nothing on screen reads '$label'" }
     } else {
       Send-Route $action
     }
     $shown = if ($null -eq $expect) { '(left the app)' } else { $expect }
-    if (-not (Wait-For $expect)) { throw "Step ${n}: '$action' should show '$shown', and didn't" }
-    Write-Host ('{0,3}  {1,-42} {2}' -f $n, $action, $shown)
+    $retried = ''
+    if (-not (Wait-For $expect)) {
+      # A tap that lands while a sheet is still leaving goes to its scrim, which takes touches until the
+      # close ends, so under host load it can be swallowed (#569's step 55, Start under the program
+      # editor's Close). The control doesn't move, so its bounds can't say when the close is over; one
+      # more tap, only if it's still there, is cheaper than a settle check before every tap. The screen
+      # can also land just past the deadline, so it's looked at once more before a second tap, and again
+      # before failing: a late screen isn't a retry, and the second tap would act on it.
+      if (Test-Landed $expect) {
+      } elseif ($action.StartsWith('tap:') -and (Invoke-Tap $action.Substring(4))) {
+        $retries++
+        $retried = '  (tapped twice)'
+        if (-not (Wait-For $expect) -and -not (Test-Landed $expect)) {
+          throw "Step ${n}: '$action' should show '$shown', and didn't"
+        }
+      } else {
+        throw "Step ${n}: '$action' should show '$shown', and didn't"
+      }
+    }
+    Write-Host ('{0,3}  {1,-42} {2}{3}' -f $n, $action, $shown, $retried)
   }
-  Write-Host "`nAll $n steps landed where they should." -ForegroundColor Green
+  $noun = if ($retries -eq 1) { 'step' } else { 'steps' }
+  if ($retries -gt 0 -and $env:ROUTE_CHECK_STRICT -eq '1') {
+    throw "$retries $noun needed a second tap, which ROUTE_CHECK_STRICT fails."
+  }
+  Write-Host "`nAll $n steps landed where they should. $retries $noun needed a second tap." -ForegroundColor Green
 } finally {
   [Console]::OutputEncoding = $previousEncoding
 }

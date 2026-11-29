@@ -15,7 +15,11 @@
 # that took that away would fail here as if navigation had. Every route is the same in debug and
 # release, and routing is native's in both since #309.
 #
-# Usage: scripts/route-check.sh [--device <adb serial>] [--package com.casco.kettle.bench2]
+# A tap the app swallowed is tapped once more (see the loop), and the run ends by counting the steps
+# that needed it. ROUTE_CHECK_STRICT=1 fails the run on any, so a scrim that keeps eating taps can't
+# hide behind the retry.
+#
+# Usage: [ROUTE_CHECK_STRICT=1] scripts/route-check.sh [--device <adb serial>] [--package com.casco.kettle.bench2]
 set -euo pipefail
 
 package='com.casco.kettle.dev'
@@ -135,17 +139,31 @@ in_front() {
   grep -qF "$package" <<<"$top"
 }
 
+# Whether a step's expect holds now: its text, or with none, the app out of front.
+landed() {
+  if [ -z "$1" ]; then ! in_front; else shows "$1"; fi
+}
+
 # Polls rather than sleeping a fixed time; 8 s covers a modal's animation plus the runner's first
 # render with room to spare.
 wait_for() {
   local deadline=$((SECONDS + 8))
   while [ "$SECONDS" -lt "$deadline" ]; do
     sleep 0.5
-    if [ -z "$1" ]; then in_front || return 0
-    elif shows "$1"; then return 0
-    fi
+    landed "$1" && return 0
   done
   return 1
+}
+
+# Taps the centre of the first element whose text, or description, is $1: an unselected tab shows no
+# label, and its icon names it. Fails when nothing on screen reads $1, or as adb fails.
+tap() {
+  local bounds x1 y1 x2 y2
+  bounds="$(screen | xpath "string((//node[@text='$1' or @content-desc='$1'])[1]/@bounds)")"
+  [ -n "$bounds" ] || return 1
+  # [x1,y1][x2,y2] -> the centre.
+  read -r x1 y1 x2 y2 <<<"$(echo "$bounds" | tr '[],' '   ')"
+  a shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
 }
 
 # The runner asks for it on its first start, and the prompt would sit over every later step. Only from
@@ -159,6 +177,7 @@ send_route '/'
 wait_for 'tab:Today' || { echo "$package isn't showing Home. Start it first." >&2; exit 1; }
 
 n=0
+retries=0
 for step in "${steps[@]}"; do
   n=$((n + 1))
   action="${step%%|*}"
@@ -166,19 +185,36 @@ for step in "${steps[@]}"; do
   case "$action" in
     back) a shell input keyevent KEYCODE_BACK ;;
     front) start_app ;;
-    tap:*)
-      label="${action#tap:}"
-      # By its text, or by its description: an unselected tab shows no label, and its icon names it.
-      bounds="$(screen | xpath "string((//node[@text='$label' or @content-desc='$label'])[1]/@bounds)")"
-      [ -n "$bounds" ] || { echo "Step $n: nothing on screen reads '$label'" >&2; exit 1; }
-      # [x1,y1][x2,y2] -> the centre.
-      read -r x1 y1 x2 y2 <<<"$(echo "$bounds" | tr '[],' '   ')"
-      a shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
-      ;;
+    tap:*) tap "${action#tap:}" || { echo "Step $n: nothing on screen reads '${action#tap:}'" >&2; exit 1; } ;;
     *) send_route "$action" ;;
   esac
   shown="${expect:-(left the app)}"
-  wait_for "$expect" || { echo "Step $n: '$action' should show '$shown', and didn't" >&2; exit 1; }
-  printf '%3d  %-42s %s\n' "$n" "$action" "$shown"
+  retried=''
+  if ! wait_for "$expect"; then
+    # A tap that lands while a sheet is still leaving goes to its scrim, which takes touches until the
+    # close ends, so under host load it can be swallowed (#569's step 55, Start under the program
+    # editor's Close). The control doesn't move, so its bounds can't say when the close is over; one
+    # more tap, only if it's still there, is cheaper than a settle check before every tap. The screen
+    # can also land just past the deadline, so it's looked at once more before a second tap, and again
+    # before failing: a late screen isn't a retry, and the second tap would act on it.
+    if landed "$expect"; then
+      :
+    elif [ "${action#tap:}" != "$action" ] && tap "${action#tap:}"; then
+      retries=$((retries + 1))
+      retried='  (tapped twice)'
+      wait_for "$expect" || landed "$expect" ||
+        { echo "Step $n: '$action' should show '$shown', and didn't" >&2; exit 1; }
+    else
+      echo "Step $n: '$action' should show '$shown', and didn't" >&2
+      exit 1
+    fi
+  fi
+  printf '%3d  %-42s %s%s\n' "$n" "$action" "$shown" "$retried"
 done
-printf '\n\033[32mAll %d steps landed where they should.\033[0m\n' "$n"
+if [ "$retries" -eq 1 ]; then noun='step'; else noun='steps'; fi
+if [ "$retries" -gt 0 ] && [ "${ROUTE_CHECK_STRICT:-}" = 1 ]; then
+  printf '\n\033[31m%d %s needed a second tap, which ROUTE_CHECK_STRICT fails.\033[0m\n' "$retries" "$noun" >&2
+  exit 1
+fi
+printf '\n\033[32mAll %d steps landed where they should. %d %s needed a second tap.\033[0m\n' \
+  "$n" "$retries" "$noun"

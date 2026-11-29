@@ -22,7 +22,7 @@ import com.casco.kettle.domain.OverrideValue
 import com.casco.kettle.domain.Program
 import com.casco.kettle.domain.ProgramOverride
 import com.casco.kettle.domain.ProgramWeek
-import com.casco.kettle.domain.RunnerCommand
+import com.casco.kettle.domain.Reslot
 import com.casco.kettle.domain.Session
 import com.casco.kettle.domain.SessionLog
 import com.casco.kettle.domain.Workout
@@ -45,12 +45,15 @@ abstract class ProgramEditorHarness {
     protected var closed = 0
     protected var deleted = 0
 
+    /** The files' writes as the sheet closed, so a test can tell what Save wrote before and after. */
+    protected var writesAtClose: List<String>? = null
+
     /** Each count Save reported of sessions it couldn't carry along (#461). */
     protected val notMoved = mutableListOf<Int>()
 
     /** The session the runner holds, as the editor asks after it, and the moves sent to it. */
     protected var runningId: String? = null
-    protected val reslots = mutableListOf<RunnerCommand.Reslot>()
+    protected val reslots = mutableListOf<Reslot>()
 
     /** [io] holds the file work until it's run, for a test that needs a write caught mid-way. */
     protected fun show(
@@ -67,7 +70,10 @@ abstract class ProgramEditorHarness {
                     id,
                     latest,
                     ProgramEditorActions(
-                        close = { closed += 1 },
+                        close = {
+                            closed += 1
+                            writesAtClose = files.writes.toList()
+                        },
                         deleted = { deleted += 1 },
                         sessionsNotMoved = { notMoved += it },
                         running = { runningId },

@@ -3,12 +3,16 @@ package com.casco.kettle.shell.runner
 import com.casco.kettle.domain.CircuitMember
 import com.casco.kettle.domain.LoggedUnit
 import com.casco.kettle.domain.PreviousSet
+import com.casco.kettle.domain.Reslot
 import com.casco.kettle.domain.RunnerCommand
 import com.casco.kettle.domain.RunnerCue
 import com.casco.kettle.domain.RunnerPlan
 import com.casco.kettle.domain.RunnerRecovery
+import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.RunnerStep
 import com.casco.kettle.domain.Session
+import com.casco.kettle.domain.SessionParams
+import com.casco.kettle.domain.Slot
 import com.casco.kettle.domain.SnapshotRead
 import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.WorkoutBlock
@@ -44,32 +48,34 @@ class RunnerSessionTest {
     private var failClock = false
     private val stateFile by lazy { RunnerStateFile(folder.root.resolve("runner"), loop) }
 
-    private fun session(plan: RunnerPlan.Runnable = planOf(PLANK, PULLUPS)) =
-        RunnerSession(
-            plan,
-            start = null,
-            loop = loop,
-            now = {
-                check(!failClock) { "no clock" }
-                loop.now
-            },
-            effects =
-                testEffects(
-                    stateFile,
-                    writeSession = { written += it },
-                    sounds =
-                        object : CueSounds {
-                            override fun on() = true
+    private fun session(
+        plan: RunnerPlan.Runnable = planOf(PLANK, PULLUPS),
+        start: RunnerStart? = null,
+    ) = RunnerSession(
+        plan,
+        start = start,
+        loop = loop,
+        now = {
+            check(!failClock) { "no clock" }
+            loop.now
+        },
+        effects =
+            testEffects(
+                stateFile,
+                writeSession = { written += it },
+                sounds =
+                    object : CueSounds {
+                        override fun on() = true
 
-                            override fun play(cue: RunnerCue) {
-                                check(!failCues) { "no speaker" }
-                                cues += cue
-                            }
-                        },
-                    backUp = { backups++ },
-                ),
-            publish = { views += it },
-        )
+                        override fun play(cue: RunnerCue) {
+                            check(!failCues) { "no speaker" }
+                            cues += cue
+                        }
+                    },
+                backUp = { backups++ },
+            ),
+        publish = { views += it },
+    )
 
     private val view get() = views.last()
     private val step get() = (view as RunnerView.Running).snapshot.step
@@ -315,4 +321,37 @@ class RunnerSessionTest {
         assertEquals(1, backups)
         assertFalse(stateFile.written())
     }
+
+    /** The program editor moved this session's slot (#461): the runner records the new pair. */
+    @Test
+    fun `moves a running session with its slot, writing it`() {
+        val session = session(start = slot(2, null))
+        session.begin()
+        loop.advanceBy(3000)
+
+        session.reslot(Reslot("p", mapOf(Slot(2, null) to Slot(1, "A"))))
+        loop.advanceBy(0)
+
+        assertEquals(1L to "A", written.last().let { it.programWeek to it.programDay })
+        assertEquals(1L, (view as RunnerView.Running).session.programWeek)
+    }
+
+    /** A Save during the count-in: the session it starts records the new pair, or none for a removed slot. */
+    @Test
+    fun `holds a move sent during the count-in for the session it starts`() {
+        val session = session(start = slot(2, null))
+        session.begin()
+        loop.advanceBy(1500)
+
+        session.reslot(Reslot("p", mapOf(Slot(2, null) to null)))
+        loop.advanceBy(1500)
+
+        assertEquals("p", written.last().program)
+        assertEquals(null, written.last().programWeek)
+    }
+
+    private fun slot(
+        week: Long,
+        day: String?,
+    ) = RunnerStart.Planned(SessionParams.ProgramSlot("p", week, day))
 }

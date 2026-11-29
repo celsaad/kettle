@@ -134,6 +134,21 @@ decision assembled across several commits. Open work belongs in the sections at 
 
   The comparator now has no tiebreak on purpose. Adding one back is the bug.
 
+- ✅ **A slot's identity is its `(week, day)`, with no id behind it, and only the editor rewrites the
+  log.** Decided on #461. A week of two or more slots labels every one, differently, so the pair a
+  session records names one slot; the editor's Save moves the log when it moves a slot, and unplaces
+  (week and day cleared, program kept) the sessions of a slot it removes. Three alternatives were
+  weighed and rejected, so they aren't re-proposed:
+
+  - **A stable slot `id`.** It would survive every edit, but it is a field every hand-written and
+    assistant-written file would have to invent and keep unique, for an identity the pair already
+    gives once the labels are unique.
+  - **A positional index** (the session records "slot 4"). Any insert, duplicate or reorder silently
+    re-points every later session, which is the bug this replaced, moved somewhere less visible.
+  - **An import rewriting the log.** An import can't tell a renamed slot from one replaced by a new
+    one, and a wrong guess rewrites history the user can't see changed. The editor knows which entry
+    became which (each draft entry keeps its key), so only it carries the log along.
+
 - ✅ **The four list screens are `FlatList`s, and their chrome is a `ListHeaderComponent` *element*.**
   Build, Programs, Library and History all rendered every row into a plain `ScrollView` + `.map`, so
   any state change on the screen re-rendered every card that existed — fine at seed-library size, and

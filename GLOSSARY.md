@@ -31,6 +31,7 @@ _Avoid_: closed list, catalogue
 One entry of a program's `weeks`, and its identity: its `(week, day)`, the pair a logged session
 records as where it was in the program, which Today, Program detail and the runner resolve it by. A
 week with one slot may omit `day`; a week with two or more labels every slot, each differently. A
-slot has no id: the program editor's Save moves the log along when it moves one. `:shared`'s
+slot has no id: the program editor's Save moves the log along when it moves one, and unplaces the
+sessions of one it removes (their week and day cleared, the program kept). `:shared`'s
 `ProgramSlots.kt`, the rule in `ProgramSchema.kt`. Decided in #461.
 _Avoid_: program week (for one entry of a week with several), day (for the pair)

@@ -46,7 +46,7 @@ import com.casco.kettle.domain.ProgramDraft
 import com.casco.kettle.domain.ProgramOverride
 import com.casco.kettle.domain.ProgramProblem
 import com.casco.kettle.domain.ProgramSubmit
-import com.casco.kettle.domain.RunnerCommand
+import com.casco.kettle.domain.Reslot
 import com.casco.kettle.domain.Slot
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.Workout
@@ -145,15 +145,16 @@ internal fun Resources.sessionsNotMovedText(count: Int): String =
  * What the editor asks of the shell, as parameters so a test hears each one. [deleted] is the close
  * after a delete, past the detail sheet that opened the editor. [sessionsNotMoved] is told how many
  * logged sessions a Save couldn't carry along to their slot's new place, after the sheet has closed.
- * [running] is the session the runner holds, if one, which [reslotRunning] moves in the runner rather
- * than on the disk, since the runner would write its own copy back over the file.
+ * [running] is the session the runner is running, if one, whose file Save leaves to the runner, and
+ * [reslotRunning] tells the runner the moves, which it applies to its running session or, during the
+ * count-in, to the one it is about to start.
  */
 class ProgramEditorActions(
     val close: () -> Unit,
     val deleted: () -> Unit,
     val sessionsNotMoved: (Int) -> Unit = {},
     val running: () -> String? = { RunnerHost.runningSessionId },
-    val reslotRunning: (RunnerCommand.Reslot) -> Unit = RunnerHost::send,
+    val reslotRunning: (Reslot) -> Unit = { RunnerHost.session?.reslot(it) },
 )
 
 /**
@@ -302,10 +303,15 @@ internal class Editor(
             is ProgramSubmit.Built -> {
                 problem = null
                 val program = submitted.program
+                // Against the program as the sheet opened it. A second editor that saved the same program
+                // since is not seen: its moves are already in the log, and these are reckoned from the
+                // slots this sheet started with, so a slot both moved goes where this Save says only if
+                // its old pair is still the one the log holds. Rare, and named rather than merged.
                 val moves = existing?.let { slotMoves(it, draft, program) }.orEmpty()
                 write(Failure.Kind.Save, { it.withProgram(program) }) {
-                    val failed = carryLog(files, actions, program.id, moves)
+                    // The sheet first: a long log is written after it has gone, never while it sits there.
                     close()
+                    val failed = carryLog(files, actions, program.id, moves)
                     if (failed > 0) actions.sessionsNotMoved(failed)
                 }
             }
@@ -358,20 +364,30 @@ internal class Editor(
 /**
  * Each logged session of program [programId] moved with its slot (#461), once the program is written,
  * so a slot renumbered, moved or renamed keeps its place in the log, and Today its place in the
- * program. Program first, then sessions, and no rollback: a session that fails keeps its old pair,
- * which the nearest-slot fallback still places, and only the count of those is returned. The runner's
- * running session is moved by the runner, which would write its own copy back over a file written
- * here; one the runner left behind, waiting on the launch's recovery, is a file like any.
+ * program; a removed slot's sessions are unplaced, kept in History under the program and placing
+ * nothing. Program first, then sessions, and no rollback: a session that fails keeps its old pair, and
+ * only the count of those is returned.
+ *
+ * The runner's session is the runner's to move ([ProgramEditorActions.reslotRunning]): it would write
+ * its own copy back over a file written here. A session waiting on the launch's recovery prompt is
+ * held in memory too (`FoundRecovery`), and its Finish or Resume writes that copy, so a write here
+ * would be lost the same way; that is safe only because `RecoveryPrompt` is modal, so no Save can be
+ * made while one waits.
+ *
+ * Known gaps, named rather than closed: the runner can start, or finish, between [running] being read
+ * and the moves reaching it, and a session that ends in that window keeps its old pair; and a write the
+ * runner fails in moving its session is the runner's to report, not counted here.
  */
 private suspend fun carryLog(
     files: LatestFiles,
     actions: ProgramEditorActions,
     programId: String,
-    moves: Map<Slot, Slot>,
+    moves: Map<Slot, Slot?>,
 ): Int {
     if (moves.isEmpty()) return 0
     val running = actions.running()
-    if (running != null) actions.reslotRunning(RunnerCommand.Reslot(programId, moves))
+    // Always told, so a session still counting in starts on the new pair too.
+    actions.reslotRunning(Reslot(programId, moves))
     return files.sessionLog
         ?.sessions
         .orEmpty()

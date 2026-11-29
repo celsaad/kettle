@@ -48,8 +48,9 @@ object RunnerHost {
     val active: RunnerView.Active? get() = views.value as? RunnerView.Active
 
     /**
-     * The session the service is running and still writing, if one: the program editor moves it with
-     * a Reslot sent here, not by writing its file, which the next set would write back over (#461).
+     * The session the service is running and still writing, if one: the program editor moves it with a
+     * `Reslot` handed to [session], not by writing its file, which the next set would write back over
+     * (#461).
      */
     val runningSessionId: String? get() = (views.value as? RunnerView.Running)?.session?.id
 

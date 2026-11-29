@@ -22,11 +22,13 @@ here, next to what it describes.
 
 ### What changed
 
-- **Editing a program keeps your place in it**: deleting a week, moving one, or renaming a day you've
-  trained now moves your logged sessions with it, so Today still offers the session after your last
-  one. A week with two or more sessions now needs a day label on each, all different: Import says
-  which week and day break that, and a library already on your phone that does is fixed at launch by
-  labelling those sessions A, B, C… (#461).
+- **Editing a program keeps your place in it**: moving a week, renumbering the weeks after one you
+  delete, or renaming a day you've trained now moves your logged sessions with it, so Today still
+  offers the session after your last one. Sessions of a week or day you delete stay in your history
+  but no longer count toward your place. A week with two or more sessions now needs a day label on
+  each, all different: Import says which week and day break that, and a library already on your phone
+  that does is fixed at launch by labelling those sessions A, B, C…, your logged sessions following
+  along (#461).
 - **Paste or share a whole chat reply**: when an assistant's reply wraps the YAML in a code block,
   Import now reads the block and leaves the chat around it, so you don't have to copy just the code
   (#569).

@@ -62,9 +62,14 @@ fun ProgramDraft.addingDay(
     workouts: List<Workout>,
 ): ProgramDraft {
     val days = daysOf(week)
-    val lone = days.singleOrNull()?.takeIf { it.week.day.isNullOrBlank() }
+    val lone =
+        days.singleOrNull()?.takeIf {
+            it.week.day
+                ?.let(::jsTrim)
+                .isNullOrEmpty()
+        }
     val labelled = if (lone == null) this else withDay(lone.key, slotLetter(0))
-    val labels = labelled.daysOf(week).map { it.week.day?.trim() }
+    val labels = labelled.daysOf(week).map { it.week.day?.let(::jsTrim) }
     val inLetters = labels.isNotEmpty() && labels.all(::isSlotLetter)
     val name = if (inLetters) nextFreeLetter(labels.filterNotNull().toSet()) else label
     val day = DraftWeek(nextKey, ProgramWeek.Training(week, name, workouts.firstOrNull()?.id.orEmpty()))

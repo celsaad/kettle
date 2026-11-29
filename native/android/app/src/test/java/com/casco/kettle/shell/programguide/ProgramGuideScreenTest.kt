@@ -110,7 +110,7 @@ class ProgramGuideScreenTest {
         val text = checkNotNull(sentence.config.getOrNull(SemanticsProperties.Text)).single()
         val code = text.spanStyles.filter { it.item.fontFamily == FontFamily.Monospace }
         assertEquals(
-            listOf("rest_day: true", "workout", "notes", "overrides"),
+            listOf("rest_day: true", "workout", "notes", "overrides", "day"),
             code.map { text.substring(it.start, it.end) },
         )
         assertNoTagShows()

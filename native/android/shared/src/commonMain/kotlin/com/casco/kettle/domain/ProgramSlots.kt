@@ -67,43 +67,66 @@ private const val LETTERS = 26
 
 /**
  * Where Save moved each of [existing]'s slots, for the slots whose `(week, day)` changed: a week deleted
- * and the later ones renumbered, a week moved or duplicated over, a day renamed, a lone day labelled A
- * as a second is added. [draft] is the one [saved] was built from, entry for entry, and an entry's key
- * is its index in [existing] when it came from there ([programDraftOf]); a key past those is a new
- * slot, a duplicate's copy included, which no session was logged against. A slot that went has no
- * move: its sessions keep their pair, and the nearest-slot fallback finds them a place.
+ * and the later ones renumbered, a week moved or duplicated over (the weeks after a duplicate shift up,
+ * and their sessions with them), a day renamed, a lone day labelled A as a second is added. A slot Save
+ * removed, a week's or a day's, maps to null: its sessions are unplaced (#461), whether or not another
+ * slot takes its pair, so "remove A, rename B to A" doesn't hand A's sessions to the old B.
+ *
+ * [draft] is the one [saved] was built from, entry for entry, and an entry's key is its index in
+ * [existing] when it came from there ([programDraftOf]); a key past those is a new slot, a duplicate's
+ * copy included, which no session was logged against.
  */
 fun slotMoves(
     existing: Program,
     draft: ProgramDraft,
     saved: Program,
-): Map<Slot, Slot> =
-    draft.weeks
-        .zip(saved.weeks)
-        .mapNotNull { (entry, week) -> existing.weeks.getOrNull(entry.key)?.let { Slot.of(it) to Slot.of(week) } }
+): Map<Slot, Slot?> {
+    val kept = draft.weeks.zip(saved.weeks).associate { (entry, week) -> entry.key to Slot.of(week) }
+    return existing.weeks
+        .mapIndexed { index, week -> Slot.of(week) to kept[index] }
         .filter { (from, to) -> from != to }
         .toMap()
-
-/**
- * This session moved with its slot, or null where [moves] don't touch it: it wasn't logged against
- * program [programId], or not against a slot that moved.
- */
-fun Session.reslotted(
-    programId: String,
-    moves: Map<Slot, Slot>,
-): Session? {
-    val to = programWeek?.let { moves[Slot(it, programDay)] }?.takeIf { program == programId }
-    return to?.let { copy(programWeek = it.week, programDay = it.day) }
 }
 
 /**
- * The runner's own session moved with its slot and written ([RunnerCommand.Reslot]), or unchanged
- * where [command] doesn't touch it. Here rather than beside the other commands, being the slot's.
+ * This session moved with its slot, or null where [moves] don't touch it: it wasn't logged against
+ * program [programId], or not against a slot that moved. A slot that went unplaces it: its week and
+ * day go, its program stays, so History keeps it under the program and Today places nothing by it.
  */
-internal fun reslot(
+fun Session.reslotted(
+    programId: String,
+    moves: Map<Slot, Slot?>,
+): Session? {
+    val from = programWeek?.let { Slot(it, programDay) }
+    if (program != programId || from == null || from !in moves) return null
+    val to = moves[from]
+    return copy(programWeek = to?.week, programDay = to?.day)
+}
+
+/**
+ * The program editor saved [moves] to program [programId]'s slots: what the runner is told, so the
+ * session it holds moves with its slot as the log's finished ones do. Sent to the runner rather than
+ * written to the file, which the service would write back over with the next set. Not one of the
+ * engine's [RunnerCommand]s: it touches no step, only what the session records about its slot.
+ */
+data class Reslot(
+    val programId: String,
+    val moves: Map<Slot, Slot?>,
+)
+
+/**
+ * The runner's own session moved with its slot, and written, or unchanged where [reslot] doesn't touch
+ * it. Past the engine's `settled`: nothing about the step changed, and the snapshot's `updatedAt` is
+ * the last thing the user did, which a recovered Finish stamps as the end, so it is left as it was.
+ */
+fun reslotRunner(
     state: RunnerState,
-    command: RunnerCommand.Reslot,
+    reslot: Reslot,
 ): RunnerTransition {
-    val moved = state.session.reslotted(command.programId, command.moves) ?: return unchanged(state)
-    return RunnerTransition(state.copy(session = moved), listOf(RunnerEffect.WriteSession(moved)))
+    val moved = state.session.reslotted(reslot.programId, reslot.moves)
+    return if (moved == null || state.finished) {
+        RunnerTransition(state, emptyList())
+    } else {
+        RunnerTransition(state.copy(session = moved), listOf(RunnerEffect.WriteSession(moved)))
+    }
 }

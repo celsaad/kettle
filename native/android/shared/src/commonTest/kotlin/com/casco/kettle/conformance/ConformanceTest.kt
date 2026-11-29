@@ -183,7 +183,7 @@ class ConformanceTest {
     private fun runRepair(case: Case): Any =
         when (val repaired = repairLibrary(case.string("input")!!)) {
             null -> mapOf("repaired" to false)
-            else -> mapOf("repaired" to true, "result" to golden(parseLibraryYaml(repaired), ::libraryJson))
+            else -> mapOf("repaired" to true, "result" to golden(parseLibraryYaml(repaired.text), ::libraryJson))
         }
 
     private fun runProgram(case: Case): Any {

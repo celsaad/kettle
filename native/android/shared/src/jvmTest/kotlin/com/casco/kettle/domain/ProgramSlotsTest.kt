@@ -25,7 +25,7 @@ class ProgramSlotsTest {
 
     private fun saved(draft: ProgramDraft) = (submitProgram(draft, program) as ProgramSubmit.Built).program
 
-    private fun movesAfter(edit: (ProgramDraft) -> ProgramDraft): Map<Slot, Slot> {
+    private fun movesAfter(edit: (ProgramDraft) -> ProgramDraft): Map<Slot, Slot?> {
         val draft = edit(programDraftOf(program))
         return slotMoves(program, draft, saved(draft))
     }
@@ -90,10 +90,23 @@ class ProgramSlotsTest {
     @Nested
     inner class Moves {
         @Test
-        fun `follow the weeks a delete renumbers, and leave the deleted week's slot without one`() {
+        fun `follow the weeks a delete renumbers, and unplace the deleted week's slot`() {
             assertEquals(
-                mapOf(Slot(2, "A") to Slot(1, "A"), Slot(2, "B") to Slot(1, "B"), Slot(3, null) to Slot(2, null)),
+                mapOf(
+                    Slot(1, null) to null,
+                    Slot(2, "A") to Slot(1, "A"),
+                    Slot(2, "B") to Slot(1, "B"),
+                    Slot(3, null) to Slot(2, null),
+                ),
                 movesAfter { it.deletingWeek(1) },
+            )
+        }
+
+        @Test
+        fun `unplace a removed day even where another day takes its label`() {
+            assertEquals(
+                mapOf(Slot(2, "A") to null, Slot(2, "B") to Slot(2, "A")),
+                movesAfter { draft -> draft.removingWeek(draft.weeks[1].key).let { it.withDay(it.weeks[1].key, "A") } },
             )
         }
 
@@ -123,8 +136,8 @@ class ProgramSlotsTest {
 
         @Test
         fun `are none for an edit that moves no slot`() {
-            assertEquals(emptyMap<Slot, Slot>(), movesAfter { it.movingDay(it.weeks[1].key, 1) })
-            assertEquals(emptyMap<Slot, Slot>(), movesAfter { it.withNotes(it.weeks[0].key, "Easy") })
+            assertEquals(emptyMap<Slot, Slot?>(), movesAfter { it.movingDay(it.weeks[1].key, 1) })
+            assertEquals(emptyMap<Slot, Slot?>(), movesAfter { it.withNotes(it.weeks[0].key, "Easy") })
         }
     }
 
@@ -155,27 +168,87 @@ class ProgramSlotsTest {
         }
 
         @Test
+        fun `unplaces a session of a slot that went, keeping its program`() {
+            val unplaced = session("p", 2, "A").reslotted("p", mapOf(Slot(2, "A") to null))
+            assertEquals("p", unplaced?.program)
+            assertNull(unplaced?.programWeek)
+            assertNull(unplaced?.programDay)
+        }
+
+        @Test
         fun `moves the runner's own session and writes it, past the snapshot's time`() {
             val runner = Runner(workoutOf(single("pullups")))
             runner.state = runner.state.copy(session = runner.state.session.copy(program = "p", programWeek = 3))
             val updatedAt = runner.snapshot.updatedAt
             runner.now += 5_000
 
-            runner.send(RunnerCommand.Reslot("p", moves))
+            val moved = reslotRunner(runner.state, Reslot("p", moves))
 
-            assertEquals(2L, runner.state.session.programWeek)
-            assertEquals(2L, runner.written.programWeek)
-            assertEquals(updatedAt, runner.snapshot.updatedAt)
+            assertEquals(2L, moved.state.session.programWeek)
+            assertEquals(
+                2L,
+                (moved.effects.single() as RunnerEffect.WriteSession).session.programWeek,
+            )
+            assertEquals(updatedAt, moved.state.snapshot.updatedAt)
         }
 
         @Test
         fun `writes nothing where the runner's session didn't move`() {
             val runner = Runner(workoutOf(single("pullups")))
-            val before = runner.effects.size
 
-            runner.send(RunnerCommand.Reslot("p", moves))
+            assertEquals(emptyList<RunnerEffect>(), reslotRunner(runner.state, Reslot("p", moves)).effects)
+        }
+    }
 
-            assertEquals(before, runner.effects.size)
+    /**
+     * Today after a Save that removed a week (#461): the removed week's sessions are unplaced, so the
+     * place comes from what's still logged against a standing slot. The reviewers' two scenarios.
+     */
+    @Nested
+    inner class Today {
+        private fun session(
+            id: String,
+            week: Long,
+            day: String? = null,
+        ) = Session(1, id, "w$week", "p", week, day, "2026-11-0${id.last()}T10:00:00.000Z", "x", emptyList())
+
+        /** [log] newest first, carried through the Save that turned [before] into [edit]'s result. */
+        private fun nextAfterSave(
+            before: Program,
+            log: List<Session>,
+            edit: (ProgramDraft) -> ProgramDraft,
+        ): Slot {
+            val draft = edit(programDraftOf(before))
+            val after = (submitProgram(draft, before) as ProgramSubmit.Built).program
+            val moves = slotMoves(before, draft, after)
+            val carried = log.map { it.reslotted("p", moves) ?: it }
+            return Slot.of(nextWeekAfter(after, carried))
+        }
+
+        @Test
+        fun `weeks 1 to 3, trained 1 and 2, week 2 deleted, offers the new week 2`() {
+            val program = Program("p", "P", (1L..3L).map { ProgramWeek.Training(it, workoutId = "w$it") })
+            val log = listOf(session("s2", 2), session("s1", 1))
+
+            assertEquals(Slot(2, null), nextAfterSave(program, log) { it.deletingWeek(2) })
+        }
+
+        @Test
+        fun `weeks 1 to 3 of A and B, trained 1A and 1B, week 1 deleted, offers the new 1A`() {
+            val program =
+                Program(
+                    "p",
+                    "P",
+                    (1L..3L).flatMap {
+                        listOf(
+                            ProgramWeek.Training(it, "A", "w$it"),
+                            ProgramWeek.Training(it, "B", "w$it"),
+                        )
+                    },
+                )
+            val log = listOf(session("s2", 1, "B"), session("s1", 1, "A"))
+
+            assertEquals(Slot(1, "A"), nextAfterSave(program, log) { it.deletingWeek(1) })
         }
     }
 }

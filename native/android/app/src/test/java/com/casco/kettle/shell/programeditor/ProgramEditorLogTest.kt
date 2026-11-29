@@ -62,7 +62,7 @@ class ProgramEditorLogTest : ProgramEditorHarness() {
             session("s6", null, program = null),
         )
 
-    private fun Files.moved() = writtenSessions.associate { it.id to Slot(it.programWeek!!, it.programDay) }
+    private fun Files.moved() = writtenSessions.associate { s -> s.id to s.programWeek?.let { Slot(it, s.programDay) } }
 
     private fun deleteWeek(number: Int) {
         press("Ações da semana $number")
@@ -70,16 +70,37 @@ class ProgramEditorLogTest : ProgramEditorHarness() {
     }
 
     @Test
-    fun `moves the sessions of the weeks a delete renumbers, after the program, and leaves the rest`() {
+    fun `moves the sessions of the weeks a delete renumbers and unplaces the deleted week's, after the program`() {
         val files = show("p", Files(programs = listOf(program), sessions = log))
         deleteWeek(1)
 
         press("Salvar")
 
-        assertEquals(mapOf("s2" to Slot(1, "A"), "s3" to Slot(1, "B"), "s4" to Slot(2, null)), files.moved())
+        assertEquals(
+            mapOf("s1" to null, "s2" to Slot(1, "A"), "s3" to Slot(1, "B"), "s4" to Slot(2, null)),
+            files.moved(),
+        )
         assertEquals("library", files.writes.first())
         assertEquals(1, closed)
+        // The sheet closes on the program's write, before any session's: a long log never holds it up.
+        assertEquals(listOf("library"), writesAtClose)
         assertEquals(emptyList<Int>(), notMoved)
+    }
+
+    /** A's sessions don't pass to the old B for taking A's label in the same edit: A's are unplaced. */
+    @Test
+    fun `unplaces a removed day's sessions though another day takes its label`() {
+        val files = show("p", Files(programs = listOf(program), sessions = log))
+        // Week 2 opens on its first day, A.
+        press("Semana 2")
+        press("Remover dia")
+        compose.onNode(hasText("B") and isControl).performClick()
+        type("Rótulo do dia", "A")
+
+        press("Salvar")
+
+        assertEquals(mapOf("s2" to null, "s3" to Slot(2, "A")), files.moved())
+        assertEquals("p", files.writtenSessions.single { it.id == "s2" }.program)
     }
 
     @Test
@@ -135,7 +156,7 @@ class ProgramEditorLogTest : ProgramEditorHarness() {
 
         press("Salvar")
 
-        assertEquals(mapOf("s2" to Slot(1, "A"), "s4" to Slot(2, null)), files.moved())
+        assertEquals(mapOf("s1" to null, "s2" to Slot(1, "A"), "s4" to Slot(2, null)), files.moved())
         assertEquals(1, files.written.size)
         assertEquals(1, closed)
         assertEquals(listOf(1), notMoved)
@@ -150,7 +171,7 @@ class ProgramEditorLogTest : ProgramEditorHarness() {
 
         press("Salvar")
 
-        assertEquals(setOf("s2", "s3"), files.moved().keys)
+        assertEquals(setOf("s1", "s2", "s3"), files.moved().keys)
         assertEquals(Slot(2, null), reslots.single().moves[Slot(3, null)])
         assertEquals("p", reslots.single().programId)
     }

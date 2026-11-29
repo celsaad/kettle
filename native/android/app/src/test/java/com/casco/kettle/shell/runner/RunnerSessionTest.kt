@@ -350,6 +350,29 @@ class RunnerSessionTest {
         assertEquals(null, written.last().programWeek)
     }
 
+    /**
+     * A Save after the session finished (#461 review): the completion screen, Done already tapped or a
+     * backup's warning on it, must not be shown again with the backup back at PENDING (the #317 shape).
+     */
+    @Test
+    fun `leaves a finished session's completion alone when a program is saved`() {
+        val session = session(planOf(ROW))
+        session.begin()
+        loop.advanceBy(3000)
+        session.send(RunnerCommand.Finish((view as RunnerView.Running).snapshot.visit))
+        loop.advanceBy(0)
+        session.backedUp(failed = true)
+        loop.advanceBy(0)
+        val shown = views.size
+
+        session.reslot(Reslot("q", emptyMap()))
+        session.reslot(Reslot("p", mapOf(Slot(2, null) to Slot(1, null))))
+        loop.advanceBy(0)
+
+        assertEquals(shown, views.size)
+        assertEquals(FinishBackupState.FAILED, (view as RunnerView.Completed).backup)
+    }
+
     private fun slot(
         week: Long,
         day: String?,

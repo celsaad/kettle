@@ -64,8 +64,9 @@ object LibraryGate {
                     Log.i(TAG, "No library yet; wrote the seed")
                 }
 
-                // A log line, not a notice: nobody is looking at a screen yet, and a failed session keeps
-                // its old pair, which the nearest-slot fallback still places.
+                // A log line, not a notice: nobody is looking at a screen yet. A failed session write
+                // keeps its old pair, so for a lone day relabelled A, Today may offer that A again
+                // rather than the slot after it.
                 is PreparedLibrary.Repaired -> {
                     Log.w(
                         TAG,

@@ -375,8 +375,10 @@ internal class Editor(
  * made while one waits.
  *
  * Known gaps, named rather than closed: the runner can start, or finish, between [running] being read
- * and the moves reaching it, and a session that ends in that window keeps its old pair; and a write the
- * runner fails in moving its session is the runner's to report, not counted here.
+ * and the moves reaching it, and a session that ends in that window keeps its old pair; a write the
+ * runner fails in moving its session is the runner's to report, not counted here; and the editor
+ * reopened and saved again before this carry has finished reckons its moves from the program as now
+ * written, so the sessions this one hasn't rewritten yet are missed by the second Save.
  */
 private suspend fun carryLog(
     files: LatestFiles,

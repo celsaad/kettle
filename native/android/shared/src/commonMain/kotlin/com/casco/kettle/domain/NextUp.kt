@@ -195,6 +195,11 @@ private fun activeProgram(
  */
 fun rotation(program: Program): List<ProgramWeek> = program.weeks.sortedBy { it.week }
 
+/**
+ * The newest session placed in [program]. A known gap, named rather than closed (#461): an unplaced
+ * session, one whose slot a Save removed, is skipped, so right after a week is deleted the rest-day
+ * count runs from the older session still placed rather than from the one trained last.
+ */
 private fun lastTracked(
     program: Program,
     sessions: List<Session>,

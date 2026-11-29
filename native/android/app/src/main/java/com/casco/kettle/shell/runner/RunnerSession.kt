@@ -88,15 +88,32 @@ class RunnerSession(
     /**
      * The program editor's slot moves (#461), applied to the session once it has one: during the
      * count-in there is no session yet, and the one [start] makes would record the old pair, so the
-     * moves are held and applied as it starts.
+     * moves are held and applied as it starts. A known gap, named rather than closed: one posted after
+     * the service adopts this session but before [begin] has started the count-in finds neither a state
+     * nor a count-in, and is dropped, so that session records the old pair.
      */
     fun reslot(reslot: Reslot) =
         loop.post {
             val current = state
-            if (current == null) {
-                if (countIn != null) heldReslots += reslot
-            } else {
-                settle(reslotRunner(current, reslot))
+            try {
+                when {
+                    current == null -> {
+                        if (countIn != null) heldReslots += reslot
+                    }
+
+                    // A finished session is the completion screen's: settling it again would show it
+                    // again with its backup back at PENDING, over Home after a Done (#317's shape).
+                    current.finished -> {}
+
+                    else -> {
+                        reslotRunner(current, reslot).takeIf { it.state !== current }?.let(::settle)
+                    }
+                }
+            } catch (
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
+                // Never thrown out, as a command's isn't (#297): the session keeps its old pair.
+                Log.w(TAG, "Moving the session with its slot failed; it keeps its old pair", e)
             }
         }
 

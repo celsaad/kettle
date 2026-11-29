@@ -22,6 +22,9 @@ here, next to what it describes.
 
 ### What changed
 
+- **Small outlined buttons have a visible edge**: Import's Copy and Paste buttons, the YAML view's
+  Copy and Share, and the "Open it" and "Use the existing" buttons now draw their outline at the 3:1
+  contrast of the app's other unfilled controls, instead of a faint hairline (#569).
 - **Import no longer undoes a change made while it waited**: an edit saved, or a load adopted in a
   session, while Import's preview was open behind it is now kept when you tap Merge, rather than
   quietly reverted to the library as it was when you reviewed the file (#610).

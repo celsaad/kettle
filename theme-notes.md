@@ -23,6 +23,10 @@ number here.
   (Settings' segmented controls, Back up now): 3.30 on `background` and 3.65 on
   `backgroundElement` light, 3.41 and 3.13 dark. Never on `backgroundSelected`, where it falls short
   (3.02 light, 2.78 dark). `border` stays the decorative hairline, rows' and cards'.
+  `SmallButton`'s outline (Import's copy and paste buttons, the YAML view's Copy and Share, the
+  editors' refusal actions) takes it too: every one sits on the sheet's `background` or a
+  `backgroundElement` card, none on `backgroundSelected`, and the runner never draws one, so the four
+  ratios above are the whole check (all four at or over 3:1).
 - The training calendar sits on the page since #414, and its marks are held to **3:1 against
   `background`** — WCAG 1.4.11's bar for a graphic you need to read the chart, which here is whether
   a day was trained at all. The rest day's outline (`calendarEmpty`) and the three shades, light:

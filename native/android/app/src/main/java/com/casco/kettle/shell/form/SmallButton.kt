@@ -36,7 +36,7 @@ internal fun SmallButton(
         modifier
             .heightIn(min = 44.dp)
             .clip(SmallShape)
-            .border(1.dp, KettleTheme.colors.border, SmallShape)
+            .border(1.dp, KettleTheme.colors.lineStrong, SmallShape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = Spacing.two + 2.dp),
         contentAlignment = Alignment.Center,

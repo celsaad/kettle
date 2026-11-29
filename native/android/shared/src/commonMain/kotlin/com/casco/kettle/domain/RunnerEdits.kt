@@ -77,14 +77,14 @@ internal fun editSteps(
 ): RunnerTransition {
     if (edit.aimedElsewhere(state)) return unchanged(state)
     val key = state.snapshot.step?.memberKey
-    val edited = edited(state, edit, key)
+    val next = edited(state, edit, key)
     // RN returns before its undo clear only when nothing is on screen; a parked ad-hoc session still adds.
     return when {
         key == null && edit !is RunnerCommand.AddExercise -> {
             unchanged(state)
         }
 
-        edited == null || edited.steps === state.snapshot.steps -> {
+        next == null || next.steps === state.snapshot.steps -> {
             RunnerTransition(
                 state.copy(lastCommit = null),
                 emptyList(),
@@ -92,7 +92,7 @@ internal fun editSteps(
         }
 
         else -> {
-            RunnerTransition(state.copy(snapshot = edited, lastCommit = null), emptyList())
+            RunnerTransition(state.copy(snapshot = next, lastCommit = null), emptyList())
         }
     }
 }

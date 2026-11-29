@@ -607,9 +607,9 @@ class LatestFilesTest {
     }
 
     /**
-     * A screen's write runs on past its screen, so it can land after a density change has recreated
-     * the activity, whose first read may have taken the files before it: the new activity's files show
-     * it too, or an editor's next save writes the old library back over it.
+     * A screen's write runs on past its screen, so it can land after a configuration change has
+     * recreated the activity, whose first read may have taken the files before it: the new activity's
+     * files show it too, or an editor's next save writes the old library back over it.
      */
     @Test
     fun `a screen write that outlives its activity is shown in the current one`() {

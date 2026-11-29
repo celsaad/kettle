@@ -22,6 +22,9 @@ here, next to what it describes.
 
 ### What changed
 
+- **Changing the display size keeps what you were typing**: changing Settings › Display › Display
+  size with an editor open no longer throws away your unsaved changes, as the font size already
+  didn't (#468).
 - **Editing a program keeps your place in it**: moving a week, renumbering the weeks after one you
   delete, or renaming a day you've trained now moves your logged sessions with it, so Today still
   offers the session after your last one. Sessions of a week or day you delete stay in your history

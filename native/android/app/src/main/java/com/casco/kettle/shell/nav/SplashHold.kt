@@ -83,9 +83,10 @@ class SplashHold private constructor(
 
         /**
          * Whether this process has let a splash go, as Expo's process-wide flag was. An activity made
-         * again in the same process (a font or display size change) has no system splash to hold, and
-         * holding it anyway would blank it until its files were read. A process brought back after death
-         * starts with this false, and does show the system splash, so it holds. Main thread only.
+         * again in the same process (a configuration change the manifest doesn't take in place) has no
+         * system splash to hold, and holding it anyway would blank it until its files were read. A
+         * process brought back after death starts with this false, and does show the system splash, so
+         * it holds. Main thread only.
          */
         private var releasedInProcess = false
 

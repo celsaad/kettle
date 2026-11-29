@@ -1,5 +1,7 @@
 package com.casco.kettle.shell.programeditor
 
+import android.content.res.Resources
+import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -29,6 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -42,12 +46,16 @@ import com.casco.kettle.domain.ProgramDraft
 import com.casco.kettle.domain.ProgramOverride
 import com.casco.kettle.domain.ProgramProblem
 import com.casco.kettle.domain.ProgramSubmit
+import com.casco.kettle.domain.Reslot
+import com.casco.kettle.domain.Slot
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.choosingWorkout
 import com.casco.kettle.domain.daysOf
 import com.casco.kettle.domain.programDraftOf
 import com.casco.kettle.domain.removingWeek
+import com.casco.kettle.domain.reslotted
+import com.casco.kettle.domain.slotMoves
 import com.casco.kettle.domain.submitProgram
 import com.casco.kettle.domain.togglingRest
 import com.casco.kettle.domain.weekNumbers
@@ -60,6 +68,7 @@ import com.casco.kettle.shell.files.LibraryWriteRefusal
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.libraryWriteOrRefusal
 import com.casco.kettle.shell.files.text
+import com.casco.kettle.shell.files.writeOrRefusal
 import com.casco.kettle.shell.form.EditorTitleBar
 import com.casco.kettle.shell.form.FieldKind
 import com.casco.kettle.shell.form.FieldOptions
@@ -77,6 +86,7 @@ import com.casco.kettle.shell.nav.Unsaved
 import com.casco.kettle.shell.nav.UnsavedChanges
 import com.casco.kettle.shell.nav.rememberCloseThis
 import com.casco.kettle.shell.programdetail.isProgramDetailOf
+import com.casco.kettle.shell.runner.RunnerHost
 import com.casco.kettle.shell.theme.DialogAction
 import com.casco.kettle.shell.theme.KettleAlertDialog
 import com.casco.kettle.shell.theme.KettleTheme
@@ -96,11 +106,17 @@ fun ProgramEditorRoute(params: Map<String, String>) {
     val navigator = LocalNavigator.current
     val entry = LocalStackEntry.current
     val close = rememberCloseThis()
+    val context = LocalContext.current
+    val resources = LocalResources.current
     ProgramEditorScreen(
         params["id"],
         LocalLatestFiles.current,
         ProgramEditorActions(
             close = close,
+            // A toast, since the sheet has closed by then and the notice isn't worth stopping anyone for.
+            sessionsNotMoved = { count ->
+                Toast.makeText(context, resources.sessionsNotMovedText(count), Toast.LENGTH_LONG).show()
+            },
             // The editor goes with the Program detail it opened from, which would open on the gone id, and
             // nothing else does (#569): a link that pushed the editor over another editor leaves that one
             // its draft, and a share that arrived over this one since stays where it is. Only when that
@@ -121,13 +137,24 @@ fun ProgramEditorRoute(params: Map<String, String>) {
     )
 }
 
+/** What a Save says when [count] logged sessions couldn't move with their slot (#461). */
+internal fun Resources.sessionsNotMovedText(count: Int): String =
+    pluralText(R.plurals.programEditor_sessionsNotMoved, R.string.programEditor_sessionsNotMoved_zero, count)
+
 /**
  * What the editor asks of the shell, as parameters so a test hears each one. [deleted] is the close
- * after a delete, past the detail sheet that opened the editor.
+ * after a delete, past the detail sheet that opened the editor. [sessionsNotMoved] is told how many
+ * logged sessions a Save couldn't carry along to their slot's new place, after the sheet has closed.
+ * [running] is the session the runner is running, if one, whose file Save leaves to the runner, and
+ * [reslotRunning] tells the runner the moves, which it applies to its running session or, during the
+ * count-in, to the one it is about to start.
  */
 class ProgramEditorActions(
     val close: () -> Unit,
     val deleted: () -> Unit,
+    val sessionsNotMoved: (Int) -> Unit = {},
+    val running: () -> String? = { RunnerHost.runningSessionId },
+    val reslotRunning: (Reslot) -> Unit = { RunnerHost.session?.reslot(it) },
 )
 
 /**
@@ -275,7 +302,18 @@ internal class Editor(
             // Deleted elsewhere while the sheet was up, it goes back in with the edit, as a workout does.
             is ProgramSubmit.Built -> {
                 problem = null
-                write(Failure.Kind.Save, { it.withProgram(submitted.program) }, close)
+                val program = submitted.program
+                // Against the program as the sheet opened it. A second editor that saved the same program
+                // since is not seen: its moves are already in the log, and these are reckoned from the
+                // slots this sheet started with, so a slot both moved goes where this Save says only if
+                // its old pair is still the one the log holds. Rare, and named rather than merged.
+                val moves = existing?.let { slotMoves(it, draft, program) }.orEmpty()
+                write(Failure.Kind.Save, { it.withProgram(program) }) {
+                    // The sheet first: a long log is written after it has gone, never while it sits there.
+                    close()
+                    val failed = carryLog(files, actions, program.id, moves)
+                    if (failed > 0) actions.sessionsNotMoved(failed)
+                }
             }
         }
     }
@@ -284,18 +322,18 @@ internal class Editor(
         confirmingDelete = false
         if (closed) return
         val program = existing ?: return
-        write(Failure.Kind.Delete, { it.withoutProgram(program.id) }, actions.deleted)
+        write(Failure.Kind.Delete, { it.withoutProgram(program.id) }) { actions.deleted() }
     }
 
     /**
      * [change] applied to the library as it is now, not as it was when the sheet opened, then
      * [written], which closes the sheet. Not cancelled with the screen once it starts, since RN's
-     * stores must hear a file that changed.
+     * stores must hear a file that changed, and a Save's sessions follow its program.
      */
     private fun write(
         kind: Failure.Kind,
         change: (Library) -> Library,
-        written: () -> Unit,
+        written: suspend () -> Unit,
     ) {
         val library = files.library ?: return
         // A Delete confirmed while a Save is landing, or the reverse: a second write would close twice.
@@ -321,6 +359,43 @@ internal class Editor(
     ) {
         enum class Kind { Save, Delete }
     }
+}
+
+/**
+ * Each logged session of program [programId] moved with its slot (#461), once the program is written,
+ * so a slot renumbered, moved or renamed keeps its place in the log, and Today its place in the
+ * program; a removed slot's sessions are unplaced, kept in History under the program and placing
+ * nothing. Program first, then sessions, and no rollback: a session that fails keeps its old pair, and
+ * only the count of those is returned.
+ *
+ * The runner's session is the runner's to move ([ProgramEditorActions.reslotRunning]): it would write
+ * its own copy back over a file written here. A session waiting on the launch's recovery prompt is
+ * held in memory too (`FoundRecovery`), and its Finish or Resume writes that copy, so a write here
+ * would be lost the same way; that is safe only because `RecoveryPrompt` is modal, so no Save can be
+ * made while one waits.
+ *
+ * Known gaps, named rather than closed: the runner can start, or finish, between [running] being read
+ * and the moves reaching it, and a session that ends in that window keeps its old pair; a write the
+ * runner fails in moving its session is the runner's to report, not counted here; and the editor
+ * reopened and saved again before this carry has finished reckons its moves from the program as now
+ * written, so the sessions this one hasn't rewritten yet are missed by the second Save.
+ */
+private suspend fun carryLog(
+    files: LatestFiles,
+    actions: ProgramEditorActions,
+    programId: String,
+    moves: Map<Slot, Slot?>,
+): Int {
+    if (moves.isEmpty()) return 0
+    val running = actions.running()
+    // Always told, so a session still counting in starts on the new pair too.
+    actions.reslotRunning(Reslot(programId, moves))
+    return files.sessionLog
+        ?.sessions
+        .orEmpty()
+        .filter { it.id != running }
+        .mapNotNull { it.reslotted(programId, moves) }
+        .count { writeOrRefusal { files.writeSession(it) } != null }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -504,6 +579,10 @@ private fun problemText(problem: ProgramProblem): String =
 
         ProgramProblem.NoTrainingWeek -> {
             stringResource(R.string.programEditor_needsOneWorkoutWeek)
+        }
+
+        is ProgramProblem.UnlabelledDay -> {
+            stringResource(R.string.programEditor_unlabelledDay, "${problem.week}")
         }
 
         // RN's label: the number, and the day in brackets when there is one. The day is the user's.

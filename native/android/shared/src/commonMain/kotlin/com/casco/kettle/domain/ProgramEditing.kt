@@ -14,6 +14,14 @@ sealed interface ProgramProblem {
     /** Nothing but rest days, which could never queue anything, as the schema refuses it. */
     data object NoTrainingWeek : ProgramProblem
 
+    /**
+     * Week [week] holds more than one day and one of them has no label (#461): a session records
+     * `week + day`, so in a week of two or more days that pair only names one if each has a label.
+     */
+    data class UnlabelledDay(
+        val week: Long,
+    ) : ProgramProblem
+
     /** Two weeks at `week + day`, the address a session records; [day] as Save would write it. */
     data class DuplicateWeek(
         val week: Long,
@@ -50,7 +58,7 @@ fun submitProgram(
             weeks.isEmpty() -> ProgramProblem.NoWeeks
             weeks.any { it is ProgramWeek.Training && it.workoutId.isEmpty() } -> ProgramProblem.WeekNeedsWorkout
             weeks.none { it is ProgramWeek.Training } -> ProgramProblem.NoTrainingWeek
-            else -> duplicate(weeks)
+            else -> unlabelled(weeks) ?: duplicate(weeks)
         }
     val id = existing?.id ?: slugify(draft.name)
     return when {
@@ -60,14 +68,25 @@ fun submitProgram(
     }
 }
 
+/** The first week of two or more days with a day left unlabelled: the slot rule's first half (`ProgramSchema.kt`). */
+private fun unlabelled(weeks: List<ProgramWeek>): ProgramProblem.UnlabelledDay? =
+    weeks
+        .groupBy { it.week }
+        .entries
+        .firstOrNull { (_, days) -> days.size > 1 && days.any { it.day == null } }
+        ?.let { ProgramProblem.UnlabelledDay(it.key) }
+
 private fun duplicate(weeks: List<ProgramWeek>): ProgramProblem.DuplicateWeek? {
     val seen = mutableSetOf<Pair<Long, String?>>()
     return weeks.firstOrNull { !seen.add(it.week to it.day) }?.let { ProgramProblem.DuplicateWeek(it.week, it.day) }
 }
 
-/** The week as the file holds it: day and notes trimmed, and absent when blank. */
+/**
+ * The week as the file holds it: day and notes trimmed, and absent when blank. The day is trimmed as
+ * the slot rule trims a label ([jsTrim]), so no label Save keeps is one the next parse calls blank.
+ */
 private fun ProgramWeek.trimmed(): ProgramWeek =
-    withShared(day = day?.trim()?.ifEmpty { null }, notes = notes?.trim()?.ifEmpty { null })
+    withShared(day = day?.let(::jsTrim)?.ifEmpty { null }, notes = notes?.trim()?.ifEmpty { null })
 
 /** The library with [program] in it: in place of the one with its id, or else at the end. */
 fun Library.withProgram(program: Program): Library = copy(programs = programs.upserting(program, Program::id))

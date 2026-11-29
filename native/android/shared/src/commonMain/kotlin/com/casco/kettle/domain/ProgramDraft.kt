@@ -29,7 +29,10 @@ data class ProgramDraft(
     val weekCount: Int get() = weeks.map { it.week.week }.distinct().size
 }
 
-/** [program]'s draft, or an empty one for a new program. */
+/**
+ * [program]'s draft, or an empty one for a new program. Each week's key is its index in [program], and
+ * every week added later is keyed past them, which is how Save tells where a slot went (`slotMoves`).
+ */
 fun programDraftOf(program: Program?): ProgramDraft =
     ProgramDraft(program?.name.orEmpty(), program?.weeks.orEmpty().mapIndexed(::DraftWeek))
 

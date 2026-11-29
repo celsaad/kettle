@@ -75,6 +75,29 @@ class ProgramWeekMovesTest {
         assertEquals("w", (added.daysOf(1).last().week as ProgramWeek.Training).workoutId)
     }
 
+    /** The slot rule (#461): a week of two days labels both, so the lone unlabelled one becomes A. */
+    @Test
+    fun `labels a lone unlabelled day A as a second is added, and the new one B`() {
+        val lone = programDraftOf(Program("p", "P", listOf(ProgramWeek.Training(1, workoutId = "a"))))
+
+        assertEquals(listOf("1:A", "1:B"), lone.addingDay(1, "Day 2", emptyList()).shape())
+    }
+
+    @Test
+    fun `goes on in letters in a week labelled in them`() {
+        val lettered =
+            programDraftOf(Program("p", "P", listOf("A", "C").map { ProgramWeek.Training(1, it, "a") }))
+
+        assertEquals(listOf("1:A", "1:C", "1:B"), lettered.addingDay(1, "Day 3", emptyList()).shape())
+    }
+
+    @Test
+    fun `keeps a lone labelled day as it is, and adds the label given`() {
+        val lone = programDraftOf(Program("p", "P", listOf(ProgramWeek.Training(1, "Upper", "a"))))
+
+        assertEquals(listOf("1:Upper", "1:Day 2"), lone.addingDay(1, "Day 2", emptyList()).shape())
+    }
+
     /** Day 1–3 with Day 1 removed: the next new day is Day 1 again, never a second Day 3. */
     @Test
     fun `picks the first day label its week doesn't have`() {

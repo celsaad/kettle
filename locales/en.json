@@ -201,11 +201,11 @@
     },
     "multiDay": {
       "title": "5. More than one session a week (optional)",
-      "body": "Add a freeform <c>day</c> label when two weeks share the same week number — e.g. a push/pull split:"
+      "body": "When two or more entries share a week number, each one needs its own <c>day</c> label, all different, rest days included; a week with a single entry can leave <c>day</c> out. The label is freeform — e.g. a push/pull split:"
     },
     "restDays": {
       "title": "6. Rest days (optional)",
-      "body": "A week entry with <c>rest_day: true</c> and no <c>workout</c> is a scheduled day off. It takes its place in the rotation, so Workouts shows a rest card instead of queuing a session — and it moves on by itself a day later. Nothing is logged, and it can carry a <c>notes</c> line but no <c>overrides</c>, since it runs nothing to override.",
+      "body": "A week entry with <c>rest_day: true</c> and no <c>workout</c> is a scheduled day off. It takes its place in the rotation, so Workouts shows a rest card instead of queuing a session — and it moves on by itself a day later. Nothing is logged, and it can carry a <c>notes</c> line but no <c>overrides</c>, since it runs nothing to override. In a week with more than one entry it needs its own <c>day</c> label like any other.",
       "tail": "Write out every day off you actually take, including the ones at the end of the week. Kettle counts a rest entry as one day, so a three-day week written as three entries rolls straight into the next week the day after your last session."
     },
     "importIt": {
@@ -703,6 +703,8 @@
     "error": {
       "invalidYaml": "Invalid YAML: {{detail}}",
       "schemaMismatch": "Doesn't match the exercises.yaml format — {{detail}}",
+      "slotUnlabelled": "Program \"{{program}}\" week {{week}} has more than one session, so each one needs its own day: label",
+      "slotRepeated": "Program \"{{program}}\" week {{week}} has two sessions with the day \"{{day}}\" — each session in a week needs its own day label",
       "unknownExercise": "Workout \"{{workout}}\" references unknown exercise \"{{exercise}}\"",
       "unknownWorkout": "Program \"{{program}}\" week {{week}} references unknown workout \"{{workout}}\"",
       "weekWithDay": "{{week}} ({{day}})",
@@ -924,6 +926,9 @@
     "needsOneWorkoutWeek": "At least one week has to run a workout.",
     "restDay": "Rest day",
     "duplicateWeek": "Week {{label}} is used twice — give one a different day, or remove the duplicate.",
+    "unlabelledDay": "Week {{week}} has more than one day, so each one needs a label.",
+    "sessionsNotMoved_one": "Program saved, but {{count}} logged session couldn't move with its day. It keeps its old week and day.",
+    "sessionsNotMoved_other": "Program saved, but {{count}} logged sessions couldn't move with their days. They keep their old week and day.",
     "deleteConfirmTitle": "Delete program?",
     "noWorkoutsHint": "No workouts yet — create one in Workouts first, then come back to add weeks here.",
     "dayPlaceholder": "e.g. Monday",

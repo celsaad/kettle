@@ -211,11 +211,11 @@
     },
     "multiDay": {
       "title": "5. Mais de uma sessão por semana (opcional)",
-      "body": "Adicione um rótulo livre em <c>day</c> quando duas semanas tiverem o mesmo número — por exemplo, uma divisão push/pull:"
+      "body": "Quando duas ou mais entradas tiverem o mesmo número de semana, cada uma precisa do próprio rótulo em <c>day</c>, todos diferentes, dias de descanso incluídos; uma semana com uma só entrada pode deixar <c>day</c> de fora. O rótulo é livre — por exemplo, uma divisão push/pull:"
     },
     "restDays": {
       "title": "6. Dias de descanso (opcional)",
-      "body": "Uma entrada de semana com <c>rest_day: true</c> e sem <c>workout</c> é uma folga programada. Ela ocupa seu lugar no rodízio, então Treinos mostra um cartão de descanso em vez de enfileirar uma sessão — e passa sozinha um dia depois. Nada é registrado, e ela pode levar uma linha de <c>notes</c>, mas nenhum <c>overrides</c>, já que não roda nada para alterar.",
+      "body": "Uma entrada de semana com <c>rest_day: true</c> e sem <c>workout</c> é uma folga programada. Ela ocupa seu lugar no rodízio, então Treinos mostra um cartão de descanso em vez de enfileirar uma sessão — e passa sozinha um dia depois. Nada é registrado, e ela pode levar uma linha de <c>notes</c>, mas nenhum <c>overrides</c>, já que não roda nada para alterar. Numa semana com mais de uma entrada, ela precisa do próprio rótulo em <c>day</c>, como qualquer outra.",
       "tail": "Escreva todas as folgas que você realmente tira, inclusive as do fim da semana. O Kettle conta uma entrada de descanso como um dia, então uma semana de três dias escrita como três entradas emenda na semana seguinte no dia seguinte à sua última sessão."
     },
     "importIt": {
@@ -751,6 +751,8 @@
     "error": {
       "invalidYaml": "YAML inválido: {{detail}}",
       "schemaMismatch": "Não corresponde ao formato do exercises.yaml — {{detail}}",
+      "slotUnlabelled": "O programa \"{{program}}\" na semana {{week}} tem mais de uma sessão, então cada uma precisa do próprio rótulo em day:",
+      "slotRepeated": "O programa \"{{program}}\" na semana {{week}} tem duas sessões com o dia \"{{day}}\" — cada sessão de uma semana precisa do próprio rótulo de dia",
       "unknownExercise": "O treino \"{{workout}}\" referencia o exercício desconhecido \"{{exercise}}\"",
       "unknownWorkout": "O programa \"{{program}}\" na semana {{week}} referencia o treino desconhecido \"{{workout}}\"",
       "weekWithDay": "{{week}} ({{day}})",
@@ -976,6 +978,10 @@
     "needsOneWorkoutWeek": "Pelo menos uma semana precisa ter um treino.",
     "restDay": "Dia de descanso",
     "duplicateWeek": "A semana {{label}} está repetida — defina um dia diferente para uma delas ou remova a duplicada.",
+    "unlabelledDay": "A semana {{week}} tem mais de um dia, então cada um precisa de um rótulo.",
+    "sessionsNotMoved_zero": "Programa salvo, mas {{count}} sessões registradas não puderam acompanhar o dia. Elas mantêm a semana e o dia antigos.",
+    "sessionsNotMoved_one": "Programa salvo, mas {{count}} sessão registrada não pôde acompanhar o dia. Ela mantém a semana e o dia antigos.",
+    "sessionsNotMoved_other": "Programa salvo, mas {{count}} sessões registradas não puderam acompanhar o dia. Elas mantêm a semana e o dia antigos.",
     "deleteConfirmTitle": "Excluir programa?",
     "noWorkoutsHint": "Nenhum treino ainda — crie um em Treinos primeiro e volte para adicionar semanas aqui.",
     "dayPlaceholder": "ex.: segunda",

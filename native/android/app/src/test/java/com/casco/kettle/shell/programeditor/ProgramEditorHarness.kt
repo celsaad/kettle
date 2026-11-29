@@ -22,6 +22,9 @@ import com.casco.kettle.domain.OverrideValue
 import com.casco.kettle.domain.Program
 import com.casco.kettle.domain.ProgramOverride
 import com.casco.kettle.domain.ProgramWeek
+import com.casco.kettle.domain.Reslot
+import com.casco.kettle.domain.Session
+import com.casco.kettle.domain.SessionLog
 import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.WorkoutBlock
 import com.casco.kettle.shell.files.FakeStoredFiles
@@ -42,6 +45,16 @@ abstract class ProgramEditorHarness {
     protected var closed = 0
     protected var deleted = 0
 
+    /** The files' writes as the sheet closed, so a test can tell what Save wrote before and after. */
+    protected var writesAtClose: List<String>? = null
+
+    /** Each count Save reported of sessions it couldn't carry along (#461). */
+    protected val notMoved = mutableListOf<Int>()
+
+    /** The session the runner holds, as the editor asks after it, and the moves sent to it. */
+    protected var runningId: String? = null
+    protected val reslots = mutableListOf<Reslot>()
+
     /** [io] holds the file work until it's run, for a test that needs a write caught mid-way. */
     protected fun show(
         id: String? = null,
@@ -57,8 +70,14 @@ abstract class ProgramEditorHarness {
                     id,
                     latest,
                     ProgramEditorActions(
-                        close = { closed += 1 },
+                        close = {
+                            closed += 1
+                            writesAtClose = files.writes.toList()
+                        },
                         deleted = { deleted += 1 },
+                        sessionsNotMoved = { notMoved += it },
+                        running = { runningId },
+                        reslotRunning = { reslots += it },
                     ),
                 )
             }
@@ -117,18 +136,35 @@ abstract class ProgramEditorHarness {
     protected class Files(
         private val workouts: List<Workout> = listOf(pushDay, pullDay, empty, bareDay),
         private val programs: List<Program> = emptyList(),
+        private val sessions: List<Session> = emptyList(),
     ) : FakeStoredFiles() {
         private val library = Library(1, listOf(pullUps, dips, rows), workouts, programs)
         val written = mutableListOf<Library>()
+        val writtenSessions = mutableListOf<Session>()
+
+        /** Every write, in the order it landed: `library`, or `session <id>`. */
+        val writes = mutableListOf<String>()
 
         /** Thrown by the next write, as a full disk would. */
         var failure: IOException? = null
 
+        /** The sessions whose write the disk refuses. */
+        var failingSessions: Set<String> = emptySet()
+
         override fun library() = written.lastOrNull() ?: library
+
+        override fun sessionLog() = SessionLog(sessions, emptyList())
 
         override fun writeLibrary(library: Library) {
             failure?.let { throw it }
             written += library
+            writes += "library"
+        }
+
+        override fun writeSession(session: Session) {
+            if (session.id in failingSessions) throw IOException("No space left on device")
+            writtenSessions += session
+            writes += "session ${session.id}"
         }
     }
 }

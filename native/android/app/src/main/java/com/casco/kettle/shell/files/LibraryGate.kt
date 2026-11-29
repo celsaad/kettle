@@ -56,15 +56,24 @@ object LibraryGate {
             app.resources.configuration.locales[0]
                 .toLanguageTag()
         try {
-            when (val prepared = prepareLibrary(paths.library, { ShippedContent(app.assets).seed(language) })) {
+            val seed = { ShippedContent(app.assets).seed(language) }
+            when (val prepared = prepareLibrary(paths.library, seed, sessions = paths.sessions)) {
                 PreparedLibrary.Found -> {}
 
                 PreparedLibrary.Seeded -> {
                     Log.i(TAG, "No library yet; wrote the seed")
                 }
 
+                // A log line, not a notice: nobody is looking at a screen yet. A failed session write
+                // keeps its old pair, so for a lone day relabelled A, Today may offer that A again
+                // rather than the slot after it.
                 is PreparedLibrary.Repaired -> {
-                    Log.w(TAG, "exercises.yaml held out-of-range values (${prepared.why}); clamped, the rest kept")
+                    Log.w(
+                        TAG,
+                        "exercises.yaml was refused (${prepared.why}); repaired in place, the rest kept; " +
+                            "${prepared.sessionsMoved} sessions moved with their slot, " +
+                            "${prepared.sessionsNotMoved} couldn't be",
+                    )
                 }
 
                 is PreparedLibrary.Reseeded -> {

@@ -48,6 +48,13 @@ object RunnerHost {
     val active: RunnerView.Active? get() = views.value as? RunnerView.Active
 
     /**
+     * The session the service is running and still writing, if one: the program editor moves it with a
+     * `Reslot` handed to [session], not by writing its file, which the next set would write back over
+     * (#461).
+     */
+    val runningSessionId: String? get() = (views.value as? RunnerView.Running)?.session?.id
+
+    /**
      * Starts [start] in the service, which counts in and resolves it again itself, or attaches to
      * the session already running and ignores [start]. Called from the visible runner, which is what
      * lets a foreground service start (#293). [anyway] is "Start anyway" on a workout too long to run

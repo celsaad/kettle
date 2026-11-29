@@ -3,6 +3,7 @@ package com.casco.kettle.shell.runner
 import android.util.Log
 import com.casco.kettle.domain.CountIn
 import com.casco.kettle.domain.LoggedUnit
+import com.casco.kettle.domain.Reslot
 import com.casco.kettle.domain.RunnerCommand
 import com.casco.kettle.domain.RunnerContext
 import com.casco.kettle.domain.RunnerPlan
@@ -12,6 +13,7 @@ import com.casco.kettle.domain.RunnerTransition
 import com.casco.kettle.domain.lastLogged
 import com.casco.kettle.domain.nextTimeUpdateAt
 import com.casco.kettle.domain.reduceRunner
+import com.casco.kettle.domain.reslotRunner
 import com.casco.kettle.domain.startRunner
 import com.casco.kettle.domain.updateCountIn
 import java.util.concurrent.atomic.AtomicReference
@@ -29,7 +31,10 @@ import java.util.concurrent.atomic.AtomicReference
  *
  * Everything a caller calls posts to the loop, so state is only ever read and written there.
  */
-@Suppress("LongParameterList") // Each is the service's to hand over; a holder would serve its one call site.
+@Suppress(
+    "LongParameterList", // Each is the service's to hand over; a holder would serve its one call site.
+    "TooManyFunctions", // One entry point per thing the service and the shell hand it, each posting to the loop.
+)
 class RunnerSession(
     private val plan: RunnerPlan.Runnable,
     private val start: RunnerStart?,
@@ -44,6 +49,9 @@ class RunnerSession(
     private var state: RunnerState? = null
     private var timer: Cancellable? = null
     private var shown: RunnerView? = null
+
+    /** Slot moves sent during the count-in, for the session it starts ([reslot]). */
+    private val heldReslots = mutableListOf<Reslot>()
 
     /**
      * Whether it was left or started, decided once. Set off the loop by [leave], on the caller's thread,
@@ -76,6 +84,38 @@ class RunnerSession(
         }
 
     fun send(command: RunnerCommand) = loop.post { apply(command) }
+
+    /**
+     * The program editor's slot moves (#461), applied to the session once it has one: during the
+     * count-in there is no session yet, and the one [start] makes would record the old pair, so the
+     * moves are held and applied as it starts. A known gap, named rather than closed: one posted after
+     * the service adopts this session but before [begin] has started the count-in finds neither a state
+     * nor a count-in, and is dropped, so that session records the old pair.
+     */
+    fun reslot(reslot: Reslot) =
+        loop.post {
+            val current = state
+            try {
+                when {
+                    current == null -> {
+                        if (countIn != null) heldReslots += reslot
+                    }
+
+                    // A finished session is the completion screen's: settling it again would show it
+                    // again with its backup back at PENDING, over Home after a Done (#317's shape).
+                    current.finished -> {}
+
+                    else -> {
+                        reslotRunner(current, reslot).takeIf { it.state !== current }?.let(::settle)
+                    }
+                }
+            } catch (
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
+                // Never thrown out, as a command's isn't (#297): the session keeps its old pair.
+                Log.w(TAG, "Moving the session with its slot failed; it keeps its old pair", e)
+            }
+        }
 
     /**
      * Leaves during the count-in, which has written nothing, so nothing is left behind (#297). Once
@@ -162,7 +202,13 @@ class RunnerSession(
         }
     }
 
-    private fun settle(transition: RunnerTransition) {
+    private fun settle(settled: RunnerTransition) {
+        // The first transition with a session takes the moves held through the count-in ([reslot]).
+        val transition =
+            heldReslots.fold(settled) { last, held ->
+                reslotRunner(last.state, held).let { RunnerTransition(it.state, last.effects + it.effects) }
+            }
+        heldReslots.clear()
         val after = transition.state
         state = after
         effects.carryOut(transition.effects, after.snapshot)

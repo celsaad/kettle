@@ -50,12 +50,28 @@ class ProgramEditingTest {
             )
         }
 
+        // The slot rule (#461): a week of two days labels both, so a blank one is refused before a repeat is.
         @Test
-        fun `refuses the same week twice when neither has a day`() {
-            val draft = named("Base", 1).addingDay(1, "", workouts)
+        fun `refuses a week of two days where one has no label`() {
+            val draft = named("Base", 1).addingDay(1, "", workouts).let { it.withDay(it.keyAt(0), "  ") }
+            assertEquals(ProgramSubmit.Refused(ProgramProblem.UnlabelledDay(1)), submitProgram(draft, null))
+        }
+
+        @Test
+        fun `refuses a week of two days where neither has a label`() {
+            val draft =
+                named("Base", 1).addingDay(1, "", workouts).let {
+                    it.withDay(it.keyAt(0), "").withDay(it.keyAt(1), "")
+                }
+            assertEquals(ProgramSubmit.Refused(ProgramProblem.UnlabelledDay(1)), submitProgram(draft, null))
+        }
+
+        @Test
+        fun `lets a lone day of its week go unlabelled`() {
+            val draft = named("Base", 2).let { it.withDay(it.keyAt(1), "") }
             assertEquals(
-                ProgramSubmit.Refused(ProgramProblem.DuplicateWeek(1, null)),
-                submitProgram(draft, null),
+                listOf(ProgramWeek.Training(1, null, "push-day"), ProgramWeek.Training(2, null, "push-day")),
+                built(submitProgram(draft, null)).weeks,
             )
         }
 

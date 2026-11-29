@@ -39,11 +39,20 @@ internal class SchemaReader {
 
     /**
      * Every value refused only for being past a ceiling, with that ceiling, in the order they were
-     * refused: zod's `too_big` issues, which carry the same two things. It is all `repairLibraryBounds`
+     * refused: zod's `too_big` issues, which carry the same two things. It is all `repairLibrary`
      * needs, so the ceilings are read off the schema rather than listed a second time.
      */
     val ceilings: List<Pair<Path, Double>>
         get() = issues.mapNotNull { issue -> issue.ceiling?.let { issue.at to it } }
+
+    /**
+     * Every program slot the slot rule refused (`ProgramSchema.kt`), in the order refused, each beside
+     * its one refusal: Import words the first.
+     */
+    val slotClashes = mutableListOf<SlotClash>()
+
+    /** Whether the slot rule is all that was refused: each clash is one refusal, so the counts say. */
+    val onlySlotClashes: Boolean get() = slotClashes.isNotEmpty() && slotClashes.size == issues.size
 
     fun <T : Any> result(value: T?): ParseResult<T> {
         if (issues.isEmpty()) {

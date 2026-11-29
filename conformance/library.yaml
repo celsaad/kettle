@@ -719,6 +719,84 @@ cases:
       workouts: [{ id: w, name: W, blocks: [] }]
       programs: [{ id: p, name: P, weeks: [{ week: 1, day: Mon, workout: w }, { week: 1, day: Thu, workout: w }] }]
 
+  # The slot rule (#461): a slot is its (week, day), so a week of two or more slots labels every one,
+  # each differently, and only a week of one may leave `day` out. Each breaking slot is refused at its
+  # own `day`, in slot order, the first of a repeated label kept.
+  - name: lone-slot-may-omit-day
+    input: |
+      version: 1
+      exercises: []
+      workouts: [{ id: w, name: W, blocks: [] }]
+      programs: [{ id: p, name: P, weeks: [{ week: 1, workout: w }, { week: 2, day: "", workout: w }] }]
+
+  - name: same-day-in-different-weeks
+    input: |
+      version: 1
+      exercises: []
+      workouts: [{ id: w, name: W, blocks: [] }]
+      programs:
+        - id: p
+          name: P
+          weeks:
+            - { week: 1, day: A, workout: w }
+            - { week: 1, day: B, workout: w }
+            - { week: 2, day: A, workout: w }
+            - { week: 2, day: B, workout: w }
+
+  - name: slot-unlabelled-beside-a-labelled-one
+    input: |
+      version: 1
+      exercises: []
+      workouts: [{ id: w, name: W, blocks: [] }]
+      programs: [{ id: p, name: P, weeks: [{ week: 1, workout: w }, { week: 1, day: Thu, workout: w }] }]
+
+  - name: two-unlabelled-slots
+    why: every unlabelled slot is refused, not only the second
+    input: |
+      version: 1
+      exercises: []
+      workouts: [{ id: w, name: W, blocks: [] }]
+      programs: [{ id: p, name: P, weeks: [{ week: 1, workout: w }, { week: 1, workout: w }] }]
+
+  - name: slot-with-a-blank-day
+    why: a day of only whitespace is no label
+    input: |
+      version: 1
+      exercises: []
+      workouts: [{ id: w, name: W, blocks: [] }]
+      programs: [{ id: p, name: P, weeks: [{ week: 1, day: "  ", workout: w }, { week: 1, day: Thu, workout: w }] }]
+
+  - name: slot-repeating-a-day-once-trimmed
+    input: |
+      version: 1
+      exercises: []
+      workouts: [{ id: w, name: W, blocks: [] }]
+      programs: [{ id: p, name: P, weeks: [{ week: 1, day: Mon, workout: w }, { week: 1, day: " Mon ", workout: w }] }]
+
+  - name: slot-rule-counts-rest-days
+    input: |
+      version: 1
+      exercises: []
+      workouts: [{ id: w, name: W, blocks: [] }]
+      programs: [{ id: p, name: P, weeks: [{ week: 1, day: Mon, workout: w }, { week: 1, rest_day: true }] }]
+
+  - name: slot-rule-reads-1-and-1.0-as-one-week
+    input: |
+      version: 1
+      exercises: []
+      workouts: [{ id: w, name: W, blocks: [] }]
+      programs: [{ id: p, name: P, weeks: [{ week: 1, day: Mon, workout: w }, { week: 1.0, workout: w }] }]
+
+  - name: slot-rule-across-programs
+    why: each program's weeks are their own, and the second program's clash is refused at its own path
+    input: |
+      version: 1
+      exercises: []
+      workouts: [{ id: w, name: W, blocks: [] }]
+      programs:
+        - { id: p, name: P, weeks: [{ week: 1, workout: w }] }
+        - { id: q, name: Q, weeks: [{ week: 3, day: A, workout: w }, { week: 3, day: A, workout: w }] }
+
   - name: override-naming-both-targets
     input: |
       version: 1

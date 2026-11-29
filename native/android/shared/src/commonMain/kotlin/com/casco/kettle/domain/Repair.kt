@@ -1,10 +1,11 @@
 package com.casco.kettle.domain
 
 /**
- * A library file with every count past its ceiling clamped back to the ceiling, as YAML, or null if
- * there was nothing to repair or nothing parseable to repair it in. It exists because the ceilings turned files that
- * used to parse into refusals, and a refused library is reseeded, so without this the release that added
- * them would have replaced the user's library with the starter one.
+ * A library file with every count past its ceiling clamped back to the ceiling, and every program slot
+ * the slot rule refuses labelled ([labelledSlots]), as YAML, or null if there was nothing to repair or
+ * nothing parseable to repair it in. It exists because the ceilings, and then the slot rule (#461),
+ * turned files that used to parse into refusals, and a refused library is reseeded, so without this the
+ * release that added either would have replaced the user's library with the starter one.
  *
  * Driven by the schema's own complaints ([SchemaReader.ceilings]), so a ceiling added later is
  * repaired without touching this. Only a value past a ceiling is repaired; a zero, a fraction or a
@@ -14,7 +15,7 @@ package com.casco.kettle.domain
  * engine's own maps alone and gives the same result as TS's in-place edit: a value shared through an
  * alias is reported, and repaired, at every path it appears at.
  */
-fun repairLibraryBounds(text: String): String? {
+fun repairLibrary(text: String): LibraryRepair? {
     // A syntax error, not an out-of-range value, leaves no document to walk.
     var document = (loadYaml(text) as? YamlLoad.Loaded)?.value
     val reader = SchemaReader()
@@ -25,8 +26,15 @@ fun repairLibraryBounds(text: String): String? {
     ceilings.forEach { (path, ceiling) -> document = withValue(document, path, ceiling) }
     val emoms = emomClamps(document)
     emoms.forEach { (path, minutes) -> document = withValue(document, path, minutes) }
+    // Last, so two week numbers a ceiling clamped into one week are labelled apart too.
+    val slots = labelledSlots(document)
+    if (slots != null) document = slots.document
 
-    return if (ceilings.isEmpty() && emoms.isEmpty()) null else dumpYaml(document)
+    return if (ceilings.isEmpty() && emoms.isEmpty() && slots == null) {
+        null
+    } else {
+        LibraryRepair(dumpYaml(document), slots?.moves.orEmpty())
+    }
 }
 
 /** [node] with [value] at [path], copying only the maps and lists on the way down. */

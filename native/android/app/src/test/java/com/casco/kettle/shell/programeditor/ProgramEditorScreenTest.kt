@@ -57,16 +57,28 @@ class ProgramEditorScreenTest : ProgramEditorHarness() {
     }
 
     @Test
-    fun `refuses the same week twice when neither has a day`() {
+    fun `refuses a week of two days where one has no label`() {
         val files = draftWith(1)
-        // A second day, its label cleared: two days of week 1 with none, the `week + day` address colliding.
+        // A second day, its label cleared: two days of week 1 and one unlabelled breaks the slot rule (#461).
         press("+ Adicionar dia")
-        type("Rótulo do dia", "")
+        type("Rótulo do dia", "  ")
+
+        press("Salvar")
+
+        named("A semana 1 tem mais de um dia, então cada um precisa de um rótulo.").assertExists()
+        assertEquals(emptyList<Library>(), files.written)
+    }
+
+    @Test
+    fun `refuses a week of two days with one label twice`() {
+        val files = draftWith(1)
+        press("+ Adicionar dia")
+        type("Rótulo do dia", "A")
 
         press("Salvar")
 
         named(
-            "A semana 1 está repetida — defina um dia diferente para uma delas ou remova a duplicada.",
+            "A semana 1 (A) está repetida — defina um dia diferente para uma delas ou remova a duplicada.",
         ).assertExists()
         assertEquals(emptyList<Library>(), files.written)
     }

@@ -16,21 +16,54 @@ internal fun SchemaReader.program(
         if (id != null && name != null && weeks != null) Program(id, name, weeks) else null
     }) {
         val weeks = it.rawItems("weeks")
-        val at = it.path + "weeks"
-        if (weeks.map(::weekKey).let { keys -> keys.size != keys.toSet().size }) {
-            refuse(at, "must not repeat the same (week, day) pair", fatal = false)
+        slotRule(it.rawString("id").orEmpty(), weeks)
+        if (weeks.all(::isRestDay)) {
+            refuse(it.path + "weeks", "needs at least one week that runs a workout", fatal = false)
         }
-        if (weeks.all(::isRestDay)) refuse(at, "needs at least one week that runs a workout", fatal = false)
     }
 }
 
 /**
- * What makes two weeks the same slot: `${week}::${day ?? ''}` in TS, so `1` and `1.0` are one week,
- * `0` and `-0.0` too, and an absent day is the empty one. Adding `0.0` folds the negative zero that a
- * boxed `Double` comparison would otherwise keep apart.
+ * The slot rule (#461). A slot is its `(week, day)`, the pair a logged session records, so that pair
+ * has to name one slot: a week with one slot may leave `day` out, and a week with two or more labels
+ * every slot, each differently. Each slot that breaks it is refused at its own `day`, in slot order,
+ * and recorded for Import's message ([SchemaReader.slotClashes]). A label is blank and compared as
+ * the program editor saves it, trimmed, so `A` and `A ` are one label; JavaScript's trim, so no
+ * platform's idea of whitespace decides it ([jsTrim]).
  */
-private fun weekKey(week: Fields): Pair<Double, String> =
-    (week.rawNumber("week")!! + 0.0) to week.rawString("day").orEmpty()
+private fun SchemaReader.slotRule(
+    programId: String,
+    weeks: List<Fields>,
+) {
+    weeks.groupBy(::weekNumber).values.filter { it.size > 1 }.forEach { slots ->
+        val seen = mutableSetOf<String>()
+        slots.forEach { slot ->
+            val day = slot.rawString("day")?.let(::jsTrim).orEmpty()
+            val week = slot.rawNumber("week")!!.toLong()
+            val refusal =
+                when {
+                    day.isEmpty() -> SlotClash(programId, week, null) to UNLABELLED_SLOT
+                    !seen.add(day) -> SlotClash(programId, week, day) to REPEATED_SLOT
+                    else -> null
+                }
+            refusal?.let { (clash, message) ->
+                slotClashes += clash
+                refuse(slot.path + "day", message, fatal = false)
+            }
+        }
+    }
+}
+
+/**
+ * Which week a slot is in: `1` and `1.0` are one week, `0` and `-0.0` too. Adding `0.0` folds the
+ * negative zero that a boxed `Double` comparison would otherwise keep apart.
+ */
+private fun weekNumber(week: Fields): Double = week.rawNumber("week")!! + 0.0
+
+/** The slot rule's two refusals, which `LibrarySchemaFileTest` names as refinements the file can't state. */
+internal const val UNLABELLED_SLOT = "a week with more than one slot labels each with a day"
+
+internal const val REPEATED_SLOT = "repeats another slot's day in its week"
 
 private fun isRestDay(week: Fields): Boolean = week.raw("rest_day") == true
 

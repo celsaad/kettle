@@ -9,8 +9,10 @@ import com.casco.kettle.domain.MAX_IMPORT_BYTES
 import com.casco.kettle.domain.MergeError
 import com.casco.kettle.domain.MergeResult
 import com.casco.kettle.domain.ParseResult
+import com.casco.kettle.domain.SlotClash
 import com.casco.kettle.domain.exceedsImportSize
 import com.casco.kettle.domain.fencedYaml
+import com.casco.kettle.domain.librarySlotClash
 import com.casco.kettle.domain.mergeLibraries
 import com.casco.kettle.domain.parseLibraryYaml
 import com.casco.kettle.shell.files.LatestFiles
@@ -121,6 +123,15 @@ sealed interface ImportRefusal {
         val detail: String,
     ) : ImportRefusal
 
+    /**
+     * A schema refusal that is the slot rule's alone (#461), worded with the week and the day rather
+     * than a path. Never repaired here, as the launch repairs a file on disk: what the file meant is
+     * its author's to say, and the import is where they're still there to say it.
+     */
+    data class SlotRule(
+        val clash: SlotClash,
+    ) : ImportRefusal
+
     data class Merge(
         val error: MergeError,
     ) : ImportRefusal
@@ -149,7 +160,11 @@ sealed interface ImportRefusal {
  * something it can't reach.
  */
 val ImportRefusal.aboutContent: Boolean
-    get() = this is ImportRefusal.InvalidYaml || this is ImportRefusal.SchemaMismatch || this is ImportRefusal.Merge
+    get() =
+        this is ImportRefusal.InvalidYaml ||
+            this is ImportRefusal.SchemaMismatch ||
+            this is ImportRefusal.SlotRule ||
+            this is ImportRefusal.Merge
 
 /**
  * Which source a refusal answers, so it's drawn under that source rather than after all of them (#289):
@@ -367,9 +382,19 @@ internal class Importer(
             return
         }
         when (val parsed = parseLibraryYaml(text)) {
-            is ParseResult.Ok -> reviewLibrary(parsed.value, source)
-            is ParseResult.InvalidYaml -> refuse(ImportRefusal.InvalidYaml(parsed.detail), source.site)
-            is ParseResult.SchemaMismatch -> refuse(ImportRefusal.SchemaMismatch(parsed.detail), source.site)
+            is ParseResult.Ok -> {
+                reviewLibrary(parsed.value, source)
+            }
+
+            is ParseResult.InvalidYaml -> {
+                refuse(ImportRefusal.InvalidYaml(parsed.detail), source.site)
+            }
+
+            is ParseResult.SchemaMismatch -> {
+                val why =
+                    librarySlotClash(text)?.let(ImportRefusal::SlotRule) ?: ImportRefusal.SchemaMismatch(parsed.detail)
+                refuse(why, source.site)
+            }
         }
     }
 

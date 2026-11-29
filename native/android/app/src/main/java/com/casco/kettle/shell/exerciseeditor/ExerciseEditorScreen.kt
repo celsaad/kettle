@@ -51,8 +51,13 @@ import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.libraryWriteOrRefusal
 import com.casco.kettle.shell.files.text
 import com.casco.kettle.shell.form.EditorTitleBar
+import com.casco.kettle.shell.form.RefusalAction
 import com.casco.kettle.shell.i18n.deviceUnitSystem
+import com.casco.kettle.shell.library.EXERCISE_PARAM
 import com.casco.kettle.shell.list.ListRowSeparator
+import com.casco.kettle.shell.nav.Destination
+import com.casco.kettle.shell.nav.LocalNavigator
+import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.Unsaved
 import com.casco.kettle.shell.nav.UnsavedChanges
 import com.casco.kettle.shell.nav.rememberCloseThis
@@ -76,13 +81,17 @@ fun ExerciseEditorRoute(params: Map<String, String>) {
     ExerciseEditorScreen(
         params["id"],
         LocalLatestFiles.current,
-        ExerciseEditorActions(close = rememberCloseThis()),
+        ExerciseEditorActions(close = rememberCloseThis(), open = LocalNavigator.current::push),
     )
 }
 
-/** What the editor asks of the shell, as a parameter so a test hears it. */
+/**
+ * What the editor asks of the shell, as parameters so a test hears each one. [open] pushes a route over
+ * the editor, which keeps its draft under it: "Open it" on a taken name (#609).
+ */
 class ExerciseEditorActions(
     val close: () -> Unit,
+    val open: (Route) -> Unit,
 )
 
 /**
@@ -117,7 +126,7 @@ fun ExerciseEditorScreen(
         // Save pinned above what scrolls, as the program and workout editors' (#438, #440): the × is the cancel.
         Box(Modifier.fillMaxWidth().padding(horizontal = Spacing.three), contentAlignment = Alignment.TopCenter) {
             Column(Modifier.widthIn(max = MaxContentWidth).fillMaxWidth()) {
-                EditorTitleBar(stringResource(title), editor::save, refusalText(editor))
+                EditorTitleBar(stringResource(title), editor::save, refusalText(editor), openTaken(editor))
             }
         }
         Box(
@@ -149,7 +158,15 @@ private class Editor(
     private val actions: ExerciseEditorActions,
 ) {
     private val opened = existing?.let { draftOf(it, units) } ?: ExerciseDraft.New.withDefaults()
-    var draft by mutableStateOf(opened)
+    private var drafted by mutableStateOf(opened)
+
+    /** What's typed. A new name drops a taken-name refusal, and its action with it: it named the old one. */
+    var draft: ExerciseDraft
+        get() = drafted
+        set(value) {
+            if (value.name != drafted.name && problem is ExerciseProblem.NameTaken) problem = null
+            drafted = value
+        }
 
     /** Whether the draft differs from what the editor opened with: a link asks before dropping it. */
     val unsaved: Boolean get() = draft != opened
@@ -171,10 +188,15 @@ private class Editor(
      */
     private var closed = false
 
+    /** The exercise a taken name belongs to, on its own page (#609), the one its Library row opens. */
+    fun openTaken(exercise: Exercise) =
+        actions.open(Route(Destination.ExerciseDetail, mapOf(EXERCISE_PARAM to exercise.id)))
+
     fun save() {
         if (closed) return
         failure = null
-        when (val submitted = submitExercise(draft, existing, units)) {
+        val exercises = files.library?.exercises.orEmpty()
+        when (val submitted = submitExercise(draft, existing, units, exercises)) {
             is ExerciseSubmit.Refused -> {
                 problem = submitted.problem
             }
@@ -274,6 +296,13 @@ private fun Editing(editor: Editor) {
     ExerciseNotesField(editor.draft, { editor.draft = it })
     existing?.let { IdAndDelete(editor, it) }
 }
+
+/** "Open it", while Save is refused for a name another exercise has. */
+@Composable
+private fun openTaken(editor: Editor): RefusalAction? =
+    (editor.problem as? ExerciseProblem.NameTaken)?.let { taken ->
+        RefusalAction(stringResource(R.string.common_openIt)) { editor.openTaken(taken.existing) }
+    }
 
 @Composable
 private fun refusalText(editor: Editor): String? =

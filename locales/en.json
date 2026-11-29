@@ -18,7 +18,8 @@
     "deleteConfirmBody": "\"{{name}}\" will be permanently removed.",
     "decrease": "Decrease {{label}}",
     "increase": "Increase {{label}}",
-    "copied": "Copied"
+    "copied": "Copied",
+    "openIt": "Open it"
   },
   "unsaved": {
     "discardTitle": "Discard your changes to {{name}}?",
@@ -872,7 +873,8 @@
     "repsHint": "Reads as {{shape}}. The same number twice saves as a fixed count, {{fixed}}.",
     "storedAs": "Your file keeps it as {{kg}} kg.",
     "idLabel": "id: {{id}}",
-    "inUseReason": "Can't delete while it's used by {{workouts}}. Remove it from there first."
+    "inUseReason": "Can't delete while it's used by {{workouts}}. Remove it from there first.",
+    "nameTaken": "You already have an exercise called {{name}}."
   },
   "workoutEditor": {
     "newTitle": "New workout",
@@ -913,7 +915,9 @@
     "memberHoldOpen": "max hold",
     "removeCircuit": "Remove circuit",
     "restSuffix": "rest {{time}}",
-    "idField": "Circuit id"
+    "idField": "Circuit id",
+    "nameTaken": "You already have a workout called {{name}}.",
+    "useExisting": "Use the existing {{name}}"
   },
   "programEditor": {
     "editTitle": "Edit program",
@@ -962,7 +966,8 @@
     "moveDayUp": "Move {{day}} up",
     "moveDayDown": "Move {{day}} down",
     "runsTopToBottom": "Runs top to bottom",
-    "id": "id: {{id}}"
+    "id": "id: {{id}}",
+    "nameTaken": "You already have a program called {{name}}."
   },
   "overrideEditor": {
     "addOverride": "+ Add a change",

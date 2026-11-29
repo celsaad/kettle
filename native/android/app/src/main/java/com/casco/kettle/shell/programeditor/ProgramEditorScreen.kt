@@ -73,11 +73,13 @@ import com.casco.kettle.shell.form.EditorTitleBar
 import com.casco.kettle.shell.form.FieldKind
 import com.casco.kettle.shell.form.FieldOptions
 import com.casco.kettle.shell.form.FormField
+import com.casco.kettle.shell.form.RefusalAction
 import com.casco.kettle.shell.form.SheetColumn
 import com.casco.kettle.shell.form.dashedBorder
 import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.list.TextAction
+import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.LocalNavigator
 import com.casco.kettle.shell.nav.LocalStackEntry
 import com.casco.kettle.shell.nav.Route
@@ -85,6 +87,7 @@ import com.casco.kettle.shell.nav.Section
 import com.casco.kettle.shell.nav.Unsaved
 import com.casco.kettle.shell.nav.UnsavedChanges
 import com.casco.kettle.shell.nav.rememberCloseThis
+import com.casco.kettle.shell.programdetail.PROGRAM_ID_PARAM
 import com.casco.kettle.shell.programdetail.isProgramDetailOf
 import com.casco.kettle.shell.runner.RunnerHost
 import com.casco.kettle.shell.theme.DialogAction
@@ -112,6 +115,7 @@ fun ProgramEditorRoute(params: Map<String, String>) {
         params["id"],
         LocalLatestFiles.current,
         ProgramEditorActions(
+            open = navigator::push,
             close = close,
             // A toast, since the sheet has closed by then and the notice isn't worth stopping anyone for.
             sessionsNotMoved = { count ->
@@ -150,6 +154,8 @@ internal fun Resources.sessionsNotMovedText(count: Int): String =
  * count-in, to the one it is about to start.
  */
 class ProgramEditorActions(
+    /** Pushes a route over the editor, which keeps its draft under it: "Open it" on a taken name (#609). */
+    val open: (Route) -> Unit,
     val close: () -> Unit,
     val deleted: () -> Unit,
     val sessionsNotMoved: (Int) -> Unit = {},
@@ -248,8 +254,21 @@ internal class Editor(
 
     val close = actions.close
 
+    /**
+     * "Open it", while Save is refused for a name another program has (#609): that program's detail,
+     * where its Programs row goes, pushed over this editor so the draft stays under it.
+     */
+    val openTaken: (() -> Unit)?
+        get() =
+            (problem as? ProgramProblem.NameTaken)?.let { taken ->
+                { actions.open(Route(Destination.ProgramDetail, mapOf(PROGRAM_ID_PARAM to taken.existing.id))) }
+            }
+
+    /** A new name drops a taken-name refusal, and its action with it: it named the old one. */
     fun edit(change: (ProgramDraft) -> ProgramDraft) {
-        draft = change(draft)
+        val edited = change(draft)
+        if (edited.name != draft.name && problem is ProgramProblem.NameTaken) problem = null
+        draft = edited
     }
 
     fun closePicker() {
@@ -294,7 +313,7 @@ internal class Editor(
     fun save() {
         if (closed || writing) return
         failure = null
-        when (val submitted = submitProgram(draft, existing)) {
+        when (val submitted = submitProgram(draft, existing, files.library?.programs.orEmpty())) {
             is ProgramSubmit.Refused -> {
                 problem = submitted.problem
             }
@@ -451,7 +470,8 @@ private fun Editing(
 @Composable
 private fun TitleBar(editor: Editor) {
     val title = if (editor.existing == null) R.string.programEditor_newTitle else R.string.programEditor_editTitle
-    EditorTitleBar(stringResource(title), editor::save, refusalText(editor))
+    val openIt = editor.openTaken?.let { RefusalAction(stringResource(R.string.common_openIt), it) }
+    EditorTitleBar(stringResource(title), editor::save, refusalText(editor), openIt)
 }
 
 /** The name, then "10 weeks · Runs top to bottom", and where to go first with no workouts to pick. */
@@ -595,6 +615,10 @@ private fun problemText(problem: ProgramProblem): String =
 
         ProgramProblem.NoId -> {
             stringResource(R.string.common_couldNotDeriveId)
+        }
+
+        is ProgramProblem.NameTaken -> {
+            stringResource(R.string.programEditor_nameTaken, problem.existing.name)
         }
     }
 

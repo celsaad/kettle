@@ -51,6 +51,7 @@ import com.casco.kettle.domain.ExerciseDraft
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.WorkoutBlock
+import com.casco.kettle.domain.WorkoutDraft
 import com.casco.kettle.domain.WorkoutProblem
 import com.casco.kettle.domain.WorkoutSubmit
 import com.casco.kettle.domain.adding
@@ -77,9 +78,13 @@ import com.casco.kettle.shell.form.EditorTitleBar
 import com.casco.kettle.shell.form.FieldKind
 import com.casco.kettle.shell.form.FieldOptions
 import com.casco.kettle.shell.form.FormField
+import com.casco.kettle.shell.form.RefusalAction
 import com.casco.kettle.shell.form.SheetColumn
 import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.list.ListRowSeparator
+import com.casco.kettle.shell.nav.Destination
+import com.casco.kettle.shell.nav.LocalNavigator
+import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.Unsaved
 import com.casco.kettle.shell.nav.UnsavedChanges
 import com.casco.kettle.shell.nav.rememberCloseThis
@@ -101,12 +106,20 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
  */
 @Composable
 fun WorkoutEditorRoute(params: Map<String, String>) {
-    WorkoutEditorScreen(params["id"], LocalLatestFiles.current, WorkoutEditorActions(close = rememberCloseThis()))
+    WorkoutEditorScreen(
+        params["id"],
+        LocalLatestFiles.current,
+        WorkoutEditorActions(close = rememberCloseThis(), open = LocalNavigator.current::push),
+    )
 }
 
-/** What the editor asks of the shell, as a parameter so a test hears it. */
+/**
+ * What the editor asks of the shell, as parameters so a test hears each one. [open] pushes a route over
+ * the editor, which keeps its draft under it: "Open it" on a taken name (#609).
+ */
 class WorkoutEditorActions(
     val close: () -> Unit,
+    val open: (Route) -> Unit,
 )
 
 /**
@@ -148,7 +161,15 @@ private class Editor(
     private val actions: WorkoutEditorActions,
 ) {
     private val opened = workoutDraftOf(existing)
-    var draft by mutableStateOf(opened)
+    private var drafted by mutableStateOf(opened)
+
+    /** What's typed. A new name drops a taken-name refusal, and its action with it: it named the old one. */
+    var draft: WorkoutDraft
+        get() = drafted
+        set(value) {
+            if (value.name != drafted.name && problem is WorkoutProblem.NameTaken) problem = null
+            drafted = value
+        }
 
     /**
      * Whether the draft differs from what the editor opened with, or the quick-add holds something typed
@@ -183,6 +204,16 @@ private class Editor(
     /** The cancel, and the close that follows a write. */
     val close = actions.close
 
+    /**
+     * "Open it", while Save is refused for a name another workout has (#609): that workout in its editor,
+     * which is where its Workouts row goes, pushed over this one so the draft stays under it.
+     */
+    val openTaken: (() -> Unit)?
+        get() =
+            (problem as? WorkoutProblem.NameTaken)?.let { taken ->
+                { actions.open(Route(Destination.WorkoutEditor, mapOf("id" to taken.existing.id))) }
+            }
+
     /** A picked exercise: into the circuit the picker was opened from, or as a block at the end. */
     fun pick(exerciseId: String) {
         val into = pickers.open as? PickerMode.IntoCircuit
@@ -191,7 +222,7 @@ private class Editor(
         pickers.close()
     }
 
-    val pickerActions get() = PickerActions(::pick, ::addCircuit, ::create)
+    val pickerActions get() = PickerActions(::pick, ::addCircuit, ::create, ::useExisting)
 
     /** Builds the circuit and closes its picker, taking the selection with it so the next one starts empty. */
     fun addCircuit() {
@@ -208,13 +239,21 @@ private class Editor(
     fun create(exercise: Exercise) {
         if (closed) return
         val mode = pickers.open ?: return
-        write(Failure.Kind.Save, { it.withExercise(exercise) }, closes = false) {
+        write(Failure.Kind.Save, { it.withExercise(exercise) }, closes = false) { quickAdded(mode, exercise.id) }
+    }
+
+    /**
+     * The exercise a quick-add's taken name belongs to (#609), where the one it would have created would
+     * have gone: already in the library, so there is nothing to write.
+     */
+    fun useExisting(exerciseId: String) {
+        if (closed) return
+        val mode = pickers.open ?: return
+        // A circuit member already ticked stays ticked: the toggle would untick it.
+        if (mode == PickerMode.Circuit && exerciseId in pickers.selection) {
             pickers.showQuickAdd(false)
-            // Exhaustive, so a new mode has to say where its quick-added exercise goes.
-            when (mode) {
-                PickerMode.Circuit -> pickers.toggleMember(exercise.id)
-                PickerMode.Block, is PickerMode.IntoCircuit -> pick(exercise.id)
-            }
+        } else {
+            quickAdded(mode, exerciseId)
         }
     }
 
@@ -237,7 +276,7 @@ private class Editor(
             return
         }
         failure = null
-        when (val submitted = submitWorkout(draft, existing)) {
+        when (val submitted = submitWorkout(draft, existing, files.library?.workouts.orEmpty())) {
             is WorkoutSubmit.Refused -> {
                 problem = submitted.problem
             }
@@ -322,6 +361,19 @@ private class Editor(
     }
 }
 
+/** Closes the quick-add and puts [exerciseId] where [mode]'s picker puts a pick. */
+private fun Editor.quickAdded(
+    mode: PickerMode,
+    exerciseId: String,
+) {
+    pickers.showQuickAdd(false)
+    // Exhaustive, so a new mode has to say where its quick-added exercise goes.
+    when (mode) {
+        PickerMode.Circuit -> pickers.toggleMember(exerciseId)
+        PickerMode.Block, is PickerMode.IntoCircuit -> pick(exerciseId)
+    }
+}
+
 @Composable
 private fun Editing(
     editor: Editor,
@@ -344,7 +396,8 @@ private fun Editing(
         // Save pinned at the top, as the program editor's (#438): the × is the cancel.
         stickyHeader(key = HEADER_KEY) {
             Column(SheetColumn.background(colors.background)) {
-                EditorTitleBar(stringResource(title), editor::save, refusalText(editor))
+                val openIt = editor.openTaken?.let { RefusalAction(stringResource(R.string.common_openIt), it) }
+                EditorTitleBar(stringResource(title), editor::save, refusalText(editor), openIt)
             }
         }
         item(key = NAME_KEY) { Column(SheetColumn) { NameAndSection(editor) } }
@@ -569,9 +622,10 @@ private fun IdAndDelete(
 
 @Composable
 private fun refusalText(editor: Editor): String? =
-    when (editor.problem) {
+    when (val problem = editor.problem) {
         WorkoutProblem.NameRequired -> stringResource(R.string.common_nameRequired)
         WorkoutProblem.NoId -> stringResource(R.string.common_couldNotDeriveId)
+        is WorkoutProblem.NameTaken -> stringResource(R.string.workoutEditor_nameTaken, problem.existing.name)
         null -> null
     } ?: editor.failure?.let {
         it.refusal.text(

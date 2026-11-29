@@ -27,6 +27,8 @@ import com.casco.kettle.domain.Program
 import com.casco.kettle.domain.ProgramWeek
 import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.WorkoutBlock
+import com.casco.kettle.shell.nav.Destination
+import com.casco.kettle.shell.nav.Route
 import kotlinx.coroutines.asCoroutineDispatcher
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -430,6 +432,71 @@ class WorkoutEditorScreenTest : WorkoutEditorHarness() {
                 .last()
                 .id,
         )
+        assertEquals(0, closed)
+    }
+
+    // The quick-add's create replaced the library's exercise by id, as the editor's did (#609).
+    @Test
+    fun `refuses a quick-add name the library has, and adds the existing exercise instead`() {
+        val files = show()
+        press("+ Adicionar exercício")
+
+        createExercise("pull ups")
+
+        compose.onNodeWithText("Você já tem um exercício chamado Pull-ups.").assertExists()
+        node(hasText("Usar Pull-ups, que já existe") and isControl).assertHeightIsAtLeast(44.dp)
+        press("Usar Pull-ups, que já existe")
+        compose.onNodeWithText("Criar e adicionar").assertDoesNotExist()
+        assertEquals(emptyList<Library>(), files.written)
+
+        type("Nome", "Pull day")
+        press("Salvar")
+        assertEquals(
+            listOf(pullUps),
+            files.written
+                .single()
+                .exercises
+                .filter { it.id == "pull-ups" },
+        )
+        assertEquals(listOf("pull-ups"), files.savedWorkout("pull-day").exerciseIds())
+    }
+
+    // "Use the existing Pull-ups" stayed offered under a name retyped to something else entirely.
+    @Test
+    fun `drops a quick-add's taken-name refusal once the name is retyped`() {
+        show()
+        press("+ Adicionar exercício")
+        createExercise("Pull ups")
+
+        quickAddName().performTextReplacement("Ring Row")
+
+        compose.onNodeWithText("Você já tem um exercício chamado Pull-ups.").assertDoesNotExist()
+        compose.onNodeWithText("Usar Pull-ups, que já existe").assertDoesNotExist()
+    }
+
+    @Test
+    fun `keeps a ticked circuit member ticked when the quick-add uses it`() {
+        show()
+        press("+ Adicionar circuito")
+        press("Pull-ups")
+
+        createExercise("Pull ups")
+        press("Usar Pull-ups, que já existe")
+
+        named("Adicionar circuito (1)").assertExists()
+    }
+
+    @Test
+    fun `refuses a name another workout has, and opens that one instead`() {
+        val files = show(files = Files(workouts = listOf(pushDay())))
+
+        type("Nome", "PUSH DAY")
+        press("Salvar")
+
+        compose.onNodeWithText("Você já tem um treino chamado Push day.").assertExists()
+        assertEquals(emptyList<Library>(), files.written)
+        press("Abrir")
+        assertEquals(listOf(Route(Destination.WorkoutEditor, mapOf("id" to "push-day"))), opened)
         assertEquals(0, closed)
     }
 

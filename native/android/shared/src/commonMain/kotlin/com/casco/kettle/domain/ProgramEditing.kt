@@ -30,6 +30,11 @@ sealed interface ProgramProblem {
 
     /** A name with no letter or digit in it, which leaves nothing to make an id from. */
     data object NoId : ProgramProblem
+
+    /** Another program already has this name, or the id it would make ([nameTakenBy]). */
+    data class NameTaken(
+        val existing: Program,
+    ) : ProgramProblem
 }
 
 sealed interface ProgramSubmit {
@@ -45,11 +50,12 @@ sealed interface ProgramSubmit {
 /**
  * What Save makes of [draft]. [existing] is the program being edited, null for a new one: it keeps its
  * id, since sessions record it and a rename would orphan them. A new program's id is its name's
- * [slugify].
+ * [slugify]. [programs] are the library's, which a new name mustn't take ([nameTakenBy]).
  */
 fun submitProgram(
     draft: ProgramDraft,
     existing: Program?,
+    programs: List<Program>,
 ): ProgramSubmit {
     val weeks = draft.weeks.map { it.week.trimmed() }
     val problem =
@@ -61,9 +67,11 @@ fun submitProgram(
             else -> unlabelled(weeks) ?: duplicate(weeks)
         }
     val id = existing?.id ?: slugify(draft.name)
+    val taken = nameTakenBy(draft.name, programs, existing, Program::id, Program::name)
     return when {
         problem != null -> ProgramSubmit.Refused(problem)
         id.isEmpty() -> ProgramSubmit.Refused(ProgramProblem.NoId)
+        taken != null -> ProgramSubmit.Refused(ProgramProblem.NameTaken(taken))
         else -> ProgramSubmit.Built(Program(id, draft.name.trim(), weeks))
     }
 }

@@ -18,7 +18,8 @@
     "deleteConfirmBody": "「{{name}}」を完全に削除します。",
     "decrease": "{{label}}を減らす",
     "increase": "{{label}}を増やす",
-    "copied": "コピーしました"
+    "copied": "コピーしました",
+    "openIt": "開く"
   },
   "unsaved": {
     "discardTitle": "{{name}}への変更を破棄しますか？",
@@ -821,7 +822,8 @@
     "repsHint": "{{shape}}になります。同じ数を2回選ぶと固定回数{{fixed}}として保存されます。",
     "storedAs": "ファイルには{{kg}} kgで保存されます。",
     "idLabel": "id: {{id}}",
-    "inUseReason": "{{workouts}}で使用中のため削除できません。先にそこから外してください。"
+    "inUseReason": "{{workouts}}で使用中のため削除できません。先にそこから外してください。",
+    "nameTaken": "「{{name}}」というエクササイズはすでにあります。"
   },
   "workoutEditor": {
     "newTitle": "新しいワークアウト",
@@ -862,7 +864,9 @@
     "memberHoldOpen": "最大ホールド",
     "removeCircuit": "サーキットを削除",
     "restSuffix": "休憩 {{time}}",
-    "idField": "サーキットのid"
+    "idField": "サーキットのid",
+    "nameTaken": "「{{name}}」というワークアウトはすでにあります。",
+    "useExisting": "既存の「{{name}}」を使う"
   },
   "programEditor": {
     "editTitle": "プログラムを編集",
@@ -906,7 +910,8 @@
     "moveDayUp": "{{day}}を上へ",
     "moveDayDown": "{{day}}を下へ",
     "runsTopToBottom": "上から順に進みます",
-    "id": "id: {{id}}"
+    "id": "id: {{id}}",
+    "nameTaken": "「{{name}}」というプログラムはすでにあります。"
   },
   "overrideEditor": {
     "addOverride": "＋ 変更を追加",

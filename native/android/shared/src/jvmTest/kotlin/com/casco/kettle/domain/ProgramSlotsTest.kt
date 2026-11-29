@@ -23,7 +23,7 @@ class ProgramSlotsTest {
             ),
         )
 
-    private fun saved(draft: ProgramDraft) = (submitProgram(draft, program) as ProgramSubmit.Built).program
+    private fun saved(draft: ProgramDraft) = (submitProgram(draft, program, emptyList()) as ProgramSubmit.Built).program
 
     private fun movesAfter(edit: (ProgramDraft) -> ProgramDraft): Map<Slot, Slot?> {
         val draft = edit(programDraftOf(program))
@@ -219,7 +219,7 @@ class ProgramSlotsTest {
             edit: (ProgramDraft) -> ProgramDraft,
         ): Slot {
             val draft = edit(programDraftOf(before))
-            val after = (submitProgram(draft, before) as ProgramSubmit.Built).program
+            val after = (submitProgram(draft, before, emptyList()) as ProgramSubmit.Built).program
             val moves = slotMoves(before, draft, after)
             val carried = log.map { it.reslotted("p", moves) ?: it }
             return Slot.of(nextWeekAfter(after, carried))

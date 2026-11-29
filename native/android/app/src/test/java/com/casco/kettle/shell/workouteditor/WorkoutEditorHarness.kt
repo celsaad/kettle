@@ -26,6 +26,7 @@ import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.WorkoutBlock
 import com.casco.kettle.shell.files.FakeStoredFiles
 import com.casco.kettle.shell.files.LatestFiles
+import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.theme.KettleTheme
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -45,6 +46,9 @@ abstract class WorkoutEditorHarness {
 
     protected var closed = 0
 
+    /** What the editor pushed over itself: "Open it" on a taken name (#609). */
+    protected val opened = mutableListOf<Route>()
+
     protected lateinit var latest: LatestFiles
 
     protected lateinit var focus: FocusManager
@@ -61,7 +65,7 @@ abstract class WorkoutEditorHarness {
                 WorkoutEditorScreen(
                     id,
                     latest,
-                    WorkoutEditorActions(close = { closed += 1 }),
+                    WorkoutEditorActions(close = { closed += 1 }, open = { opened += it }),
                 )
             }
         }

@@ -32,21 +32,24 @@ class ProgramEditingTest {
         fun `refuses a blank name`() {
             assertEquals(
                 ProgramSubmit.Refused(ProgramProblem.NameRequired),
-                submitProgram(named("   ", 1), null),
+                submitProgram(named("   ", 1), null, emptyList()),
             )
         }
 
         // Dead downstream: the next week indexes into the sorted weeks, and Home has nothing to offer.
         @Test
         fun `refuses a program with no weeks`() {
-            assertEquals(ProgramSubmit.Refused(ProgramProblem.NoWeeks), submitProgram(named("Base", 0), null))
+            assertEquals(
+                ProgramSubmit.Refused(ProgramProblem.NoWeeks),
+                submitProgram(named("Base", 0), null, emptyList()),
+            )
         }
 
         @Test
         fun `refuses a training week with no workout`() {
             assertEquals(
                 ProgramSubmit.Refused(ProgramProblem.WeekNeedsWorkout),
-                submitProgram(ProgramDraft(name = "Base").addingWeek(emptyList()), null),
+                submitProgram(ProgramDraft(name = "Base").addingWeek(emptyList()), null, emptyList()),
             )
         }
 
@@ -54,7 +57,10 @@ class ProgramEditingTest {
         @Test
         fun `refuses a week of two days where one has no label`() {
             val draft = named("Base", 1).addingDay(1, "", workouts).let { it.withDay(it.keyAt(0), "  ") }
-            assertEquals(ProgramSubmit.Refused(ProgramProblem.UnlabelledDay(1)), submitProgram(draft, null))
+            assertEquals(
+                ProgramSubmit.Refused(ProgramProblem.UnlabelledDay(1)),
+                submitProgram(draft, null, emptyList()),
+            )
         }
 
         @Test
@@ -63,7 +69,10 @@ class ProgramEditingTest {
                 named("Base", 1).addingDay(1, "", workouts).let {
                     it.withDay(it.keyAt(0), "").withDay(it.keyAt(1), "")
                 }
-            assertEquals(ProgramSubmit.Refused(ProgramProblem.UnlabelledDay(1)), submitProgram(draft, null))
+            assertEquals(
+                ProgramSubmit.Refused(ProgramProblem.UnlabelledDay(1)),
+                submitProgram(draft, null, emptyList()),
+            )
         }
 
         @Test
@@ -71,7 +80,7 @@ class ProgramEditingTest {
             val draft = named("Base", 2).let { it.withDay(it.keyAt(1), "") }
             assertEquals(
                 listOf(ProgramWeek.Training(1, null, "push-day"), ProgramWeek.Training(2, null, "push-day")),
-                built(submitProgram(draft, null)).weeks,
+                built(submitProgram(draft, null, emptyList())).weeks,
             )
         }
 
@@ -87,7 +96,7 @@ class ProgramEditingTest {
                     ProgramWeek.Training(1, "Monday", "push-day"),
                     ProgramWeek.Training(1, "Thursday", "push-day"),
                 ),
-                built(submitProgram(draft, null)).weeks,
+                built(submitProgram(draft, null, emptyList())).weeks,
             )
         }
 
@@ -95,7 +104,10 @@ class ProgramEditingTest {
         @Test
         fun `trims a day and notes, and stores blank ones as absent`() {
             val draft = named("Base", 1).let { it.withDay(it.keyAt(0), " Day 1 ").withNotes(it.keyAt(0), "   ") }
-            assertEquals(listOf(ProgramWeek.Training(1, "Day 1", "push-day")), built(submitProgram(draft, null)).weeks)
+            assertEquals(
+                listOf(ProgramWeek.Training(1, "Day 1", "push-day")),
+                built(submitProgram(draft, null, emptyList())).weeks,
+            )
         }
 
         // A day that differs only by its spaces is the same day once Save has trimmed it.
@@ -107,13 +119,13 @@ class ProgramEditingTest {
                 }
             assertEquals(
                 ProgramSubmit.Refused(ProgramProblem.DuplicateWeek(1, "Mon")),
-                submitProgram(draft, null),
+                submitProgram(draft, null, emptyList()),
             )
         }
 
         @Test
         fun `refuses a name that yields no id`() {
-            assertEquals(ProgramSubmit.Refused(ProgramProblem.NoId), submitProgram(named("🏋️", 1), null))
+            assertEquals(ProgramSubmit.Refused(ProgramProblem.NoId), submitProgram(named("🏋️", 1), null, emptyList()))
         }
 
         // Sessions record `programId`, so re-deriving it would orphan the history pointing at it.
@@ -121,12 +133,12 @@ class ProgramEditingTest {
         fun `keeps an existing id when the program is renamed`() {
             val base = Program("base", "Base", listOf(ProgramWeek.Training(1, workoutId = "push-day")))
             val draft = programDraftOf(base).copy(name = "  Winter block ")
-            assertEquals(base.copy(name = "Winter block"), built(submitProgram(draft, base)))
+            assertEquals(base.copy(name = "Winter block"), built(submitProgram(draft, base, emptyList())))
         }
 
         @Test
         fun `derives a new program's id from its name`() {
-            assertEquals("six-week-pull", built(submitProgram(named("Six Week Pull", 1), null)).id)
+            assertEquals("six-week-pull", built(submitProgram(named("Six Week Pull", 1), null, emptyList())).id)
         }
     }
 
@@ -223,7 +235,7 @@ class ProgramEditingTest {
             val draft = named("Base", 2).let { it.togglingRest(it.keyAt(1), workouts) }
             assertEquals(
                 listOf(ProgramWeek.Training(1, workoutId = "push-day"), ProgramWeek.RestDay(2)),
-                built(submitProgram(draft, null)).weeks,
+                built(submitProgram(draft, null, emptyList())).weeks,
             )
         }
 
@@ -231,7 +243,7 @@ class ProgramEditingTest {
         @Test
         fun `refuses a program of nothing but rest days`() {
             val draft = named("Base", 1).let { it.togglingRest(it.keyAt(0), workouts) }
-            assertEquals(ProgramSubmit.Refused(ProgramProblem.NoTrainingWeek), submitProgram(draft, null))
+            assertEquals(ProgramSubmit.Refused(ProgramProblem.NoTrainingWeek), submitProgram(draft, null, emptyList()))
         }
 
         @Test

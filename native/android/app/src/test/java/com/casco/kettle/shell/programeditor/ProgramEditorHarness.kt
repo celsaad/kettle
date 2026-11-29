@@ -29,6 +29,7 @@ import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.WorkoutBlock
 import com.casco.kettle.shell.files.FakeStoredFiles
 import com.casco.kettle.shell.files.LatestFiles
+import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.theme.KettleTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -55,6 +56,9 @@ abstract class ProgramEditorHarness {
     protected var runningId: String? = null
     protected val reslots = mutableListOf<Reslot>()
 
+    /** What the editor pushed over itself: "Open it" on a taken name (#609). */
+    protected val opened = mutableListOf<Route>()
+
     /** [io] holds the file work until it's run, for a test that needs a write caught mid-way. */
     protected fun show(
         id: String? = null,
@@ -70,6 +74,7 @@ abstract class ProgramEditorHarness {
                     id,
                     latest,
                     ProgramEditorActions(
+                        open = { opened += it },
                         close = {
                             closed += 1
                             writesAtClose = files.writes.toList()

@@ -46,7 +46,11 @@ class NewExerciseFormTest {
             KettleTheme(darkTheme = false) {
                 // Hosted as the workout editor's picker will: in a screen that scrolls, which it doesn't.
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    NewExerciseForm(UnitSystem.METRIC, onCreate = { created += it }, onCancel = { cancelled += 1 })
+                    NewExerciseForm(
+                        UnitSystem.METRIC,
+                        emptyList(),
+                        NewExerciseActions(create = { created += it }, useExisting = {}, cancel = { cancelled += 1 }),
+                    )
                 }
             }
         }

@@ -426,13 +426,16 @@ class ExerciseFormTest {
         fun `refuses a blank name before anything else`() {
             assertEquals(
                 ExerciseSubmit.Refused(ExerciseProblem.NameRequired),
-                submitExercise(draft("   ").copy(values = emptyMap()), null, metric),
+                submitExercise(draft("   ").copy(values = emptyMap()), null, metric, emptyList()),
             )
         }
 
         @Test
         fun `refuses a name that yields no id`() {
-            assertEquals(ExerciseSubmit.Refused(ExerciseProblem.NoId), submitExercise(draft("🏋️"), null, metric))
+            assertEquals(
+                ExerciseSubmit.Refused(ExerciseProblem.NoId),
+                submitExercise(draft("🏋️"), null, metric, emptyList()),
+            )
         }
 
         @Test
@@ -440,7 +443,7 @@ class ExerciseFormTest {
             val zeroSets = draft("Pull-ups").let { it.copy(values = it.values + (Sets to "0")) }
             assertEquals(
                 ExerciseSubmit.Refused(ExerciseProblem.Config(ConfigProblem.MustBeAtLeast(FieldName.Sets, 1.0))),
-                submitExercise(zeroSets, null, metric),
+                submitExercise(zeroSets, null, metric, emptyList()),
             )
         }
 
@@ -450,14 +453,14 @@ class ExerciseFormTest {
                 ExerciseSubmit.Built(
                     Exercise("pull-ups", "Pull-ups", ExerciseConfig.Reps(sets = 4, targetRepsMin = 6, restSec = 90.0)),
                 ),
-                submitExercise(draft("  Pull-ups "), null, metric),
+                submitExercise(draft("  Pull-ups "), null, metric, emptyList()),
             )
         }
 
         // An id is the join key every workout holds: a rename must not orphan them.
         @Test
         fun `keeps an existing exercise's id through a rename`() {
-            val built = submitExercise(draft("Chin-ups"), pullUps, metric) as ExerciseSubmit.Built
+            val built = submitExercise(draft("Chin-ups"), pullUps, metric, emptyList()) as ExerciseSubmit.Built
             assertEquals("pull-ups", built.exercise.id)
             assertEquals("Chin-ups", built.exercise.name)
         }
@@ -466,7 +469,7 @@ class ExerciseFormTest {
         @Test
         fun `keeps an existing exercise's type whatever the draft says`() {
             val asHiit = draft("Pull-ups").copy(type = ExerciseType.Hiit)
-            val built = submitExercise(asHiit, pullUps, metric) as ExerciseSubmit.Built
+            val built = submitExercise(asHiit, pullUps, metric, emptyList()) as ExerciseSubmit.Built
             assertEquals(ExerciseType.Reps, built.exercise.config.type)
         }
 
@@ -479,7 +482,8 @@ class ExerciseFormTest {
                     ExerciseConfig.Reps(sets = 5, targetRepsMin = 5, targetWeightKg = 100.0, restSec = 120.0),
                 )
             val reopened = draftOf(bench, imperial)
-            val built = submitExercise(reopened.copy(values = reopened.values + (Sets to "6")), bench, imperial)
+            val built =
+                submitExercise(reopened.copy(values = reopened.values + (Sets to "6")), bench, imperial, emptyList())
             assertEquals(
                 ExerciseConfig.Reps(sets = 6, targetRepsMin = 5, targetWeightKg = 100.0, restSec = 120.0),
                 (built as ExerciseSubmit.Built).exercise.config,
@@ -492,7 +496,7 @@ class ExerciseFormTest {
         fun `keeps an existing exercise's equipment through an edit it doesn't show`() {
             val tagged = pullUps.copy(equipment = listOf("pull_up_bar", "Dip belt"))
             val reopened = draftOf(tagged, metric)
-            val built = submitExercise(reopened.copy(name = "Weighted pull-ups"), tagged, metric)
+            val built = submitExercise(reopened.copy(name = "Weighted pull-ups"), tagged, metric, emptyList())
             assertEquals(tagged.copy(name = "Weighted pull-ups"), (built as ExerciseSubmit.Built).exercise)
         }
     }

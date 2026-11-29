@@ -96,6 +96,10 @@ here, next to what it describes.
   every other paused timer does. In a circuit, "Add load" lets you put a weight on a bodyweight move,
   such as a vest on push-ups. On a small phone with large text, the top of a set scrolls, so Back and
   Log set stay full size (#521, #566).
+- **Start again follows Today's place in your program**: on the session Today counts your place from,
+  Start again runs that program day again, with its week's changes, even when your latest session was
+  under a program you've since deleted, or on a day you've since removed. Before, it started only the
+  bare workout and logged it outside the program (#611).
 
 ---
 

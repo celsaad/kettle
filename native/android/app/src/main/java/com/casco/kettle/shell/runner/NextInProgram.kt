@@ -10,9 +10,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import com.casco.kettle.domain.HISTORY_BACKUP_NAME
 import com.casco.kettle.domain.NextUp
+import com.casco.kettle.domain.ProgramPlaces
 import com.casco.kettle.domain.Session
 import com.casco.kettle.domain.backupFolderLabel
-import com.casco.kettle.domain.nextUpView
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.home.weekLabel
 import com.casco.kettle.shell.theme.KettleType
@@ -44,17 +44,11 @@ internal fun rememberNextInProgram(
     val programId = session.program?.takeIf { session.programWeek != null }
     return remember(session, library, environment.priorSessions) {
         val program = library?.programs?.firstOrNull { it.id == programId } ?: return@remember null
-        when (
-            val next =
-                nextUpView(
-                    library,
-                    environment.priorSessions,
-                    Clock.System.now(),
-                    TimeZone.currentSystemDefault(),
-                    // Only this session's own program's slot: a log read before the session landed would
-                    // still follow the previous one, and pair its slot with this program's name.
-                ).takeIf { it?.position?.program?.id == programId }
-        ) {
+        val places =
+            ProgramPlaces(library, environment.priorSessions, Clock.System.now(), TimeZone.currentSystemDefault())
+        // Only this session's own program's slot: a log read before the session landed would still
+        // follow the previous one, and pair its slot with this program's name.
+        when (val next = places.nextUp.takeIf { places.today?.program?.id == programId }) {
             is NextUp.Queued -> {
                 next.weekNumber?.let {
                     NextInProgram(

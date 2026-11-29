@@ -41,8 +41,8 @@ interface StoredFiles {
     fun library(): Library?
 
     /**
-     * The library a [changeLibrary] applies to: null only where the file doesn't parse, which the change
-     * falls back from. Unlike [library], a file the disk won't read throws [IOException], so a transient
+     * The library a [changeLibrary] applies to: null where the file is missing or doesn't parse, which the
+     * change falls back from. Unlike [library], a file the disk won't read throws [IOException], so a transient
      * read error refuses the write rather than building it on an older copy. A fake that doesn't tell
      * the two apart reads [library].
      */

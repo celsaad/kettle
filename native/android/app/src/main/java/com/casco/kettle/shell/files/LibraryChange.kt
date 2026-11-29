@@ -44,8 +44,9 @@ data class ChangedLibrary<out T>(
  * write, the adopt's until its post lands, or anything saved while Import's preview stayed up, and a
  * change built on it would undo that write.
  *
- * A file that won't parse falls back to [shown]: a write some other hand made mid-run, which the next
- * launch heals, so the change builds on the library the user last saw. A file the disk won't read
+ * A file that won't parse, or that some other hand removed mid-run, falls back to [shown], so the
+ * change builds on the library the user last saw and its write puts the file back, rather than every
+ * Save being refused until a launch reseeds over what's on screen. A file the disk won't read
  * ([StoredFiles.libraryToChange]) is no fallback: it throws [IOException], as a refused write does,
  * since that read may pass a moment later with a newer library in it than [shown]. With neither a file
  * nor [shown] there is nothing to change, and it throws too. A [LibraryChange.Keep] writes nothing

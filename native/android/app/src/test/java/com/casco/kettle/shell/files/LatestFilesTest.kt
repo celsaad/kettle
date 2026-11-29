@@ -580,7 +580,7 @@ class LatestFilesTest {
 
     /** On the real disk: only a file that won't parse is a fallback, never one that won't be read. */
     @Test
-    fun `a library that won't parse falls back, and one that can't be read refuses`() {
+    fun `a library missing or unparseable falls back, and one that can't be read refuses`() {
         writeWorkout("shown")
         files.reread()
         val library = folder.root.resolve("exercise-tracker/exercises.yaml")
@@ -594,6 +594,11 @@ class LatestFilesTest {
             }
         }
         assertEquals(listOf("shown"), seen?.workouts?.map { it.name })
+
+        // Removed from outside: the change builds on the library shown, and its write puts the file back.
+        library.delete()
+        runBlocking { files.changeLibrary { LibraryChange.Write(it, Unit) } }
+        assertEquals(listOf("shown"), DiskFiles(StoragePaths(folder.root)).library()?.workouts?.map { it.name })
 
         // A directory where the file was: its read throws, as a transient read error would.
         library.delete()

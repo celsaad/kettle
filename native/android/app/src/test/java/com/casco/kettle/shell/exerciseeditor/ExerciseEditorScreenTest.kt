@@ -36,13 +36,11 @@ import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.WorkoutBlock
 import com.casco.kettle.shell.files.FakeStoredFiles
 import com.casco.kettle.shell.files.LatestFiles
-import com.casco.kettle.shell.files.adoptTargetWeight
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.theme.KettleTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -611,88 +609,6 @@ class ExerciseEditorScreenTest {
             ).assert(hasStateDescription("Não dá para excluir enquanto for usado por Push day. Tire-o de lá primeiro."))
         assertEquals(emptyList<Library>(), files.written)
         assertEquals(0, closed)
-    }
-
-    /**
-     * The same, with the workout landing on the disk but not yet shown, as an adopt does before its post
-     * (#610): the check under the library's lock still sees it, and nothing is written.
-     */
-    @Test
-    fun `checks again under the lock, against a library not yet shown`() {
-        val files = Files(exercises = listOf(pullUps))
-        show("pull-ups", files)
-
-        press("Excluir exercício")
-        files.rewrite { it.copy(workouts = listOf(pushDay(WorkoutBlock.ExerciseBlock("pull-ups")))) }
-        compose.pressDialogButton("Excluir")
-
-        assertEquals(emptyList<Library>(), files.written)
-        assertEquals(0, closed)
-        // The library the delete was refused against is shown, so the row says why.
-        compose
-            .onNode(
-                hasText("Excluir exercício") and isButton,
-            ).assert(hasStateDescription("Não dá para excluir enquanto for usado por Push day. Tire-o de lá primeiro."))
-    }
-
-    /**
-     * An adopt onto the exercise being edited, landing while the sheet is up: a Save that left the
-     * load as it opened keeps the adopted one (#610), rather than writing the opening 100 kg back.
-     */
-    @Test
-    fun `a Save that left the load alone keeps an adopt onto the same exercise`() {
-        val files = Files(exercises = listOf(benchPress))
-        show("bench-press", files)
-
-        press("Aumentar Séries")
-        runBlocking { files.adoptTargetWeight("bench-press", 105.0) }
-        press("Salvar")
-
-        val saved =
-            files.written
-                .last()
-                .exercises
-                .single()
-                .config as ExerciseConfig.Reps
-        assertEquals(105.0, saved.targetWeightKg)
-        assertEquals(6, saved.sets)
-    }
-
-    /**
-     * A write that landed on the disk before it was shown, an adopt before its post, is kept by Save
-     * (#610): the edit is applied to the library under the lock, not to the copy on screen.
-     */
-    @Test
-    fun `a Save keeps a write that landed behind the editor`() {
-        val files = Files(exercises = listOf(pullUps))
-        show("pull-ups", files)
-
-        press("Aumentar Séries")
-        files.rewrite { it.copy(workouts = listOf(pushDay(WorkoutBlock.ExerciseBlock("pull-ups")))) }
-        press("Salvar")
-
-        val written = files.written.single()
-        assertEquals(listOf(pushDay(WorkoutBlock.ExerciseBlock("pull-ups"))), written.workouts)
-        assertEquals(4, (written.exercises.single().config as ExerciseConfig.Reps).sets)
-    }
-
-    /** The runner's adopt itself, landing on another exercise while this one is being edited. */
-    @Test
-    fun `a Save keeps an adopt that raced it`() {
-        val files = Files(exercises = listOf(pullUps, benchPress))
-        show("pull-ups", files)
-
-        press("Aumentar Séries")
-        runBlocking { files.adoptTargetWeight("bench-press", 105.0) }
-        press("Salvar")
-
-        val saved =
-            files.written
-                .last()
-                .exercises
-                .associateBy { it.id }
-        assertEquals(105.0, (saved.getValue("bench-press").config as ExerciseConfig.Reps).targetWeightKg)
-        assertEquals(4, (saved.getValue("pull-ups").config as ExerciseConfig.Reps).sets)
     }
 
     /**

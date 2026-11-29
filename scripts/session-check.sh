@@ -214,6 +214,7 @@ work=$(mktemp -d)
 emulator=0
 pin_set=0
 backed_up=0
+empty_at_start=''
 
 checksums() { as_app sh -c "cd $data/files/exercise-tracker && find . -type f -exec md5sum {} + | sort -k2"; }
 
@@ -237,6 +238,9 @@ restore() {
     a shell rm -f /data/local/tmp/session-check.tar
     if [ "$(checksums)" = "$(cat "$work/checksums")" ]; then
       echo "The .dev data folder is byte for byte as it was."
+      # As it was is not whole: a file already empty went into the backup empty, and comes back so.
+      [ -z "$empty_at_start" ] ||
+        echo "But these were already empty before the run, and still are: $empty_at_start" >&2
     else
       echo "The .dev data folder differs from its backup: it's in $work/data.tar." >&2
       code=1
@@ -273,6 +277,11 @@ done
 step 'Backing up .dev and planting the test library'
 as_app tar -cf - files/exercise-tracker > "$work/data.tar"
 checksums > "$work/checksums"
+# Files already empty are backed up and put back empty, and the restore's comparison passes them
+# (#569): an unsynced restore by hand before the run, then an `emu kill`, empties every file (#333).
+empty_at_start=$(in_app "find $data/files/exercise-tracker/exercises.yaml $data/files/exercise-tracker/sessions -name '*.yaml' -empty" | tr -d '\r' | tr '\n' ' ')
+[ -z "$empty_at_start" ] ||
+  echo "Warning: .dev's data folder already holds empty files, which the restore can only put back empty: $empty_at_start" >&2
 # Trusted only once there's something to put back: an empty baseline would make the restore's
 # comparison pass whatever happened, and an archive missing on the device would restore nothing.
 [ -s "$work/data.tar" ] && [ -s "$work/checksums" ] || { echo "Couldn't back up .dev's data folder." >&2; exit 1; }

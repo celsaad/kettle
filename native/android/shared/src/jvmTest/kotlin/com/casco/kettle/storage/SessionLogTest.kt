@@ -51,6 +51,22 @@ class SessionLogTest {
         )
     }
 
+    /**
+     * What an interrupted `tar -xf` leaves on an emulator killed before writeback (#333): every file
+     * there and zero bytes long. Each one is an error History names, never a crash or a lost neighbour.
+     */
+    @Test
+    fun `an empty file is named among the errors, and the rest still are`() {
+        write("a.yaml", session("a", "2026-10-01T08:00:00.000Z"))
+        write("empty.yaml", "")
+        write("b.yaml", session("b", "2026-10-02T08:00:00.000Z"))
+
+        val log = readSessionLog(dir)
+
+        assertEquals(listOf("b", "a"), log.sessions.map { it.id })
+        assertEquals(listOf("empty.yaml (invalidYaml)"), log.errors.map { it.substringBefore(":") })
+    }
+
     @Test
     fun `only yaml files are sessions`() {
         write("a.yaml", session("a", "2026-10-01T08:00:00.000Z"))

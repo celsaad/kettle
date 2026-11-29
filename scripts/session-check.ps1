@@ -200,6 +200,7 @@ $emulator = $false
 $pinSet = $false
 $backedUp = $false
 $checksumsBefore = ''
+$emptyAtStart = ''
 $code = 0
 
 try {
@@ -236,6 +237,12 @@ try {
   Start-Process adb -ArgumentList ($target + @('exec-out', 'run-as', $package, 'tar', '-cf', '-', 'files/exercise-tracker')) `
     -RedirectStandardOutput $tar -NoNewWindow -Wait
   $checksumsBefore = Checksums
+  # Files already empty are backed up and put back empty, and the restore's comparison passes them
+  # (#569): an unsynced restore by hand before the run, then an `emu kill`, empties every file (#333).
+  $emptyAtStart = ((InApp "find $data/files/exercise-tracker/exercises.yaml $data/files/exercise-tracker/sessions -name '*.yaml' -empty") -join ' ').Trim()
+  if ($emptyAtStart) {
+    Write-Host "Warning: .dev's data folder already holds empty files, which the restore can only put back empty: $emptyAtStart" -ForegroundColor Yellow
+  }
   # Trusted only once there's something to put back: an empty baseline would make the restore's
   # comparison pass whatever happened, and an archive missing on the device would restore nothing.
   if (-not (Test-Path $tar) -or (Get-Item $tar).Length -eq 0 -or -not $checksumsBefore) { throw "Couldn't back up .dev's data folder." }
@@ -510,6 +517,8 @@ try {
     A shell rm -f /data/local/tmp/session-check.tar
     if ((Checksums) -eq $checksumsBefore) {
       Write-Host 'The .dev data folder is byte for byte as it was.'
+      # As it was is not whole: a file already empty went into the backup empty, and comes back so.
+      if ($emptyAtStart) { Write-Host "But these were already empty before the run, and still are: $emptyAtStart" -ForegroundColor Yellow }
     } else {
       Write-Host "The .dev data folder differs from its backup: it's in $work/data.tar." -ForegroundColor Red
       $code = 1

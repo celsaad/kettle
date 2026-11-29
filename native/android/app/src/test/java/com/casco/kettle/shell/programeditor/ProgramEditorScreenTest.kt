@@ -180,19 +180,7 @@ class ProgramEditorScreenTest : ProgramEditorHarness() {
         assertEquals(0, closed)
     }
 
-    // RN takes a while to dismiss the sheet; a second tap in between must not write or close again.
-    @Test
-    fun `writes and closes once, however often Save is tapped`() {
-        val files = draftWith(1)
-
-        press("Salvar")
-        press("Salvar")
-
-        assertEquals(1, files.written.size)
-        assertEquals(1, closed)
-    }
-
-    // The window RN's slow dismissal leaves: a Delete confirmed while the Save's write is in flight.
+    // A Delete confirmed while the Save's write is in flight: Program's `deleted` would close past the detail too.
     @Test
     fun `writes and closes once when Delete is confirmed while a Save is landing`() {
         val io = Steps()

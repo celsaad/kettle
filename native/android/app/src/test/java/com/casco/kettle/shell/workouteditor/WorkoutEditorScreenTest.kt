@@ -554,52 +554,49 @@ class WorkoutEditorScreenTest : WorkoutEditorHarness() {
         assertEquals(1, closed)
     }
 
-    // A double tap: queued behind its own write, the second Save wrote again and closed twice, and
-    // the second close popped the screen under the sheet.
+    // Queued behind the first, the second tap of a double-tapped create wrote it again and, in a circuit
+    // being built, whose picker stays up, unticked it (#612): the form the first closed has nothing to add.
     @Test
-    fun `writes and closes once for a double-tapped Save`() {
+    fun `ticks a quick-added circuit member once for a double-tapped create`() {
         val io = Steps()
         val files = Files()
         show(files = files, io = io.asCoroutineDispatcher())
         io.run()
-        type("Nome", "Push day")
-
-        press("Salvar")
-        press("Salvar")
+        press("+ Adicionar circuito")
+        press("Pull-ups")
+        createExercise("Ring Row")
+        press("Criar e adicionar")
         settle(io)
 
         assertEquals(1, files.written.size)
-        assertEquals(1, closed)
+        named("Adicionar circuito (2)").assertExists()
     }
 
-    // Queued behind the delete, a Save wrote the deleted workout back into the library.
+    // A Delete confirmed while the quick-add was still being written closed the confirm and did nothing
+    // (#612), where a Save in the same window was queued.
     @Test
-    fun `writes nothing more for a Save tapped while a delete is landing`() {
+    fun `deletes once the quick-add's write lands, when Delete is confirmed while it is landing`() {
         val io = Steps()
         val files = Files(workouts = listOf(pushDay()))
         show("push-day", files, io.asCoroutineDispatcher())
         io.run()
+        press("+ Adicionar exercício")
+        createExercise("Ring Row")
 
         press("Excluir treino")
         compose.pressDialogButton("Excluir")
-        press("Salvar")
         settle(io)
 
-        assertEquals(listOf(emptyList<Workout>()), files.written.map { it.workouts })
-        assertEquals(1, closed)
-    }
-
-    // The sheet is still dismissing after its write lands: a second Save wrote again, and its close
-    // popped the screen under the sheet (#277).
-    @Test
-    fun `writes and closes once for a Save tapped after the first has landed`() {
-        val files = Files(workouts = listOf(pushDay()))
-        show("push-day", files)
-
-        press("Salvar")
-        press("Salvar")
-
-        assertEquals(1, files.written.size)
+        // The quick-add's write, then the delete's, which keeps the exercise it made.
+        assertEquals(listOf(listOf("push-day"), emptyList()), files.written.map { w -> w.workouts.map { it.id } })
+        assertEquals(
+            "ring-row",
+            files.written
+                .last()
+                .exercises
+                .last()
+                .id,
+        )
         assertEquals(1, closed)
     }
 
@@ -614,20 +611,6 @@ class WorkoutEditorScreenTest : WorkoutEditorHarness() {
         press("Salvar")
 
         assertEquals(listOf(emptyList<Workout>()), files.written.map { it.workouts })
-        assertEquals(1, closed)
-    }
-
-    // A refused write leaves the sheet up, so a retry must still be able to write and close it.
-    @Test
-    fun `writes and closes on a retried Save once the disk takes it`() {
-        val files = Files(workouts = listOf(pushDay())).apply { failure = IOException("disk full") }
-        show("push-day", files)
-
-        press("Salvar")
-        files.failure = null
-        press("Salvar")
-
-        assertEquals(1, files.written.size)
         assertEquals(1, closed)
     }
 

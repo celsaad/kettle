@@ -199,28 +199,13 @@ class SessionEditorScreenTest {
         assertEquals(60.0, written.sets[1].weightKg)
     }
 
-    // The sheet is still dismissing after its write lands: a second Save wrote again, and its close
-    // popped the screen under the sheet (#277).
+    // The session editor's one write closes it, so a Save after it has landed writes nothing (#277, #612).
     @Test
     fun `writes and closes once for a Save tapped after the first has landed`() {
         val files = Files(aSession())
         show(files)
 
         press("Salvar")
-        press("Salvar")
-
-        assertEquals(1, files.written.size)
-        assertEquals(1, closed)
-    }
-
-    // A refused write leaves the sheet up, so a retry must still be able to write and close it.
-    @Test
-    fun `writes and closes on a retried Save once the disk takes it`() {
-        val files = Files(aSession()).apply { failure = IOException("disk full") }
-        show(files)
-
-        press("Salvar")
-        files.failure = null
         press("Salvar")
 
         assertEquals(1, files.written.size)

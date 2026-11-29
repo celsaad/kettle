@@ -45,6 +45,7 @@ import com.casco.kettle.domain.withoutExercise
 import com.casco.kettle.domain.workoutsUsing
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.art.ExerciseArt
+import com.casco.kettle.shell.files.EditorWrites
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LibraryChange
 import com.casco.kettle.shell.files.LibraryWriteRefusal
@@ -69,9 +70,6 @@ import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * What the route table draws at `Destination.ExerciseEditor`, as Library pushes it: with an `id` to edit,
@@ -155,7 +153,7 @@ private class Editor(
     /** What the editor shows and reads a weight in: the units it opened in, whatever Settings says since. */
     val units: UnitSystem,
     private val files: LatestFiles,
-    private val scope: CoroutineScope,
+    scope: CoroutineScope,
     private val actions: ExerciseEditorActions,
 ) {
     private val opened = existing?.let { draftOf(it, units) } ?: ExerciseDraft.New.withDefaults()
@@ -180,39 +178,32 @@ private class Editor(
         private set
     var confirmingDelete by mutableStateOf(false)
         private set
-    private var writing = false
-
-    /**
-     * Set once a write has closed the sheet, and never cleared. RN takes a while to dismiss it, and a
-     * tap in between would write again: a second close pops the screen under the sheet, and a Save
-     * after a Delete writes the deleted exercise back.
-     */
-    private var closed = false
+    private val writes = EditorWrites<Unwritten>(scope)
 
     /** The exercise a taken name belongs to, on its own page (#609), the one its Library row opens. */
     fun openTaken(exercise: Exercise) =
         actions.open(Route(Destination.ExerciseDetail, mapOf(EXERCISE_PARAM to exercise.id)))
 
-    fun save() {
-        if (closed) return
-        failure = null
-        val exercises = files.library?.exercises.orEmpty()
-        when (val submitted = submitExercise(draft, existing, units, exercises)) {
-            is ExerciseSubmit.Refused -> {
-                problem = submitted.problem
-            }
+    fun save() =
+        writes.whenFree {
+            failure = null
+            val exercises = files.library?.exercises.orEmpty()
+            when (val submitted = submitExercise(draft, existing, units, exercises)) {
+                is ExerciseSubmit.Refused -> {
+                    problem = submitted.problem
+                }
 
-            // Deleted elsewhere while the sheet was up, it goes back in with the edit: what was typed is
-            // the newer intent, and nothing can point at it, since its delete needed no workout to use it.
-            is ExerciseSubmit.Built -> {
-                problem = null
-                write(Failure.Kind.Save) { latest ->
-                    val exercise = submitted.exercise.keepingLoadOf(existing, latest)
-                    LibraryChange.Write(latest.withExercise(exercise), Written.Done)
+                // Deleted elsewhere while the sheet was up, it goes back in with the edit: what was typed is
+                // the newer intent, and nothing can point at it, since its delete needed no workout to use it.
+                is ExerciseSubmit.Built -> {
+                    problem = null
+                    write(Failure.Kind.Save) { latest ->
+                        val exercise = submitted.exercise.keepingLoadOf(existing, latest)
+                        LibraryChange.Write(latest.withExercise(exercise), Written.Done)
+                    }
                 }
             }
         }
-    }
 
     /**
      * The workouts using this exercise, plain or in a circuit, by name, verbatim: Delete is unavailable
@@ -240,47 +231,56 @@ private class Editor(
      * at nothing. Still in use there, nothing is written and the sheet stays, the Delete row saying why.
      */
     fun delete() {
-        if (closed) return
-        val exercise = existing ?: return
         confirmingDelete = false
-        val change = { latest: Library ->
-            if (workoutsUsing(latest, exercise.id).isEmpty()) {
-                LibraryChange.Write(latest.withoutExercise(exercise.id), Written.Done)
-            } else {
-                LibraryChange.Keep(Written.InUse)
+        writes.whenFree {
+            val exercise = existing ?: return@whenFree
+            val change = { latest: Library ->
+                if (workoutsUsing(latest, exercise.id).isEmpty()) {
+                    LibraryChange.Write(latest.withoutExercise(exercise.id), Written.Done)
+                } else {
+                    LibraryChange.Keep(Written.InUse)
+                }
             }
+            if (usedBy.isEmpty()) write(Failure.Kind.Delete, change)
         }
-        if (usedBy.isEmpty()) write(Failure.Kind.Delete, change)
     }
 
     /** What a write came to: landed, or kept back by a workout using the exercise under the lock. */
     private enum class Written { Done, InUse }
 
+    /** Why a write didn't close the sheet: the disk refused it, or a workout uses the exercise by then. */
+    private sealed interface Unwritten {
+        data class Refused(
+            val failure: Failure,
+        ) : Unwritten
+
+        data object InUse : Unwritten
+    }
+
     /**
      * [change] applied to the library as it is now, read under its lock, not as it was when the sheet
      * opened: the library can change meanwhile, and a write from the opening copy would undo whatever
-     * landed since. Not cancelled with the screen once it starts: a write that lands is shown only by
-     * the call that made it, so one cut off after the disk would leave the old library on screen.
+     * landed since. Through [writes], which closes the sheet once it lands.
      */
     private fun write(
         kind: Failure.Kind,
         change: (Library) -> LibraryChange<Written>,
     ) {
         files.library ?: return
-        if (writing) return
-        writing = true
-        scope.launch {
-            withContext(NonCancellable) {
+        writes.write(
+            closes = true,
+            write = {
                 var written: Written? = null
-                val refused =
-                    libraryWriteOrRefusal { written = files.changeLibrary(change) }
-                failure = refused?.let { Failure(kind, it) }
-                writing = false
-                if (written == Written.Done) {
-                    closed = true
-                    actions.close()
+                val refused = libraryWriteOrRefusal { written = files.changeLibrary(change) }
+                when {
+                    refused != null -> Unwritten.Refused(Failure(kind, refused))
+                    written == Written.InUse -> Unwritten.InUse
+                    else -> null
                 }
-            }
+            },
+        ) { unwritten ->
+            failure = (unwritten as? Unwritten.Refused)?.failure
+            if (unwritten == null) actions.close()
         }
     }
 

@@ -69,6 +69,7 @@ import com.casco.kettle.domain.withWorkout
 import com.casco.kettle.domain.withoutWorkout
 import com.casco.kettle.domain.workoutDraftOf
 import com.casco.kettle.shell.R
+import com.casco.kettle.shell.files.EditorWrites
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LibraryChange
 import com.casco.kettle.shell.files.LibraryWriteRefusal
@@ -95,9 +96,6 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -158,7 +156,7 @@ private class Editor(
     /** The workout being edited, or null for a new one: an `id` the library doesn't hold is one too. */
     val existing: Workout?,
     private val files: LatestFiles,
-    private val scope: CoroutineScope,
+    scope: CoroutineScope,
     private val actions: WorkoutEditorActions,
 ) {
     private val opened = workoutDraftOf(existing)
@@ -187,20 +185,12 @@ private class Editor(
         private set
     var confirmingDelete by mutableStateOf(false)
         private set
-    private var writing = false
-
-    /** Whether the write in flight closes the sheet once it lands: a Save's or a Delete's. */
-    private var closing = false
 
     /**
-     * Set once a write has closed the sheet, and never cleared. RN takes a while to dismiss it, and a
-     * tap in between would write again: a second close pops the screen under the sheet, and a Save
-     * after a Delete writes the deleted workout back.
+     * Save, Delete and the quick-add's create all wait on it: one tapped while the quick-add's write is
+     * landing runs once it has, rather than being dropped (#612).
      */
-    private var closed = false
-
-    /** A Save tapped while the quick-add's write was still landing: run once it has, not dropped. */
-    private var saveAfterWrite = false
+    private val writes = EditorWrites<Unwritten>(scope)
 
     /** The cancel, and the close that follows a write. */
     val close = actions.close
@@ -237,22 +227,24 @@ private class Editor(
      * closes the picker, as any pick does; a circuit member is selected and the picker stays up for
      * the next. A refused write keeps the form up, its values in it.
      */
-    fun create(exercise: Exercise) {
-        if (closed) return
-        val mode = pickers.open ?: return
-        write(
-            Failure.Kind.Save,
-            { LibraryChange.Write(it.withExercise(exercise), Written.Done) },
-            closes = false,
-        ) { quickAdded(mode, exercise.id) }
-    }
+    fun create(exercise: Exercise) =
+        writes.whenFree {
+            // Queued behind its own write, a second tap finds the form closed by the first: nothing to add.
+            if (!pickers.quickAdd) return@whenFree
+            val mode = pickers.open ?: return@whenFree
+            write(
+                Failure.Kind.Save,
+                { LibraryChange.Write(it.withExercise(exercise), Written.Done) },
+                closes = false,
+            ) { quickAdded(mode, exercise.id) }
+        }
 
     /**
      * The exercise a quick-add's taken name belongs to (#609), where the one it would have created would
      * have gone: already in the library, so there is nothing to write.
      */
     fun useExisting(exerciseId: String) {
-        if (closed) return
+        if (writes.closed) return
         val mode = pickers.open ?: return
         // A circuit member already ticked stays ticked: the toggle would untick it.
         if (mode == PickerMode.Circuit && exerciseId in pickers.selection) {
@@ -271,33 +263,26 @@ private class Editor(
         if (from >= 0 && to >= 0) draft = draft.moving(from, to)
     }
 
-    fun save() {
-        if (closed) return
-        // Queued only behind the quick-add's write. Behind a Save's, it is a double tap, which would
-        // write twice and close twice, the second close popping the screen under the sheet; behind a
-        // Delete's, it would write the deleted workout back.
-        if (writing) {
-            if (!closing) saveAfterWrite = true
-            return
-        }
-        failure = null
-        when (val submitted = submitWorkout(draft, existing, files.library?.workouts.orEmpty())) {
-            is WorkoutSubmit.Refused -> {
-                problem = submitted.problem
-            }
+    fun save() =
+        writes.whenFree {
+            failure = null
+            when (val submitted = submitWorkout(draft, existing, files.library?.workouts.orEmpty())) {
+                is WorkoutSubmit.Refused -> {
+                    problem = submitted.problem
+                }
 
-            // Deleted elsewhere while the sheet was up, it goes back in with the edit, as an exercise does.
-            is WorkoutSubmit.Built -> {
-                problem = null
-                write(
-                    Failure.Kind.Save,
-                    { LibraryChange.Write(it.withWorkout(submitted.workout), Written.Done) },
-                    closes = true,
-                    close,
-                )
+                // Deleted elsewhere while the sheet was up, it goes back in with the edit, as an exercise does.
+                is WorkoutSubmit.Built -> {
+                    problem = null
+                    write(
+                        Failure.Kind.Save,
+                        { LibraryChange.Write(it.withWorkout(submitted.workout), Written.Done) },
+                        closes = true,
+                        close,
+                    )
+                }
             }
         }
-    }
 
     /**
      * The programs pointing at this workout, by name, verbatim: Delete is unavailable while there are
@@ -320,31 +305,30 @@ private class Editor(
     }
 
     /**
-     * Asks [usedBy] again, and once more under the library's lock (#610): the library can change while
-     * the confirm is up. Still in use there, nothing is written and the sheet stays, the Delete row
-     * saying why.
+     * Asks [usedBy] again when it runs, which is after the quick-add's write if one is landing, and once
+     * more under the library's lock (#610): the library can change while the confirm is up. Still in use
+     * there, nothing is written and the sheet stays, the Delete row saying why.
      */
     fun delete() {
-        if (closed) return
-        val workout = existing ?: return
         confirmingDelete = false
-        val change = { latest: Library ->
-            if (programsUsing(latest, workout.id).isEmpty()) {
-                LibraryChange.Write(latest.withoutWorkout(workout.id), Written.Done)
-            } else {
-                LibraryChange.Keep(Written.InUse)
+        writes.whenFree {
+            val workout = existing ?: return@whenFree
+            val change = { latest: Library ->
+                if (programsUsing(latest, workout.id).isEmpty()) {
+                    LibraryChange.Write(latest.withoutWorkout(workout.id), Written.Done)
+                } else {
+                    LibraryChange.Keep(Written.InUse)
+                }
             }
+            if (usedBy.isEmpty()) write(Failure.Kind.Delete, change, closes = true, close)
         }
-        if (usedBy.isEmpty()) write(Failure.Kind.Delete, change, closes = true, close)
     }
 
     /**
      * [change] applied to the library as it is now, read under its lock, not as it was when the sheet
      * opened, then [written], which [closes] the sheet or doesn't, once a change that lands has. A
      * [LibraryChange.Keep] of [Written.InUse] writes nothing and leaves the sheet as it was, the library
-     * it was refused against shown. Not cancelled with the screen once it starts: a write that lands is
-     * shown only by the call that made it, so one cut off after the disk would leave the old library on
-     * screen.
+     * it was refused against shown.
      */
     private fun write(
         kind: Failure.Kind,
@@ -353,32 +337,34 @@ private class Editor(
         written: () -> Unit,
     ) {
         files.library ?: return
-        if (writing) return
-        writing = true
-        closing = closes
-        scope.launch {
-            withContext(NonCancellable) {
+        writes.write(
+            closes,
+            write = {
                 var outcome: Written? = null
-                val refused =
-                    libraryWriteOrRefusal { outcome = files.changeLibrary(change) }
-                failure = refused?.let { Failure(kind, it) }
-                writing = false
-                closing = false
-                if (outcome == Written.Done) {
-                    if (closes) closed = true
-                    written()
+                val refused = libraryWriteOrRefusal { outcome = files.changeLibrary(change) }
+                when {
+                    refused != null -> Unwritten.Refused(Failure(kind, refused))
+                    outcome == Written.InUse -> Unwritten.InUse
+                    else -> null
                 }
-                if (saveAfterWrite) {
-                    saveAfterWrite = false
-                    // Not after a refusal: its reason would be replaced before it was read.
-                    if (refused == null) save()
-                }
-            }
+            },
+        ) { unwritten ->
+            failure = (unwritten as? Unwritten.Refused)?.failure
+            if (unwritten == null) written()
         }
     }
 
     /** What a write came to: landed, or kept back by a program using the workout under the lock. */
     enum class Written { Done, InUse }
+
+    /** Why a write didn't land: the disk refused it, or a program uses the workout by then. */
+    sealed interface Unwritten {
+        data class Refused(
+            val failure: Failure,
+        ) : Unwritten
+
+        data object InUse : Unwritten
+    }
 
     data class Failure(
         val kind: Kind,

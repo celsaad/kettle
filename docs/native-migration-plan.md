@@ -182,7 +182,7 @@ routes correctly. *(Answered by #152: option 1 holds, with a dismiss-first rule.
 **Added to M2's checks:**
 
 - **Time to a rendered home screen**, measured with a Macrobenchmark against the Play build. This is
-  the part of Q8 that adb couldn't answer. *(Tooling landed with #150: `scripts/startup-benchmark.ps1`.
+  the part of Q8 that adb couldn't answer. *(Tooling landed with #150: `scripts/startup-benchmark.sh`.
   "The Play build" is today's app built release from the same commit as `com.casco.kettle.bench`,
   beside the shell's `.bench2`. The Play release can't stand in for itself: it has no marker, so it
   could never report a time to Home. Benchmarking the real install would also force-stop it, reset
@@ -214,7 +214,8 @@ routes correctly. *(Answered by #152: option 1 holds, with a dismiss-first rule.
 - **An inventory of what config plugins write into `android/app`.** *(Landed with #148; what stays a
   copy is in the decision log's single-source entry.)*
 - **The Windows dev loop as a documented script**: publish the AAR with Gradle, then Metro.
-  *(Landed: `scripts/native-dev.ps1`.)*
+  *(Landed: `scripts/native-dev.ps1`, removed since with the other `.ps1` scripts; the dev loop is
+  `scripts/native-dev.sh`.)*
 
 ### M1 — Foundations · ~3–4 weeks
 
@@ -281,7 +282,7 @@ one full release cycle. Every later milestone ships through this pipeline.
 - **The routing test passed (#152): one long-lived RN surface, steered by messages.** Native sends
   `{ type: "navigate", url }` (`JsBridge.navigate`), and `safe-brownfield.ts` routes it. Every tab and
   modal route was reached by message, with back checked after each; the evidence is the matrix in
-  `scripts/route-check.ps1`, rerunnable against a `.dev` build. So expo-router survives as the router
+  `scripts/route-check.sh`, rerunnable against a `.dev` build. So expo-router survives as the router
   *inside* the surface, registered roots are not needed, and the contingency week goes.
   - **`router.navigate` alone is wrong** from anything above the tabs. Sent from a modal or the runner,
     it pushes a *second* copy of the tabs over them, so back walks through the stale screens. It
@@ -523,7 +524,7 @@ toolchain moves ride the same release as removal rather than following it.
 - **The APK has no native code left**, so the NDK, `pickFirsts`, ABI filter and ccache go, and CI's
   two native jobs fold into one Node-free `./gradlew build`.
 - The device scripts lose their AAR, Metro, `adb reverse` and prebuild steps, each `.sh` with its
-  `.ps1` twin.
+  `.ps1` twin as they were then (the `.ps1` scripts went later; see the decision log).
 - `/bump` and `/release` find platforms by version file. Each platform keeps its own build number;
   `versionName` is shared.
 - The Node project that's left is the TS domain, zod, plain jest (on babel-jest), oxlint, oxfmt and

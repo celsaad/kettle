@@ -1190,7 +1190,7 @@ decision assembled across several commits. Open work belongs in the sections at 
     a Node test runner for them.
 
 - **Device checks of the user journeys stay in-house scripts, not a test framework (#172).** The CUJ
-  checks grow out of `scripts/route-check.sh` and its `.ps1` twin: adb, the debug receivers and a
+  checks grow out of `scripts/route-check.sh`: adb, the debug receivers and a
   `uiautomator` dump, with no dependency. With one developer and no test devices, a script anyone can
   read top to bottom beats a framework's install, version pinning and telemetry. iOS gets a script of
   its own once it exists. That script is a different tool, not a port: iOS has no `uiautomator dump`
@@ -1218,6 +1218,8 @@ decision assembled across several commits. Open work belongs in the sections at 
   as a resource-id (`:benchmark` waits on `home-screen`); a Compose `testTag` only does with
   `testTagsAsResourceId`, which the shell doesn't set yet. Stable ids are what would lift the English
   texts the checks match on today, and the same strings land in XCUITest's `identifier` on iOS.
+- **The device scripts are bash, for macOS and Linux only.** Their `.ps1` twins for Windows were
+  removed on 2026-11-29 by the maintainer's decision; don't re-add them.
 - **Achievement takes no hue (#414, #485).** A record, a PR or a rise reads in ink, with ▲ or a badge,
   never in the accent or a third colour. Orange already means "the clock is running your work" in the
   runner (#418) and "act here" on buttons, and blue means rest; a gold or green for progress would

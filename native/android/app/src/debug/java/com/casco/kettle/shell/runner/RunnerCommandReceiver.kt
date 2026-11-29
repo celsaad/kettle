@@ -8,7 +8,7 @@ import com.casco.kettle.domain.RunnerCommand
 import org.json.JSONObject
 
 /**
- * Lets adb drive a running session, for `scripts/session-check.sh` and its `.ps1` twin (#315): the commands a tap would
+ * Lets adb drive a running session, for `scripts/session-check.sh` (#315): the commands a tap would
  * send, with the screen off and the phone locked, and a report of where the session is.
  *
  *     adb shell am broadcast --es cmd report \
@@ -31,8 +31,8 @@ import org.json.JSONObject
  * one: then the engine refuses a stale Advance, Prev or +30s, and ends a stale Finish's session without
  * logging the step on screen, as it would a late tap, which is what lets the script check it does.
  *
- * Debug only, and behind the same permission as `NavigateReceiver`. Both scripts parse `report`'s keys
- * and these command names, so a rename goes into both twins.
+ * Debug only, and behind the same permission as `NavigateReceiver`. The script parses `report`'s keys
+ * and these command names, so a rename goes into it too.
  */
 class RunnerCommandReceiver : BroadcastReceiver() {
     override fun onReceive(

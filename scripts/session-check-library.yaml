@@ -1,5 +1,5 @@
 # session-check's test library (#315), pushed in place of .dev's own for the run and restored after.
-# Its ids are prefixed so nothing here can be confused with the user's. Both twins push this file.
+# Its ids are prefixed so nothing here can be confused with the user's. session-check.sh pushes this file.
 version: 1
 exercises:
   - id: zz-check-reps

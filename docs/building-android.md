@@ -36,18 +36,16 @@ lives in the four secrets below. A `.jks` copy is kept off the repo.
 
 ### 2. Put it in four repository secrets
 
-The keystore is binary and a secret is text, so it goes in base64. PowerShell, since that's what this
-is run from — `gh secret set NAME < file` is the documented form and PowerShell has no `<` redirect,
-so the encode and the upload are one expression instead and no `.b64` is left lying about:
+The keystore is binary and a secret is text, so it goes in base64, piped straight into `gh` so no
+`.b64` is left lying about. The `tr` keeps it to one line whichever `base64` wraps its output:
 
-```powershell
-gh secret set ANDROID_UPLOAD_KEYSTORE_BASE64 --body ([Convert]::ToBase64String([IO.File]::ReadAllBytes("upload.jks")))
+```sh
+base64 < upload.jks | tr -d '\n' | gh secret set ANDROID_UPLOAD_KEYSTORE_BASE64
 ```
 
-The other three take no file and prompt, so they are the same everywhere: the keystore password, the
-key alias and the key password.
+The other three take no file and prompt: the keystore password, the key alias and the key password.
 
-```powershell
+```sh
 gh secret set ANDROID_UPLOAD_KEYSTORE_PASSWORD
 gh secret set ANDROID_UPLOAD_KEY_ALIAS
 gh secret set ANDROID_UPLOAD_KEY_PASSWORD

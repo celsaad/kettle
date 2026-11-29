@@ -22,6 +22,9 @@ here, next to what it describes.
 
 ### What changed
 
+- **Deleting a workout right after a quick-add works**: confirming Delete workout while an exercise
+  you just created in its picker was still being saved closed the confirm and did nothing. The delete
+  now waits for that save, then goes ahead (#612).
 - **Small outlined buttons have a visible edge**: Import's Copy and Paste buttons, the YAML view's
   Copy and Share, and the "Open it" and "Use the existing" buttons now draw their outline at the 3:1
   contrast of the app's other unfilled controls, instead of a faint hairline (#569).

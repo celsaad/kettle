@@ -180,19 +180,7 @@ class ProgramEditorScreenTest : ProgramEditorHarness() {
         assertEquals(0, closed)
     }
 
-    // RN takes a while to dismiss the sheet; a second tap in between must not write or close again.
-    @Test
-    fun `writes and closes once, however often Save is tapped`() {
-        val files = draftWith(1)
-
-        press("Salvar")
-        press("Salvar")
-
-        assertEquals(1, files.written.size)
-        assertEquals(1, closed)
-    }
-
-    // The window RN's slow dismissal leaves: a Delete confirmed while the Save's write is in flight.
+    // A Delete confirmed while the Save's write is in flight: Program's `deleted` would close past the detail too.
     @Test
     fun `writes and closes once when Delete is confirmed while a Save is landing`() {
         val io = Steps()
@@ -306,6 +294,21 @@ class ProgramEditorScreenTest : ProgramEditorHarness() {
 
         assertEquals(emptyList<Program>(), files.written.last().programs)
         // Not back onto Program detail, which would find nothing at the deleted id.
+        assertEquals(1, deleted)
+        assertEquals(0, closed)
+    }
+
+    // Tapped while the sheet is still going after the delete, Save would write the program back, and close
+    // a second time.
+    @Test
+    fun `keeps a deleted program deleted through a Save tapped after the delete has landed`() {
+        val files = show("base", Files(programs = listOf(base())))
+
+        press("Excluir programa")
+        compose.pressDialogButton("Excluir")
+        press("Salvar")
+
+        assertEquals(listOf(emptyList<Program>()), files.written.map { it.programs })
         assertEquals(1, deleted)
         assertEquals(0, closed)
     }

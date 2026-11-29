@@ -63,6 +63,7 @@ import com.casco.kettle.domain.withOverrides
 import com.casco.kettle.domain.withProgram
 import com.casco.kettle.domain.withoutProgram
 import com.casco.kettle.shell.R
+import com.casco.kettle.shell.files.EditorWrites
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LibraryChange
 import com.casco.kettle.shell.files.LibraryWriteRefusal
@@ -97,9 +98,6 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * What the route table draws at `Destination.ProgramEditor`, as Program detail and Programs push it:
@@ -214,7 +212,7 @@ internal class Editor(
     /** The program being edited, or null for a new one: an `id` the library doesn't hold is one too. */
     val existing: Program?,
     private val files: LatestFiles,
-    private val scope: CoroutineScope,
+    scope: CoroutineScope,
     private val actions: ProgramEditorActions,
 ) {
     private val opened = programDraftOf(existing)
@@ -244,14 +242,7 @@ internal class Editor(
      */
     val panels = mutableStateMapOf<Int, OverridePanel>()
 
-    private var writing = false
-
-    /**
-     * Set once a write has closed the sheet, and never cleared. RN takes a while to dismiss it, and a
-     * tap in between would write again: a second close pops the screen under the sheet, and a Save
-     * after a Delete writes the deleted program back.
-     */
-    private var closed = false
+    private val writes = EditorWrites<Failure>(scope)
 
     val close = actions.close
 
@@ -311,45 +302,46 @@ internal class Editor(
         overrides: List<ProgramOverride>,
     ) = edit { it.withOverrides(key, overrides) }
 
-    fun save() {
-        if (closed || writing) return
-        failure = null
-        when (val submitted = submitProgram(draft, existing, files.library?.programs.orEmpty())) {
-            is ProgramSubmit.Refused -> {
-                problem = submitted.problem
-            }
+    fun save() =
+        writes.whenFree {
+            failure = null
+            when (val submitted = submitProgram(draft, existing, files.library?.programs.orEmpty())) {
+                is ProgramSubmit.Refused -> {
+                    problem = submitted.problem
+                }
 
-            // Deleted elsewhere while the sheet was up, it goes back in with the edit, as a workout does.
-            is ProgramSubmit.Built -> {
-                problem = null
-                val program = submitted.program
-                // Against the program as the sheet opened it. A second editor that saved the same program
-                // since is not seen: its moves are already in the log, and these are reckoned from the
-                // slots this sheet started with, so a slot both moved goes where this Save says only if
-                // its old pair is still the one the log holds. Rare, and named rather than merged.
-                val moves = existing?.let { slotMoves(it, draft, program) }.orEmpty()
-                write(Failure.Kind.Save, { it.withProgram(program) }) {
-                    // The sheet first: a long log is written after it has gone, never while it sits there.
-                    close()
-                    val failed = carryLog(files, actions, program.id, moves)
-                    if (failed > 0) actions.sessionsNotMoved(failed)
+                // Deleted elsewhere while the sheet was up, it goes back in with the edit, as a workout does.
+                is ProgramSubmit.Built -> {
+                    problem = null
+                    val program = submitted.program
+                    // Against the program as the sheet opened it. A second editor that saved the same program
+                    // since is not seen: its moves are already in the log, and these are reckoned from the
+                    // slots this sheet started with, so a slot both moved goes where this Save says only if
+                    // its old pair is still the one the log holds. Rare, and named rather than merged.
+                    val moves = existing?.let { slotMoves(it, draft, program) }.orEmpty()
+                    write(Failure.Kind.Save, { it.withProgram(program) }) {
+                        // The sheet first: a long log is written after it has gone, never while it sits there.
+                        close()
+                        val failed = carryLog(files, actions, program.id, moves)
+                        if (failed > 0) actions.sessionsNotMoved(failed)
+                    }
                 }
             }
         }
-    }
 
     fun delete() {
         confirmingDelete = false
-        if (closed) return
-        val program = existing ?: return
-        write(Failure.Kind.Delete, { it.withoutProgram(program.id) }) { actions.deleted() }
+        writes.whenFree {
+            val program = existing ?: return@whenFree
+            write(Failure.Kind.Delete, { it.withoutProgram(program.id) }) { actions.deleted() }
+        }
     }
 
     /**
      * [change] applied to the library as it is now, read under its lock, not as it was when the sheet
      * opened, then [written], which closes the sheet. The library first: a Save's sessions are written
-     * after it, by [written]. Not cancelled with the screen once it starts, since a write that lands is
-     * shown only by the call that made it, and a Save's sessions follow its program.
+     * after it, by [written], inside [writes]' NonCancellable span, so a Save's sessions follow its
+     * program however soon the sheet goes.
      */
     private fun write(
         kind: Failure.Kind,
@@ -357,20 +349,15 @@ internal class Editor(
         written: suspend () -> Unit,
     ) {
         files.library ?: return
-        // A Delete confirmed while a Save is landing, or the reverse: a second write would close twice.
-        if (writing) return
-        writing = true
-        scope.launch {
-            withContext(NonCancellable) {
-                val refused =
-                    libraryWriteOrRefusal { files.changeLibrary { LibraryChange.Write(change(it), Unit) } }
-                failure = refused?.let { Failure(kind, it) }
-                writing = false
-                if (refused == null) {
-                    closed = true
-                    written()
-                }
-            }
+        writes.write(
+            closes = true,
+            write = {
+                libraryWriteOrRefusal { files.changeLibrary { LibraryChange.Write(change(it), Unit) } }
+                    ?.let { Failure(kind, it) }
+            },
+        ) { refused ->
+            failure = refused
+            if (refused == null) written()
         }
     }
 

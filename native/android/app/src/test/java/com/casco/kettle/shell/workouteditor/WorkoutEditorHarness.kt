@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
@@ -112,6 +113,22 @@ abstract class WorkoutEditorHarness {
             io.run()
             compose.waitForIdle()
         }
+    }
+
+    /**
+     * The form's Nome, not the workout's: the last in the tree, since the sheet's own is above it, and
+     * may not be in the tree at all once the list has scrolled past it.
+     */
+    protected fun quickAddName() = compose.onAllNodes(hasContentDescription("Nome")).onLast()
+
+    /** Fills the embedded form for the default reps type and submits it. */
+    protected fun createExercise(name: String) {
+        press("+ Novo exercício")
+        quickAddName().performTextReplacement(name)
+        type("Séries", "3")
+        type("Reps alvo", "8")
+        type("Descanso (seg)", "90")
+        press("Criar e adicionar")
     }
 
     protected fun grip(name: String) = named("Reordenar $name")

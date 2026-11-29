@@ -51,6 +51,7 @@ import com.casco.kettle.domain.sessionStartDay
 import com.casco.kettle.domain.wholeSeconds
 import com.casco.kettle.domain.workoutNameFor
 import com.casco.kettle.shell.R
+import com.casco.kettle.shell.files.EditorWrites
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.writeOrRefusal
@@ -68,9 +69,6 @@ import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 
 /** What the route table draws at `Destination.SessionEditor`, as History's Edit pushes it, with an `id`. */
@@ -200,7 +198,7 @@ internal class Editor(
     private val editing: SessionEditing.Editable,
     private val units: UnitSystem,
     private val files: LatestFiles,
-    private val scope: CoroutineScope,
+    scope: CoroutineScope,
     private val actions: SessionEditorActions,
 ) {
     var drafts by mutableStateOf(editing.drafts)
@@ -227,13 +225,7 @@ internal class Editor(
         private set
     var failure by mutableStateOf<String?>(null)
         private set
-    private var saving = false
-
-    /**
-     * Set once the write has closed the sheet, and never cleared. RN takes a while to dismiss it, and
-     * a Save in between would write again, its second close popping the screen under the sheet.
-     */
-    private var closed = false
+    private val writes = EditorWrites<String>(scope)
 
     val session get() = editing.session
 
@@ -297,29 +289,19 @@ internal class Editor(
 
     /**
      * Checks every entry before writing anything, so a refusal leaves the file as it was rather than
-     * half-corrected. Not cancelled with the screen once the write starts: a write that lands is shown
-     * only by the call that made it, so one cut off after the disk would keep listing the session as
-     * it was.
+     * half-corrected.
      */
-    fun save() {
-        if (saving || closed) return
-        failure = null
-        problem = firstProblem(drafts)
-        if (problem != null) return
-        val edited = editedSession(editing.session, drafts, units)
-        saving = true
-        scope.launch {
-            withContext(NonCancellable) {
-                failure =
-                    writeOrRefusal { files.writeSession(edited) }
-                saving = false
-                if (failure == null) {
-                    closed = true
-                    actions.close()
-                }
+    fun save() =
+        writes.whenFree {
+            failure = null
+            problem = firstProblem(drafts)
+            if (problem != null) return@whenFree
+            val edited = editedSession(editing.session, drafts, units)
+            writes.write(closes = true, write = { writeOrRefusal { files.writeSession(edited) } }) { refused ->
+                failure = refused
+                if (refused == null) actions.close()
             }
         }
-    }
 }
 
 /**

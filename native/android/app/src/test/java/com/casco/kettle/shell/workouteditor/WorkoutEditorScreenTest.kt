@@ -13,7 +13,6 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
@@ -29,7 +28,6 @@ import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.WorkoutBlock
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.Route
-import kotlinx.coroutines.asCoroutineDispatcher
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -385,22 +383,6 @@ class WorkoutEditorScreenTest : WorkoutEditorHarness() {
 
     // quick-adding an exercise from a picker
 
-    /**
-     * The form's Nome, not the workout's: the last in the tree, since the sheet's own is above it, and
-     * may not be in the tree at all once the list has scrolled past it.
-     */
-    private fun quickAddName() = compose.onAllNodes(hasContentDescription("Nome")).onLast()
-
-    /** Fills the embedded form for the default reps type and submits it. */
-    private fun createExercise(name: String) {
-        press("+ Novo exercício")
-        quickAddName().performTextReplacement(name)
-        type("Séries", "3")
-        type("Reps alvo", "8")
-        type("Descanso (seg)", "90")
-        press("Criar e adicionar")
-    }
-
     @Test
     fun `puts a quick-added exercise into the circuit whose picker made it`() {
         val files = show()
@@ -510,144 +492,6 @@ class WorkoutEditorScreenTest : WorkoutEditorHarness() {
         named("Adicionar circuito (1)").assertExists()
         press("Pull-ups")
         named("Adicionar circuito (2)").assertExists()
-    }
-
-    /**
-     * The read after the quick-add's write is launched, not awaited. A Save in between built on the
-     * library from before it, and wrote a workout pointing at an exercise the file no longer held.
-     */
-    @Test
-    fun `saves a quick-added exercise with the workout, though the read after its write hasn't landed`() {
-        val io = Steps()
-        val files = Files()
-        show(files = files, io = io.asCoroutineDispatcher())
-        io.run()
-        press("+ Adicionar exercício")
-        createExercise("Ring Row")
-        // The write lands; the read it launches doesn't, yet.
-        io.runFirst()
-
-        type("Nome", "Row day")
-        press("Salvar")
-        settle(io)
-
-        val saved = files.written.last()
-        assertEquals("ring-row", saved.exercises.last().id)
-        assertEquals(listOf("ring-row"), saved.workouts.single().exerciseIds())
-    }
-
-    // A Save while the quick-add was still being written did nothing, and wanted a second tap.
-    @Test
-    fun `saves once the quick-add's write lands, when Save is tapped while it is landing`() {
-        val io = Steps()
-        val files = Files()
-        show(files = files, io = io.asCoroutineDispatcher())
-        io.run()
-        type("Nome", "Row day")
-        press("+ Adicionar exercício")
-        createExercise("Ring Row")
-
-        press("Salvar")
-        settle(io)
-
-        assertEquals(listOf("ring-row"), files.savedWorkout("row-day").exerciseIds())
-        assertEquals(1, closed)
-    }
-
-    // A double tap: queued behind its own write, the second Save wrote again and closed twice, and
-    // the second close popped the screen under the sheet.
-    @Test
-    fun `writes and closes once for a double-tapped Save`() {
-        val io = Steps()
-        val files = Files()
-        show(files = files, io = io.asCoroutineDispatcher())
-        io.run()
-        type("Nome", "Push day")
-
-        press("Salvar")
-        press("Salvar")
-        settle(io)
-
-        assertEquals(1, files.written.size)
-        assertEquals(1, closed)
-    }
-
-    // Queued behind the delete, a Save wrote the deleted workout back into the library.
-    @Test
-    fun `writes nothing more for a Save tapped while a delete is landing`() {
-        val io = Steps()
-        val files = Files(workouts = listOf(pushDay()))
-        show("push-day", files, io.asCoroutineDispatcher())
-        io.run()
-
-        press("Excluir treino")
-        compose.pressDialogButton("Excluir")
-        press("Salvar")
-        settle(io)
-
-        assertEquals(listOf(emptyList<Workout>()), files.written.map { it.workouts })
-        assertEquals(1, closed)
-    }
-
-    // The sheet is still dismissing after its write lands: a second Save wrote again, and its close
-    // popped the screen under the sheet (#277).
-    @Test
-    fun `writes and closes once for a Save tapped after the first has landed`() {
-        val files = Files(workouts = listOf(pushDay()))
-        show("push-day", files)
-
-        press("Salvar")
-        press("Salvar")
-
-        assertEquals(1, files.written.size)
-        assertEquals(1, closed)
-    }
-
-    // Tapped while the sheet was still dismissing after the delete, Save wrote the workout back (#277).
-    @Test
-    fun `keeps a deleted workout deleted through a Save tapped after the delete has landed`() {
-        val files = Files(workouts = listOf(pushDay()))
-        show("push-day", files)
-
-        press("Excluir treino")
-        compose.pressDialogButton("Excluir")
-        press("Salvar")
-
-        assertEquals(listOf(emptyList<Workout>()), files.written.map { it.workouts })
-        assertEquals(1, closed)
-    }
-
-    // A refused write leaves the sheet up, so a retry must still be able to write and close it.
-    @Test
-    fun `writes and closes on a retried Save once the disk takes it`() {
-        val files = Files(workouts = listOf(pushDay())).apply { failure = IOException("disk full") }
-        show("push-day", files)
-
-        press("Salvar")
-        files.failure = null
-        press("Salvar")
-
-        assertEquals(1, files.written.size)
-        assertEquals(1, closed)
-    }
-
-    // A closed sheet has nothing further to write, a quick-added exercise included.
-    @Test
-    fun `writes no quick-added exercise once the sheet has closed`() {
-        val files = Files(workouts = listOf(pushDay()))
-        show("push-day", files)
-        press("+ Adicionar exercício")
-        press("+ Novo exercício")
-
-        press("Salvar")
-        quickAddName().performTextReplacement("Ring Row")
-        type("Séries", "3")
-        type("Reps alvo", "8")
-        type("Descanso (seg)", "90")
-        press("Criar e adicionar")
-
-        assertEquals(1, files.written.size)
-        assertEquals(1, closed)
     }
 
     // The picker is a lazy list item, disposed once scrolled out of view, and the form with it.

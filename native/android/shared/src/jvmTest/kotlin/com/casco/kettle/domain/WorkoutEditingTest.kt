@@ -18,7 +18,7 @@ class WorkoutEditingTest {
         fun `refuses a blank name`() {
             assertEquals(
                 WorkoutSubmit.Refused(WorkoutProblem.NameRequired),
-                submitWorkout(WorkoutDraft().copy(name = "   "), null),
+                submitWorkout(WorkoutDraft().copy(name = "   "), null, emptyList()),
             )
         }
 
@@ -27,7 +27,7 @@ class WorkoutEditingTest {
         fun `refuses a name that yields no id`() {
             assertEquals(
                 WorkoutSubmit.Refused(WorkoutProblem.NoId),
-                submitWorkout(WorkoutDraft().copy(name = "🏋️🏋️"), null),
+                submitWorkout(WorkoutDraft().copy(name = "🏋️🏋️"), null, emptyList()),
             )
         }
 
@@ -35,7 +35,7 @@ class WorkoutEditingTest {
         fun `derives the id from the name and trims it`() {
             assertEquals(
                 WorkoutSubmit.Built(Workout("push-day", "Push day", emptyList())),
-                submitWorkout(WorkoutDraft().copy(name = "  Push day  "), null),
+                submitWorkout(WorkoutDraft().copy(name = "  Push day  "), null, emptyList()),
             )
         }
 
@@ -45,7 +45,7 @@ class WorkoutEditingTest {
             val draft = workoutDraftOf(pushDay).copy(name = "Upper body")
             assertEquals(
                 WorkoutSubmit.Built(pushDay.copy(name = "Upper body")),
-                submitWorkout(draft, pushDay),
+                submitWorkout(draft, pushDay, emptyList()),
             )
         }
     }

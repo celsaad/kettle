@@ -32,6 +32,8 @@ internal fun EditorTitleBar(
     /** Null where there is nothing to save: a session that's gone, or still running. */
     onSave: (() -> Unit)?,
     refusal: String?,
+    /** Shown only with a [refusal], which it answers. */
+    action: RefusalAction? = null,
 ) {
     val colors = KettleTheme.colors
     Row(Modifier.padding(vertical = Spacing.two), verticalAlignment = Alignment.CenterVertically) {
@@ -53,5 +55,8 @@ internal fun EditorTitleBar(
     }
     refusal?.let {
         Text(it, Modifier.padding(bottom = Spacing.two), style = KettleType.small, color = colors.accentText)
+        action?.let { action ->
+            SmallButton(action.label, colors.accentText, Modifier.padding(bottom = Spacing.two), action.onClick)
+        }
     }
 }

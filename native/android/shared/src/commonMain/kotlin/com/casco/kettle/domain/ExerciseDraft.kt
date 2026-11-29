@@ -201,6 +201,11 @@ sealed interface ExerciseProblem {
     data class Config(
         val problem: ConfigProblem,
     ) : ExerciseProblem
+
+    /** Another exercise already has this name, or the id it would make ([nameTakenBy]). */
+    data class NameTaken(
+        val existing: Exercise,
+    ) : ExerciseProblem
 }
 
 sealed interface ExerciseSubmit {
@@ -219,20 +224,24 @@ sealed interface ExerciseSubmit {
  *
  * [existing] is the exercise being edited, null for a new one. It keeps its id, so a rename can't
  * orphan the workouts that use it; its type, since each type keys a different config; and its stored
- * weight against drift. A new exercise's id is its name's [slugify].
+ * weight against drift. A new exercise's id is its name's [slugify]. [exercises] are the library's,
+ * which a new name mustn't take ([nameTakenBy]).
  */
 fun submitExercise(
     draft: ExerciseDraft,
     existing: Exercise?,
     system: UnitSystem,
+    exercises: List<Exercise>,
 ): ExerciseSubmit {
     val id = existing?.id ?: slugify(draft.name)
     val locked = existing?.let { draft.copy(type = it.config.type) } ?: draft
+    val taken = nameTakenBy(draft.name, exercises, existing, Exercise::id, Exercise::name)
     // In this order, as RN checked: the name first, so a blank form says what's missing first.
     val problem =
         when {
             draft.name.isBlank() -> ExerciseProblem.NameRequired
             id.isEmpty() -> ExerciseProblem.NoId
+            taken != null -> ExerciseProblem.NameTaken(taken)
             else -> validateConfig(locked.type, locked.values)?.let(ExerciseProblem::Config)
         }
     val previousWeightKg = (existing?.config as? ExerciseConfig.Reps)?.targetWeightKg

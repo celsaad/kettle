@@ -22,11 +22,14 @@ here, next to what it describes.
 
 ### What changed
 
+- **A new item no longer replaces one with the same name**: creating or renaming an exercise, a
+  workout or a program to a name you already have, such as a second "Plank", now says so instead of
+  quietly overwriting the first and everything that used it. Open it takes you to the one you have,
+  and in a workout's quick-add, Use the existing Plank adds that one to the workout. Importing a file
+  still updates items by id, as before (#609).
 - **Changing the display size keeps what you were typing**: changing Settings › Display › Display
   size with an editor open no longer throws away your unsaved changes, just as a font-size change
   doesn't (#468).
-  size with an editor open no longer throws away your unsaved changes, as the font size already
-  didn't (#468).
 - **Editing a program keeps your place in it**: moving a week, renumbering the weeks after one you
   delete, or renaming a day you've trained now moves your logged sessions with it, so Today still
   offers the session after your last one. Sessions of a week or day you delete stay in your history

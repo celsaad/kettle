@@ -229,6 +229,7 @@ fun exerciseProblemText(problem: ExerciseProblem): String =
         ExerciseProblem.NameRequired -> stringResource(R.string.common_nameRequired)
         ExerciseProblem.NoId -> stringResource(R.string.common_couldNotDeriveId)
         is ExerciseProblem.Config -> configProblemText(problem.problem)
+        is ExerciseProblem.NameTaken -> stringResource(R.string.exerciseEditor_nameTaken, problem.existing.name)
     }
 
 /** Why a config can't be saved, in words: the exercise form's, and the override panel's (#243). */

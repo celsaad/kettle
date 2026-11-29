@@ -36,6 +36,8 @@ import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.WorkoutBlock
 import com.casco.kettle.shell.files.FakeStoredFiles
 import com.casco.kettle.shell.files.LatestFiles
+import com.casco.kettle.shell.nav.Destination
+import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.theme.KettleTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -63,6 +65,8 @@ class ExerciseEditorScreenTest {
 
     private var closed = 0
 
+    private val opened = mutableListOf<Route>()
+
     private lateinit var latest: LatestFiles
 
     private fun show(
@@ -76,7 +80,7 @@ class ExerciseEditorScreenTest {
                 ExerciseEditorScreen(
                     id,
                     latest,
-                    ExerciseEditorActions(close = { closed += 1 }),
+                    ExerciseEditorActions(close = { closed += 1 }, open = { opened += it }),
                 )
             }
         }
@@ -351,6 +355,24 @@ class ExerciseEditorScreenTest {
                 .exercises
                 .single(),
         )
+    }
+
+    // A reps "Plank" replaced the seeded timed one, and every workout using it moved with it (#609).
+    @Test
+    fun `refuses a name another exercise has, and opens that one instead`() {
+        val plank = Exercise("plank", "Plank", ExerciseConfig.TimedHold(sets = 3, restSec = 60.0))
+        val files = Files(exercises = listOf(plank))
+        show(null, files)
+
+        type("Nome", "plank!")
+        press("Salvar")
+
+        compose.onNodeWithText("Você já tem um exercício chamado Plank.").assertExists()
+        assertEquals(emptyList<Library>(), files.written)
+        // Pinned with Save, above what scrolls.
+        compose.onNode(hasText("Abrir") and isButton).assertHeightIsAtLeast(44.dp).performClick()
+        assertEquals(listOf(Route(Destination.ExerciseDetail, mapOf("id" to "plank"))), opened)
+        assertEquals(0, closed)
     }
 
     @Test

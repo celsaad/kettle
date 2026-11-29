@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.toggledMember
 import com.casco.kettle.shell.R
+import com.casco.kettle.shell.exerciseeditor.NewExerciseActions
 import com.casco.kettle.shell.exerciseeditor.NewExerciseForm
 import com.casco.kettle.shell.exerciseeditor.NewExerciseFormState
 import com.casco.kettle.shell.form.dashedBorder
@@ -122,8 +123,12 @@ internal fun ExercisePicker(
         if (pickers.quickAdd) {
             NewExerciseForm(
                 context.units,
-                onCreate = actions.create,
-                onCancel = { pickers.showQuickAdd(false) },
+                context.exercises,
+                NewExerciseActions(
+                    create = actions.create,
+                    useExisting = { actions.useExisting(it.id) },
+                    cancel = { pickers.showQuickAdd(false) },
+                ),
                 state = pickers.form,
             )
             return@Column
@@ -209,6 +214,8 @@ internal class PickerActions(
     val pick: (String) -> Unit,
     val confirm: () -> Unit,
     val create: (Exercise) -> Unit,
+    /** The exercise a quick-add's taken name belongs to, added in place of creating it (#609). */
+    val useExisting: (String) -> Unit,
 )
 
 /** One exercise to pick: its name and type, and in circuit mode a checkbox, outlined in the accent when ticked. */

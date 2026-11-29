@@ -70,6 +70,7 @@ abstract class ProgramEditorHarness {
                     id,
                     latest,
                     ProgramEditorActions(
+                        open = {},
                         close = {
                             closed += 1
                             writesAtClose = files.writes.toList()

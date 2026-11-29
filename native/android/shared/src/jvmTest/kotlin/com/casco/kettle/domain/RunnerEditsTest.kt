@@ -21,8 +21,6 @@ class RunnerEditsTest {
 
     private fun Runner.add(id: String) = send(RunnerCommand.AddExercise(exercise(id)))
 
-    private fun Runner.swap(id: String) = send(RunnerCommand.Swap(exercise(id)))
-
     /** Every swap the sheet offers, in its order: its own type first, then the rest. */
     private fun Runner.swapOffered() =
         swapChoices(snapshot, exercises)?.let { it.same + it.other }.orEmpty().map { it.id }
@@ -83,7 +81,7 @@ class RunnerEditsTest {
         @Test
         fun `follows a set added mid-session`() {
             val runner = Runner(workoutOf(single("pullups")))
-            runner.send(RunnerCommand.AddSet)
+            runner.addSet()
             assertEquals(listOf("Pull-ups x3 (started)"), summary(upcomingOutline(runner.snapshot.steps, runner.index)))
         }
 
@@ -119,7 +117,7 @@ class RunnerEditsTest {
             assertEquals(1L, runner.work().setIndex)
             assertEquals(3L, runner.work().setTotal)
 
-            runner.send(RunnerCommand.AddSet)
+            runner.addSet()
 
             assertEquals(1L, runner.work().setIndex)
             assertEquals(4L, runner.work().setTotal)
@@ -131,7 +129,7 @@ class RunnerEditsTest {
             val runner = Runner(workoutOf(single("plank")))
             assertEquals(2L, runner.work().setTotal)
 
-            runner.send(RunnerCommand.DropSet)
+            runner.dropSet()
             assertEquals(1L, runner.work().setIndex)
             assertEquals(1L, runner.work().setTotal)
 
@@ -149,7 +147,7 @@ class RunnerEditsTest {
             assertFalse(canDropSet(runner.state))
 
             val before = runner.snapshot
-            runner.send(RunnerCommand.DropSet)
+            runner.dropSet()
             assertSame(before, runner.snapshot)
         }
 
@@ -165,8 +163,8 @@ class RunnerEditsTest {
             runner.advance()
             assertEquals(2, runner.index)
 
-            runner.send(RunnerCommand.DropSet)
-            runner.send(RunnerCommand.DropSet)
+            runner.dropSet()
+            runner.dropSet()
 
             assertEquals(3, runner.snapshot.steps.size)
             assertEquals(2L, runner.work().setIndex)
@@ -182,7 +180,7 @@ class RunnerEditsTest {
             runner.advance()
             assertTrue(runner.step is RunnerStep.Rest)
 
-            runner.send(RunnerCommand.DropSet)
+            runner.dropSet()
 
             assertTrue(runner.step is RunnerStep.Rest)
             assertEquals(5, runner.snapshot.steps.size)
@@ -193,7 +191,7 @@ class RunnerEditsTest {
             val runner = Runner(workoutOf(single("pullups")))
             runner.reps(9)
             runner.advance()
-            runner.send(RunnerCommand.AddSet) // from the rest step, as RN's case does
+            runner.addSet() // from the rest step, as RN's case does
             runner.prev()
 
             assertEquals(1, runner.entries.size)
@@ -203,7 +201,7 @@ class RunnerEditsTest {
         @Test
         fun `logs an added set into the same entry, not a second one`() {
             val runner = Runner(workoutOf(single("pullups")))
-            runner.send(RunnerCommand.AddSet)
+            runner.addSet()
             repeat(7) { runner.advance() } // four sets and three rests
 
             assertEquals(1, runner.entries.size)
@@ -215,7 +213,7 @@ class RunnerEditsTest {
             val runner = Runner(workoutOf(single("dips")))
             assertFalse(restFollows(runner.snapshot.steps, runner.index))
 
-            runner.send(RunnerCommand.AddSet)
+            runner.addSet()
 
             assertFalse(restFollows(runner.snapshot.steps, runner.index))
             assertEquals(4L, runner.work().setTotal)
@@ -229,9 +227,9 @@ class RunnerEditsTest {
             assertTrue(runner.step is RunnerStep.Rest)
             assertFalse(canAddSet(runner.snapshot))
 
-            runner.send(RunnerCommand.AddSet)
+            runner.addSet()
             assertEquals(4, setStepsForMember(runner.snapshot.steps, "0"))
-            runner.send(RunnerCommand.DropSet)
+            runner.dropSet()
             assertEquals(3, setStepsForMember(runner.snapshot.steps, "0"))
 
             runner.swap("dips")
@@ -245,7 +243,7 @@ class RunnerEditsTest {
             val runner = Runner(workoutOf(circuitOf("pullups", "dips")))
             runner.advance() // pull-ups round 1, logged; now on dips
             val steps = runner.snapshot.steps
-            runner.send(RunnerCommand.AddSet) // a circuit member's sets are refused
+            runner.addSet() // a circuit member's sets are refused
             assertSame(steps, runner.snapshot.steps)
             runner.prev()
 
@@ -256,7 +254,7 @@ class RunnerEditsTest {
         fun `does nothing with nothing on screen`() {
             val runner = Runner(null)
             val before = runner.state
-            runner.send(RunnerCommand.AddSet)
+            runner.addSet()
             runner.swap("dips")
 
             assertSame(before, runner.state)
@@ -523,6 +521,30 @@ class RunnerEditsTest {
             assertEquals(emptyList<SessionEntry>(), runner.entries)
         }
 
+        /**
+         * Not aimed (#613): the picker was opened on dips set 1 and the pick lands on set 2, and it still
+         * goes on the end, behind the work on screen, exactly where an earlier one would have.
+         */
+        @Test
+        fun `appends an added exercise whatever step it was sent from`() {
+            val runner = Runner(null)
+            runner.add("dips")
+            val setOne = runner.snapshot.visit
+            runner.advance()
+            runner.add("pullups")
+
+            assertNotEquals(setOne, runner.snapshot.visit)
+            assertEquals(1, runner.index)
+            assertEquals(2L, runner.work().setIndex)
+            assertEquals(
+                "adhoc1",
+                runner.snapshot.steps
+                    .last()
+                    .memberKey,
+            )
+            assertEquals(2, runner.snapshot.adhocCount)
+        }
+
         /** Only an ad-hoc screen offers it; RN's hook appends to a workout's list just the same. */
         @Test
         fun `appends an added exercise to a workout session too`() {
@@ -571,7 +593,7 @@ class RunnerEditsTest {
         fun `leaves the set in progress alone when the set count changes`() {
             val runner = Runner(workoutOf(single("pullups")))
             runner.reps(14)
-            runner.send(RunnerCommand.AddSet)
+            runner.addSet()
             assertEquals(14L, runner.inputs.reps)
         }
     }

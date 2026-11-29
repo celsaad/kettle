@@ -21,7 +21,7 @@ class RunnerRecoveryTest {
         runner.advance()
         runner.advance() // set 2, logged
         runner.advance()
-        runner.send(RunnerCommand.Swap(runner.exercise("dips"))) // set 3 becomes dips
+        runner.swap("dips") // set 3 becomes dips
         runner.reps(11)
         runner.weight(12.5)
         runner.send(RunnerCommand.TogglePause)
@@ -416,8 +416,8 @@ class RunnerRecoveryTest {
         @Test
         fun `runs the snapshot's steps, while the plan holds what the workout plans now`() {
             val runner = Runner(workout)
-            runner.send(RunnerCommand.Swap(runner.exercise("dips")))
-            runner.send(RunnerCommand.AddSet)
+            runner.swap("dips")
+            runner.addSet()
             val edited = library.copy(workouts = listOf(workoutOf(single("lsit"))))
 
             val plan = resumedPlan(runner.written, runner.snapshot, edited)

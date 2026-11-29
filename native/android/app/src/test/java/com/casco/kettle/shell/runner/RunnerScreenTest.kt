@@ -329,7 +329,7 @@ class RunnerScreenTest : RunnerScreenHarness() {
         compose.onNode(hasContentDescription("Buscar exercícios")).performTextInput("bulgaro")
         button("Terra").assertDoesNotExist()
         button("Búlgaro").performClick()
-        assertEquals(RunnerCommand.Swap(extras[0]), sent.last())
+        assertEquals(RunnerCommand.Swap(extras[0], started(plan(block(squat))).snapshot.visit), sent.last())
         compose.onNodeWithText("Trocar Agachamento").assertDoesNotExist()
     }
 

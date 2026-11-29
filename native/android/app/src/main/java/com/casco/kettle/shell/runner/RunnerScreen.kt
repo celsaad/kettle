@@ -213,7 +213,7 @@ private fun Overlays(
     if (Overlay.SWAP_PICKER in open && step is WorkStep && swaps != null) {
         SwapSheet(swaps, context.units, { close(Overlay.SWAP_PICKER) }) {
             close(Overlay.SWAP_PICKER)
-            context.send(RunnerCommand.Swap(it))
+            context.swap(it)
         }
     }
     if (Overlay.SETS in open && step is WorkStep) {

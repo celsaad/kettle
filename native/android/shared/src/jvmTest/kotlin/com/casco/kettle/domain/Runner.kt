@@ -57,6 +57,18 @@ internal class Runner(
     /** An AMRAP's round count, aimed at the step on screen. */
     fun rounds(count: Long) = send(RunnerCommand.SetRounds(count, snapshot.visit))
 
+    /** Add set, aimed at the step on screen unless [visit] names an earlier one. */
+    fun addSet(visit: Long = snapshot.visit) = send(RunnerCommand.AddSet(visit))
+
+    /** Remove the last planned set, aimed likewise. */
+    fun dropSet(visit: Long = snapshot.visit) = send(RunnerCommand.DropSet(visit))
+
+    /** Swap the exercise on screen for [id], aimed likewise. */
+    fun swap(
+        id: String,
+        visit: Long = snapshot.visit,
+    ) = send(RunnerCommand.Swap(exercise(id), visit))
+
     /** Back, aimed at the step on screen. */
     fun prev() = send(RunnerCommand.Prev(snapshot.visit))
 

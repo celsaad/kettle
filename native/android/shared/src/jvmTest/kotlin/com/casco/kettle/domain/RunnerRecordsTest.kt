@@ -72,7 +72,7 @@ class RunnerRecordsTest {
         fun `falls back to last time's final set for a set number that did not exist then`() {
             val prior = listOf(finishedSession("older", repsSets(12L to null, 10L to null)))
             val runner = Runner(workoutOf(single("pullups")))
-            runner.send(RunnerCommand.AddSet)
+            runner.addSet()
             repeat(4) { runner.advance() }
 
             // Set 3 of 4: a set number the previous entry, which had two, never reached.

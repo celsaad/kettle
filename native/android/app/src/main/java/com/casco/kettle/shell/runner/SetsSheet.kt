@@ -29,7 +29,6 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.PreviousSet
-import com.casco.kettle.domain.RunnerCommand
 import com.casco.kettle.domain.RunnerState
 import com.casco.kettle.domain.RunnerStep
 import com.casco.kettle.domain.SessionEntry
@@ -188,7 +187,7 @@ internal fun SetsSheet(
         }
         OutlineButton(
             stringResource(R.string.session_setsSheet_add),
-            { context.send(RunnerCommand.AddSet) },
+            { context.addSet() },
             Modifier.fillMaxWidth().padding(top = Spacing.one),
             look = ButtonLook.Compact,
         )
@@ -240,7 +239,7 @@ private fun SetRowView(
         if (removable) {
             OutlinedPill(
                 stringResource(R.string.session_setsSheet_remove),
-                { context.send(RunnerCommand.DropSet) },
+                { context.dropSet() },
             )
         }
     }

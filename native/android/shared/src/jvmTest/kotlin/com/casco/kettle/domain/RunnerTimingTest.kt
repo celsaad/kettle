@@ -497,6 +497,76 @@ class RunnerTimingTest {
             assertEquals(0.0, runner.inputs.weightKg)
         }
 
+        /**
+         * The Sets or Swap sheet open on plank's last set, a hold with a range, as it reaches the top and
+         * ends by itself (#613): the tap lands on dips set 1, the step that replaced it. Returns plank set
+         * 2's visit, with dips set 1 on screen.
+         */
+        private fun Runner.pastPlankSetTwo(): Long {
+            tick(25) // plank set 1 ends at the top of its range
+            tick(30) // the rest after it
+            assertEquals(2L, (step as WorkStep).setIndex)
+            val setTwo = snapshot.visit
+            tick(25)
+            assertEquals("dips", step?.exerciseId)
+            return setTwo
+        }
+
+        /**
+         * It replaced all of dips with what was picked for plank. Remove the visit check in `editSteps` and
+         * this fails.
+         */
+        @Test
+        fun `ignores a swap aimed at a hold that has since ended`() {
+            val runner = Runner(workoutOf(single("plank"), single("dips")))
+            val setTwo = runner.pastPlankSetTwo()
+            val onDips = runner.state
+            runner.swap("pullups", setTwo)
+
+            assertSame(onDips, runner.state)
+            assertEquals("dips", runner.step?.exerciseId)
+        }
+
+        /** It gave dips a fourth set. Remove the visit check in `editSteps` and this fails. */
+        @Test
+        fun `ignores an added set aimed at a hold that has since ended`() {
+            val runner = Runner(workoutOf(single("plank"), single("dips")))
+            val setTwo = runner.pastPlankSetTwo()
+            val onDips = runner.state
+            runner.addSet(setTwo)
+
+            assertSame(onDips, runner.state)
+            assertEquals(3L, (runner.step as WorkStep).setTotal)
+        }
+
+        /** It took away dips' last planned set. Remove the visit check in `editSteps` and this fails. */
+        @Test
+        fun `ignores a dropped set aimed at a hold that has since ended`() {
+            val runner = Runner(workoutOf(single("plank"), single("dips")))
+            val setTwo = runner.pastPlankSetTwo()
+            val onDips = runner.state
+            runner.dropSet(setTwo)
+
+            assertSame(onDips, runner.state)
+            assertEquals(3L, (runner.step as WorkStep).setTotal)
+        }
+
+        /**
+         * A refused edit isn't an edit, so it leaves the undo record: Back on dips still takes back the
+         * plank set that ended by itself. Clear it on a refusal in `editSteps` and this fails.
+         */
+        @Test
+        fun `keeps the undo record when a stale edit is refused`() {
+            val runner = Runner(workoutOf(single("plank"), single("dips")))
+            val setTwo = runner.pastPlankSetTwo()
+            runner.addSet(setTwo)
+            runner.prev()
+
+            assertEquals("plank", runner.step?.exerciseId)
+            assertEquals(2L, (runner.step as WorkStep).setIndex)
+            assertEquals(1, runner.entry<SessionEntry.TimedHold>("plank")?.sets?.size)
+        }
+
         @Test
         fun `completes once when the last step ends in that same batch`() {
             val runner = Runner(workoutOf(single("burpees")))
@@ -709,7 +779,7 @@ class RunnerTimingTest {
         fun `restarts the clock on a swap, which keeps the index`() {
             val runner = Runner(workoutOf(single("deadhang")))
             runner.tick(10)
-            runner.send(RunnerCommand.Swap(runner.exercise("plank")))
+            runner.swap("plank")
 
             assertEquals(0, runner.index)
             assertEquals(0L, runner.elapsed())
@@ -720,8 +790,8 @@ class RunnerTimingTest {
         fun `keeps the clock running when a set is added or dropped`() {
             val runner = Runner(workoutOf(single("deadhang")))
             runner.tick(10)
-            runner.send(RunnerCommand.AddSet)
-            runner.send(RunnerCommand.DropSet)
+            runner.addSet()
+            runner.dropSet()
 
             assertEquals(10L, runner.elapsed())
         }

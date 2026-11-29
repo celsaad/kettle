@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import com.casco.kettle.domain.CircuitPosition
+import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.IntervalVariant
 import com.casco.kettle.domain.LoggedUnit
 import com.casco.kettle.domain.PreviousSet
@@ -83,6 +84,7 @@ class MinuteRest(
  * A step screen's whole input, read at [now], the screen's own second, which only draws: the service
  * owns the time and what it logs.
  */
+@Suppress("TooManyFunctions") // one aimed sender per step command, each naming the visit it's for (#613)
 class StepContext(
     val snapshot: RunnerSnapshot,
     val now: Long,
@@ -129,6 +131,16 @@ class StepContext(
 
     /** An AMRAP's extra reps into the round under way, aimed likewise: a late one would land on the next. */
     fun setExtraReps(extraReps: Long) = send(RunnerCommand.SetExtraReps(extraReps, snapshot.visit))
+
+    /**
+     * The Sets sheet's Add set and Remove, and the Swap sheet's pick, aimed likewise (#613): a hold with a
+     * range ends by itself with either sheet open on it, and a late one would reshape the next exercise.
+     */
+    fun addSet() = send(RunnerCommand.AddSet(snapshot.visit))
+
+    fun dropSet() = send(RunnerCommand.DropSet(snapshot.visit))
+
+    fun swap(exercise: Exercise) = send(RunnerCommand.Swap(exercise, snapshot.visit))
 }
 
 /** [view] read for its step screen. "Last time" and the PR marker read the log as it stood. */

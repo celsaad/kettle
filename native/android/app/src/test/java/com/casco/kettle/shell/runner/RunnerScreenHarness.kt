@@ -108,6 +108,13 @@ abstract class RunnerScreenHarness {
     /** The effort on screen set to [rpe], aimed at this state's step. */
     protected fun RunnerState.withRpe(rpe: Double?): RunnerState = after(RunnerCommand.SetRpe(rpe, snapshot.visit))
 
+    /** A set added to the exercise on screen, aimed at this state's step. */
+    protected fun RunnerState.withSetAdded(): RunnerState = after(RunnerCommand.AddSet(snapshot.visit))
+
+    /** The rest of the exercise on screen swapped for [exercise], aimed at this state's step. */
+    protected fun RunnerState.swappedFor(exercise: Exercise): RunnerState =
+        after(RunnerCommand.Swap(exercise, snapshot.visit))
+
     /** [state] as the session shows it, Undo's record included unless [restored] drops it, as a rebuild does. */
     protected fun running(
         plan: RunnerPlan.Runnable,

@@ -1219,7 +1219,9 @@ decision assembled across several commits. Open work belongs in the sections at 
   `testTagsAsResourceId`, which the shell doesn't set yet. Stable ids are what would lift the English
   texts the checks match on today, and the same strings land in XCUITest's `identifier` on iOS.
 - **The device scripts are bash, for macOS and Linux only.** Their `.ps1` twins for Windows were
-  removed on 2026-11-29 by the maintainer's decision; don't re-add them.
+  removed on 2026-11-29 by the maintainer's decision, since the Mac they're developed on has no
+  PowerShell to run them and the twins drifted unverified (#569's `$null` check in `route-check.ps1`
+  was one); don't re-add them.
 - **Achievement takes no hue (#414, #485).** A record, a PR or a rise reads in ink, with ▲ or a badge,
   never in the accent or a third colour. Orange already means "the clock is running your work" in the
   runner (#418) and "act here" on buttons, and blue means rest; a gold or green for progress would

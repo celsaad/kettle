@@ -702,7 +702,10 @@ class NavigatorTest {
         navigator.watchUnsaved(navigator.entries.last().id) { Unsaved("Squats") }
 
         navigator.openOrReturnTo(editor("pushups"))
-        assertEquals(HeldArrival(editor("pushups"), "Squats", returning = true), navigator.confirming)
+        assertEquals(
+            HeldArrival(editor("pushups"), "Squats", returnTo = listOf(editor("pushups"))),
+            navigator.confirming,
+        )
         assertEquals(listOf(editor("pushups"), editor("squats")), navigator.sheets)
 
         navigator.keepEditing()
@@ -712,6 +715,59 @@ class NavigatorTest {
         navigator.discardAndArrive()
         assertNull(navigator.confirming)
         assertEquals(listOf(first), navigator.entries)
+    }
+
+    /**
+     * Exercise detail with its editor over it, twice (#569): "Open it" back to the first exercise lands on
+     * its editor, the higher of its two screens, so its draft stays and only the second's screens go,
+     * asked about by the second's name.
+     */
+    @Test
+    fun `openOrReturnTo lands on the item's editor over its detail, for an exercise`() {
+        returnsToEditorOverDetail(
+            detail = { Route(Destination.ExerciseDetail, mapOf("id" to it)) },
+            editor = { Route(Destination.ExerciseEditor, mapOf("id" to it)) },
+        )
+    }
+
+    @Test
+    fun `openOrReturnTo lands on the item's editor over its detail, for a program`() {
+        returnsToEditorOverDetail(
+            detail = { Route(Destination.ProgramDetail, mapOf("programId" to it)) },
+            editor = { Route(Destination.ProgramEditor, mapOf("id" to it)) },
+        )
+    }
+
+    private fun returnsToEditorOverDetail(
+        detail: (String) -> Route,
+        editor: (String) -> Route,
+    ) {
+        navigator.push(detail("a"))
+        navigator.push(editor("a"))
+        val kept = navigator.entries
+        navigator.watchUnsaved(kept.last().id) { Unsaved("A") }
+        navigator.push(detail("b"))
+        navigator.push(editor("b"))
+        navigator.watchUnsaved(navigator.entries.last().id) { Unsaved("B") }
+
+        navigator.openOrReturnTo(detail("a"), editor = editor("a"))
+        assertEquals("B", navigator.confirming?.name)
+        navigator.discardAndArrive()
+
+        assertEquals(kept, navigator.entries)
+    }
+
+    /** With only the detail open, the return lands on the detail. */
+    @Test
+    fun `openOrReturnTo lands on the detail when the item's editor isn't open`() {
+        val detail = Route(Destination.ExerciseDetail, mapOf("id" to "a"))
+        navigator.push(detail)
+        val kept = navigator.entries
+        navigator.push(editor("b"))
+
+        navigator.openOrReturnTo(detail, editor = editor("a"))
+
+        assertEquals(kept, navigator.entries)
     }
 
     /** The screens over the target saved and closed under the question: nothing is lost, so the return goes. */

@@ -142,40 +142,53 @@ class Navigator(
      * always have. A share opens Import, which holds nothing a check answers for, so in practice only a
      * link asks.
      */
-    fun arrive(route: Route) = ask(route, returning = false)
+    fun arrive(route: Route) = ask(route, returnTo = null)
 
     /**
-     * "Open it" on a taken name (#609): back down to [route] when a screen of it is already on the stack,
-     * else [push]. Pushed again, a second editor of one item would sit over the first, and the two Saves
-     * would overwrite each other, each writing the whole item (#569). The screens above it go in one back,
-     * with its motion.
+     * "Open it" on a taken name (#609): back down to the item when a screen of it is already on the stack,
+     * else [push] [route]. Pushed again, a second editor of one item would sit over the first, and the two
+     * Saves would overwrite each other, each writing the whole item (#569). The screens above it go in one
+     * back, with its motion.
+     *
+     * A screen of the item is [route] or its [editor], when [route] is a detail page the item's editor
+     * opens from: Exercise detail and Program detail, each with its editor over it. The topmost of them is
+     * where it lands, so the editor above its detail keeps its draft, rather than going with what's
+     * over the detail.
      *
      * Those screens ask as an [arrive] does when one holds unsaved changes, the one the action was tapped on
      * included: that one always does, its Save having just been refused, and a push would have kept it
      * under, so nothing on the screen says this tap throws the draft away. A back is the user saying
      * "leave this screen"; "Open it" isn't.
+     *
+     * Known, and only in theory: a held return whose screen of the item leaves the stack while the confirm
+     * is up becomes a push of [route] once answered. The confirm is modal, so nothing the user does can
+     * close that screen under it.
      */
-    fun openOrReturnTo(route: Route) = ask(route, returning = true)
+    fun openOrReturnTo(
+        route: Route,
+        editor: Route? = null,
+    ) = ask(route, returnTo = listOfNotNull(route, editor))
 
+    /** [route]'s move, an arrival, or with [returnTo] the screens of an item [openOrReturnTo] goes back to. */
     private fun ask(
         route: Route,
-        returning: Boolean,
+        returnTo: List<Route>?,
     ) {
-        val question = questionFor(route, returning)
+        val question = questionFor(route, returnTo)
         confirming = question
-        if (question == null) goNow(route, returning)
+        if (question == null) goNow(route, returnTo)
     }
 
     private fun goNow(
         route: Route,
-        returning: Boolean,
-    ) = if (returning) returnNow(route) else arriveNow(route)
+        returnTo: List<Route>?,
+    ) = if (returnTo != null) returnNow(route, returnTo) else arriveNow(route)
 
     /** The held arrival goes ahead, and the unsaved changes it removes go with their screens. */
     fun discardAndArrive() {
         val held = confirming ?: return
         confirming = null
-        goNow(held.route, held.returning)
+        goNow(held.route, held.returnTo)
     }
 
     /** The held arrival is dropped, and the screens with unsaved changes stay as they were. */
@@ -190,15 +203,15 @@ class Navigator(
      */
     private fun questionFor(
         route: Route,
-        returning: Boolean,
+        returnTo: List<Route>?,
     ): HeldArrival? {
         if (runnerShown) return null
-        val kept = (if (returning) keptByReturn(route) else keptBy(route)).toSet()
+        val kept = (if (returnTo != null) keptByReturn(returnTo) else keptBy(route)).toSet()
         val losing = entries.filter { it !in kept }.mapNotNull { unsaved[it.id]?.invoke() }
         return when (losing.size) {
             0 -> null
-            1 -> HeldArrival(route, losing.single().name, returning)
-            else -> HeldArrival(route, null, returning)
+            1 -> HeldArrival(route, losing.single().name, returnTo)
+            else -> HeldArrival(route, null, returnTo)
         }
     }
 
@@ -209,9 +222,9 @@ class Navigator(
      */
     private fun reconsider() {
         val held = confirming ?: return
-        val now = questionFor(held.route, held.returning)
+        val now = questionFor(held.route, held.returnTo)
         confirming = now
-        if (now == null) goNow(held.route, held.returning)
+        if (now == null) goNow(held.route, held.returnTo)
     }
 
     /**
@@ -228,19 +241,23 @@ class Navigator(
         }
 
     /**
-     * What [returnNow] keeps for [route]: the stack up to its topmost screen of it, or all of it when there
-     * is none, which [push] keeps. Its own rule beside [keptBy]'s, so [questionFor] asks about what goes.
+     * What [returnNow] keeps: the stack up to the topmost screen of the item, any of [returnTo], or all of
+     * it when there is none, which [push] keeps. Its own rule beside [keptBy]'s, so [questionFor] asks
+     * about what goes.
      */
-    private fun keptByReturn(route: Route): List<StackEntry> {
-        val at = entries.indexOfLast { it.route == route }
+    private fun keptByReturn(returnTo: List<Route>): List<StackEntry> {
+        val at = entries.indexOfLast { it.route in returnTo }
         return if (at < 0) entries else entries.take(at + 1)
     }
 
-    private fun returnNow(route: Route) {
-        val kept = keptByReturn(route)
+    private fun returnNow(
+        route: Route,
+        returnTo: List<Route>,
+    ) {
+        val kept = keptByReturn(returnTo)
         when {
-            kept.size == entries.size && kept.lastOrNull()?.route != route -> push(route)
             kept.size < entries.size -> go(MoveKind.Back, entries = kept)
+            kept.lastOrNull()?.route !in returnTo -> push(route)
         }
     }
 
@@ -428,13 +445,13 @@ data class Unsaved(
 /**
  * An arrival held for the user's answer ([Navigator.confirming]): its [route], and the [name] of the
  * screen it would remove with unsaved changes, the user's own words, or null for one with none yet.
- * [returning] when it is [Navigator.openOrReturnTo]'s, which goes back down to the route rather than
- * arriving at it.
+ * [returnTo] when it is [Navigator.openOrReturnTo]'s: the item's screens it goes back down to, rather
+ * than arriving at the route; null for an arrival.
  */
 data class HeldArrival(
     val route: Route,
     val name: String?,
-    val returning: Boolean = false,
+    val returnTo: List<Route>? = null,
 )
 
 /** What the runner's slot holds: the start it was opened with, null for none. */

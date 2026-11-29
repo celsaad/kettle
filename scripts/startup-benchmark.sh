@@ -3,13 +3,13 @@
 # docs/native-migration-plan.md).
 #
 # Builds the shell's own `benchmark` build type, com.casco.kettle.bench2, installs it with the
-# Macrobenchmark APK, and runs it. Native Home calls reportFullyDrawn once its library has loaded and
-# laid out, so read timeToFullDisplayMs.
+# Macrobenchmark APK, and runs it. Native Home calls reportFullyDrawn once its library has loaded
+# and laid out, so read timeToFullDisplayMs.
 #
-# The RN app, com.casco.kettle.bench, was the other target until Home went native (#235): built from
-# this tree then, its Home was an empty stub with no marker, so it couldn't reach an end point, and it
-# went entirely at M7. A change's before and after are this script run on the commit before it and on
-# the one after.
+# The RN app, com.casco.kettle.bench, was the other target until Home went native (#235): built
+# from this tree then, its Home was an empty stub with no marker, so it couldn't reach an end point,
+# and it went entirely at M7. A change's before and after are this script run on the commit before
+# it and on the one after.
 #
 # Never the Play install: the benchmark force-stops its target and resets its compiled code, and
 # com.casco.kettle holds the phone owner's real library and history. Nothing here names it.
@@ -97,8 +97,9 @@ expected="$(sed -nE 's/.*OK \(([0-9]+) tests?\).*/\1/p' <<<"$instrument" | head 
 step 'Pull the results'
 a pull "$results" "$out"
 
-# A run whose marker never fired still passes: Macrobenchmark just leaves timeToFullDisplayMs out, or
-# short of an iteration whose marker landed after the measured block. Either way it isn't a result. Node because it's already a dependency here.
+# A run whose marker never fired still passes: Macrobenchmark just leaves timeToFullDisplayMs out,
+# or short of an iteration whose marker landed after the measured block. Either way it isn't a
+# result. Node because it's already a dependency here.
 node - "$out" "$expected" <<'EOF'
 const fs = require('fs');
 const path = require('path');

@@ -3,6 +3,7 @@ package com.casco.kettle.shell.files
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.Workout
 import com.casco.kettle.storage.LibraryTooLargeException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -200,6 +201,44 @@ class EditorWritesTest {
 
         assertEquals(listOf("save"), written())
         assertEquals(listOf<Pair<LibraryWriteRefusal?, Boolean>>(null to true), done)
+    }
+
+    @Test
+    fun `a write launched just before its scope is cancelled still starts`() {
+        val main = Steps()
+        val cancelled = CoroutineScope(main.asCoroutineDispatcher() + Job())
+        val gate = EditorWrites<LibraryWriteRefusal>(cancelled)
+        gate.write(closes = true, write = { libraryWriteOrRefusal { disk.writeLibrary(library("save")) } }) {}
+        // The tap's launch is still queued on the main thread when the sheet's close cancels the scope.
+        cancelled.cancel()
+        main.run()
+
+        assertEquals(listOf("save"), written())
+        assertTrue(gate.closed)
+    }
+
+    @Test
+    fun `a tap while a suspending done runs waits until it has finished`() {
+        val finishing = CompletableDeferred<Unit>()
+        writes.write(
+            closes = false,
+            write = {
+                libraryWriteOrRefusal {
+                    withContext(
+                        io.asCoroutineDispatcher(),
+                    ) { disk.writeLibrary(library("quick-add")) }
+                }
+            },
+        ) { finishing.await() }
+        io.run()
+
+        tap("save")
+        io.run()
+        assertEquals(listOf("quick-add"), written())
+
+        finishing.complete(Unit)
+        io.run()
+        assertEquals(listOf("quick-add", "save"), written())
     }
 
     private class Disk : FakeStoredFiles() {

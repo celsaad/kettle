@@ -1,14 +1,16 @@
 package com.casco.kettle.shell.files
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The write gate the four editors share (#612): one write in flight at a time, and none once a
- * closing write has landed. The editors keep their drafts, validation, delete policy and how they word
- * a refusal; this keeps only when a tap may write. [R] is the editor's refusal, whatever it words.
+ * The write gate the editors share (#612): one write in flight at a time, and none once a closing
+ * write has landed. The editors keep their drafts, validation, delete policy and how they word a
+ * refusal; this keeps only when a tap may write. [R] is the editor's refusal, whatever it words.
  *
  * [closed] is needed past the close itself, which is not instant: the sheet animates out, and
  * `rememberCloseThis` falls back to `back()`, so a second close would pop the screen under the sheet.
@@ -16,7 +18,8 @@ import kotlinx.coroutines.withContext
  * closes the stack past its detail, isn't idempotent.
  *
  * Pure Kotlin and coroutines, with no Compose state and nothing of Android's, so it can move to common
- * code unchanged. Main-thread confined, as the editors that create it from their composition's scope.
+ * code unchanged. Confined to the main thread, like the editors that create it from their
+ * composition's scope.
  */
 internal class EditorWrites<R : Any>(
     private val scope: CoroutineScope,
@@ -54,7 +57,11 @@ internal class EditorWrites<R : Any>(
      * once it landed; a landed [closes] write sets [closed] before [done] runs. [done] runs inside the
      * same NonCancellable span, so what follows a landed write (Program's log carry) isn't cut off by the
      * close it makes.
+     *
+     * ATOMIC, a delicate API because its body runs even once cancelled, which here is the point: the body
+     * is NonCancellable throughout.
      */
+    @OptIn(DelicateCoroutinesApi::class)
     fun write(
         closes: Boolean,
         write: suspend () -> R?,
@@ -62,14 +69,20 @@ internal class EditorWrites<R : Any>(
     ) {
         if (closed || writing) return
         writing = true
-        scope.launch {
+        // Atomic, so a write launched just before the scope is cancelled still starts: the tap that made
+        // it has already been taken, and a write that never ran would leave the gate held.
+        scope.launch(start = CoroutineStart.ATOMIC) {
             withContext(NonCancellable) {
                 val refused = write()
-                writing = false
                 if (refused == null && closes) closed = true
                 done(refused)
+                // Held until [done] has finished, so a tap while a suspending [done] runs queues behind it
+                // rather than starting a write in the middle of it.
+                writing = false
                 val next = queued
                 queued = null
+                // Dropped after a refusal: the reason would be replaced before it was read, and a retry is
+                // one tap.
                 if (refused == null && next != null) whenFree(next)
             }
         }

@@ -298,6 +298,21 @@ class ProgramEditorScreenTest : ProgramEditorHarness() {
         assertEquals(0, closed)
     }
 
+    // Tapped while the sheet is still going after the delete, Save would write the program back, and close
+    // a second time.
+    @Test
+    fun `keeps a deleted program deleted through a Save tapped after the delete has landed`() {
+        val files = show("base", Files(programs = listOf(base())))
+
+        press("Excluir programa")
+        compose.pressDialogButton("Excluir")
+        press("Salvar")
+
+        assertEquals(listOf(emptyList<Program>()), files.written.map { it.programs })
+        assertEquals(1, deleted)
+        assertEquals(0, closed)
+    }
+
     @Test
     fun `deletes nothing when the confirm is cancelled`() {
         val files = show("base", Files(programs = listOf(base())))

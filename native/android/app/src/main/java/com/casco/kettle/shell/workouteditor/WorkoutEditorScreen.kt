@@ -187,8 +187,8 @@ private class Editor(
         private set
 
     /**
-     * Save, Delete and the quick-add's create all wait on it: one tapped while the quick-add's write is
-     * landing runs once it has, rather than being dropped (#612).
+     * Save and Delete wait on it: one tapped while the quick-add's write is landing runs once it has,
+     * rather than being dropped (#612).
      */
     private val writes = EditorWrites<Unwritten>(scope)
 
@@ -226,18 +226,19 @@ private class Editor(
      * A quick-added exercise, written to the library before it goes into the draft: a block on its own
      * closes the picker, as any pick does; a circuit member is selected and the picker stays up for
      * the next. A refused write keeps the form up, its values in it.
+     *
+     * Straight to the write, not through `whenFree`: a create tapped while a write is in flight is
+     * dropped, so a second tap can neither add the exercise twice nor take the queue's one slot from a
+     * Save or Delete waiting behind the first.
      */
-    fun create(exercise: Exercise) =
-        writes.whenFree {
-            // Queued behind its own write, a second tap finds the form closed by the first: nothing to add.
-            if (!pickers.quickAdd) return@whenFree
-            val mode = pickers.open ?: return@whenFree
-            write(
-                Failure.Kind.Save,
-                { LibraryChange.Write(it.withExercise(exercise), Written.Done) },
-                closes = false,
-            ) { quickAdded(mode, exercise.id) }
-        }
+    fun create(exercise: Exercise) {
+        val mode = pickers.open ?: return
+        write(
+            Failure.Kind.Save,
+            { LibraryChange.Write(it.withExercise(exercise), Written.Done) },
+            closes = false,
+        ) { quickAdded(mode, exercise.id) }
+    }
 
     /**
      * The exercise a quick-add's taken name belongs to (#609), where the one it would have created would

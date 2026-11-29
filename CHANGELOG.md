@@ -23,6 +23,8 @@ here, next to what it describes.
 ### What changed
 
 - **Changing the display size keeps what you were typing**: changing Settings › Display › Display
+  size with an editor open no longer throws away your unsaved changes, just as a font-size change
+  doesn't (#468).
   size with an editor open no longer throws away your unsaved changes, as the font size already
   didn't (#468).
 - **Editing a program keeps your place in it**: moving a week, renumbering the weeks after one you

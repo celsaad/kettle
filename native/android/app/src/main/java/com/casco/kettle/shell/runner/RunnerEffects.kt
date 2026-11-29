@@ -84,7 +84,7 @@ class RunnerEffects(
             }
 
             is RunnerEffect.StepEnded -> {
-                alerts.stepEnded(stepEndAlert(effect.step, effect.next, after), sounds.on())
+                alerts.stepEnded(stepEndAlert(effect.step, effect.next, after))
             }
 
             is RunnerEffect.SaveSnapshot -> {

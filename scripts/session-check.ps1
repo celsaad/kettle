@@ -412,7 +412,8 @@ try {
   Check 'with sounds off, no cue is tried' ($quiet -eq 0) "$quiet cues"
   $interval = Alert
   Check 'an interval that ends off screen posts "Interval complete" and the next exercise' ($interval -like '*title=Interval complete*text=Check Hold*') $interval
-  Check 'with sounds off, the alert sounds itself' ($interval -and $interval -notlike '*SILENT*') $interval
+  # Posted silent all the same (#569): one switch quiets the runner, the alert's sound and buzz included.
+  Check 'with sounds off, the alert is posted silent' ($interval -like '*SILENT*') $interval
   Rc visible --ez value true | Out-Null
   CloseSession
 

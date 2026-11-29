@@ -38,7 +38,7 @@ class RunnerEffectsTest {
     private val events = mutableListOf<String>()
     private val written = mutableListOf<Session>()
     private val cues = mutableListOf<RunnerCue>()
-    private val alerts = mutableListOf<Pair<StepEndAlert, Boolean>>()
+    private val alerts = mutableListOf<StepEndAlert>()
     private var soundsOn = true
     private var failWrites = false
     private val shown = mutableListOf<Stamped<Session>>()
@@ -66,7 +66,7 @@ class RunnerEffectsTest {
                 },
             alerts =
                 StepAlerts(
-                    post = { alert, silent -> alerts += alert to silent },
+                    post = { alerts += it },
                     cancel = { events += "cancel" },
                 ),
             backUp = { events += "backup" },
@@ -208,14 +208,13 @@ class RunnerEffectsTest {
     }
 
     @Test
-    fun `posts the alert silently with sounds on, since the service cues it, and with sound when off`() {
+    fun `posts the alert with sounds off too, for the lock screen and the watch`() {
         val ended = endedPlank()
         effects.alerts.runnerVisible = false
-        effects.carryOut(ended.effects, ended.state.snapshot)
         soundsOn = false
         effects.carryOut(ended.effects, ended.state.snapshot)
 
-        assertEquals(listOf(true, false), alerts.map { it.second })
+        assertEquals(1, alerts.size)
     }
 
     @Test
@@ -233,7 +232,7 @@ class RunnerEffectsTest {
         val ended = reduceRunner(last.state, RunnerCommand.TimeUpdate(last.state.snapshot.visit), T0 + 60_000)
         effects.carryOut(ended.effects, ended.state.snapshot)
         assertFalse("cancel" in events)
-        assertEquals(StepEndAlert(StepEndTitle.TIME_UP, nextName = null), alerts.single().first)
+        assertEquals(StepEndAlert(StepEndTitle.TIME_UP, nextName = null), alerts.single())
 
         val other = started(PULLUPS)
         val finish = reduceRunner(other.state, RunnerCommand.Finish(other.state.snapshot.visit), T0)

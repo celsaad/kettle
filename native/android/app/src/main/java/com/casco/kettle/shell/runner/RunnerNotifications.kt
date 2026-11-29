@@ -89,11 +89,14 @@ private fun controlIntent(
         PendingIntent.FLAG_IMMUTABLE,
     )
 
-/** The step-end alert. [silent] when the service has played the cue, so it sounds once, not twice. */
+/**
+ * The step-end alert, always silent: no sound and no vibration from its channel. With sounds on the
+ * service has played the cue, so it sounds once, not twice; with sounds off nothing may sound or buzz,
+ * since one switch quiets the whole runner (#569, reversing #296's alert that sounded itself).
+ */
 fun stepEndNotification(
     context: Context,
     alert: StepEndAlert,
-    silent: Boolean,
     open: PendingIntent,
 ): Notification =
     NotificationCompat
@@ -104,7 +107,7 @@ fun stepEndNotification(
         .setContentText(alertBody(context.resources, alert))
         .setContentIntent(open)
         .setAutoCancel(true)
-        .setSilent(silent)
+        .setSilent(true)
         // No category: an alarm's would let it through Do Not Disturb, which the cues respect (#296).
         .setPriority(NotificationCompat.PRIORITY_HIGH)
         .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

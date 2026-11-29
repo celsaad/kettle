@@ -84,7 +84,7 @@ internal fun testEffects(
     onSessionWritten = {},
     stateFile = stateFile,
     sounds = sounds,
-    alerts = StepAlerts(post = { _, _ -> }, cancel = {}),
+    alerts = StepAlerts(post = {}, cancel = {}),
     backUp = backUp,
 )
 

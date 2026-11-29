@@ -50,8 +50,9 @@ here, next to what it describes.
   download, and Kettle opens it in Import's preview, ready to check and import. Nothing changes until
   you tap Import. A file your phone labels only as "binary" still goes through Import's file picker
   (#514).
-- **Sounds off stops the buzz too**: turning workout sounds off now also stops the vibration on each
-  new step during a workout (#301).
+- **Sounds off means quiet**: turning workout sounds off now also stops the vibration on each new
+  step during a workout (#301), and the notification when a step ends no longer plays a sound,
+  vibrates or pops up as a banner. It still shows on your lock screen and your watch (#569).
 - **Run your workout from the lock screen, or your watch**: the workout notification now has the
   buttons you need between sets, such as Log set, Skip rest, +30s, Done, Back (or Undo, right after
   a set) and Resume, and "Round N done" for an AMRAP. It leads with the exercise and what logging

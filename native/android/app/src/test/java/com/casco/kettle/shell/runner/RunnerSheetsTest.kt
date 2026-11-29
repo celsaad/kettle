@@ -66,7 +66,18 @@ class RunnerSheetsTest : RunnerScreenHarness() {
         compose.onNodeWithText("Outros tipos").assertExists()
         compose.onNodeWithText("Isometria · 2 × 0:20–0:30").assertExists()
         button("Prancha").performClick()
-        assertEquals(RunnerCommand.Swap(plank), sent.last())
+        assertEquals(RunnerCommand.Swap(plank, started(plan(block(squat))).snapshot.visit), sent.last())
+    }
+
+    /** Aimed at the step the sheet was drawn on (#613), drawn past the first visit, as the Sets sheet's are. */
+    @Test
+    fun `the swap sheet's pick sends the visit it was drawn on`() {
+        val later = started(plan(block(squat))).advanced().advanced()
+        show(running(plan(block(squat)), later))
+        button("Trocar").performClick()
+        compose.onNode(hasContentDescription("Buscar exercícios")).performTextInput("prancha")
+        button("Prancha").performClick()
+        assertEquals(RunnerCommand.Swap(plank, later.snapshot.visit), sent.last())
     }
 
     @Test

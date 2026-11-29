@@ -130,12 +130,17 @@ data class RunnerTransition(
 
 /**
  * What the UI and the service ask of the engine. [Advance], [TimeUpdate], [Prev], [AddRestSeconds],
- * [Finish] and every [InputEdit] name the [visit] they were aimed at. Any of them aimed at a step already
- * left does nothing, except that a Finish still ends the session but commits nothing for the step that
- * replaced its own. A ticker and a resume can both land on a step that has just ended, and a tap can
- * land just after a step ended by itself; without that, the second of either commits a step nobody
- * performed, a late Back throws away the step just started, a late +30s stretches the round after a
- * rest, and a late round, stepper, load or effort edits the next step.
+ * [Finish], every [InputEdit] and every [ExerciseEdit] ([AddSet], [DropSet], [Swap]) name the visit
+ * they were aimed at. Any of them aimed at a step already left does nothing, except that a Finish
+ * still ends the session but commits nothing for the step that replaced its own. A ticker and a
+ * resume can both land on a step that has just ended, and a tap can land just after a step ended by
+ * itself; without that, the second of either commits a step nobody performed, a late Back throws away
+ * the step just started, a late +30s stretches the round after a rest, a late round, stepper, load or
+ * effort edits the next step, and a late added, removed or swapped set reshapes the next exercise.
+ *
+ * Two are not aimed, since neither does anything to the step it lands on that it wouldn't have done
+ * to the one it was sent from: [TogglePause] stops or starts the session's clock, committing nothing
+ * and leaving the steps as they are, and [AddExercise] appends to the end of the list.
  */
 sealed interface RunnerCommand {
     /** Log the set, Done, Skip, or log the interval: commit the step on screen and move on. */
@@ -205,18 +210,38 @@ sealed interface RunnerCommand {
         override val visit: Long,
     ) : InputEdit
 
+    /** A change to the step list: [ExerciseEdit]s, aimed at a visit, and [AddExercise], which isn't. */
     sealed interface StepEdit : RunnerCommand
 
-    data object AddSet : StepEdit
+    /**
+     * An edit to the exercise on screen, which names the [visit] it was aimed at and is refused once that
+     * step is gone (#613): a hold with a range ends by itself at its top while the Sets or Swap sheet is
+     * still open on it, and a late tap would otherwise add a set to, drop one from, or swap out the
+     * exercise after it.
+     */
+    sealed interface ExerciseEdit : StepEdit {
+        val visit: Long
+    }
 
-    data object DropSet : StepEdit
+    data class AddSet(
+        override val visit: Long,
+    ) : ExerciseEdit
+
+    data class DropSet(
+        override val visit: Long,
+    ) : ExerciseEdit
 
     /** [exercise] in place of what's left of the exercise on screen, under a fresh member key. */
     data class Swap(
         val exercise: Exercise,
-    ) : StepEdit
+        override val visit: Long,
+    ) : ExerciseEdit
 
-    /** Appends [exercise] to an ad-hoc session, the only way one gets steps. */
+    /**
+     * Appends [exercise] to an ad-hoc session, the only way one gets steps. Not aimed: it goes on the
+     * end of the list whichever step is on screen, so a late one lands where an early one would have,
+     * and on a parked ad-hoc session, with no step to aim at, it is the only way forward.
+     */
     data class AddExercise(
         val exercise: Exercise,
     ) : StepEdit

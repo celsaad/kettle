@@ -6,7 +6,9 @@ package com.casco.kettle.domain
 //
 // **Every edit clears the undo record**, which RN's file calls the single most dangerous line in it.
 // `LastCommit.resultingIndex` points into the list, so after an edit a stale one sends Prev to undo a
-// commit that now belongs to a different step, retracting a set the user kept.
+// commit that now belongs to a different step, retracting a set the user kept. **A refused edit
+// keeps it**: an add, drop or swap aimed at a step since left changes nothing (#613), so the commit
+// that left it, a hold that ended by itself, is still the one Back should take back.
 
 /**
  * Whether the set count of the exercise on screen can change: on a reps or hold step outside a
@@ -61,43 +63,67 @@ fun swapChoices(
 }
 
 /**
- * The edit, as RN's hook makes it: on whatever step is on screen, with the buttons' rules
- * ([canAddSet], [canDropSet], [swapChoices]) left to the UI that shows them, and the undo record
- * cleared by every edit, even one that changes nothing. Two refusals RN's hook leaves to its screen
- * are kept here, because without them an edit corrupts the session: a circuit member's sets
- * (`StepMutations.kt` refuses them), and a drop reaching work already done or the step on screen,
- * which leaves the index past the list ([dropped]).
+ * The edit, as RN's hook makes it: on the step on screen, with the buttons' rules ([canAddSet],
+ * [canDropSet], [swapChoices]) left to the UI that shows them, and the undo record cleared by every
+ * edit, even one that changes nothing. Unlike RN's, an [RunnerCommand.ExerciseEdit] aimed at a step
+ * already left is refused before any of that, leaving the state as it was. Two refusals RN's hook
+ * leaves to its screen are kept here, because without them an edit corrupts the session: a circuit
+ * member's sets (`StepMutations.kt` refuses them), and a drop reaching work already done or the step
+ * on screen, which leaves the index past the list ([dropped]).
  */
 internal fun editSteps(
     state: RunnerState,
     edit: RunnerCommand.StepEdit,
 ): RunnerTransition {
-    val snapshot = state.snapshot
-    val steps = snapshot.steps
-    val key = snapshot.step?.memberKey
-    val edited =
-        when (edit) {
-            RunnerCommand.AddSet -> {
-                key?.let { snapshot.copy(steps = addSetForMember(steps, it)) }
-            }
-
-            RunnerCommand.DropSet -> {
-                key?.let { dropped(state, it) }?.let { snapshot.copy(steps = it) }
-            }
-
-            is RunnerCommand.Swap -> {
-                key?.let { swapped(snapshot, it, edit.exercise) }
-            }
-
-            is RunnerCommand.AddExercise -> {
-                added(snapshot, edit.exercise)
-            }
-        }
+    if (edit.aimedElsewhere(state)) return unchanged(state)
+    val key = state.snapshot.step?.memberKey
+    val next = edited(state, edit, key)
     // RN returns before its undo clear only when nothing is on screen; a parked ad-hoc session still adds.
     return when {
-        key == null && edit !is RunnerCommand.AddExercise -> unchanged(state)
-        edited == null || edited.steps === steps -> RunnerTransition(state.copy(lastCommit = null), emptyList())
-        else -> RunnerTransition(state.copy(snapshot = edited, lastCommit = null), emptyList())
+        key == null && edit !is RunnerCommand.AddExercise -> {
+            unchanged(state)
+        }
+
+        next == null || next.steps === state.snapshot.steps -> {
+            RunnerTransition(
+                state.copy(lastCommit = null),
+                emptyList(),
+            )
+        }
+
+        else -> {
+            RunnerTransition(state.copy(snapshot = next, lastCommit = null), emptyList())
+        }
+    }
+}
+
+/** An add, drop or swap sent for a step since left (#613). [RunnerCommand.AddExercise] is never aimed. */
+private fun RunnerCommand.StepEdit.aimedElsewhere(state: RunnerState): Boolean =
+    this is RunnerCommand.ExerciseEdit && visit != state.snapshot.visit
+
+/** The snapshot [edit] makes of [state]'s, on [key]'s member, or null where it is refused. */
+private fun edited(
+    state: RunnerState,
+    edit: RunnerCommand.StepEdit,
+    key: String?,
+): RunnerSnapshot? {
+    val snapshot = state.snapshot
+    return when (edit) {
+        is RunnerCommand.AddSet -> {
+            key?.let { snapshot.copy(steps = addSetForMember(snapshot.steps, it)) }
+        }
+
+        is RunnerCommand.DropSet -> {
+            key?.let { dropped(state, it) }?.let { snapshot.copy(steps = it) }
+        }
+
+        is RunnerCommand.Swap -> {
+            key?.let { swapped(snapshot, it, edit.exercise) }
+        }
+
+        is RunnerCommand.AddExercise -> {
+            added(snapshot, edit.exercise)
+        }
     }
 }
 

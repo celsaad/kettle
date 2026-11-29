@@ -76,7 +76,7 @@ class RunnerLoadTest : RunnerScreenHarness() {
     @Test
     fun `adding a set today keeps Try, since it's last session that has to reach the top`() {
         prior = listOf(lastBench(12))
-        show(running(plan(block(bench)), started(plan(block(bench))).after(RunnerCommand.AddSet)))
+        show(running(plan(block(bench)), started(plan(block(bench))).withSetAdded()))
         button("Tentar 62.5 kg").assertExists()
     }
 

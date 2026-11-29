@@ -216,7 +216,7 @@ class RunnerSessionTest {
         assertEquals(inRound, (view as RunnerView.Running).logged)
 
         // A circuit member's sets are refused: the snapshot stays the same object, only the record goes.
-        session.send(RunnerCommand.AddSet)
+        session.send(RunnerCommand.AddSet((view as RunnerView.Running).snapshot.visit))
         assertEquals(null, (view as RunnerView.Running).logged)
     }
 

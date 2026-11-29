@@ -66,7 +66,7 @@ class RunnerWritesTest {
         fun `has nothing to name once an edit clears the record`() {
             val runner = Runner(workoutOf(single("pullups")))
             runner.advance()
-            runner.send(RunnerCommand.AddSet)
+            runner.addSet()
 
             assertNull(lastLogged(runner.state))
         }
@@ -163,7 +163,7 @@ class RunnerWritesTest {
             val runner = Runner(workoutOf(single("pullups")))
             runner.reps(9)
             runner.advance()
-            runner.send(RunnerCommand.AddSet)
+            runner.addSet()
             runner.prev()
 
             assertEquals(listOf(9L), runner.pullupSets().map { it.reps })
@@ -175,7 +175,7 @@ class RunnerWritesTest {
             val runner = Runner(workoutOf(single("pullups")))
             runner.reps(9)
             runner.advance()
-            runner.send(RunnerCommand.Swap(runner.exercise("dips")))
+            runner.swap("dips")
             runner.prev()
 
             assertEquals(1, runner.entries.size)

@@ -47,10 +47,10 @@ class EndProgressTest {
     @Test
     fun `a swap makes the exercise swapped in a row of its own, and an added set grows the total`() {
         val runner = Runner(workoutOf(single("pullups")))
-        runner.send(RunnerCommand.AddSet)
+        runner.addSet()
         runner.advance()
         runner.advance() // past set 1 and its rest, onto set 2
-        runner.send(RunnerCommand.Swap(runner.exercise("dips")))
+        runner.swap("dips")
         assertEquals(listOf("Pull-ups 1/1 SETS", "Dips 0/3 SETS"), runner.progress())
     }
 

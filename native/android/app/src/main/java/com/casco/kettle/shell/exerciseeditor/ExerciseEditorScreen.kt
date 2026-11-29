@@ -59,6 +59,7 @@ import com.casco.kettle.shell.library.EXERCISE_PARAM
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.LocalNavigator
+import com.casco.kettle.shell.nav.Navigator
 import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.Unsaved
 import com.casco.kettle.shell.nav.UnsavedChanges
@@ -80,13 +81,24 @@ fun ExerciseEditorRoute(params: Map<String, String>) {
     ExerciseEditorScreen(
         params["id"],
         LocalLatestFiles.current,
-        ExerciseEditorActions(close = rememberCloseThis(), open = LocalNavigator.current::push),
+        ExerciseEditorActions(close = rememberCloseThis(), open = openOrReturnToExercise(LocalNavigator.current)),
     )
 }
 
 /**
+ * "Open it" to an exercise's detail through [navigator]: back down to its detail or to its editor, the
+ * one higher on the stack, when either is open, so the editor's draft over its detail stays (#569).
+ */
+private fun openOrReturnToExercise(navigator: Navigator): (Route) -> Unit =
+    { detail ->
+        val id = detail.params.getValue(EXERCISE_PARAM)
+        navigator.openOrReturnTo(detail, editor = Route(Destination.ExerciseEditor, mapOf("id" to id)))
+    }
+
+/**
  * What the editor asks of the shell, as parameters so a test hears each one. [open] pushes a route over
- * the editor, which keeps its draft under it: "Open it" on a taken name (#609).
+ * the editor, which keeps its draft under it, or goes back down to one already open
+ * (`Navigator.openOrReturnTo`): "Open it" on a taken name (#609).
  */
 class ExerciseEditorActions(
     val close: () -> Unit,

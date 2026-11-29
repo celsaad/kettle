@@ -159,8 +159,8 @@ left for the device. The system draws the chip, so its colour isn't Kettle's to 
   versus Back, Back absent on the first step, EMOM and AMRAP actions, the intent URIs carrying session
   and visit, and the receiver dropping a foreign session. Drive the copy in `pt`
   (`@Config(qualifiers = "pt")`): an English assertion can't catch a hardcoded English string.
-- **`scripts/session-check.sh` and `.ps1`**: they parse the ongoing notification's title and text from
-  `dumpsys notification`, so update both twins for the step-first title, and add a check that fires a
+- **`scripts/session-check.sh`**: it parses the ongoing notification's title and text from
+  `dumpsys notification`, so update it for the step-first title, and add a check that fires a
   superseded card's intent after the step has moved and confirms the session didn't.
 - **On a Wear OS 7 emulator paired with the phone AVD**: the card on the wrist with its actions, a tap
   advancing the phone without foregrounding it (locked and unlocked), the chronometer ticking, no buzz

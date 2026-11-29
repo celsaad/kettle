@@ -15,8 +15,8 @@ import org.junit.runners.Parameterized
  * Cold start to a drawn home screen (#150, M2 in docs/native-migration-plan.md). The spike's adb numbers
  * stop at the first frame; this stops at native Home's `reportFullyDrawn` (`ReportDrawnWhen` in
  * `HomeScreen.kt`, #235), once the library has loaded and laid out. Read `timeToFullDisplayMs`, not
- * `timeToInitialDisplayMs`. Today's app was a second target until #235 stubbed RN Home, and returns in
- * M7 built from a pinned commit (startup-benchmark.ps1 says why).
+ * `timeToInitialDisplayMs`. Today's app was a second target until #235 stubbed RN Home, and went with
+ * RN at M7 (startup-benchmark.sh says why).
  *
  * The target is a release build on the seed library. Never the Play install: it holds
  * the user's real data, and this force-stops its target and resets its compiled code every run.
@@ -46,7 +46,7 @@ class StartupBenchmark(
             }
             // The marker lands a frame after the layout that put Home on screen, so the node can be found
             // first. Idle covers the frame; an iteration that still misses it has no full-display
-            // time, which startup-benchmark.ps1 refuses rather than averaging over.
+            // time, which startup-benchmark.sh refuses rather than averaging over.
             device.waitForIdle()
         }
 

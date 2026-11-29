@@ -22,6 +22,10 @@ here, next to what it describes.
 
 ### What changed
 
+- **Open it goes back to an item you already have open**: on a name that's taken, Open it now takes
+  you back to that item's editor or page when it's already open further back, instead of opening a
+  second copy over it whose Save would overwrite the first's. If a screen it closes on the way has
+  unsaved changes, it asks first (#569).
 - **Deleting a workout right after a quick-add works**: confirming Delete workout while an exercise
   you just created in its picker was still being saved closed the confirm and did nothing. The delete
   now waits for that save, then goes ahead (#612).

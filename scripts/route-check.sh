@@ -1,12 +1,26 @@
 #!/usr/bin/env bash
 # Steers the running shell through every route by navigate message and checks what each step leaves
-# on screen, back included. A port of route-check.ps1, which explains the matrix and what it pins;
-# the two matrices are kept identical, so a step added to one is added to both.
+# on screen, back included (#152 in docs/native-migration-plan.md, M3).
 #
-# Needs com.casco.kettle.dev from native-dev.sh, running and past its splash, or with --package the
-# release-built com.casco.kettle.bench2 (`gradlew :app:installBenchmark`); on a phone in English
-# whose install still holds the seed library. The runner's steps finish real sessions, which join the
-# .dev history (#306). It never touches com.casco.kettle.
+# Each step sends a route to the shell, presses back or taps a button, then waits for an exact text
+# to be on screen, read from a uiautomator dump. It stops at the first step that doesn't get there.
+# The messages go through NavigateReceiver, which the debug and benchmark builds have, so this needs
+# com.casco.kettle.dev from native-dev.sh, running and already past its splash, or with --package the
+# release-built com.casco.kettle.bench2 (`gradlew :app:installBenchmark`).
+#
+# The expected texts are English UI strings plus names from the seed library, so the phone has to be
+# in English and the install has to still hold the seed's exercises, workouts and program. The
+# runner's steps finish real sessions, which join the .dev history (#306). It never touches
+# com.casco.kettle.
+#
+# What the matrix pins: tabs in any order, every modal and back from it, a message sent from a modal
+# (which must not stack a second copy of the tabs, since back would then walk through stale screens),
+# and a message over a running session, which the runner drops without asking (#302).
+#
+# The matrix describes today's routes. Tab steps check which tab the shell's bar has selected, since
+# a tab's label is on screen whichever tab is showing, so the text alone proves nothing; back between
+# tabs is the shell's. When a route is added or changes how it presents, update the matrix in the same
+# PR, rather than deleting a step that starts failing.
 #
 # A start opens the native runner, in every build since the flip release (#308), and is waited on
 # past its count-in, by its Swap: End is in the header from the count-in on, and a back sent during
@@ -24,6 +38,7 @@ set -euo pipefail
 
 package='com.casco.kettle.dev'
 
+# Per call, not ANDROID_SERIAL, which would outlive the script in the caller's terminal.
 target=()
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -144,8 +159,8 @@ landed() {
   if [ -z "$1" ]; then ! in_front; else shows "$1"; fi
 }
 
-# Polls rather than sleeping a fixed time; 8 s covers a modal's animation plus the runner's first
-# render with room to spare.
+# Polls rather than sleeping a fixed time. A dump takes about a second on the S25+, which sets the
+# pace, and 8 s covers a modal's animation plus the runner's first render with room to spare.
 wait_for() {
   local deadline=$((SECONDS + 8))
   while [ "$SECONDS" -lt "$deadline" ]; do

@@ -3,8 +3,7 @@
 # leaving the count-in, a stale advance and a superseded card's tap, cue cadence, the step-end
 # alert's gating and content, the sounds preference, notifications denied, process death, and a
 # rest's timing with the screen off, then the finish path. Each check prints PASS or FAIL on its own
-# line. session-check.ps1 is its twin for Windows, step for step; the two change together, and the
-# test library they plant is session-check-library.yaml.
+# line. The test library it plants is session-check-library.yaml.
 #
 # Needs the .dev APK built (scripts/native-dev.sh, or `gradlew :app:assembleDebug`), and a target
 # that's booted, unlocked and running no session. It installs the APK (after checking the cue sounds

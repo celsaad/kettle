@@ -114,8 +114,8 @@ mistake here that cannot be fixed for anyone who has already installed it.
   lint hold the zero-warning rule; `gradlew ktlintFormat` is its `pnpm run format`.
   The version is `gradle.properties`' (`kettle.versionCode` / `kettle.versionName`, which `/bump`
   moves), and the icons and manifest are edited in `app/src` itself. `scripts/native-dev.sh` is the
-  dev loop: build, install on a phone, launch. Each device script is a `.sh` with a step-for-step
-  `.ps1` twin for Windows; a change to one goes into both. `:benchmark` is a Macrobenchmark of cold
+  dev loop: build, install on a phone, launch. The device scripts are bash, for macOS and Linux
+  only (see the decision log). `:benchmark` is a Macrobenchmark of cold
   start to a drawn Home, run on a phone by `scripts/startup-benchmark.sh`; its end point is
   native Home's `reportFullyDrawn` (`ReportDrawnWhen`). It was first measured against the RN app,
   which went at M7, so any baseline it is compared with now is the all-native app's own.

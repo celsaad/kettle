@@ -114,7 +114,12 @@ fun ProgramEditorRoute(params: Map<String, String>) {
         params["id"],
         LocalLatestFiles.current,
         ProgramEditorActions(
-            open = navigator::push,
+            // Back down to the program's detail or its editor, the one higher on the stack, so the editor's
+            // draft over its detail stays (#569).
+            open = { detail ->
+                val id = detail.params.getValue(PROGRAM_ID_PARAM)
+                navigator.openOrReturnTo(detail, editor = Route(Destination.ProgramEditor, mapOf("id" to id)))
+            },
             close = close,
             // A toast, since the sheet has closed by then and the notice isn't worth stopping anyone for.
             sessionsNotMoved = { count ->
@@ -153,7 +158,10 @@ internal fun Resources.sessionsNotMovedText(count: Int): String =
  * count-in, to the one it is about to start.
  */
 class ProgramEditorActions(
-    /** Pushes a route over the editor, which keeps its draft under it: "Open it" on a taken name (#609). */
+    /**
+     * Pushes a route over the editor, which keeps its draft under it, or goes back down to one already
+     * open (`Navigator.openOrReturnTo`): "Open it" on a taken name (#609).
+     */
     val open: (Route) -> Unit,
     val close: () -> Unit,
     val deleted: () -> Unit,

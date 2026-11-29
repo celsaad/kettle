@@ -17,7 +17,7 @@ data class ChangedItem(
  * which decide whether an item's change of spelling is a change.
  */
 class ImportPreview(
-    private val before: Library,
+    val before: Library,
     val merged: Library,
     summary: MergeSummary,
     private val knownEquipment: Set<String>,

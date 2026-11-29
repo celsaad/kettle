@@ -11,11 +11,13 @@ import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.unit.dp
+import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.OverrideValue
 import com.casco.kettle.domain.Program
 import com.casco.kettle.domain.ProgramOverride
 import com.casco.kettle.domain.ProgramWeek
+import com.casco.kettle.domain.withExercise
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.programdetail.PROGRAM_ID_PARAM
@@ -63,6 +65,23 @@ class ProgramEditorScreenTest : ProgramEditorHarness() {
         assertEquals(0, closed)
         press("Abrir")
         assertEquals(listOf(Route(Destination.ProgramDetail, mapOf(PROGRAM_ID_PARAM to "base"))), opened)
+    }
+
+    /**
+     * A write that landed on the disk before it was shown, an adopt before its post, is kept by Save
+     * (#610): the program is applied to the library under the lock, not to the copy on screen.
+     */
+    @Test
+    fun `a Save keeps a write that landed behind the editor`() {
+        val files = draftWith(1)
+        val adopted = pullUps.copy(config = (pullUps.config as ExerciseConfig.Reps).copy(targetWeightKg = 20.0))
+
+        files.rewrite { it.withExercise(adopted) }
+        press("Salvar")
+
+        val written = files.written.single()
+        assertEquals(adopted, written.exercises.first { it.id == "pull-ups" })
+        assertEquals("Base", written.programs.single().name)
     }
 
     @Test

@@ -440,11 +440,11 @@ class LatestFilesTest {
         val main = Tasks()
         val io = Tasks()
         val scope = CoroutineScope(main.asCoroutineDispatcher())
-        val disk = FakeFiles()
+        val disk = FakeFiles().apply { library = Library(0, emptyList(), emptyList(), emptyList()) }
         val files = LatestFiles(disk, scope, io.asCoroutineDispatcher())
         val written = Library(1, emptyList(), emptyList(), emptyList())
 
-        scope.launch { files.writeLibrary(written) }
+        scope.launch { files.replaceLibrary(written) }
         main.run()
         io.run()
         main.run()
@@ -460,12 +460,13 @@ class LatestFilesTest {
      */
     @Test
     fun `an adopt arriving after a newer library write is not shown`() {
-        val files = LatestFiles(FakeFiles(), CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
         val adopted = Library(1, emptyList(), emptyList(), emptyList())
         val saved = Library(2, emptyList(), emptyList(), emptyList())
+        val disk = FakeFiles().apply { library = adopted }
+        val files = LatestFiles(disk, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
         val late = runBlocking { LibraryWrites.write { adopted } }
 
-        runBlocking { files.writeLibrary(saved) }
+        runBlocking { files.replaceLibrary(saved) }
         files.libraryWritten(late)
 
         assertEquals(saved, files.library)
@@ -482,6 +483,128 @@ class LatestFilesTest {
 
         assertEquals(adopted, files.library)
         assertEquals(1, disk.reads)
+    }
+
+    /**
+     * A change waits its turn behind another write, an adopt holding the lock, and is worked out from the
+     * library that write left on the disk, not from the one shown when it was asked for (#610).
+     */
+    @Test
+    fun `a change queued behind the lock sees the library its holder wrote`() {
+        val shownLibrary = Library(1, emptyList(), emptyList(), emptyList())
+        val held = Library(2, emptyList(), emptyList(), emptyList())
+        val disk = FakeFiles().apply { library = shownLibrary }
+        val files = LatestFiles(disk, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
+        files.reread()
+        val seen = CompletableDeferred<Library>()
+
+        runBlocking { LibraryWrites.lock.lock() }
+        // The lock is the process's: left held by a failing assertion, it would hang every test after.
+        try {
+            CoroutineScope(Dispatchers.Unconfined).launch {
+                files.changeLibrary { latest ->
+                    seen.complete(latest)
+                    LibraryChange.Write(latest.copy(version = 3), Unit)
+                }
+            }
+            assertFalse(seen.isCompleted)
+            disk.library = held
+        } finally {
+            LibraryWrites.lock.unlock()
+        }
+
+        assertEquals(held, runBlocking { seen.await() })
+        assertEquals(held.copy(version = 3), disk.library)
+        assertEquals(held.copy(version = 3), files.library)
+    }
+
+    /**
+     * A Keep writes nothing, and shows the library it was worked out from: a Delete refused against a
+     * file ahead of the screen then shows why (#610).
+     */
+    @Test
+    fun `a Keep writes nothing, shows the library it read, and returns its result`() {
+        val library = Library(1, emptyList(), emptyList(), emptyList())
+        val ahead = Library(2, emptyList(), emptyList(), emptyList())
+        val disk = FakeFiles().apply { this.library = library }
+        val files = LatestFiles(disk, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
+        files.reread()
+        disk.library = ahead
+        val landed = LibraryWrites.landed
+
+        val result = runBlocking { files.changeLibrary { LibraryChange.Keep("kept") } }
+
+        assertEquals("kept", result)
+        assertEquals(0, disk.libraryWrites)
+        assertSame(ahead, files.library)
+        // Counted as landed all the same, as an adopt that wrote nothing always was.
+        assertEquals(landed + 1, LibraryWrites.landed)
+    }
+
+    @Test
+    fun `a refused write shows nothing, and takes no stamp`() {
+        val library = Library(1, emptyList(), emptyList(), emptyList())
+        val disk = FakeFiles().apply { this.library = library }
+        val files = LatestFiles(disk, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
+        files.reread()
+        disk.refusingLibrary = true
+        val landed = LibraryWrites.landed
+
+        assertThrows(IOException::class.java) {
+            runBlocking { files.replaceLibrary(library.copy(version = 2)) }
+        }
+
+        assertSame(library, files.library)
+        assertEquals(landed, LibraryWrites.landed)
+    }
+
+    /** A file that won't parse: the change builds on the library shown, the user's last. */
+    @Test
+    fun `a change falls back to the library shown when the file won't parse`() {
+        val library = Library(1, emptyList(), emptyList(), emptyList())
+        val disk = FakeFiles().apply { this.library = library }
+        val files = LatestFiles(disk, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
+        files.reread()
+        disk.library = null
+        var seen: Library? = null
+
+        runBlocking {
+            files.changeLibrary {
+                seen = it
+                LibraryChange.Keep(Unit)
+            }
+        }
+
+        assertSame(library, seen)
+    }
+
+    /** On the real disk: only a file that won't parse is a fallback, never one that won't be read. */
+    @Test
+    fun `a library missing or unparseable falls back, and one that can't be read refuses`() {
+        writeWorkout("shown")
+        files.reread()
+        val library = folder.root.resolve("exercise-tracker/exercises.yaml")
+        library.writeText("version: 1\nexercises: [\n")
+        var seen: Library? = null
+
+        runBlocking {
+            files.changeLibrary {
+                seen = it
+                LibraryChange.Keep(Unit)
+            }
+        }
+        assertEquals(listOf("shown"), seen?.workouts?.map { it.name })
+
+        // Removed from outside: the change builds on the library shown, and its write puts the file back.
+        library.delete()
+        runBlocking { files.changeLibrary { LibraryChange.Write(it, Unit) } }
+        assertEquals(listOf("shown"), DiskFiles(StoragePaths(folder.root)).library()?.workouts?.map { it.name })
+
+        // A directory where the file was: its read throws, as a transient read error would.
+        library.delete()
+        library.mkdir()
+        assertThrows(IOException::class.java) { runBlocking { files.changeLibrary { LibraryChange.Keep(Unit) } } }
+        assertEquals(listOf("shown"), names())
     }
 
     /**
@@ -613,6 +736,7 @@ class LatestFilesTest {
      */
     @Test
     fun `a screen write that outlives its activity is shown in the current one`() {
+        writeWorkout("before")
         val old = files.apply { reread() }
         val current =
             LatestFiles(disk, CoroutineScope(Dispatchers.Unconfined), io = Dispatchers.Unconfined).apply { reread() }
@@ -624,7 +748,7 @@ class LatestFilesTest {
                 old.writeSession(session("edited"))
                 old.writeSession(session("deleted"))
                 old.deleteSession("deleted")
-                old.writeLibrary(library)
+                old.replaceLibrary(library)
                 old.writePreferences(chosen)
             }
         } finally {
@@ -708,6 +832,10 @@ class LatestFilesTest {
 
     private fun log(error: String) = SessionLog(emptyList(), listOf(error))
 
+    /** A change that writes [library] whatever the file holds, as a test of showing needs. */
+    private suspend fun LatestFiles.replaceLibrary(library: Library) =
+        changeLibrary { LibraryChange.Write(library, Unit) }
+
     private class FakeFiles : FakeStoredFiles() {
         var log = SessionLog.Empty
 
@@ -737,7 +865,16 @@ class LatestFilesTest {
         /** A full disk or a revoked folder. */
         var refusing = false
 
-        override fun writeLibrary(library: Library) = Unit
+        var libraryWrites = 0
+
+        /** A full disk for the library alone. */
+        var refusingLibrary = false
+
+        override fun writeLibrary(library: Library) {
+            if (refusingLibrary) throw IOException("disk full")
+            libraryWrites++
+            this.library = library
+        }
 
         override fun writePreferences(preferences: Preferences) {
             if (refusing) throw IOException("disk full")

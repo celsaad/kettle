@@ -43,6 +43,15 @@ fun readLibrary(file: File): Library? {
 }
 
 /**
+ * The library in [file] for a change to it (#610): null where the file isn't there or doesn't parse,
+ * which the change falls back from, its write putting the file back. Any other read the disk refuses
+ * (a directory in its place, a permission, an I/O error) throws [IOException] rather than reading as
+ * null, so a write isn't built on a fallback that a read a moment later would have found older.
+ */
+fun readLibraryToChange(file: File): Library? =
+    if (!file.exists()) null else (parseLibraryYaml(file.readText()) as? ParseResult.Ok)?.value
+
+/**
  * `preferences.json`, or null where there is none or RN would refuse it. RN writes it only once a
  * setting is changed, so null is the usual answer on a fresh install, and the reader falls back to the
  * device's defaults, as RN does.

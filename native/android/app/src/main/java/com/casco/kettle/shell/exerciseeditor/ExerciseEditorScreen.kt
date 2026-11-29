@@ -46,6 +46,7 @@ import com.casco.kettle.domain.workoutsUsing
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.art.ExerciseArt
 import com.casco.kettle.shell.files.LatestFiles
+import com.casco.kettle.shell.files.LibraryChange
 import com.casco.kettle.shell.files.LibraryWriteRefusal
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.libraryWriteOrRefusal
@@ -205,7 +206,10 @@ private class Editor(
             // the newer intent, and nothing can point at it, since its delete needed no workout to use it.
             is ExerciseSubmit.Built -> {
                 problem = null
-                write(Failure.Kind.Save) { it.withExercise(submitted.exercise) }
+                write(Failure.Kind.Save) { latest ->
+                    val exercise = submitted.exercise.keepingLoadOf(existing, latest)
+                    LibraryChange.Write(latest.withExercise(exercise), Written.Done)
+                }
             }
         }
     }
@@ -231,36 +235,48 @@ private class Editor(
     }
 
     /**
-     * Asks [usedBy] again: the library can change while the confirm is up, and a workout that started
-     * using the exercise meanwhile would be left pointing at nothing.
+     * Asks [usedBy] again, and once more under the library's lock (#610): the library can change while
+     * the confirm is up, and a workout that started using the exercise meanwhile would be left pointing
+     * at nothing. Still in use there, nothing is written and the sheet stays, the Delete row saying why.
      */
     fun delete() {
         if (closed) return
         val exercise = existing ?: return
         confirmingDelete = false
-        if (usedBy.isEmpty()) write(Failure.Kind.Delete) { it.withoutExercise(exercise.id) }
+        val change = { latest: Library ->
+            if (workoutsUsing(latest, exercise.id).isEmpty()) {
+                LibraryChange.Write(latest.withoutExercise(exercise.id), Written.Done)
+            } else {
+                LibraryChange.Keep(Written.InUse)
+            }
+        }
+        if (usedBy.isEmpty()) write(Failure.Kind.Delete, change)
     }
 
+    /** What a write came to: landed, or kept back by a workout using the exercise under the lock. */
+    private enum class Written { Done, InUse }
+
     /**
-     * [change] applied to the library as it is now, not as it was when the sheet opened: the library
-     * can change meanwhile, and a write from the opening copy would undo whatever landed since.
-     * Not cancelled with the screen once it starts: a write that lands is shown only by the call that
-     * made it, so one cut off after the disk would leave the old library on screen.
+     * [change] applied to the library as it is now, read under its lock, not as it was when the sheet
+     * opened: the library can change meanwhile, and a write from the opening copy would undo whatever
+     * landed since. Not cancelled with the screen once it starts: a write that lands is shown only by
+     * the call that made it, so one cut off after the disk would leave the old library on screen.
      */
     private fun write(
         kind: Failure.Kind,
-        change: (Library) -> Library,
+        change: (Library) -> LibraryChange<Written>,
     ) {
-        val library = files.library ?: return
+        files.library ?: return
         if (writing) return
         writing = true
         scope.launch {
             withContext(NonCancellable) {
+                var written: Written? = null
                 val refused =
-                    libraryWriteOrRefusal { files.writeLibrary(change(library)) }
+                    libraryWriteOrRefusal { written = files.changeLibrary(change) }
                 failure = refused?.let { Failure(kind, it) }
                 writing = false
-                if (refused == null) {
+                if (written == Written.Done) {
                     closed = true
                     actions.close()
                 }
@@ -370,4 +386,21 @@ private fun IdAndDelete(
             dismiss = DialogAction(stringResource(R.string.common_cancel), editor::dismissDelete),
         )
     }
+}
+
+/**
+ * This exercise as saved, with the target load [latest] holds where the form left the load as it
+ * opened ([opened]'s): an adopt that landed while the sheet was up (#610) is kept, rather than the
+ * opening load written back over it. A load typed in the form is the user's, and wins. Untouched, the
+ * form gives back the opening kilograms exactly (`previousWeightKg`), so the comparison is exact.
+ */
+private fun Exercise.keepingLoadOf(
+    opened: Exercise?,
+    latest: Library,
+): Exercise {
+    val saved = config as? ExerciseConfig.Reps
+    val openedKg = (opened?.config as? ExerciseConfig.Reps)?.targetWeightKg
+    val latestKg = (latest.exercises.firstOrNull { it.id == id }?.config as? ExerciseConfig.Reps)?.targetWeightKg
+    val untouched = saved != null && opened != null && saved.targetWeightKg == openedKg
+    return if (untouched && latestKg != null) copy(config = saved.copy(targetWeightKg = latestKg)) else this
 }

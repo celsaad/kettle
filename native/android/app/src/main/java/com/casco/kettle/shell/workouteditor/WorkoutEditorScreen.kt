@@ -70,6 +70,7 @@ import com.casco.kettle.domain.withoutWorkout
 import com.casco.kettle.domain.workoutDraftOf
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LatestFiles
+import com.casco.kettle.shell.files.LibraryChange
 import com.casco.kettle.shell.files.LibraryWriteRefusal
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.libraryWriteOrRefusal
@@ -239,7 +240,11 @@ private class Editor(
     fun create(exercise: Exercise) {
         if (closed) return
         val mode = pickers.open ?: return
-        write(Failure.Kind.Save, { it.withExercise(exercise) }, closes = false) { quickAdded(mode, exercise.id) }
+        write(
+            Failure.Kind.Save,
+            { LibraryChange.Write(it.withExercise(exercise), Written.Done) },
+            closes = false,
+        ) { quickAdded(mode, exercise.id) }
     }
 
     /**
@@ -284,7 +289,12 @@ private class Editor(
             // Deleted elsewhere while the sheet was up, it goes back in with the edit, as an exercise does.
             is WorkoutSubmit.Built -> {
                 problem = null
-                write(Failure.Kind.Save, { it.withWorkout(submitted.workout) }, closes = true, close)
+                write(
+                    Failure.Kind.Save,
+                    { LibraryChange.Write(it.withWorkout(submitted.workout), Written.Done) },
+                    closes = true,
+                    close,
+                )
             }
         }
     }
@@ -309,38 +319,52 @@ private class Editor(
         confirmingDelete = false
     }
 
-    /** Asks [usedBy] again: the library can change while the confirm is up. */
+    /**
+     * Asks [usedBy] again, and once more under the library's lock (#610): the library can change while
+     * the confirm is up. Still in use there, nothing is written and the sheet stays, the Delete row
+     * saying why.
+     */
     fun delete() {
         if (closed) return
         val workout = existing ?: return
         confirmingDelete = false
-        if (usedBy.isEmpty()) write(Failure.Kind.Delete, { it.withoutWorkout(workout.id) }, closes = true, close)
+        val change = { latest: Library ->
+            if (programsUsing(latest, workout.id).isEmpty()) {
+                LibraryChange.Write(latest.withoutWorkout(workout.id), Written.Done)
+            } else {
+                LibraryChange.Keep(Written.InUse)
+            }
+        }
+        if (usedBy.isEmpty()) write(Failure.Kind.Delete, change, closes = true, close)
     }
 
     /**
-     * [change] applied to the library as it is now, not as it was when the sheet opened, then
-     * [written], which [closes] the sheet or doesn't. Not cancelled with the screen once it starts: a
-     * write that lands is shown only by the call that made it, so one cut off after the disk would
-     * leave the old library on screen.
+     * [change] applied to the library as it is now, read under its lock, not as it was when the sheet
+     * opened, then [written], which [closes] the sheet or doesn't, once a change that lands has. A
+     * [LibraryChange.Keep] of [Written.InUse] writes nothing and leaves the sheet as it was, the library
+     * it was refused against shown. Not cancelled with the screen once it starts: a write that lands is
+     * shown only by the call that made it, so one cut off after the disk would leave the old library on
+     * screen.
      */
     private fun write(
         kind: Failure.Kind,
-        change: (Library) -> Library,
+        change: (Library) -> LibraryChange<Written>,
         closes: Boolean,
         written: () -> Unit,
     ) {
-        val library = files.library ?: return
+        files.library ?: return
         if (writing) return
         writing = true
         closing = closes
         scope.launch {
             withContext(NonCancellable) {
+                var outcome: Written? = null
                 val refused =
-                    libraryWriteOrRefusal { files.writeLibrary(change(library)) }
+                    libraryWriteOrRefusal { outcome = files.changeLibrary(change) }
                 failure = refused?.let { Failure(kind, it) }
                 writing = false
                 closing = false
-                if (refused == null) {
+                if (outcome == Written.Done) {
                     if (closes) closed = true
                     written()
                 }
@@ -352,6 +376,9 @@ private class Editor(
             }
         }
     }
+
+    /** What a write came to: landed, or kept back by a program using the workout under the lock. */
+    enum class Written { Done, InUse }
 
     data class Failure(
         val kind: Kind,

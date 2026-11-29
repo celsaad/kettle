@@ -22,6 +22,9 @@ here, next to what it describes.
 
 ### What changed
 
+- **Import no longer undoes a change made while it waited**: an edit saved, or a load adopted in a
+  session, while Import's preview was open behind it is now kept when you tap Merge, rather than
+  quietly reverted to the library as it was when you reviewed the file (#610).
 - **A new item no longer replaces one with the same name**: creating or renaming an exercise, a
   workout or a program to a name you already have, such as a second "Plank", now says so instead of
   quietly overwriting the first and everything that used it. Open it takes you to the one you have,

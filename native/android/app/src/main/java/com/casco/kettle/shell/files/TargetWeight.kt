@@ -7,29 +7,32 @@ import java.io.IOException
 
 /**
  * The runner's one-tap adopt (#220): kilograms straight off a logged set, set as that `reps` exercise's
- * target load in the library on disk. The library it wrote, which the screens then show, or null for
- * none. Nothing to set (no library, an unknown id, another type) writes nothing, as the RN
- * store's `setTargetWeightKg` did, and neither does a disk that refuses: the adopt stays silent, as it
- * always was, and the set on screen keeps the load either way.
+ * target load in the library on disk. The library it wrote and its stamp, which the screens then show,
+ * or null for none. Nothing to set (no library, an unknown id, another type) is a [LibraryChange.Keep],
+ * as the RN store's `setTargetWeightKg` wrote nothing, and a disk that refuses writes nothing either:
+ * the adopt stays silent, as it always was, and the set on screen keeps the load either way.
  *
- * Blocking, and the caller's to run off the main thread. Read and written in one place so the write
- * builds on the file as it is, not on a library some screen read earlier.
+ * A [changeLibrary] like any screen's, so it builds on the file as it is under the lock, not on a
+ * library some screen read earlier. There is no screen's library to fall back on: an unreadable file
+ * is left for the next launch to heal.
  */
-fun StoredFiles.adoptTargetWeight(
+suspend fun StoredFiles.adoptTargetWeight(
     exerciseId: String,
     weightKg: Double,
-): Library? {
-    val next = library()?.withTargetWeight(exerciseId, weightKg) ?: return null
-    return try {
-        writeLibrary(next)
-        next
+): Stamped<Library>? =
+    try {
+        val written =
+            changeLibrary(shown = null) { library ->
+                library.withTargetWeight(exerciseId, weightKg)?.let { LibraryChange.Write(it, Unit) }
+                    ?: LibraryChange.Keep(Unit)
+            }
+        (written.value.change as? LibraryChange.Write)?.let { Stamped(it.library, written.stamp) }
     } catch (_: IOException) {
         null
     }
-}
 
 /** [adoptTargetWeight] on the real files. */
-fun Context.adoptTargetWeight(
+suspend fun Context.adoptTargetWeight(
     exerciseId: String,
     weightKg: Double,
-): Library? = DiskFiles(StoragePaths(filesDir)).adoptTargetWeight(exerciseId, weightKg)
+): Stamped<Library>? = DiskFiles(StoragePaths(filesDir)).adoptTargetWeight(exerciseId, weightKg)

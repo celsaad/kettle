@@ -143,7 +143,7 @@ abstract class ProgramEditorHarness {
         private val programs: List<Program> = emptyList(),
         private val sessions: List<Session> = emptyList(),
     ) : FakeStoredFiles() {
-        private val library = Library(1, listOf(pullUps, dips, rows), workouts, programs)
+        private var library = Library(1, listOf(pullUps, dips, rows), workouts, programs)
         val written = mutableListOf<Library>()
         val writtenSessions = mutableListOf<Session>()
 
@@ -156,14 +156,20 @@ abstract class ProgramEditorHarness {
         /** The sessions whose write the disk refuses. */
         var failingSessions: Set<String> = emptySet()
 
-        override fun library() = written.lastOrNull() ?: library
+        override fun library() = library
 
         override fun sessionLog() = SessionLog(sessions, emptyList())
+
+        /** A write landing on the disk behind the editor, as an adopt does before its post (#610). */
+        fun rewrite(change: (Library) -> Library) {
+            library = change(library)
+        }
 
         override fun writeLibrary(library: Library) {
             failure?.let { throw it }
             written += library
             writes += "library"
+            this.library = library
         }
 
         override fun writeSession(session: Session) {

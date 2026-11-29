@@ -216,8 +216,9 @@ class NavigatorTest {
     }
 
     /**
-     * An activity made again (a font or display size change, or the process brought back) starts a new
-     * navigator; the stack it saved puts the user back where they were, not on Today.
+     * An activity made again (a configuration change the manifest doesn't take in place, or the process
+     * brought back) starts a new navigator; the stack it saved puts the user back where they were, not
+     * on Today.
      */
     @Test
     fun `a saved back stack restores the tab and every sheet over it`() {

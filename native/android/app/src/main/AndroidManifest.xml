@@ -62,9 +62,10 @@
         android:theme="@style/AppTheme"
         tools:targetApi="33">
 
+        <!-- density: display size applies in place, since no View-based UI reads it once since #580; a new one must read it live (#468). -->
         <activity
             android:name=".MainActivity"
-            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize|assetsPaths|locale|layoutDirection|fontScale|fontWeightAdjustment"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize|assetsPaths|locale|layoutDirection|fontScale|fontWeightAdjustment|density"
             android:exported="false"
             android:launchMode="singleTask"
             android:screenOrientation="portrait"

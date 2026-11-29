@@ -126,8 +126,8 @@ class MainActivity : ComponentActivity() {
         listenForWrites(latestFiles)
         hearNavigateReceiver(navigator)
         setContentView(layout)
-        // The stack this activity's predecessor saved, when it was made again (a font or display size
-        // change, the process brought back).
+        // The stack this activity's predecessor saved, when it was made again (a configuration
+        // change the manifest doesn't take in place, the process brought back).
         val saved = savedInstanceState?.getStringArrayList(BACK_STACK)
         if (saved != null) navigator.restore(saved, savedInstanceState.getLongArray(BACK_STACK_IDS))
         // Any launch with the service alive attaches, the shade notification's tap or not (#297): a Recents

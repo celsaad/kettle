@@ -49,8 +49,9 @@ class SplashHoldTest {
     }
 
     /**
-     * An activity made again in the same process (a font or display size change) has no system splash
-     * to hold, so it draws at once. A process brought back after death starts over, as the first test.
+     * An activity made again in the same process (a configuration change the manifest doesn't take in
+     * place) has no system splash to hold, so it draws at once. A process brought back after death
+     * starts over, as the first test.
      */
     @Test
     fun `holds nothing once the process has let a splash go`() {

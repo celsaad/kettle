@@ -20,6 +20,12 @@ here, next to what it describes.
 
 ## Unreleased
 
+Nothing since 0.18.0.
+
+---
+
+## 0.18.0 — versionCode 25, 29 November 2026
+
 ### What changed
 
 - **Open it goes back to an item you already have open**: on a name that's taken, Open it now takes
@@ -121,6 +127,28 @@ here, next to what it describes.
   Start again runs that program day again, with its week's changes, even when your latest session was
   under a program you've since deleted, or on a day you've since removed. Before, it started only the
   bare workout and logged it outside the program (#611).
+
+### Play release notes
+
+Counted at 52 (en-US) and 40 (pt-BR), against a limit of 500. Re-count programmatically
+if you edit them rather than trusting these numbers — over-limit copy is a rejected upload, not a
+truncated one.
+
+A generic note, by the maintainer's choice: the list above is too long to condense into 500
+characters. Two blocks, as in 0.8.0 onwards: the Play listing does not carry ja-JP.
+
+```
+<en-US>
+What's new
+
+A bunch of new updates and improvements.
+</en-US>
+<pt-BR>
+Novidades
+
+Várias novidades e melhorias.
+</pt-BR>
+```
 
 ---
 

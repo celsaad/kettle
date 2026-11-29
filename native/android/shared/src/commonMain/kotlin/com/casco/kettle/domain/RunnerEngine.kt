@@ -210,6 +210,20 @@ sealed interface RunnerCommand {
         override val visit: Long,
     ) : InputEdit
 
+    /**
+     * An AMRAP's "Round [rounds] done" from a session card, counted only while it is the next round.
+     * The visit doesn't move inside an AMRAP, so aiming can't tell a card drawn before the phone counted
+     * a round from one drawn after; an absolute [SetRounds] from it would take that round back, or
+     * spend the extra reps entered since (#614). Judged here rather than in the receiver, whose view of
+     * the count lags the commands already queued ahead of the tap. Known limit, accepted by #614: the
+     * phone's AMRAP Undo still sends an absolute [SetRounds], so a card round that lands just before an
+     * Undo is taken back by it.
+     */
+    data class RoundDone(
+        val rounds: Long,
+        override val visit: Long,
+    ) : InputEdit
+
     /** A change to the step list: [ExerciseEdit]s, aimed at a visit, and [AddExercise], which isn't. */
     sealed interface StepEdit : RunnerCommand
 
@@ -471,6 +485,8 @@ private fun editInputs(
             is RunnerCommand.SetRounds -> inputs.copy(roundsCompleted = max(0, edit.rounds), extraReps = 0)
 
             is RunnerCommand.SetExtraReps -> inputs.copy(extraReps = max(0, edit.extraReps))
+
+            is RunnerCommand.RoundDone -> inputs.roundDone(edit.rounds)
         }
     return if (edited == inputs) {
         unchanged(state)
@@ -478,3 +494,7 @@ private fun editInputs(
         RunnerTransition(state.copy(snapshot = state.snapshot.copy(inputs = edited)), emptyList())
     }
 }
+
+/** [rounds] counted, spending the extra reps as [RunnerCommand.SetRounds] does, if it is the next round. */
+private fun StepInputs.roundDone(rounds: Long) =
+    if (roundsCompleted == rounds - 1) copy(roundsCompleted = rounds, extraReps = 0) else this

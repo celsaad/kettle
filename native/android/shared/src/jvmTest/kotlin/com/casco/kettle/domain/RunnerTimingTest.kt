@@ -466,6 +466,69 @@ class RunnerTimingTest {
             assertEquals(0L, runner.inputs.extraReps)
         }
 
+        @Test
+        fun `counts a card's round when it is the next`() {
+            val runner = Runner(workoutOf(single("grinder")))
+            runner.rounds(2)
+            runner.send(RunnerCommand.SetExtraReps(4, runner.snapshot.visit))
+            runner.send(RunnerCommand.RoundDone(3, runner.snapshot.visit))
+
+            assertEquals(3L, runner.inputs.roundsCompleted)
+            assertEquals(0L, runner.inputs.extraReps)
+        }
+
+        /**
+         * The card read "Round 3 done" while the phone counted rounds 3 and 4, both queued ahead of the
+         * tap. The visit doesn't move inside an AMRAP, so only the count can tell the card is behind
+         * (#614). Count "Round 3 done" whatever the count stands at and this fails.
+         */
+        @Test
+        fun `refuses a card's round once the phone has counted past it`() {
+            val runner = Runner(workoutOf(single("grinder")))
+            runner.rounds(2)
+            val visit = runner.snapshot.visit
+            runner.send(RunnerCommand.SetRounds(3, visit))
+            runner.send(RunnerCommand.SetRounds(4, visit))
+            val counted = runner.state
+            runner.send(RunnerCommand.RoundDone(3, visit))
+
+            assertSame(counted, runner.state)
+            assertEquals(4L, runner.inputs.roundsCompleted)
+        }
+
+        /**
+         * The card read "Round 3 done" while the phone counted round 3 and entered extra reps into the
+         * fourth: counted again, the round spent them (#614). Count "Round 3 done" whatever the count
+         * stands at and this fails.
+         */
+        @Test
+        fun `keeps extra reps a late card round would have spent`() {
+            val runner = Runner(workoutOf(single("grinder")))
+            runner.rounds(2)
+            val visit = runner.snapshot.visit
+            runner.send(RunnerCommand.SetRounds(3, visit))
+            runner.send(RunnerCommand.SetExtraReps(5, visit))
+            runner.send(RunnerCommand.RoundDone(3, visit))
+
+            assertEquals(3L, runner.inputs.roundsCompleted)
+            assertEquals(5L, runner.inputs.extraReps)
+        }
+
+        /**
+         * A card's "Round 1 done" tapped as one AMRAP's cap ran out, landing on the AMRAP after it, where
+         * round 1 is the next. Remove the visit check in `editInputs` and this fails.
+         */
+        @Test
+        fun `ignores a card's round aimed at an AMRAP that has since ended`() {
+            val runner = Runner(workoutOf(single("grinder"), single("grinder")))
+            val first = runner.snapshot.visit
+            runner.tick(300)
+            runner.send(RunnerCommand.RoundDone(1, first))
+
+            assertNotEquals(first, runner.snapshot.visit)
+            assertEquals(0L, runner.inputs.roundsCompleted)
+        }
+
         /**
          * An EMOM's reps stepper tapped as its minute ran out, landing on the next minute (#556): that
          * minute's reps, which it logs as it ends, were the late tap's. Remove the visit check in

@@ -52,35 +52,28 @@ class SessionControlsTest {
 
     @Test
     fun `sends the step's commands aimed at the card's visit, for the engine to refuse if stale`() {
-        assertEquals(RunnerCommand.Advance(4), tap(SessionControl.Advance)?.command(aim.sessionId, 0))
-        assertEquals(RunnerCommand.Prev(4), tap(SessionControl.Prev)?.command(aim.sessionId, 0))
+        assertEquals(RunnerCommand.Advance(4), tap(SessionControl.Advance)?.command(aim.sessionId))
+        assertEquals(RunnerCommand.Prev(4), tap(SessionControl.Prev)?.command(aim.sessionId))
         assertEquals(
             RunnerCommand.AddRestSeconds(30.0, 4),
-            tap(SessionControl.AddRest)?.command(aim.sessionId, 0),
+            tap(SessionControl.AddRest)?.command(aim.sessionId),
         )
-        assertEquals(RunnerCommand.TogglePause, tap(SessionControl.Resume)?.command(aim.sessionId, 0))
+        assertEquals(RunnerCommand.TogglePause, tap(SessionControl.Resume)?.command(aim.sessionId))
     }
 
     /** Visits start again at 0 in every session, so a visit alone would let a late tap land in the next one. */
     @Test
     fun `drops a tap from another session`() {
-        assertNull(tap(SessionControl.Prev)?.command("2026-11-26T10-00-00-000Z", 0))
-    }
-
-    /** A "Round N done" goes aimed like the rest, so a late one can't set the next AMRAP's rounds (#516). */
-    @Test
-    fun `aims a round at the card's step`() {
-        assertEquals(RunnerCommand.SetRounds(3, 4), tap(SessionControl.Rounds(3))?.command(aim.sessionId, 2))
+        assertNull(tap(SessionControl.Prev)?.command("2026-11-26T10-00-00-000Z"))
     }
 
     /**
-     * Inside an AMRAP the visit doesn't move, so a card that lagged the phone's own counting would send its
-     * absolute count and take back rounds counted since. Remove the count check in `command` and this fails.
+     * A "Round N done" goes aimed like the rest, so a late one can't set the next AMRAP's rounds (#516), and
+     * as the round it names, for the engine to count only if it is the next (#614).
      */
     @Test
-    fun `never takes back rounds counted since the card was drawn`() {
-        assertNull(tap(SessionControl.Rounds(3))?.command(aim.sessionId, 3))
-        assertNull(tap(SessionControl.Rounds(3))?.command(aim.sessionId, 4))
+    fun `aims a round at the card's step`() {
+        assertEquals(RunnerCommand.RoundDone(3, 4), tap(SessionControl.Rounds(3))?.command(aim.sessionId))
     }
 
     @Test
@@ -94,17 +87,23 @@ class SessionControlsTest {
         assertEquals(emptyList<RunnerCommand>(), sent)
     }
 
-    /** The receiver counts against the step on screen, and aims the round at the card's step. */
+    /**
+     * The receiver matches only the session, and leaves the count to the engine: its view of the count lags
+     * the commands queued ahead of the tap (#614), so both rounds go, aimed at the card's step.
+     */
     @Test
-    fun `sends the next round aimed at the card's step`() {
+    fun `sends a round aimed at the card's step, leaving the count to the engine`() {
         val sent = mutableListOf<RunnerCommand>()
         val amrap = started(GRINDER)
         val view = RunnerView.Running(planOf(GRINDER), amrap.state.snapshot, amrap.state.session)
         val own = SessionAim(amrap.state.session.id, amrap.state.snapshot.visit)
 
         assertTrue(sendSessionTap(sessionControlUri(own, SessionControl.Rounds(1)), view, sent::add))
-        assertFalse(sendSessionTap(sessionControlUri(own, SessionControl.Rounds(2)), view, sent::add))
-        assertEquals(listOf<RunnerCommand>(RunnerCommand.SetRounds(1, own.visit)), sent)
+        assertTrue(sendSessionTap(sessionControlUri(own, SessionControl.Rounds(2)), view, sent::add))
+        assertEquals(
+            listOf<RunnerCommand>(RunnerCommand.RoundDone(1, own.visit), RunnerCommand.RoundDone(2, own.visit)),
+            sent,
+        )
     }
 
     /** What a Live Update and the watch read off the built notification, not just the content behind it. */

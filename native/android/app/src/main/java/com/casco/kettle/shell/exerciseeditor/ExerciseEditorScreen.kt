@@ -206,7 +206,10 @@ private class Editor(
             // the newer intent, and nothing can point at it, since its delete needed no workout to use it.
             is ExerciseSubmit.Built -> {
                 problem = null
-                write(Failure.Kind.Save) { LibraryChange.Write(it.withExercise(submitted.exercise), Written.Done) }
+                write(Failure.Kind.Save) { latest ->
+                    val exercise = submitted.exercise.keepingLoadOf(existing, latest)
+                    LibraryChange.Write(latest.withExercise(exercise), Written.Done)
+                }
             }
         }
     }
@@ -383,4 +386,21 @@ private fun IdAndDelete(
             dismiss = DialogAction(stringResource(R.string.common_cancel), editor::dismissDelete),
         )
     }
+}
+
+/**
+ * This exercise as saved, with the target load [latest] holds where the form left the load as it
+ * opened ([opened]'s): an adopt that landed while the sheet was up (#610) is kept, rather than the
+ * opening load written back over it. A load typed in the form is the user's, and wins. Untouched, the
+ * form gives back the opening kilograms exactly (`previousWeightKg`), so the comparison is exact.
+ */
+private fun Exercise.keepingLoadOf(
+    opened: Exercise?,
+    latest: Library,
+): Exercise {
+    val saved = config as? ExerciseConfig.Reps
+    val openedKg = (opened?.config as? ExerciseConfig.Reps)?.targetWeightKg
+    val latestKg = (latest.exercises.firstOrNull { it.id == id }?.config as? ExerciseConfig.Reps)?.targetWeightKg
+    val untouched = saved != null && opened != null && saved.targetWeightKg == openedKg
+    return if (untouched && latestKg != null) copy(config = saved.copy(targetWeightKg = latestKg)) else this
 }

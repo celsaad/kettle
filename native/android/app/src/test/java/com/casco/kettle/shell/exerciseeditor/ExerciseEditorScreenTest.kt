@@ -628,6 +628,34 @@ class ExerciseEditorScreenTest {
 
         assertEquals(emptyList<Library>(), files.written)
         assertEquals(0, closed)
+        // The library the delete was refused against is shown, so the row says why.
+        compose
+            .onNode(
+                hasText("Excluir exercício") and isButton,
+            ).assert(hasStateDescription("Não dá para excluir enquanto for usado por Push day. Tire-o de lá primeiro."))
+    }
+
+    /**
+     * An adopt onto the exercise being edited, landing while the sheet is up: a Save that left the
+     * load as it opened keeps the adopted one (#610), rather than writing the opening 100 kg back.
+     */
+    @Test
+    fun `a Save that left the load alone keeps an adopt onto the same exercise`() {
+        val files = Files(exercises = listOf(benchPress))
+        show("bench-press", files)
+
+        press("Aumentar Séries")
+        runBlocking { files.adoptTargetWeight("bench-press", 105.0) }
+        press("Salvar")
+
+        val saved =
+            files.written
+                .last()
+                .exercises
+                .single()
+                .config as ExerciseConfig.Reps
+        assertEquals(105.0, saved.targetWeightKg)
+        assertEquals(6, saved.sets)
     }
 
     /**

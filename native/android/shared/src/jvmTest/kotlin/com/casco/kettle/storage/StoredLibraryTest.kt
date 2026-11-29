@@ -3,8 +3,10 @@ package com.casco.kettle.storage
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
+import java.io.IOException
 
 /** The disk's side of reading `exercises.yaml`. */
 class StoredLibraryTest {
@@ -28,5 +30,17 @@ class StoredLibraryTest {
         file.writeText("version: 1\nexercises: [\n")
 
         assertNull(readLibrary(file))
+    }
+
+    /** For a change (#610), only a file that won't parse is null: one that can't be read throws. */
+    @Test
+    fun `a change's read tells a file that won't parse from one that can't be read`() {
+        file.writeText("version: 1\nexercises: [\n")
+        assertNull(readLibraryToChange(file))
+
+        file.delete()
+        assertThrows<IOException> { readLibraryToChange(file) }
+        file.mkdir()
+        assertThrows<IOException> { readLibraryToChange(file) }
     }
 }

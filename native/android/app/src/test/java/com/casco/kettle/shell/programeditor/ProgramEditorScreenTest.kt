@@ -17,6 +17,7 @@ import com.casco.kettle.domain.OverrideValue
 import com.casco.kettle.domain.Program
 import com.casco.kettle.domain.ProgramOverride
 import com.casco.kettle.domain.ProgramWeek
+import com.casco.kettle.domain.withExercise
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.programdetail.PROGRAM_ID_PARAM
@@ -75,20 +76,7 @@ class ProgramEditorScreenTest : ProgramEditorHarness() {
         val files = draftWith(1)
         val adopted = pullUps.copy(config = (pullUps.config as ExerciseConfig.Reps).copy(targetWeightKg = 20.0))
 
-        files.rewrite { library ->
-            library.copy(
-                exercises =
-                    library.exercises.map {
-                        if (it.id ==
-                            "pull-ups"
-                        ) {
-                            adopted
-                        } else {
-                            it
-                        }
-                    },
-            )
-        }
+        files.rewrite { it.withExercise(adopted) }
         press("Salvar")
 
         val written = files.written.single()

@@ -26,7 +26,7 @@ suspend fun StoredFiles.adoptTargetWeight(
                 library.withTargetWeight(exerciseId, weightKg)?.let { LibraryChange.Write(it, Unit) }
                     ?: LibraryChange.Keep(Unit)
             }
-        (written.value as? LibraryChange.Write)?.let { Stamped(it.library, written.stamp) }
+        (written.value.change as? LibraryChange.Write)?.let { Stamped(it.library, written.stamp) }
     } catch (_: IOException) {
         null
     }

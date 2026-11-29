@@ -499,34 +499,44 @@ class LatestFilesTest {
         val seen = CompletableDeferred<Library>()
 
         runBlocking { LibraryWrites.lock.lock() }
-        CoroutineScope(Dispatchers.Unconfined).launch {
-            files.changeLibrary { latest ->
-                seen.complete(latest)
-                LibraryChange.Write(latest.copy(version = 3), Unit)
+        // The lock is the process's: left held by a failing assertion, it would hang every test after.
+        try {
+            CoroutineScope(Dispatchers.Unconfined).launch {
+                files.changeLibrary { latest ->
+                    seen.complete(latest)
+                    LibraryChange.Write(latest.copy(version = 3), Unit)
+                }
             }
+            assertFalse(seen.isCompleted)
+            disk.library = held
+        } finally {
+            LibraryWrites.lock.unlock()
         }
-        assertFalse(seen.isCompleted)
-        disk.library = held
-        LibraryWrites.lock.unlock()
 
         assertEquals(held, runBlocking { seen.await() })
         assertEquals(held.copy(version = 3), disk.library)
         assertEquals(held.copy(version = 3), files.library)
     }
 
+    /**
+     * A Keep writes nothing, and shows the library it was worked out from: a Delete refused against a
+     * file ahead of the screen then shows why (#610).
+     */
     @Test
-    fun `a Keep writes and shows nothing, and returns its result`() {
+    fun `a Keep writes nothing, shows the library it read, and returns its result`() {
         val library = Library(1, emptyList(), emptyList(), emptyList())
+        val ahead = Library(2, emptyList(), emptyList(), emptyList())
         val disk = FakeFiles().apply { this.library = library }
         val files = LatestFiles(disk, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
         files.reread()
+        disk.library = ahead
         val landed = LibraryWrites.landed
 
         val result = runBlocking { files.changeLibrary { LibraryChange.Keep("kept") } }
 
         assertEquals("kept", result)
         assertEquals(0, disk.libraryWrites)
-        assertSame(library, files.library)
+        assertSame(ahead, files.library)
         // Counted as landed all the same, as an adopt that wrote nothing always was.
         assertEquals(landed + 1, LibraryWrites.landed)
     }
@@ -566,6 +576,30 @@ class LatestFilesTest {
         }
 
         assertSame(library, seen)
+    }
+
+    /** On the real disk: only a file that won't parse is a fallback, never one that won't be read. */
+    @Test
+    fun `a library that won't parse falls back, and one that can't be read refuses`() {
+        writeWorkout("shown")
+        files.reread()
+        val library = folder.root.resolve("exercise-tracker/exercises.yaml")
+        library.writeText("version: 1\nexercises: [\n")
+        var seen: Library? = null
+
+        runBlocking {
+            files.changeLibrary {
+                seen = it
+                LibraryChange.Keep(Unit)
+            }
+        }
+        assertEquals(listOf("shown"), seen?.workouts?.map { it.name })
+
+        // A directory where the file was: its read throws, as a transient read error would.
+        library.delete()
+        library.mkdir()
+        assertThrows(IOException::class.java) { runBlocking { files.changeLibrary { LibraryChange.Keep(Unit) } } }
+        assertEquals(listOf("shown"), names())
     }
 
     /**

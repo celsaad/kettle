@@ -35,8 +35,8 @@ object LibraryAdopt {
     /**
      * [weightKg] becomes [exerciseId]'s target load in the library, off the main thread, and every screen
      * shows it. The runner calls it directly (#297), and it is a change under the library's one lock, as
-     * a screen's is. An adopt that wrote nothing still takes a stamp, which shows nothing and only counts
-     * it as landed.
+     * a screen's is. Only an adopt that wrote is posted: one with nothing to set (a Keep) takes a stamp
+     * that only counts it as landed, and one the disk refused, or whose read it refused, takes none.
      */
     fun adoptLoad(
         exerciseId: String,

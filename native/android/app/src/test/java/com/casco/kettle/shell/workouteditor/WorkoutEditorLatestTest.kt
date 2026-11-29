@@ -1,7 +1,9 @@
 package com.casco.kettle.shell.workouteditor
 
+import androidx.compose.ui.test.assert
 import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.Library
+import com.casco.kettle.domain.withExercise
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -16,8 +18,9 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "pt-w400dp-h4000dp")
 class WorkoutEditorLatestTest : WorkoutEditorHarness() {
     /**
-     * The same, with the program on the disk but not yet shown (#610): the check under the library's
-     * lock still sees it, nothing is written, and the sheet stays.
+     * A program that started using the workout lands on the disk while the confirm is up, but isn't
+     * shown: the check under the library's lock still sees it, nothing is written, the sheet stays,
+     * and the Delete row then says why.
      */
     @Test
     fun `checks again under the lock, against a library not yet shown`() {
@@ -29,6 +32,7 @@ class WorkoutEditorLatestTest : WorkoutEditorHarness() {
 
         assertEquals(emptyList<Library>(), files.written)
         assertEquals(0, closed)
+        named("Excluir treino").assert(hasStateDescription("Não dá para excluir enquanto for usado por Base."))
     }
 
     /**
@@ -38,23 +42,11 @@ class WorkoutEditorLatestTest : WorkoutEditorHarness() {
     @Test
     fun `a Save keeps a write that landed behind the editor`() {
         val files = show("push-day", Files(workouts = listOf(pushDay())))
+
         val adopted = pullUps.copy(config = (pullUps.config as ExerciseConfig.Reps).copy(targetWeightKg = 20.0))
 
         type("Nome", "Push day 2")
-        files.rewrite { library ->
-            library.copy(
-                exercises =
-                    library.exercises.map {
-                        if (it.id ==
-                            "pull-ups"
-                        ) {
-                            adopted
-                        } else {
-                            it
-                        }
-                    },
-            )
-        }
+        files.rewrite { it.withExercise(adopted) }
         press("Salvar")
 
         val written = files.written.single()

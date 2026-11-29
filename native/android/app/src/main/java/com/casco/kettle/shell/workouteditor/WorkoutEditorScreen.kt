@@ -242,7 +242,7 @@ private class Editor(
         val mode = pickers.open ?: return
         write(
             Failure.Kind.Save,
-            { LibraryChange.Write(it.withExercise(exercise), true) },
+            { LibraryChange.Write(it.withExercise(exercise), Written.Done) },
             closes = false,
         ) { quickAdded(mode, exercise.id) }
     }
@@ -291,7 +291,7 @@ private class Editor(
                 problem = null
                 write(
                     Failure.Kind.Save,
-                    { LibraryChange.Write(it.withWorkout(submitted.workout), true) },
+                    { LibraryChange.Write(it.withWorkout(submitted.workout), Written.Done) },
                     closes = true,
                     close,
                 )
@@ -330,9 +330,9 @@ private class Editor(
         confirmingDelete = false
         val change = { latest: Library ->
             if (programsUsing(latest, workout.id).isEmpty()) {
-                LibraryChange.Write(latest.withoutWorkout(workout.id), true)
+                LibraryChange.Write(latest.withoutWorkout(workout.id), Written.Done)
             } else {
-                LibraryChange.Keep(false)
+                LibraryChange.Keep(Written.InUse)
             }
         }
         if (usedBy.isEmpty()) write(Failure.Kind.Delete, change, closes = true, close)
@@ -340,14 +340,15 @@ private class Editor(
 
     /**
      * [change] applied to the library as it is now, read under its lock, not as it was when the sheet
-     * opened, then [written], which [closes] the sheet or doesn't, once a change that lands has. Its
-     * result says whether it lands: a [LibraryChange.Keep] of false writes nothing and leaves the sheet
-     * as it was. Not cancelled with the screen once it starts: a write that lands is shown only by the
-     * call that made it, so one cut off after the disk would leave the old library on screen.
+     * opened, then [written], which [closes] the sheet or doesn't, once a change that lands has. A
+     * [LibraryChange.Keep] of [Written.InUse] writes nothing and leaves the sheet as it was, the library
+     * it was refused against shown. Not cancelled with the screen once it starts: a write that lands is
+     * shown only by the call that made it, so one cut off after the disk would leave the old library on
+     * screen.
      */
     private fun write(
         kind: Failure.Kind,
-        change: (Library) -> LibraryChange<Boolean>,
+        change: (Library) -> LibraryChange<Written>,
         closes: Boolean,
         written: () -> Unit,
     ) {
@@ -357,13 +358,13 @@ private class Editor(
         closing = closes
         scope.launch {
             withContext(NonCancellable) {
-                var landed = false
+                var outcome: Written? = null
                 val refused =
-                    libraryWriteOrRefusal { landed = files.changeLibrary(change) }
+                    libraryWriteOrRefusal { outcome = files.changeLibrary(change) }
                 failure = refused?.let { Failure(kind, it) }
                 writing = false
                 closing = false
-                if (landed) {
+                if (outcome == Written.Done) {
                     if (closes) closed = true
                     written()
                 }
@@ -375,6 +376,9 @@ private class Editor(
             }
         }
     }
+
+    /** What a write came to: landed, or kept back by a program using the workout under the lock. */
+    enum class Written { Done, InUse }
 
     data class Failure(
         val kind: Kind,

@@ -25,26 +25,42 @@ sealed interface LibraryChange<out T> {
     ) : LibraryChange<T>
 }
 
+/** A [change] as it landed, and the library it was worked out from, [read] under the lock. */
+data class ChangedLibrary<out T>(
+    val read: Library,
+    val change: LibraryChange<T>,
+) {
+    /**
+     * The library the file holds once the change has landed: a [LibraryChange.Write]'s, else the one
+     * read, which a [LibraryChange.Keep] left as it was.
+     */
+    val now: Library get() = (change as? LibraryChange.Write)?.library ?: read
+}
+
 /**
  * [change] applied to `exercises.yaml` as it is now, read under [LibraryWrites]' lock, and its
- * [LibraryChange.Write] written before the lock is let go: the one way the library is changed, by the
- * screens ([LatestFiles.changeLibrary]) and the runner's adopt alike. A library a screen read earlier
- * can lag the file by a write, the adopt's until its post lands, or anything saved while Import's
- * preview stayed up, and a change built on it would undo that write.
+ * [LibraryChange.Write] written before the lock is let go: the way the screens ([LatestFiles.changeLibrary])
+ * and the runner's adopt change the library. A library a screen read earlier can lag the file by a
+ * write, the adopt's until its post lands, or anything saved while Import's preview stayed up, and a
+ * change built on it would undo that write.
  *
  * A file that won't parse falls back to [shown]: a write some other hand made mid-run, which the next
- * launch heals, so the change builds on the library the user last saw. With neither there is nothing
- * to change, and it throws [IOException], as a disk refusing does. A [LibraryChange.Keep] writes
- * nothing and still takes a stamp; a change or a write that throws takes none.
+ * launch heals, so the change builds on the library the user last saw. A file the disk won't read
+ * ([StoredFiles.libraryToChange]) is no fallback: it throws [IOException], as a refused write does,
+ * since that read may pass a moment later with a newer library in it than [shown]. With neither a file
+ * nor [shown] there is nothing to change, and it throws too. A [LibraryChange.Keep] writes nothing
+ * and still takes a stamp; a read, a change or a write that throws takes none.
  */
 suspend fun <T> StoredFiles.changeLibrary(
     shown: Library?,
     io: CoroutineDispatcher = Dispatchers.IO,
     change: (Library) -> LibraryChange<T>,
-): Stamped<LibraryChange<T>> =
+): Stamped<ChangedLibrary<T>> =
     LibraryWrites.write {
         withContext(io) {
-            val latest = library() ?: shown ?: throw IOException("exercises.yaml")
-            change(latest).also { if (it is LibraryChange.Write) writeLibrary(it.library) }
+            val latest = libraryToChange() ?: shown ?: throw IOException("exercises.yaml")
+            val changed = change(latest)
+            if (changed is LibraryChange.Write) writeLibrary(changed.library)
+            ChangedLibrary(latest, changed)
         }
     }

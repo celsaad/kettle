@@ -14,6 +14,7 @@ import com.casco.kettle.domain.sessionFileName
 import com.casco.kettle.domain.withSession
 import com.casco.kettle.domain.withoutSession
 import com.casco.kettle.storage.readLibrary
+import com.casco.kettle.storage.readLibraryToChange
 import com.casco.kettle.storage.readPreferences
 import com.casco.kettle.storage.readSessionLog
 import com.casco.kettle.storage.sessionFile
@@ -39,6 +40,14 @@ interface StoredFiles {
 
     fun library(): Library?
 
+    /**
+     * The library a [changeLibrary] applies to: null only where the file doesn't parse, which the change
+     * falls back from. Unlike [library], a file the disk won't read throws [IOException], so a transient
+     * read error refuses the write rather than building it on an older copy. A fake that doesn't tell
+     * the two apart reads [library].
+     */
+    fun libraryToChange(): Library? = library()
+
     fun preferences(): Preferences?
 
     /**
@@ -62,8 +71,9 @@ interface StoredFiles {
     fun writePreferences(preferences: Preferences)
 
     /**
-     * Replaces `exercises.yaml` with [library], whole or not at all. Only [changeLibrary] calls it, under
-     * [LibraryWrites]' lock and with a library it worked out from [library] read under the same lock, so
+     * Replaces `exercises.yaml` with [library], whole or not at all. Past the launch's seed and repair
+     * (`LibraryGate`), only [changeLibrary] calls it, under [LibraryWrites]' lock and with a library it
+     * worked out from [libraryToChange] read under the same lock, so
      * no write is computed from a copy another write has since replaced (#610). Native is the file's only
      * writer from the library flip (#245) on. Throws [IOException] when the disk refuses, and the last
      * library stays as it was.
@@ -93,6 +103,8 @@ class DiskFiles(
     override fun sessionLog() = readSessionLog(paths.sessions)
 
     override fun library() = readLibrary(paths.library)
+
+    override fun libraryToChange() = readLibraryToChange(paths.library)
 
     override fun preferences() = readPreferences(paths.preferences)
 
@@ -227,14 +239,15 @@ class LatestFiles(
      * [change] applied to the library as the file has it under [LibraryWrites]' lock, not as it is
      * shown ([StoredFiles.changeLibrary]), and a [LibraryChange.Write] shown once it lands, before this
      * returns, so the screen that asked shows its own write when it next looks. A [LibraryChange.Keep]
-     * writes and shows nothing. Returns the change's result. Throws [IOException] when the disk refuses,
-     * and the library is left as it was, written and shown.
+     * writes nothing, and shows the library it read under the lock: a Keep that answers from a file
+     * ahead of the screen, a Delete still in use there, then shows why. Stamped as any write, so it is
+     * never shown over a newer one. Returns the change's result. Throws [IOException] when the disk
+     * refuses, and the library is left as it was, written and shown.
      */
     suspend fun <T> changeLibrary(change: (Library) -> LibraryChange<T>): T {
         val written = files.changeLibrary(library, io, change)
-        val value = written.value
-        if (value is LibraryChange.Write) everywhere { libraryWritten(Stamped(value.library, written.stamp)) }
-        return value.result
+        everywhere { libraryWritten(Stamped(written.value.now, written.stamp)) }
+        return written.value.change.result
     }
 
     /**
@@ -394,11 +407,12 @@ open class StampedWrites {
 }
 
 /**
- * The process's one lock on writing `exercises.yaml`. Every library write is a [changeLibrary]: the file
- * is read, changed and written back under it, one after another, so each change builds on the one
- * before it. A change worked out before the lock was taken, from a library a screen showed, would undo
- * whatever landed between: an adopt not yet posted to the screens, or an edit saved over Import's
- * preview.
+ * The process's one lock on writing `exercises.yaml`. Every write from a screen or the runner is a
+ * [changeLibrary]: the file is read, changed and written back under it, one after another, so each
+ * change builds on the one before it. A change worked out before the lock was taken, from a library a
+ * screen showed, would undo whatever landed between: an adopt not yet posted to the screens, or an edit
+ * saved over Import's preview. The exception is the launch's seed and repair (`LibraryGate`), which
+ * write the file before anything reads or changes it.
  */
 object LibraryWrites : StampedWrites()
 

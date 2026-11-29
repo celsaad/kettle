@@ -11,8 +11,13 @@ package com.casco.kettle.domain
  * since an exercise and a workout may share a name.
  *
  * [self] is the item being edited, null for a new one. It never counts against itself, and its name is
- * checked only once it changes: a library that already held two same-named items, hand-edited or
- * imported, stays editable, since there is no migration to make it otherwise.
+ * checked only once its slug changes: a library that already held two same-named items, hand-edited or
+ * imported, stays editable, a case or accent fix included, since there is no migration to make it
+ * otherwise.
+ *
+ * A name with nothing to slug clashes with nothing. A new one is the no-id refusal's, which comes
+ * first; an edited item keeps its id, so renaming it to emoji alone takes no id from anyone, and is
+ * left to save, two such names included.
  */
 fun <T> nameTakenBy(
     name: String,
@@ -21,9 +26,8 @@ fun <T> nameTakenBy(
     id: (T) -> String,
     nameOf: (T) -> String,
 ): T? {
-    val unchanged = self != null && name.trim() == nameOf(self).trim()
     val slug = slugify(name)
-    // An empty slug is the no-id refusal's, which comes first.
+    val unchanged = self != null && slug == slugify(nameOf(self))
     if (unchanged || slug.isEmpty()) return null
     val selfId = self?.let(id)
     return items.firstOrNull { id(it) != selfId && (id(it) == slug || slugify(nameOf(it)) == slug) }

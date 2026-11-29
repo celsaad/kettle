@@ -99,7 +99,15 @@ class NewExerciseActions(
 
 /** What the quick-add form holds: the draft, and why its Create refused. */
 class NewExerciseFormState {
-    var draft by mutableStateOf(ExerciseDraft.New)
+    private var drafted by mutableStateOf(ExerciseDraft.New)
+
+    /** What's typed. A new name drops a taken-name refusal: "Use the existing" named the old one. */
+    var draft: ExerciseDraft
+        get() = drafted
+        set(value) {
+            if (value.name != drafted.name && problem is ExerciseProblem.NameTaken) problem = null
+            drafted = value
+        }
     var problem by mutableStateOf<ExerciseProblem?>(null)
 }
 

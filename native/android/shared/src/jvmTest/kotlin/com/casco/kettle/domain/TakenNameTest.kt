@@ -64,14 +64,24 @@ class TakenNameTest {
             assertNull(takenBy(" Plank ", self = twin, items = exercises + twin))
         }
 
+        // Unchanged by slug, not by spelling: fixing a pre-existing twin's case is no new clash.
+        @Test
+        fun `a case-only rename of a pre-existing twin saves`() {
+            val twin = Exercise("plank-2", "Plank", ExerciseConfig.TimedHold(sets = 2, restSec = 30.0))
+            val renamed = draftOf(twin, UnitSystem.METRIC).copy(name = "PLANK")
+            val saved = submitExercise(renamed, twin, UnitSystem.METRIC, exercises + twin)
+            assertEquals("PLANK", (saved as ExerciseSubmit.Built).exercise.name)
+        }
+
         @Test
         fun `a changed name is checked on a rename too`() {
             assertEquals(plank, takenBy("plank", self = hollow))
         }
 
         @Test
-        fun `a name with nothing to slug is left to the no-id refusal`() {
-            assertNull(takenBy("🏋️"))
+        fun `a name with nothing to slug clashes with no other such name`() {
+            val lift = Exercise("lift", "🏋️", ExerciseConfig.TimedHold(sets = 3, restSec = 60.0))
+            assertNull(takenBy("💪", self = plank, items = exercises + lift))
         }
     }
 

@@ -461,6 +461,19 @@ class WorkoutEditorScreenTest : WorkoutEditorHarness() {
         assertEquals(listOf("pull-ups"), files.savedWorkout("pull-day").exerciseIds())
     }
 
+    // "Use the existing Pull-ups" stayed offered under a name retyped to something else entirely.
+    @Test
+    fun `drops a quick-add's taken-name refusal once the name is retyped`() {
+        show()
+        press("+ Adicionar exercício")
+        createExercise("Pull ups")
+
+        quickAddName().performTextReplacement("Ring Row")
+
+        compose.onNodeWithText("Você já tem um exercício chamado Pull-ups.").assertDoesNotExist()
+        compose.onNodeWithText("Usar Pull-ups, que já existe").assertDoesNotExist()
+    }
+
     @Test
     fun `keeps a ticked circuit member ticked when the quick-add uses it`() {
         show()

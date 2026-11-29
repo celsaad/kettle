@@ -16,6 +16,9 @@ import com.casco.kettle.domain.OverrideValue
 import com.casco.kettle.domain.Program
 import com.casco.kettle.domain.ProgramOverride
 import com.casco.kettle.domain.ProgramWeek
+import com.casco.kettle.shell.nav.Destination
+import com.casco.kettle.shell.nav.Route
+import com.casco.kettle.shell.programdetail.PROGRAM_ID_PARAM
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,6 +49,22 @@ class ProgramEditorScreenTest : ProgramEditorHarness() {
     }
 
     // A zero-week program is a dead end downstream: Home has no next week to offer.
+    // A second "Base" replaced the first, and every session it had logged moved with it (#609).
+    @Test
+    fun `refuses a name another program has, and opens that one instead`() {
+        val base = Program("base", "Base", listOf(ProgramWeek.Training(1, null, "push-day")))
+        show(files = Files(programs = listOf(base)))
+        type("Nome", "BASE!")
+        press("+ Adicionar semana")
+
+        press("Salvar")
+
+        named("Você já tem um programa chamado Base.").assertExists()
+        assertEquals(0, closed)
+        press("Abrir")
+        assertEquals(listOf(Route(Destination.ProgramDetail, mapOf(PROGRAM_ID_PARAM to "base"))), opened)
+    }
+
     @Test
     fun `refuses a program with no weeks`() {
         val files = draftWith(0)

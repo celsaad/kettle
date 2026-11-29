@@ -264,8 +264,11 @@ internal class Editor(
                 { actions.open(Route(Destination.ProgramDetail, mapOf(PROGRAM_ID_PARAM to taken.existing.id))) }
             }
 
+    /** A new name drops a taken-name refusal, and its action with it: it named the old one. */
     fun edit(change: (ProgramDraft) -> ProgramDraft) {
-        draft = change(draft)
+        val edited = change(draft)
+        if (edited.name != draft.name && problem is ProgramProblem.NameTaken) problem = null
+        draft = edited
     }
 
     fun closePicker() {

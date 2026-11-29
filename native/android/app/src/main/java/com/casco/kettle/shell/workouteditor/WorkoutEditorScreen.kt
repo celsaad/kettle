@@ -51,6 +51,7 @@ import com.casco.kettle.domain.ExerciseDraft
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.WorkoutBlock
+import com.casco.kettle.domain.WorkoutDraft
 import com.casco.kettle.domain.WorkoutProblem
 import com.casco.kettle.domain.WorkoutSubmit
 import com.casco.kettle.domain.adding
@@ -160,7 +161,15 @@ private class Editor(
     private val actions: WorkoutEditorActions,
 ) {
     private val opened = workoutDraftOf(existing)
-    var draft by mutableStateOf(opened)
+    private var drafted by mutableStateOf(opened)
+
+    /** What's typed. A new name drops a taken-name refusal, and its action with it: it named the old one. */
+    var draft: WorkoutDraft
+        get() = drafted
+        set(value) {
+            if (value.name != drafted.name && problem is WorkoutProblem.NameTaken) problem = null
+            drafted = value
+        }
 
     /**
      * Whether the draft differs from what the editor opened with, or the quick-add holds something typed

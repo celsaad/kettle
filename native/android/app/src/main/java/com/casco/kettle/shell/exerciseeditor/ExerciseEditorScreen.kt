@@ -158,7 +158,15 @@ private class Editor(
     private val actions: ExerciseEditorActions,
 ) {
     private val opened = existing?.let { draftOf(it, units) } ?: ExerciseDraft.New.withDefaults()
-    var draft by mutableStateOf(opened)
+    private var drafted by mutableStateOf(opened)
+
+    /** What's typed. A new name drops a taken-name refusal, and its action with it: it named the old one. */
+    var draft: ExerciseDraft
+        get() = drafted
+        set(value) {
+            if (value.name != drafted.name && problem is ExerciseProblem.NameTaken) problem = null
+            drafted = value
+        }
 
     /** Whether the draft differs from what the editor opened with: a link asks before dropping it. */
     val unsaved: Boolean get() = draft != opened

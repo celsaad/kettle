@@ -20,7 +20,7 @@ sealed interface SessionControl {
 
     data object Resume : SessionControl
 
-    /** An AMRAP's "Round N done": [rounds] is the count it sets, absolute, as the screen's does. */
+    /** An AMRAP's "Round N done": [rounds] is the round it names, counted only if it is the next. */
     data class Rounds(
         val rounds: Long,
     ) : SessionControl
@@ -95,19 +95,15 @@ private fun controlOf(path: List<String>): SessionControl? =
     }
 
 /**
- * The command a tap sends to the session running as [sessionId] with [roundsCompleted] counted on the
- * step on screen, or null to drop it. Every step command goes aimed at the card's visit, and the engine
- * refuses it once that step is gone. Two checks are left to here: a tap from another session, since
- * visits start again at 0 in every one; and a "Round N done" whose N isn't the next round, since the
- * visit doesn't move inside an AMRAP and an absolute count from a lagging card would take back rounds
- * counted since. That check is only as fresh as [RunnerHost.active], so a round counted on the phone in
- * the instant before the tap lands can still be taken back. Resume can't be aimed: pausing doesn't move
- * the visit.
+ * The command a tap sends to the session running as [sessionId], or null to drop it. Every step command
+ * goes aimed at the card's visit, and the engine refuses it once that step is gone. One check is left to
+ * here: a tap from another session, since visits start again at 0 in every one. A "Round N done" goes as
+ * [RunnerCommand.RoundDone], which the engine counts only while N is the next round: the visit doesn't
+ * move inside an AMRAP, and judged here, against [RunnerHost.active], the count would lag rounds the
+ * phone had already queued, and a lagging card's tap would take them back (#614). Resume can't be aimed:
+ * pausing doesn't move the visit.
  */
-fun SessionTap.command(
-    sessionId: String,
-    roundsCompleted: Long,
-): RunnerCommand? {
+fun SessionTap.command(sessionId: String): RunnerCommand? {
     if (aim.sessionId != sessionId) return null
     return when (control) {
         SessionControl.Advance -> {
@@ -127,7 +123,7 @@ fun SessionTap.command(
         }
 
         is SessionControl.Rounds -> {
-            RunnerCommand.SetRounds(control.rounds, aim.visit).takeIf { control.rounds == roundsCompleted + 1 }
+            RunnerCommand.RoundDone(control.rounds, aim.visit)
         }
     }
 }
@@ -141,11 +137,8 @@ fun sendSessionTap(
     view: RunnerView? = RunnerHost.active,
     send: (RunnerCommand) -> Unit = RunnerHost::send,
 ): Boolean {
-    val snapshot = (view as? RunnerView.Running)?.snapshot
-    val command =
-        snapshot?.let {
-            uri?.let(::parseSessionTap)?.command(it.sessionId, it.inputs.roundsCompleted)
-        }
+    val sessionId = (view as? RunnerView.Running)?.snapshot?.sessionId
+    val command = sessionId?.let { id -> uri?.let(::parseSessionTap)?.command(id) }
     command?.let(send)
     return command != null
 }

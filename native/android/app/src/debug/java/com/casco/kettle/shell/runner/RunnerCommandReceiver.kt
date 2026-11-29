@@ -17,7 +17,9 @@ import org.json.JSONObject
  * `cmd` is one of advance, prev, pause, add30, finish, tap (with `--es uri`), visible (with `--ez value`)
  * or report. `tap` hands a session-control URI to what the notification's buttons reach
  * ([sendSessionTap]), answering ok or dropped, so the script can fire the URI a superseded card would
- * carry and check the session doesn't move: a non-exported receiver can't be reached from adb. The
+ * carry and check the session doesn't move: a non-exported receiver can't be reached from adb. A stale
+ * "Round N done" answers ok: it goes, and the engine refuses it (#614), so the script checks the count,
+ * not the answer. The
  * answer comes back as the broadcast's result data, which `am broadcast` prints. There's no Done or
  * leave: each also closes the runner's route, which only the screen can, so the script presses Back,
  * which is Done on the completion and leaves a count-in. Dismissing from here alone left an empty

@@ -1,10 +1,12 @@
 package com.casco.kettle.domain
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
-/** Program detail's weeks (#437): where a program stands, and every slot placed against it. */
+/**
+ * Program detail's weeks (#437): every slot placed against where the program stands, which is
+ * `ProgramPlacesTest`'s.
+ */
 class ProgramGridTest {
     private val program =
         Program(
@@ -26,26 +28,10 @@ class ProgramGridTest {
             ),
         )
 
-    private fun session(
-        week: Long,
-        day: String,
-    ) = Session(1, "s", "a", "base", week, day, "2026-08-01T10:00:00.000Z", "2026-08-01T10:30:00.000Z", emptyList())
-
-    @Test
-    fun `stands at the slot after the newest session run under it`() {
-        assertEquals(1, programPosition(program, listOf(session(1, "Mon")))?.index)
-    }
-
-    @Test
-    fun `stands at the start with nothing run, active or not`() {
-        assertEquals(0, programPosition(program, emptyList())?.index)
-        assertNull(programPosition(program.copy(weeks = emptyList()), emptyList()))
-    }
-
     /** Weeks by number, slots in file order within one; Behind, Current, Ahead by position alone. */
     @Test
     fun `places every slot of every week against the position`() {
-        val grid = programGrid(programPosition(program, listOf(session(1, "Tue")))!!)
+        val grid = programGrid(ProgramPosition(program, 2))
 
         assertEquals(listOf(1L, 2L), grid.map { it.week })
         assertEquals(

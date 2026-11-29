@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import kotlin.time.Instant
 
 /**
  * `historySessionsView`'s cases from RN's History tests, which went with RN History
@@ -31,7 +32,18 @@ class HistoryViewsTest {
         endedAt: String? = "2026-07-24T09:12:00.000Z",
     ) = Session(1, startedAt, workout, null, null, null, startedAt, endedAt, entries.toList())
 
-    private fun view(session: Session) = historySessionsView(listOf(session), library, TimeZone.UTC).single()
+    private fun rows(
+        sessions: List<Session>,
+        of: Library = library,
+        zone: TimeZone = TimeZone.UTC,
+    ) = historySessionsView(
+        sessions,
+        of,
+        zone,
+        ProgramPlaces(of, sessions, Instant.parse("2026-07-24T12:00:00Z"), zone),
+    )
+
+    private fun view(session: Session) = rows(listOf(session)).single()
 
     private fun hold(vararg secs: Double) = SessionEntry.TimedHold("lsit", secs.map { TimedHoldSetLog(it, 0.0) })
 
@@ -100,7 +112,7 @@ class HistoryViewsTest {
         assertEquals(LocalDate(2026, 7, 24), view(late).day)
         assertEquals(
             LocalDate(2026, 7, 25),
-            historySessionsView(listOf(late), library, TimeZone.of("Asia/Tokyo")).single().day,
+            rows(listOf(late), zone = TimeZone.of("Asia/Tokyo")).single().day,
         )
     }
 
@@ -129,13 +141,11 @@ class HistoryViewsTest {
     fun `groups rows by the week they started in, on the calendar's first weekday`() {
         // Sunday 26 July and Saturday 25 July: two weeks counted from Sunday, one from Monday.
         val rows =
-            historySessionsView(
+            rows(
                 listOf(
                     session(hold(20.0), startedAt = "2026-07-26T09:00:00.000Z"),
                     session(hold(20.0), startedAt = "2026-07-25T09:00:00.000Z"),
                 ),
-                library,
-                TimeZone.UTC,
             )
 
         assertEquals(
@@ -152,10 +162,8 @@ class HistoryViewsTest {
     @Test
     fun `puts rows with no day in one week of their own, after the dated ones`() {
         val rows =
-            historySessionsView(
+            rows(
                 listOf(session(hold(20.0), startedAt = "not a date"), session(hold(20.0))),
-                library,
-                TimeZone.UTC,
             )
 
         assertEquals(listOf(LocalDate(2026, 7, 20), null), historyWeeks(rows, DayOfWeek.MONDAY).map { it.start })
@@ -168,13 +176,11 @@ class HistoryViewsTest {
     @Test
     fun `orders weeks newest first, whatever order their rows came in`() {
         val rows =
-            historySessionsView(
+            rows(
                 listOf(
                     session(hold(20.0), startedAt = "2026-07-14T09:00:00.000Z"),
                     session(hold(20.0), startedAt = "2026-07-24T09:00:00.000Z"),
                 ),
-                library,
-                TimeZone.UTC,
             )
 
         assertEquals(
@@ -197,7 +203,7 @@ class HistoryViewsTest {
 
     @Test
     fun `starts a plain session's workout again`() {
-        assertEquals(StartAgain.Start(SessionParams.Workout("push-day")), startAgain(session(), library, null))
+        assertEquals(StartAgain.Start(SessionParams.Workout("push-day")), startAgain(session(), library, false))
     }
 
     @Test
@@ -205,7 +211,7 @@ class HistoryViewsTest {
         val newest = slot(2, "Mon")
         assertEquals(
             StartAgain.Start(SessionParams.ProgramSlot("base", 2, "Mon")),
-            startAgain(newest, withProgram, newest),
+            startAgain(newest, withProgram, true),
         )
     }
 
@@ -215,28 +221,34 @@ class HistoryViewsTest {
     fun `starts an older program session's workout alone`() {
         assertEquals(
             StartAgain.Start(SessionParams.Workout("push-day")),
-            startAgain(slot(2, "Mon", id = "old"), withProgram, slot(2, "Mon", id = "new")),
+            startAgain(slot(2, "Mon"), withProgram, false),
         )
     }
 
-    // By Home's rules (#569): a hand-edited session with a program and no week still picks the active
-    // program, so another program's older slot is an old row; but the place is read from a session with
-    // a week, so the same program's older slot is still its place.
+    // #581, end to end: by Home's rules (#569) a hand-edited session with a program and no week still
+    // picks the active program, so another program's older slot is an old row; but the place is read
+    // from a session with a week, so the same program's older slot is still its place.
     @Test
     fun `reads the program's place as Home does around a session with no week`() {
+        val withOther =
+            withProgram.copy(
+                programs =
+                    withProgram.programs +
+                        Program("other", "Other", listOf(ProgramWeek.Training(1, workoutId = "push-day"))),
+            )
         val noWeek = slot(2, "Mon", id = "new").copy(programWeek = null)
         val elsewhere = noWeek.copy(program = "other")
         val older = slot(2, "Mon", id = "old")
-        val other = historySessionsView(listOf(elsewhere, older), withProgram, TimeZone.UTC)
+        val other = rows(listOf(elsewhere, older), withOther)
         assertEquals(StartAgain.Start(SessionParams.Workout("push-day")), other.last().again)
-        val same = historySessionsView(listOf(noWeek, older), withProgram, TimeZone.UTC)
+        val same = rows(listOf(noWeek, older), withOther)
         assertEquals(StartAgain.Start(SessionParams.ProgramSlot("base", 2, "Mon")), same.last().again)
     }
 
     @Test
     fun `falls back to the workout when the slot is gone, or runs something else`() {
         val gone = slot(3, "Mon")
-        assertEquals(StartAgain.Start(SessionParams.Workout("push-day")), startAgain(gone, withProgram, gone))
+        assertEquals(StartAgain.Start(SessionParams.Workout("push-day")), startAgain(gone, withProgram, true))
         val pull = Workout("pull-day", "Pull day", emptyList())
         val repointed =
             library.copy(
@@ -247,16 +259,16 @@ class HistoryViewsTest {
                     ),
             )
         val newest = slot(2, "Mon")
-        assertEquals(StartAgain.Start(SessionParams.Workout("push-day")), startAgain(newest, repointed, newest))
+        assertEquals(StartAgain.Start(SessionParams.Workout("push-day")), startAgain(newest, repointed, true))
     }
 
     // A slot whose workout was deleted resolved to nothing, and opened an empty runner.
     @Test
     fun `says a workout deleted since is gone, a program's included, and offers nothing for an ad-hoc one`() {
-        assertEquals(StartAgain.Gone, startAgain(session(workout = "deleted"), library, null))
+        assertEquals(StartAgain.Gone, startAgain(session(workout = "deleted"), library, false))
         val newest = slot(2, "Mon")
-        assertEquals(StartAgain.Gone, startAgain(newest, withProgram.copy(workouts = emptyList()), newest))
-        assertNull(startAgain(session(workout = null), library, null))
+        assertEquals(StartAgain.Gone, startAgain(newest, withProgram.copy(workouts = emptyList()), true))
+        assertNull(startAgain(session(workout = null), library, false))
         assertEquals(StartAgain.Gone, view(session(workout = "deleted")).again)
     }
 }

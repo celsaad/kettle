@@ -37,7 +37,7 @@ import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.i18n.pluralText
-import com.casco.kettle.shell.library.rememberProgramPosition
+import com.casco.kettle.shell.library.rememberProgramPlaces
 import com.casco.kettle.shell.list.ListRow
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.nav.Destination
@@ -75,7 +75,7 @@ fun ProgramsScreen(
     clock: Clock = Clock.System,
 ) {
     val library = files.library
-    val position = rememberProgramPosition(files, clock)
+    val position = rememberProgramPlaces(files, clock)?.today
     val listState = rememberLazyListState()
     ScrollsToTopOnReselect(Tab.Library, reselected, listState)
 

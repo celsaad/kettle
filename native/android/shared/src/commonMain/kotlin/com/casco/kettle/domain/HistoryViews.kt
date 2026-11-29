@@ -68,24 +68,24 @@ sealed interface StartAgain {
 }
 
 /**
- * [session]'s Start again: its program slot when it's the newest session run under a program
- * ([newestTracked]) and that slot still runs the same workout, else its workout while the library has
- * it, else [StartAgain.Gone]. Null for an ad-hoc session, which ran no workout and so has none to start.
+ * [session]'s Start again: its program slot when it [isPlace], the session the active program's place
+ * is read from ([ProgramPlaces.isPlace]), and that slot still runs the same workout; else its workout
+ * while the library has it, else [StartAgain.Gone]. Null for an ad-hoc session, which ran no workout and
+ * so has none to start.
  *
- * Only the newest: the program's place is read from its newest session, so an older slot started again
- * would set the program back to it, or switch to another program altogether, from one tap on an old
- * row. Repeating the newest moves nothing. Every other row starts its workout alone, which leaves the
- * program where it is. A slot that now runs something else, or nothing that resolves, would start a
- * different workout from the row's, or an empty runner.
+ * Only the place: an older slot started again would set the program back to it, or switch to another
+ * program altogether, from one tap on an old row. Repeating the place moves nothing. Every other row
+ * starts its workout alone, which leaves the program where it is. A slot that now runs something else,
+ * or nothing that resolves, would start a different workout from the row's, or an empty runner.
  */
 fun startAgain(
     session: Session,
     library: Library,
-    newestTracked: Session?,
+    isPlace: Boolean,
 ): StartAgain? {
     val workout = session.workout ?: return null
     val week = session.programWeek
-    val program = library.programs.firstOrNull { it.id == session.program }?.takeIf { newestTracked?.id == session.id }
+    val program = library.programs.firstOrNull { it.id == session.program }?.takeIf { isPlace }
     val runsSame = { p: Program, w: Long ->
         resolveWorkoutForWeek(p, w, library, session.programDay)?.workout?.id ==
             workout
@@ -105,19 +105,16 @@ fun startAgain(
 
 /**
  * Every row of History, in [sessions]' order. Rests are left out of a row's entries. [HistorySessionView.inRounds]
- * is [sessionInRounds].
+ * is [sessionInRounds]. [places] is read from the same [sessions] and [library], so Start again runs a
+ * slot on the row Today reads the program's place from, and on no other.
  */
 fun historySessionsView(
     sessions: List<Session>,
     library: Library,
     zone: TimeZone,
-): List<HistorySessionView> {
-    // Newest first, as the log is read everywhere: the session Home reads the program's place from.
-    // By NextUp's two rules: the active program is the newest session's with any program, week or not
-    // (#569), and its place is that program's newest session with a week.
-    val active = sessions.firstOrNull { it.program != null }?.program
-    val newestTracked = sessions.firstOrNull { it.program == active && it.programWeek != null }
-    return sessions.map { session ->
+    places: ProgramPlaces,
+): List<HistorySessionView> =
+    sessions.map { session ->
         val worked = session.entries.withIndex().filter { (_, entry) -> entry !is SessionEntry.Rest }
         HistorySessionView(
             id = session.id,
@@ -135,10 +132,9 @@ fun historySessionsView(
                         index,
                     )
                 },
-            again = startAgain(session, library, newestTracked),
+            again = startAgain(session, library, places.isPlace(session)),
         )
     }
-}
 
 /** One week of Sessions (#414): the day it [start]s on, null for rows with no day, and its rows. */
 data class HistoryWeek(

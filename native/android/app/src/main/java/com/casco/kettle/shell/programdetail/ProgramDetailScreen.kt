@@ -25,7 +25,6 @@ import com.casco.kettle.domain.ProgramPosition
 import com.casco.kettle.domain.ProgramWeek
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.SessionParams
-import com.casco.kettle.domain.programPosition
 import com.casco.kettle.domain.programSessionsPerWeek
 import com.casco.kettle.domain.programWeekNumbers
 import com.casco.kettle.domain.programWorkoutIds
@@ -34,7 +33,7 @@ import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.form.EditIconButton
 import com.casco.kettle.shell.i18n.pluralText
-import com.casco.kettle.shell.library.rememberProgramPosition
+import com.casco.kettle.shell.library.rememberProgramPlaces
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.nav.BackRow
 import com.casco.kettle.shell.nav.Destination
@@ -84,7 +83,6 @@ fun ProgramDetailScreen(
 ) {
     val library = files.library
     val program = library?.programs?.firstOrNull { it.id == programId }
-    val sessions = files.sessionLog?.logged.orEmpty()
     Box(
         Modifier
             .fillMaxSize()
@@ -125,9 +123,9 @@ fun ProgramDetailScreen(
                 else -> {
                     // Today's own reading when Today runs this program, rest days served and all, so the two
                     // never name different next slots; the slot after its last session when it doesn't.
-                    val today = rememberProgramPosition(files, clock)?.takeIf { it.program.id == program.id }
-                    val own = remember(program, sessions) { programPosition(program, sessions) }
-                    val position = today ?: own
+                    val places = rememberProgramPlaces(files, clock)
+                    val today = places?.today?.takeIf { it.program.id == program.id }
+                    val position = remember(places, program) { places?.position(program) }
                     Header(program, today)
                     val slot = SlotActions(program.id, library, open, startRunner)
                     position?.let { NextCard(it, slot) }

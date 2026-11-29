@@ -1083,9 +1083,9 @@ decision assembled across several commits. Open work belongs in the sections at 
   Two consequences that shape anything built on top of this. **A program's rest slots have to equal
   the real days off** — three sessions written as three entries roll into the next week the morning
   after the last one — which is why both seeded programs and all four published examples now write
-  seven slots per week. And **`nextUpView` takes a `now: Date`**, the first selector to do so: the
-  rule is calendar arithmetic, and the caller owning the clock is what makes it testable without
-  faking a system clock. `nextWeekAfter` deliberately stayed clock-free and still returns the literal
+  seven slots per week. And **`ProgramPlaces`' constructor takes `now`**, as RN's `nextUpView` took a
+  `now: Date`, the first selector to do so: the rule is calendar arithmetic, and the caller owning the
+  clock is what makes it testable without faking a system clock. `nextWeekAfter` deliberately stayed clock-free and still returns the literal
   next slot, rest included.
 
   The type change is the load-bearing part of the rest. `ProgramWeek` became a **union** rather than

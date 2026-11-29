@@ -35,6 +35,7 @@ import com.casco.kettle.domain.HistorySessionView
 import com.casco.kettle.domain.HistoryStats
 import com.casco.kettle.domain.HistoryWeek
 import com.casco.kettle.domain.Library
+import com.casco.kettle.domain.ProgramPlaces
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.Session
 import com.casco.kettle.domain.SessionParams
@@ -115,6 +116,16 @@ fun HistoryRoute() {
 }
 
 /**
+ * History's rows, with Today's own reading of the program's place, so Start again runs a slot on the row
+ * Today reads that place from and on no other (#611).
+ */
+private fun historyRows(
+    logged: List<Session>,
+    library: Library,
+    time: HistoryTime,
+) = historySessionsView(logged, library, time.zone, ProgramPlaces(library, logged, time.now, time.zone))
+
+/**
  * When Sessions reads the log from: [now] says which week is "This week", [zone] which day a session
  * started on, and [firstWeekday] where the reader's weeks begin, as Overview's calendar has them.
  */
@@ -171,7 +182,7 @@ fun HistoryScreen(
     val deleting = remember(files) { Deleting(files, scope) }
 
     val logged = log?.logged.orEmpty()
-    val rows = remember(logged, library, time.zone) { historySessionsView(logged, library, time.zone) }
+    val rows = remember(logged, library, time.now, time.zone) { historyRows(logged, library, time) }
     val records = remember(logged) { recordsAtTheTime(logged) }
     val adHoc = stringResource(R.string.format_adHocSession)
     val listing =

@@ -21,16 +21,14 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
-import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.NextUp
 import com.casco.kettle.domain.RunnerStart
-import com.casco.kettle.domain.Session
 import com.casco.kettle.domain.UnitSystem
-import com.casco.kettle.domain.nextUpView
 import com.casco.kettle.domain.offThePlan
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.i18n.deviceUnitSystem
+import com.casco.kettle.shell.library.rememberProgramPlaces
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.LocalNavigator
@@ -44,7 +42,6 @@ import com.casco.kettle.shell.programdetail.PROGRAM_ID_PARAM
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
 import kotlinx.coroutines.flow.Flow
-import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
 
 /** What the route table draws at `Destination.Today`, the tab the app opens on. */
@@ -82,11 +79,9 @@ fun HomeScreen(
     val log = files.sessionLog
     ReportDrawnWhen { library != null }
 
-    // Logged, not raw: a session of nothing but zeros is a skipped workout, and mustn't move the
-    // program on. Worked out again on every change and every full read, the app's return, changed
-    // files or not, since a turned day alone moves a rest day on. RN's card stayed put until a file changed.
+    // Logged, not raw: the same sessions rememberProgramPlaces reads the card from.
     val sessions = log?.logged.orEmpty()
-    val nextUp = remember(library, log, files.reads) { library?.let { nextUpView(it, sessions, clock) } }
+    val nextUp = rememberProgramPlaces(files, clock)?.nextUp
     // Keyed on the card as well: the workout it offers can move with the day alone, and the list has to
     // move with it or it shows that workout a second time.
     val offPlan =
@@ -178,12 +173,6 @@ private fun WhatsNext(
         preview = { params -> open(Route(Destination.WorkoutPreview, RunnerStart.Planned(params).routeParams())) },
     )
 }
-
-private fun nextUpView(
-    library: Library,
-    sessions: List<Session>,
-    clock: Clock,
-) = nextUpView(library, sessions, clock.now(), TimeZone.currentSystemDefault())
 
 /** The benchmark's uiautomator finds Home by this, as it found RN Home's testID. */
 private fun Modifier.homeScreenTag() = semantics { testTagsAsResourceId = true }.testTag(HOME_SCREEN_TAG)

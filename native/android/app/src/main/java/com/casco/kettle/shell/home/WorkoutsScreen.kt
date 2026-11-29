@@ -38,7 +38,7 @@ import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.i18n.pluralText
-import com.casco.kettle.shell.library.rememberProgramPosition
+import com.casco.kettle.shell.library.rememberProgramPlaces
 import com.casco.kettle.shell.list.ListHeaderRule
 import com.casco.kettle.shell.list.ListRow
 import com.casco.kettle.shell.list.ListRowSeparator
@@ -86,7 +86,7 @@ fun WorkoutsScreen(
     val library = files.library
     var query by rememberSaveable { mutableStateOf("") }
     val all = library?.workouts.orEmpty()
-    val program = rememberProgramPosition(files, clock)?.program
+    val program = rememberProgramPlaces(files, clock)?.today?.program
     val inProgram = remember(program) { program?.let(::programWorkoutIds).orEmpty() }
     val ordered = remember(all, inProgram) { leadingFirst(all, inProgram) { it.id } }
     val matching = remember(ordered, query) { rankByName(ordered, query) { it.name } }

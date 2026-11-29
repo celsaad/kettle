@@ -22,19 +22,9 @@ data class GridSlot(
 }
 
 /**
- * Where [program] stands for someone opening it while Today runs another: the slot after the one its
- * newest session ran. For the program Today runs, Program detail takes Today's own position instead,
- * which also moves past rest days already served. Null for a program with no weeks.
+ * Every week of [position]'s program in rotation order, each slot Behind, Current or Ahead of it.
+ * [position] is [ProgramPlaces.position]'s.
  */
-fun programPosition(
-    program: Program,
-    sessions: List<Session>,
-): ProgramPosition? {
-    if (program.weeks.isEmpty()) return null
-    return ProgramPosition(program, nextIndexAfter(rotation(program), program, sessions))
-}
-
-/** Every week of [position]'s program in rotation order, each slot Behind, Current or Ahead of it. */
 fun programGrid(position: ProgramPosition): List<GridWeek> =
     rotation(position.program)
         .withIndex()

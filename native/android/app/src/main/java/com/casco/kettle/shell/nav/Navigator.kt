@@ -138,20 +138,44 @@ class Navigator(
      *
      * When the arrival would remove a screen with [unsaved] changes, a tab's route clearing the stack or a
      * route naming an open editor's own destination, it waits in [confirming] instead, for [discardAndArrive]
-     * or [keepEditing]. Only here: back, close and the × leave an editor as they always have. A share opens
-     * Import, which holds nothing a check answers for, so in practice only a link asks.
+     * or [keepEditing]. Only here and in [openOrReturnTo]: back, close and the × leave an editor as they
+     * always have. A share opens Import, which holds nothing a check answers for, so in practice only a
+     * link asks.
      */
-    fun arrive(route: Route) {
-        val question = questionFor(route)
+    fun arrive(route: Route) = ask(route, returning = false)
+
+    /**
+     * "Open it" on a taken name (#609): back down to [route] when a screen of it is already on the stack,
+     * else [push]. Pushed again, a second editor of one item would sit over the first, and the two Saves
+     * would overwrite each other, each writing the whole item (#569). The screens above it go in one back,
+     * with its motion.
+     *
+     * Those screens ask as an [arrive] does when one holds unsaved changes, the one the action was tapped on
+     * included: that one always does, its Save having just been refused, and a push would have kept it
+     * under, so nothing on the screen says this tap throws the draft away. A back is the user saying
+     * "leave this screen"; "Open it" isn't.
+     */
+    fun openOrReturnTo(route: Route) = ask(route, returning = true)
+
+    private fun ask(
+        route: Route,
+        returning: Boolean,
+    ) {
+        val question = questionFor(route, returning)
         confirming = question
-        if (question == null) arriveNow(route)
+        if (question == null) goNow(route, returning)
     }
+
+    private fun goNow(
+        route: Route,
+        returning: Boolean,
+    ) = if (returning) returnNow(route) else arriveNow(route)
 
     /** The held arrival goes ahead, and the unsaved changes it removes go with their screens. */
     fun discardAndArrive() {
         val held = confirming ?: return
         confirming = null
-        arriveNow(held.route)
+        goNow(held.route, held.returning)
     }
 
     /** The held arrival is dropped, and the screens with unsaved changes stay as they were. */
@@ -164,14 +188,17 @@ class Navigator(
      * one screen's that would lose something; with two or more, none, since one name would leave the
      * other unmentioned. Nothing under the runner, which drops the arrival anyway.
      */
-    private fun questionFor(route: Route): HeldArrival? {
+    private fun questionFor(
+        route: Route,
+        returning: Boolean,
+    ): HeldArrival? {
         if (runnerShown) return null
-        val kept = keptBy(route).toSet()
+        val kept = (if (returning) keptByReturn(route) else keptBy(route)).toSet()
         val losing = entries.filter { it !in kept }.mapNotNull { unsaved[it.id]?.invoke() }
         return when (losing.size) {
             0 -> null
-            1 -> HeldArrival(route, losing.single().name)
-            else -> HeldArrival(route, null)
+            1 -> HeldArrival(route, losing.single().name, returning)
+            else -> HeldArrival(route, null, returning)
         }
     }
 
@@ -182,9 +209,9 @@ class Navigator(
      */
     private fun reconsider() {
         val held = confirming ?: return
-        val now = questionFor(held.route)
+        val now = questionFor(held.route, held.returning)
         confirming = now
-        if (now == null) arriveNow(held.route)
+        if (now == null) goNow(held.route, held.returning)
     }
 
     /**
@@ -199,6 +226,23 @@ class Navigator(
             route == sheet -> entries
             else -> entries.filter { it.route.destination != route.destination }
         }
+
+    /**
+     * What [returnNow] keeps for [route]: the stack up to its topmost screen of it, or all of it when there
+     * is none, which [push] keeps. Its own rule beside [keptBy]'s, so [questionFor] asks about what goes.
+     */
+    private fun keptByReturn(route: Route): List<StackEntry> {
+        val at = entries.indexOfLast { it.route == route }
+        return if (at < 0) entries else entries.take(at + 1)
+    }
+
+    private fun returnNow(route: Route) {
+        val kept = keptByReturn(route)
+        when {
+            kept.size == entries.size && kept.lastOrNull()?.route != route -> push(route)
+            kept.size < entries.size -> go(MoveKind.Back, entries = kept)
+        }
+    }
 
     private fun arriveNow(route: Route) {
         if (entries.isEmpty()) return navigate(route)
@@ -384,10 +428,13 @@ data class Unsaved(
 /**
  * An arrival held for the user's answer ([Navigator.confirming]): its [route], and the [name] of the
  * screen it would remove with unsaved changes, the user's own words, or null for one with none yet.
+ * [returning] when it is [Navigator.openOrReturnTo]'s, which goes back down to the route rather than
+ * arriving at it.
  */
 data class HeldArrival(
     val route: Route,
     val name: String?,
+    val returning: Boolean = false,
 )
 
 /** What the runner's slot holds: the start it was opened with, null for none. */

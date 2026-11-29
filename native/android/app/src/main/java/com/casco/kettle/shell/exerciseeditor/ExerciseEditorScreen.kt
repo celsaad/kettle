@@ -80,13 +80,14 @@ fun ExerciseEditorRoute(params: Map<String, String>) {
     ExerciseEditorScreen(
         params["id"],
         LocalLatestFiles.current,
-        ExerciseEditorActions(close = rememberCloseThis(), open = LocalNavigator.current::push),
+        ExerciseEditorActions(close = rememberCloseThis(), open = LocalNavigator.current::openOrReturnTo),
     )
 }
 
 /**
  * What the editor asks of the shell, as parameters so a test hears each one. [open] pushes a route over
- * the editor, which keeps its draft under it: "Open it" on a taken name (#609).
+ * the editor, which keeps its draft under it, or goes back down to one already open
+ * (`Navigator.openOrReturnTo`): "Open it" on a taken name (#609).
  */
 class ExerciseEditorActions(
     val close: () -> Unit,

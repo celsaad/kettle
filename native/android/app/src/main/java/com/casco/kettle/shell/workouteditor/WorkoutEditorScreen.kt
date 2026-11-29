@@ -108,13 +108,14 @@ fun WorkoutEditorRoute(params: Map<String, String>) {
     WorkoutEditorScreen(
         params["id"],
         LocalLatestFiles.current,
-        WorkoutEditorActions(close = rememberCloseThis(), open = LocalNavigator.current::push),
+        WorkoutEditorActions(close = rememberCloseThis(), open = LocalNavigator.current::openOrReturnTo),
     )
 }
 
 /**
  * What the editor asks of the shell, as parameters so a test hears each one. [open] pushes a route over
- * the editor, which keeps its draft under it: "Open it" on a taken name (#609).
+ * the editor, which keeps its draft under it, or goes back down to one already open
+ * (`Navigator.openOrReturnTo`): "Open it" on a taken name (#609).
  */
 class WorkoutEditorActions(
     val close: () -> Unit,
@@ -197,7 +198,8 @@ private class Editor(
 
     /**
      * "Open it", while Save is refused for a name another workout has (#609): that workout in its editor,
-     * which is where its Workouts row goes, pushed over this one so the draft stays under it.
+     * which is where its Workouts row goes, pushed over this one so the draft stays under it. Back down to
+     * it instead when its editor is already under this one (#569), so no workout has two editors open.
      */
     val openTaken: (() -> Unit)?
         get() =

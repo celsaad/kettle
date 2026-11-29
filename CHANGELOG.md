@@ -22,6 +22,10 @@ here, next to what it describes.
 
 ### What changed
 
+- **Open it never opens a second editor of the same item**: when the item a taken name belongs to is
+  already open further back, Open it goes back to that editor instead of opening another copy over
+  it, whose Save would have overwritten the first's. If what it closes on the way holds unsaved
+  changes, it asks first (#569).
 - **Deleting a workout right after a quick-add works**: confirming Delete workout while an exercise
   you just created in its picker was still being saved closed the confirm and did nothing. The delete
   now waits for that save, then goes ahead (#612).

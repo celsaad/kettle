@@ -215,7 +215,9 @@ sealed interface RunnerCommand {
      * The visit doesn't move inside an AMRAP, so aiming can't tell a card drawn before the phone counted
      * a round from one drawn after; an absolute [SetRounds] from it would take that round back, or
      * spend the extra reps entered since (#614). Judged here rather than in the receiver, whose view of
-     * the count lags the commands already queued ahead of the tap.
+     * the count lags the commands already queued ahead of the tap. Known limit, accepted by #614: the
+     * phone's AMRAP Undo still sends an absolute [SetRounds], so a card round that lands just before an
+     * Undo is taken back by it.
      */
     data class RoundDone(
         val rounds: Long,

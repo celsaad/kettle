@@ -124,9 +124,9 @@ flight. Every action is aimed at the step it was drawn for, and refused anywhere
   otherwise take back rounds counted since, or spend the extra reps entered into the next. That is
   judged in the engine, not here: the receiver's view of the count lags commands the phone has already
   queued ([#614](https://github.com/celsaad/kettle/issues/614)). The phone's own AMRAP controls keep
-  the absolute `SetRounds`, which their Undo needs. Resume's
-  `TogglePause` can't be aimed by visit at all, since pausing doesn't move it; left as a toggle by
-  decision ([#549](https://github.com/celsaad/kettle/issues/549)).
+  the absolute `SetRounds`, which their Undo needs. Resume's `TogglePause` can't be aimed by visit at
+  all, since pausing doesn't move it; left as a toggle by decision
+  ([#549](https://github.com/celsaad/kettle/issues/549)).
 - **Actions are broadcasts, never `getService`**: `RunnerService.onStartCommand` enters the foreground
   on any intent before reading its action, so a late tap delivered to a stopped service would bring up
   a placeholder nothing stops. On API 31+ a broadcast can't start an activity, which is also what keeps
@@ -152,11 +152,12 @@ left for the device. The system draws the chip, so its colour isn't Kettle's to 
 
 - **`:shared`**: `Prev(visit)`, `AddRestSeconds(seconds, visit)` and `SetRounds(rounds, visit)`
   refused when stale, each proven against the bug it pins: a late Back after a rest ends by itself, a
-  late +30s landing on a HIIT round, and a late "Round N done" landing on the next AMRAP.
+  late +30s landing on a HIIT round, and a late "Round N done" landing on the next AMRAP. A card's
+  `RoundDone` is refused unless it names the next round, whatever the phone counted ahead of it
+  (`RunnerTimingTest`, [#614](https://github.com/celsaad/kettle/issues/614)).
 - **`:app`** (`RunnerNotificationsTest`, Robolectric): title, detail and actions per step kind, Undo
   versus Back, Back absent on the first step, EMOM and AMRAP actions, the intent URIs carrying session
-  and visit, and the receiver dropping a foreign session. The engine (`RunnerTimingTest`) refuses a
-  card's round that isn't the next one, whatever the phone counted ahead of it. Drive the copy in `pt`
+  and visit, and the receiver dropping a foreign session. Drive the copy in `pt`
   (`@Config(qualifiers = "pt")`): an English assertion can't catch a hardcoded English string.
 - **`scripts/session-check.sh` and `.ps1`**: they parse the ongoing notification's title and text from
   `dumpsys notification`, so update both twins for the step-first title, and add a check that fires a

@@ -489,8 +489,10 @@ class RunnerTimingTest {
             val visit = runner.snapshot.visit
             runner.send(RunnerCommand.SetRounds(3, visit))
             runner.send(RunnerCommand.SetRounds(4, visit))
+            val counted = runner.state
             runner.send(RunnerCommand.RoundDone(3, visit))
 
+            assertSame(counted, runner.state)
             assertEquals(4L, runner.inputs.roundsCompleted)
         }
 

@@ -18,12 +18,12 @@ import org.json.JSONObject
  * or report. `tap` hands a session-control URI to what the notification's buttons reach
  * ([sendSessionTap]), answering ok or dropped, so the script can fire the URI a superseded card would
  * carry and check the session doesn't move: a non-exported receiver can't be reached from adb. A stale
- * "Round N done" answers ok: it goes, and the engine refuses it (#614), so the script checks the count,
- * not the answer. The
- * answer comes back as the broadcast's result data, which `am broadcast` prints. There's no Done or
- * leave: each also closes the runner's route, which only the screen can, so the script presses Back,
- * which is Done on the completion and leaves a count-in. Dismissing from here alone left an empty
- * runner on top that dropped every navigate after it.
+ * "Round N done" answers ok all the same: it goes, and the engine refuses it (#614). So a check on one
+ * has to read the round count, not the answer; none does yet, and `report` doesn't carry the count (the
+ * session's state file does). The answer comes back as the broadcast's result data, which
+ * `am broadcast` prints. There's no Done or leave: each also closes the runner's route, which only the
+ * screen can, so the script presses Back, which is Done on the completion and leaves a count-in.
+ * Dismissing from here alone left an empty runner on top that dropped every navigate after it.
  *
  * Nothing opens a session from here: a foreground service may only start from the visible runner, so
  * the script opens one with a navigate message, as a tap on Start would. And advance, prev, add30 and

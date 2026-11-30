@@ -814,15 +814,6 @@ code.inl {
 .assist .step strong {
   color: var(--ink);
 }
-.disclaimer {
-  font-size: 14px;
-  color: var(--ink-2);
-  border-top: 1px solid var(--border);
-  padding-top: var(--s3);
-  margin-top: var(--s4);
-  max-width: 52ch;
-}
-
 /* ---- Footer (runner black) -------------------------------- */
 .site-footer {
   background: var(--run-black);

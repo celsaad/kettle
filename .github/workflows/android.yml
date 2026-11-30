@@ -56,7 +56,7 @@ jobs:
       # would surface as an unrelated-looking Kotlin or AGP error. The build compiles for 17; 21 as
       # well, which it names as its test toolchain (see app/build.gradle.kts). The last version listed
       # becomes JAVA_HOME, so Gradle runs on 17.
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: |
@@ -65,7 +65,9 @@ jobs:
 
       # Caches ~/.gradle across runs, keyed on the wrapper and the build scripts. It covers the
       # dependency and wrapper downloads and, with --build-cache below, the Kotlin and Java work.
-      - uses: gradle/actions/setup-gradle@v4
+      # Held at v5: v6 drops configuration-cache support (this cache-encryption-key) and moves caching into a
+      # proprietary component under separate terms of use. Moving to it is a decision, not a bump.
+      - uses: gradle/actions/setup-gradle@v5
 
       # The keystore only exists on disk for the length of the job. It is the *upload* key, not the
       # app signing key — Play holds that one, so a leak here is recoverable by resetting the upload
@@ -132,7 +134,7 @@ jobs:
       # Named with the run number because most of these share a versionCode: only a release commit
       # bumps it, so a week of merge builds all produce "kettle 0.3.0 (6)" and the filename inside the
       # artifact can't tell them apart.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: kettle-${{ env.VARIANT }}-run${{ github.run_number }}
           # The release is minified (#367), so mapping.txt is what reads its stack traces back. An .aab

@@ -6,7 +6,7 @@
     <title>The Kettle library format — YAML reference</title>
     <meta
       name="description"
-      content="Public reference for the Kettle YAML library format: the file shape, the seven exercise types and their config fields, and the merge-by-id import rule. Paste it at an AI assistant to generate a valid program." />
+      content="Public reference for the Kettle YAML library format: the file shape, the seven exercise types and their config fields, and the merge-by-id import rule. Paste it into an AI assistant to generate a valid program." />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href="https://celsaad.github.io/kettle/format.html" />
@@ -58,7 +58,7 @@
           <a href="format.html" aria-current="page">Format</a>
           <a href="examples.html">Examples</a>
           <a href="index.html#data">Your data</a>
-          <a href="support.html">Support</a>
+          <a href="support.html">Tip jar</a>
           <a href="https://github.com/celsaad/kettle">GitHub</a>
         </nav>
       </div>
@@ -72,7 +72,7 @@
           <p class="lede">
             Kettle reads and writes one YAML file: your library. It's a plain, human-editable document, checked against a
             strict schema every time it's loaded or imported. This page is the full reference — read it, edit against it, or
-            paste it at an assistant and ask for a program.
+            paste it into an assistant and ask for a program.
           </p>
           <p class="meta">Format version 1 · valid files declare <code class="inl">version: 1</code></p>
         </div>
@@ -126,7 +126,7 @@
     <span class="y-k">name</span><span class="y-p">:</span> <span class="y-s">Lower A</span>
     <span class="y-k">blocks</span><span class="y-p">:</span> <span class="y-p">[ ... ]</span>
 
-<span class="y-k">programs</span><span class="y-p">:</span> <span class="y-p">[]</span> <span class="y-c"># multi-week schedules (optional)</span></code></pre>
+<span class="y-k">programs</span><span class="y-p">:</span> <span class="y-p">[]</span> <span class="y-c"># multi-week schedules (required key; may be empty)</span></code></pre>
               </div>
               <p>
                 Order inside a list is meaningful: workout blocks and program days run top to bottom. Everything is
@@ -197,8 +197,8 @@
               </div>
               <p>
                 All durations are seconds and end in <code class="inl">_sec</code>; all weights are
-                <strong>in kilograms</strong>, whatever units the app is set to display. A missing optional field falls back
-                to the app's default rather than erroring.
+                <strong>in kilograms</strong>, whatever units the app is set to display. An omitted optional field means what
+                its row says; nothing is filled in for you.
               </p>
 
               <h3 id="equipment">Equipment</h3>
@@ -307,7 +307,7 @@
                     </tr>
                     <tr>
                       <td><code>target_reps_max</code></td>
-                      <td>int · optional</td>
+                      <td>int &gt; 0 · optional</td>
                       <td>Top of the range, ≥ <code>target_reps_min</code>. Omit for a fixed target.</td>
                     </tr>
                     <tr>
@@ -381,7 +381,7 @@
                     </tr>
                     <tr>
                       <td><code>target_reps</code></td>
-                      <td>int · optional</td>
+                      <td>int &gt; 0 · optional</td>
                       <td>Reps to hit within each interval.</td>
                     </tr>
                   </tbody>
@@ -410,7 +410,7 @@
               </div>
 
               <h3>timed_hold</h3>
-              <p>Hold a position for a set duration — planks, hangs, wall sits, loaded carries.</p>
+              <p>Hold a position — to a target, or for as long as you can. Planks, hangs, wall sits, loaded carries.</p>
               <p>
                 Both targets are optional, and which you give decides when the set stops. The runner always counts
                 <em>up</em> — the number on screen is the number written to your log — so the targets set the end, not the
@@ -419,8 +419,8 @@
                 you get a 3-2-1 of ticks into the end, so you can prepare the dismount without looking at the phone.
               </p>
               <p>
-                Omit both and the hold never ends by itself — it counts until you tap <strong>Done set</strong>, which is how
-                you write “hold as long as you can” and the only way a hold PR shows up in your history.
+                Omit both and the hold never ends by itself — it counts until you tap <strong>Done</strong>, which is how you
+                write “hold as long as you can” and the only way a hold PR shows up in your history.
                 <code>hold_sec_max</code> on its own is refused: a range needs both ends.
               </p>
               <div class="table-scroll" tabindex="0" role="region" aria-label="timed_hold config fields">
@@ -440,12 +440,12 @@
                     </tr>
                     <tr>
                       <td><code>hold_sec_min</code></td>
-                      <td>number · optional</td>
+                      <td>number &gt; 0 · optional</td>
                       <td>Hold duration, or the bottom of the range. Omit it for a max-effort hold.</td>
                     </tr>
                     <tr>
                       <td><code>hold_sec_max</code></td>
-                      <td>number · optional</td>
+                      <td>number &gt; 0 · optional</td>
                       <td>
                         Top of the range, ≥ <code>hold_sec_min</code>, and needs it. Same fixed-vs-range shape as
                         <code>reps</code>.
@@ -606,7 +606,7 @@
                     </tr>
                     <tr>
                       <td><code>rest_between_exercises_sec</code></td>
-                      <td>number · optional</td>
+                      <td>number ≥ 0 · optional</td>
                       <td>—</td>
                       <td>
                         Rest between consecutive members within a round. Omit or set <code>0</code> for back-to-back work.
@@ -614,7 +614,7 @@
                     </tr>
                     <tr>
                       <td><code>rest_between_rounds_sec</code></td>
-                      <td>number · optional</td>
+                      <td>number ≥ 0 · optional</td>
                       <td>—</td>
                       <td>Rest after finishing all members, before the next round.</td>
                     </tr>
@@ -712,7 +712,7 @@
               <p>
                 An entry can also be a <strong>rest day</strong>: <code class="inl">rest_day: true</code> and no
                 <code class="inl">workout</code>. It runs nothing and logs nothing, but it keeps its place in the rotation,
-                so the home screen shows a rest card rather than queuing your next session the morning after the last one.
+                so the Today screen shows a rest card rather than queuing your next session the morning after the last one.
               </p>
               <div class="code-panel">
                 <div class="code-head">
@@ -723,7 +723,7 @@
                   role="region"
                   aria-label="A program with overrides and a rest day"><code><span class="y-k">programs</span><span class="y-p">:</span>
   <span class="y-p">-</span> <span class="y-k">id</span><span class="y-p">:</span> <span class="y-s">pull-progression</span>
-    <span class="y-k">name</span><span class="y-p">:</span> <span class="y-s">6-Week Pull Progression</span>
+    <span class="y-k">name</span><span class="y-p">:</span> <span class="y-s">Pull Progression</span>
     <span class="y-k">weeks</span><span class="y-p">:</span>
       <span class="y-p">-</span> <span class="y-k">week</span><span class="y-p">:</span> <span class="y-n">1</span>
         <span class="y-k">workout</span><span class="y-p">:</span> <span class="y-s">calisthenics-a</span>
@@ -757,17 +757,20 @@
                     <tr>
                       <td><code>weeks</code></td>
                       <td>list</td>
-                      <td>The weeks of the program. Kettle queues the next one up.</td>
+                      <td>
+                        One entry per scheduled day; <code>week</code> says which week it belongs to. Kettle queues the next
+                        one up.
+                      </td>
                     </tr>
                     <tr>
                       <td><code>weeks[].week</code></td>
-                      <td>int</td>
+                      <td>int &gt; 0</td>
                       <td>The week number, taken literally — see the note below.</td>
                     </tr>
                     <tr>
                       <td><code>weeks[].workout</code></td>
                       <td>id · required unless <code>rest_day</code></td>
-                      <td>The workout run that week. A week that isn't a rest day must name one.</td>
+                      <td>The workout this entry runs. An entry that isn't a rest day must name one.</td>
                     </tr>
                     <tr>
                       <td><code>weeks[].rest_day</code></td>
@@ -782,15 +785,7 @@
                       <td>string · optional</td>
                       <td>
                         Freeform label (<code>Monday</code>, <code>Push</code>) for programs with more than one session a
-                        week. A <code>(week, day)</code> pair is what a logged session records as its place, so it must name
-                        one entry: a week number with one entry may omit <code>day</code>, and a week number with two or more
-                        entries, rest days included, needs a <code>day</code> on every one, each different. Labels compare
-                        with surrounding spaces trimmed, and a label of only spaces counts as none. Import refuses a file
-                        that breaks this, naming the week and the day; a library already on the phone that breaks it is
-                        repaired at launch, each unlabelled or repeated entry of such a week getting the next letter that
-                        week doesn't use (<code>A</code>, <code>B</code>, <code>C</code>…). The label is display text only —
-                        it is never parsed, and the days of a week run in the order you write them, so call them whatever you
-                        like but list them in the order you train them.
+                        week. Required, and different, on every entry of a week that has two or more — see the note below.
                       </td>
                     </tr>
                     <tr>
@@ -812,12 +807,24 @@
               <div class="callout">
                 <p>
                   <strong>Week numbers are literal, not a schedule to fill in.</strong> A program whose weeks jump 1 → 3 → 6
-                  genuinely has three weeks, and the home screen walks 1 → 3 → 6 without ever offering 2, 4 or 5. Enumerate
+                  genuinely has three weeks, and the Today screen walks 1 → 3 → 6 without ever offering 2, 4 or 5. Enumerate
                   every week you intend to train.
                 </p>
                 <p>
                   <strong>Overrides don't carry forward.</strong> Each week resolves independently against the base
                   definitions, so a change you want to persist from week 3 onward has to be repeated in every later week.
+                </p>
+                <p>
+                  <strong>Days within a week need distinct labels.</strong> A <code class="inl">(week, day)</code> pair is
+                  what a logged session records as its place, so it must name one entry: a week number with one entry may
+                  omit <code class="inl">day</code>, and a week number with two or more entries, rest days included, needs a
+                  <code class="inl">day</code> on every one, each different. Labels compare with surrounding spaces trimmed,
+                  and a label of only spaces counts as none. Import refuses a file that breaks this, naming the week and the
+                  day; a library already on the phone that breaks it is repaired at launch, each unlabelled or repeated entry
+                  of such a week getting the next letter that week doesn't use (<code class="inl">A</code>,
+                  <code class="inl">B</code>, <code class="inl">C</code>…). The label is display text only — it is never
+                  parsed, and the days of a week run in the order you write them, so call them whatever you like but list
+                  them in the order you train them.
                 </p>
                 <p>
                   <strong>Write out every rest day, including the ones at the end of the week.</strong> Kettle spends one
@@ -983,7 +990,7 @@
 
 <span class="y-k">programs</span><span class="y-p">:</span>
   <span class="y-p">-</span> <span class="y-k">id</span><span class="y-p">:</span> <span class="y-s">pull-progression</span>
-    <span class="y-k">name</span><span class="y-p">:</span> <span class="y-s">4-Week Pull Progression</span>
+    <span class="y-k">name</span><span class="y-p">:</span> <span class="y-s">Pull Progression</span>
     <span class="y-k">weeks</span><span class="y-p">:</span>
       <span class="y-p">-</span> <span class="y-k">week</span><span class="y-p">:</span> <span class="y-n">1</span>
         <span class="y-k">workout</span><span class="y-p">:</span> <span class="y-s">calisthenics-a</span>
@@ -998,7 +1005,7 @@
         <span class="y-k">notes</span><span class="y-p">:</span> <span class="y-s">Deload the pulling, keep the engine.</span>
       <span class="y-p">-</span> <span class="y-k">week</span><span class="y-p">:</span> <span class="y-n">4</span>
         <span class="y-k">rest_day</span><span class="y-p">:</span> <span class="y-n">true</span>
-        <span class="y-k">notes</span><span class="y-p">:</span> <span class="y-s">A week off. Start again at week 1 when you come back.</span></code></pre>
+        <span class="y-k">notes</span><span class="y-p">:</span> <span class="y-s">A day off. Start again at week 1 when you come back.</span></code></pre>
               </div>
             </section>
 
@@ -1069,7 +1076,7 @@
             <ul>
               <li><a href="https://play.google.com/store/apps/details?id=com.casco.kettle">Get it on Google Play</a></li>
               <li><a href="https://github.com/celsaad/kettle">GitHub repository</a></li>
-              <li><a href="https://github.com/celsaad/kettle/issues">Issues &amp; support</a></li>
+              <li><a href="https://github.com/celsaad/kettle/issues">Help &amp; bug reports</a></li>
               <li><a href="format.html">Format reference</a></li>
               <li><a href="examples.html">Example libraries</a></li>
               <li><a href="support.html">Support Kettle</a></li>

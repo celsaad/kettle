@@ -34,6 +34,10 @@ here, next to what it describes.
 - **A load you pick sticks when you log from the notification**: picking last time's set or "Try"
   and then pressing Log set on the lock-screen notification or a watch now saves that load as the
   exercise's new target, as logging on the phone always did.
+- **Kettle is no longer in Android's Google backup**: the app had been left eligible for the
+  platform's automatic backup, which could copy your library and log to your Google account. It is
+  now off, so the only copies are the ones you make, with Export or a backup folder you choose.
+  Moving to a new phone with a cable or Wi-Fi transfer still brings your data across.
 
 ---
 

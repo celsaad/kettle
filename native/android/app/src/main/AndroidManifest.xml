@@ -51,9 +51,14 @@
         </intent>
     </queries>
 
-    <!-- enableOnBackInvokedCallback: predictive back, which the shell's back callbacks draw. -->
+    <!--
+      enableOnBackInvokedCallback: predictive back, which the shell's back callbacks draw.
+      allowBackup off: platform auto-backup would copy the library and log to Google's servers,
+      which the privacy page and the zero-data Play listing say never happens (docs/decisions.md).
+      At targetSdk 31+ this stops the cloud copy only; the local device-to-device transfer still runs.
+    -->
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
         android:label="${appName}"

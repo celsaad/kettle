@@ -20,7 +20,12 @@ here, next to what it describes.
 
 ## Unreleased
 
-Nothing since 0.18.0.
+### What changed
+
+- **Kettle is no longer in Android's Google backup**: the app had been left eligible for the
+  platform's automatic backup, which could copy your library and log to your Google account. It is
+  now off, so the only copies are the ones you make, with Export or a backup folder you choose.
+  Moving to a new phone with a cable or Wi-Fi transfer still brings your data across.
 
 ---
 

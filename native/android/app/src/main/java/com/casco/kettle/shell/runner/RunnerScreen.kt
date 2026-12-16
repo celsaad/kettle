@@ -201,7 +201,11 @@ private fun Overlays(
     val snapshot = view.snapshot
     val step = snapshot.step
     if (Overlay.UPCOMING in open && step != null) {
-        ComingUp(view) { close(Overlay.UPCOMING) }
+        ComingUp(view, { close(Overlay.UPCOMING) }) {
+            close(Overlay.UPCOMING)
+            // Aimed at the step the sheet was drawn on, so a step that ended meanwhile refuses it (#629).
+            context.send(RunnerCommand.MoveUp(it, snapshot.visit))
+        }
     }
     if (Overlay.ADD_PICKER in open) {
         ExercisePicker(addCandidates(view.plan.exercises), { close(Overlay.ADD_PICKER) }) {

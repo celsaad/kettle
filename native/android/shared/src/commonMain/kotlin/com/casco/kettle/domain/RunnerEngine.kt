@@ -130,7 +130,7 @@ data class RunnerTransition(
 
 /**
  * What the UI and the service ask of the engine. [Advance], [TimeUpdate], [Prev], [AddRestSeconds],
- * [Finish], every [InputEdit] and every [ExerciseEdit] ([AddSet], [DropSet], [Swap]) name the visit
+ * [Finish], every [InputEdit] and every [ExerciseEdit] ([AddSet], [DropSet], [Swap], [MoveUp]) name the visit
  * they were aimed at. Any of them aimed at a step already left does nothing, except that a Finish
  * still ends the session but commits nothing for the step that replaced its own. A ticker and a
  * resume can both land on a step that has just ended, and a tap can land just after a step ended by
@@ -248,6 +248,16 @@ sealed interface RunnerCommand {
     /** [exercise] in place of what's left of the exercise on screen, under a fresh member key. */
     data class Swap(
         val exercise: Exercise,
+        override val visit: Long,
+    ) : ExerciseEdit
+
+    /**
+     * [target], a stop still ahead, done now (#629): its steps move up to the step on screen, and
+     * everything from there on follows it in its order. Aimed like an [ExerciseEdit], since the stop was
+     * picked from a Coming up sheet drawn against the step on screen.
+     */
+    data class MoveUp(
+        val target: MoveUpTarget,
         override val visit: Long,
     ) : ExerciseEdit
 

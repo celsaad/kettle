@@ -969,6 +969,22 @@ decision assembled across several commits. Open work belongs in the sections at 
   identity-based key would snap a rep count the user had just dialled in back to the target for the
   crime of asking for one more set. There is a test for that direction too.
 
+- ✅ **Doing an exercise out of order is a move up, not a jump (#629).** Tapping a stop ahead on Coming
+  up moves that stop's steps to the step on screen, and everything from there on follows in its order.
+  Rejected: **moving `stepIndex` forward to the stop** and keeping a record of what it passed over.
+  Every part of the runner reads "done" as "before `stepIndex`" — Coming up's ticks, the progress
+  count, `advance()`'s next step, Back's one-level undo — so a jump needs a second notion of done, held
+  apart from position, in all of them, which is the timer-reliability surface the product plan calls
+  make-or-break. The move keeps the one notion and costs one step-list edit.
+
+  What follows from it, so it isn't re-litigated: the step on screen goes back unlogged and starts
+  over; a rest between sets travels with the sets it leads into; a circuit moves whole and nothing
+  moves while you're in one, since that would split a round; the order lives in the runner's state
+  and never reaches the library. The move is the one step edit that **keeps** the undo record, because
+  it touches nothing before the step on screen, where `LastCommit.resultingIndex` points. And the rule
+  for what can be moved is `comingUpTimeline`'s alone (`TimelineStop.moveUp`), which the engine
+  re-checks, so the sheet and the engine can't disagree about what a tap may do.
+
 - ✅ **"Nothing is overwritten" is out of the published copy; "nothing is uploaded" stays.** Both
   claims sat together in the Play full description and on the landing page. The second is the one
   carrying the privacy weight and is a hard guarantee of the architecture. The first was a storage

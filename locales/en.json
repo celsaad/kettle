@@ -527,6 +527,8 @@
       "lastRound": "round {{round}}: {{reps}}",
       "nowLine": "{{first}} · {{then}}",
       "end": "End of workout",
+      "moveUpHint": "Tap an exercise to do it now",
+      "moveUp": "Do it now",
       "reps_one": "{{count}} rep",
       "reps_other": "{{count}} reps",
       "line": "{{name}} · {{detail}}",

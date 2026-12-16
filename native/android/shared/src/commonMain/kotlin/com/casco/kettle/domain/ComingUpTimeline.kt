@@ -24,6 +24,9 @@ data class LoopMember(
 sealed interface TimelineStop {
     val state: StopState
 
+    /** What a tap on the stop sends to do it now (#629), null where it can't be done now. */
+    val moveUp: MoveUpTarget? get() = null
+
     /**
      * An exercise outside a circuit: its [count] work steps in [unit] (null for one-shot work). [step]
      * is the one on screen when it's [StopState.NOW] and working, its next set while resting between
@@ -35,6 +38,7 @@ sealed interface TimelineStop {
         val count: Int,
         val unit: WorkUnit?,
         override val state: StopState,
+        override val moveUp: MoveUpTarget? = null,
     ) : TimelineStop
 
     /** A standalone Rest block: a tick on the line. Rest between sets and members isn't drawn. */
@@ -71,6 +75,7 @@ sealed interface TimelineStop {
         val rounds: Int,
         val names: List<String>,
         override val state: StopState,
+        override val moveUp: MoveUpTarget? = null,
     ) : TimelineStop
 }
 
@@ -106,7 +111,8 @@ fun comingUpTimeline(
         } else {
             stepIndex
         }
-    val at = Position(stepIndex, focus)
+    // A stop ahead can be done now unless the step on screen is in a circuit, whose round it would split.
+    val at = Position(stepIndex, focus, movable = onScreen != null && onScreen.circuit == null)
     var i = 0
     while (i < steps.size) {
         val step = steps[i]
@@ -179,7 +185,13 @@ private fun runEnd(
 private data class Position(
     val stepIndex: Int,
     val focus: Int,
-)
+    val movable: Boolean,
+) {
+    fun moveUp(
+        state: StopState,
+        target: MoveUpTarget,
+    ): MoveUpTarget? = target.takeIf { movable && state == StopState.NEXT }
+}
 
 /** [run]'s work steps with their indices in the whole list, [run] starting at [start]. */
 private fun workIn(
@@ -198,7 +210,8 @@ private fun exerciseStop(
     val state = workState(work.map { it.first }, at)
     // Now: the step on screen when it's work, or the set the rest on screen leads to.
     val shown = if (state == StopState.NOW) work.firstOrNull { it.first >= at.stepIndex }?.second ?: first else first
-    return TimelineStop.Exercise(first.memberKey, shown, work.size, unitOf(first), state)
+    val moveUp = at.moveUp(state, MoveUpTarget.Member(first.memberKey))
+    return TimelineStop.Exercise(first.memberKey, shown, work.size, unitOf(first), state, moveUp)
 }
 
 /**
@@ -233,7 +246,13 @@ private fun circuitStop(
                 .filter { it.second.circuitRound == rounds.firstOrNull() }
                 .map { it.second.exerciseName }
                 .distinct()
-        return TimelineStop.Circuit(blockIndex, rounds.size, names, state)
+        return TimelineStop.Circuit(
+            blockIndex,
+            rounds.size,
+            names,
+            state,
+            at.moveUp(state, MoveUpTarget.Circuit(blockIndex)),
+        )
     }
     val inRound = work.filter { it.second.circuitRound == round }
     val members =

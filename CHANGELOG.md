@@ -20,7 +20,12 @@ here, next to what it describes.
 
 ## Unreleased
 
-Nothing since 0.18.0.
+### What changed
+
+- **Do an exercise out of order**: when the next machine is taken, open Coming up during a session
+  and tap an exercise or a circuit further down to do it now. It moves up to where you are, and what
+  you were on, with any sets you hadn't finished, follows it, so nothing gets skipped. The workout in
+  your library keeps its order (#629).
 
 ---
 

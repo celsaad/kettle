@@ -1,6 +1,8 @@
 package com.casco.kettle.shell.runner
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
@@ -14,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -21,6 +24,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.casco.kettle.domain.MoveUpTarget
 import com.casco.kettle.domain.SessionEntry
 import com.casco.kettle.domain.StopState
 import com.casco.kettle.domain.TimelineStop
@@ -35,12 +39,14 @@ import com.casco.kettle.shell.theme.Spacing
  * Coming up as a subway map (#415): the whole session on one line, done stops ticked with what was
  * logged, the stop on screen ringed with its target (no clock: the screen behind has it), what's ahead
  * dim, standalone rests as ticks, and the circuit you're in as a loop on the line. Opens scrolled to
- * the stop on screen. An ad-hoc session has no end node.
+ * the stop on screen. An ad-hoc session has no end node. A stop ahead is a button that does it now
+ * (#629) through [onMoveUp], and the hint under the count says so whenever one is.
  */
 @Composable
 internal fun ComingUp(
     view: RunnerView.Running,
     onClose: () -> Unit,
+    onMoveUp: (MoveUpTarget) -> Unit,
 ) {
     val snapshot = view.snapshot
     val ends = !snapshot.adhoc
@@ -63,12 +69,16 @@ internal fun ComingUp(
                         "${timeline.done}",
                     ),
                 )
+                // The rows look alike whether or not a tap does anything, so without this nobody finds it.
+                if (timeline.stops.any { it.moveUp != null }) {
+                    Secondary(stringResource(R.string.session_comingUp_moveUpHint))
+                }
             }
             SymbolButton(R.drawable.icon_close, stringResource(R.string.common_close), onClose, look = SymbolLook.Close)
         }
         LazyColumn(Modifier.heightIn(max = LIST_MAX_HEIGHT), state = list) {
             itemsIndexed(timeline.stops) { index, stop ->
-                StopRow(stop, first = index == 0, last = !ends && index == timeline.stops.lastIndex, entryOf)
+                StopRow(stop, first = index == 0, last = !ends && index == timeline.stops.lastIndex, entryOf, onMoveUp)
             }
             if (ends) {
                 item {
@@ -94,18 +104,22 @@ private fun StopRow(
     first: Boolean,
     last: Boolean,
     entryOf: (String) -> SessionEntry?,
+    onMoveUp: (MoveUpTarget) -> Unit,
 ) {
     val resources = LocalResources.current
+    val doItNow = Modifier.doItNow(stop.moveUp, stringResource(R.string.session_comingUp_moveUp), onMoveUp)
     when (stop) {
         is TimelineStop.Exercise -> {
-            RailRow(nodeFor(stop.state), stop.state, first, last) {
-                StateLine(
-                    stop.state,
-                    stop.step.exerciseName,
-                    done = { resources.doneDetail(stop, entryOf(stop.memberKey)) },
-                    now = { resources.nowDetail(stop.step) },
-                    next = { resources.nextDetail(stop) },
-                )
+            Box(doItNow) {
+                RailRow(nodeFor(stop.state), stop.state, first, last) {
+                    StateLine(
+                        stop.state,
+                        stop.step.exerciseName,
+                        done = { resources.doneDetail(stop, entryOf(stop.memberKey)) },
+                        now = { resources.nowDetail(stop.step) },
+                        next = { resources.nextDetail(stop) },
+                    )
+                }
             }
         }
 
@@ -128,19 +142,36 @@ private fun StopRow(
         }
 
         is TimelineStop.Circuit -> {
-            RailRow(RailNode.Stop, stop.state, first, last) {
-                val kicker =
-                    pluralText(
-                        R.plurals.session_comingUp_circuitRounds,
-                        R.string.session_comingUp_circuitRounds_zero,
-                        stop.rounds,
-                    )
-                val names = stop.names.joinToString(" · ")
-                if (stop.state == StopState.DONE) DoneLine(kicker, names) else NextLine(kicker, names)
+            Box(doItNow) {
+                RailRow(RailNode.Stop, stop.state, first, last) {
+                    val kicker =
+                        pluralText(
+                            R.plurals.session_comingUp_circuitRounds,
+                            R.string.session_comingUp_circuitRounds_zero,
+                            stop.rounds,
+                        )
+                    val names = stop.names.joinToString(" · ")
+                    if (stop.state == StopState.DONE) DoneLine(kicker, names) else NextLine(kicker, names)
+                }
             }
         }
     }
 }
+
+/**
+ * A stop that can be done now as a button, its words its name and [label] what a tap does; the row as
+ * it was otherwise, so a stop behind, the one on screen and a rest aren't announced as buttons.
+ */
+private fun Modifier.doItNow(
+    target: MoveUpTarget?,
+    label: String,
+    onMoveUp: (MoveUpTarget) -> Unit,
+): Modifier =
+    if (target == null) {
+        this
+    } else {
+        heightIn(min = MinTarget).clickable(role = Role.Button, onClickLabel = label) { onMoveUp(target) }
+    }
 
 /** A stop's node on the rail: ringed and dotted for the one on screen, a plain stop otherwise. */
 internal fun nodeFor(state: StopState): RailNode = if (state == StopState.NOW) RailNode.Now else RailNode.Stop
@@ -171,11 +202,15 @@ internal fun DoneLine(
     StopText(name, detail, Modifier.semantics(mergeDescendants = true) { stateDescription = done })
 }
 
+/**
+ * A stop ahead, as one text. No merge boundary of its own, which a single text doesn't need: one would
+ * keep its words out of a tappable row's button, which would then be announced with no name (#629).
+ */
 @Composable
 internal fun NextLine(
     name: String,
     detail: String?,
-) = StopText(name, detail, Modifier.semantics(mergeDescendants = true) {})
+) = StopText(name, detail, Modifier)
 
 @Composable
 private fun StopText(

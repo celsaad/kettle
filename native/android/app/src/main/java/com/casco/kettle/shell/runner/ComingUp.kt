@@ -108,17 +108,24 @@ private fun StopRow(
 ) {
     val resources = LocalResources.current
     val doItNow = Modifier.doItNow(stop.moveUp, stringResource(R.string.session_comingUp_moveUp), onMoveUp)
+    // The 48dp floor goes on the words, inside the row, so the rail stretches with it: on a box around
+    // the row it left the line broken under each stop ahead. Less the gap the row adds below them, so a
+    // stop ahead is the target's height and no taller.
+    val gap = if (last) 0.dp else STOP_GAP
+    val floor = if (stop.moveUp != null) Modifier.heightIn(min = MinTarget - gap) else Modifier
     when (stop) {
         is TimelineStop.Exercise -> {
             Box(doItNow) {
                 RailRow(nodeFor(stop.state), stop.state, first, last) {
-                    StateLine(
-                        stop.state,
-                        stop.step.exerciseName,
-                        done = { resources.doneDetail(stop, entryOf(stop.memberKey)) },
-                        now = { resources.nowDetail(stop.step) },
-                        next = { resources.nextDetail(stop) },
-                    )
+                    Box(floor) {
+                        StateLine(
+                            stop.state,
+                            stop.step.exerciseName,
+                            done = { resources.doneDetail(stop, entryOf(stop.memberKey)) },
+                            now = { resources.nowDetail(stop.step) },
+                            next = { resources.nextDetail(stop) },
+                        )
+                    }
                 }
             }
         }
@@ -151,7 +158,9 @@ private fun StopRow(
                             stop.rounds,
                         )
                     val names = stop.names.joinToString(" · ")
-                    if (stop.state == StopState.DONE) DoneLine(kicker, names) else NextLine(kicker, names)
+                    Box(floor) {
+                        if (stop.state == StopState.DONE) DoneLine(kicker, names) else NextLine(kicker, names)
+                    }
                 }
             }
         }
@@ -159,8 +168,8 @@ private fun StopRow(
 }
 
 /**
- * A stop that can be done now as a button, its words its name and [label] what a tap does; the row as
- * it was otherwise, so a stop behind, the one on screen and a rest aren't announced as buttons.
+ * A stop that can be done now as a button, its words its name and [label] what a tap does, at least
+ * [MinTarget] tall by the floor on its words; the row as it was otherwise, so a stop behind, the one on screen and a rest aren't announced as buttons.
  */
 private fun Modifier.doItNow(
     target: MoveUpTarget?,
@@ -170,7 +179,7 @@ private fun Modifier.doItNow(
     if (target == null) {
         this
     } else {
-        heightIn(min = MinTarget).clickable(role = Role.Button, onClickLabel = label) { onMoveUp(target) }
+        clickable(role = Role.Button, onClickLabel = label) { onMoveUp(target) }
     }
 
 /** A stop's node on the rail: ringed and dotted for the one on screen, a plain stop otherwise. */

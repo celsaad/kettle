@@ -38,7 +38,7 @@ sealed interface TimelineStop {
         val count: Int,
         val unit: WorkUnit?,
         override val state: StopState,
-        override val moveUp: MoveUpTarget? = null,
+        override val moveUp: MoveUpTarget?,
     ) : TimelineStop
 
     /** A standalone Rest block: a tick on the line. Rest between sets and members isn't drawn. */
@@ -75,7 +75,7 @@ sealed interface TimelineStop {
         val rounds: Int,
         val names: List<String>,
         override val state: StopState,
-        override val moveUp: MoveUpTarget? = null,
+        override val moveUp: MoveUpTarget?,
     ) : TimelineStop
 }
 
@@ -111,8 +111,10 @@ fun comingUpTimeline(
         } else {
             stepIndex
         }
-    // A stop ahead can be done now unless the step on screen is in a circuit, whose round it would split.
-    val at = Position(stepIndex, focus, movable = onScreen != null && onScreen.circuit == null)
+    // A stop ahead can be done now unless the step on screen is in a circuit, whose round it would split,
+    // or it is the exercise on screen, which Back after a move can leave split with its rest further down.
+    val here = setOfNotNull(onScreen?.memberKey, steps.getOrNull(focus)?.memberKey)
+    val at = Position(stepIndex, focus, movable = onScreen?.circuit == null, here = here)
     var i = 0
     while (i < steps.size) {
         val step = steps[i]
@@ -186,11 +188,15 @@ private data class Position(
     val stepIndex: Int,
     val focus: Int,
     val movable: Boolean,
+    val here: Set<String>,
 ) {
     fun moveUp(
         state: StopState,
         target: MoveUpTarget,
-    ): MoveUpTarget? = target.takeIf { movable && state == StopState.NEXT }
+    ): MoveUpTarget? =
+        target.takeIf {
+            movable && state == StopState.NEXT && (target !is MoveUpTarget.Member || target.memberKey !in here)
+        }
 }
 
 /** [run]'s work steps with their indices in the whole list, [run] starting at [start]. */

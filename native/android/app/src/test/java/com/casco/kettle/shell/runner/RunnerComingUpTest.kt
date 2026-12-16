@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.CircuitMember
 import com.casco.kettle.domain.MoveUpTarget
 import com.casco.kettle.domain.RunnerCommand
+import com.casco.kettle.domain.RunnerPlan
 import com.casco.kettle.domain.SessionEntry
 import com.casco.kettle.domain.WorkoutBlock
 import org.junit.Assert.assertEquals
@@ -178,6 +179,16 @@ class RunnerComingUpTest : RunnerScreenHarness() {
         compose.onNodeWithText("1 de 4 etapas concluídas").assertExists()
         compose.onNodeWithText("Agachamento · 1 série · 7").assertExists()
         compose.onNodeWithText("Agachamento · 1 série · 5 repetições").assertExists()
+    }
+
+    /** An ad-hoc session's last stop has no gap below it, so its words alone fall short and the floor holds it. */
+    @Test
+    fun `a stop ahead is the target's height even as the last stop of an ad-hoc session`() {
+        val adhoc = RunnerPlan.Runnable(null, exercises, emptyList())
+        show(running(adhoc, started(adhoc).after(RunnerCommand.AddExercise(squat), RunnerCommand.AddExercise(plank))))
+        button("Sessão avulsa").performClick()
+
+        compose.onNode(hasText("Prancha", substring = true) and isButton).assertHeightIsAtLeast(48.dp)
     }
 
     @Test

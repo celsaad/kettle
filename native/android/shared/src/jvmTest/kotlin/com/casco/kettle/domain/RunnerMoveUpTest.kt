@@ -272,6 +272,23 @@ class RunnerMoveUpTest {
             )
         }
 
+        /** Back after a move leaves the exercise on screen split in two; its later half is still the one on screen. */
+        @Test
+        fun `the rest of the exercise on screen can't be tapped, even where a move left it further down`() {
+            val runner = Runner(workoutOf(single("pullups"), single("dips")))
+            runner.advance() // a pull-ups set logged: on the rest
+            runner.moveUp(MoveUpTarget.Member("1"))
+            runner.prev() // takes the set back: pull-ups set 1 on screen, its last two sets behind the dips
+            val before = runner.state
+
+            assertEquals(
+                listOf("Pull-ups now null", "Dips next Member(memberKey=1)", "Pull-ups next null"),
+                runner.targets(),
+            )
+            runner.moveUp(MoveUpTarget.Member("0"))
+            assertSame(before, runner.state)
+        }
+
         @Test
         fun `nothing can be tapped once a session is parked`() {
             val runner = Runner(null)

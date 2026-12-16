@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.CircuitMember
 import com.casco.kettle.domain.MoveUpTarget
 import com.casco.kettle.domain.RunnerCommand
+import com.casco.kettle.domain.SessionEntry
 import com.casco.kettle.domain.WorkoutBlock
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -146,6 +147,37 @@ class RunnerComingUpTest : RunnerScreenHarness() {
 
         assertEquals(RunnerCommand.MoveUp(MoveUpTarget.Member("2"), state.snapshot.visit), sent.last())
         compose.onAllNodesWithText(HINT).assertCountEquals(0)
+    }
+
+    /** A set logged, then another exercise tapped: the set stays logged and the rest of the exercise waits behind. */
+    @Test
+    fun `after a logged set, tapping another exercise does it now and keeps the set`() {
+        val two = plan(block(squat), block(plank))
+        // A squat set of 7 logged: the rest before set 2 on screen.
+        val logged = started(two).withReps(7).advanced()
+        show(running(two, logged))
+        button("Pernas").performClick()
+
+        compose.onNode(hasText("Prancha", substring = true) and isButton).performClick()
+
+        val move = sent.last()
+        assertEquals(RunnerCommand.MoveUp(MoveUpTarget.Member("1"), logged.snapshot.visit), move)
+        val moved = logged.after(move)
+        assertEquals(
+            listOf(listOf(7L)),
+            moved.session.entries.map {
+                (it as SessionEntry.Reps).sets.map { set ->
+                    set.reps
+                }
+            },
+        )
+        show(running(two, moved))
+        compose.onNodeWithText("Prancha", useUnmergedTree = true).assertExists()
+        button("Pernas").performClick()
+        // The set logged is ticked off, the plank is Now, and the squat's last set waits behind it.
+        compose.onNodeWithText("1 de 4 etapas concluídas").assertExists()
+        compose.onNodeWithText("Agachamento · 1 série · 7").assertExists()
+        compose.onNodeWithText("Agachamento · 1 série · 5 repetições").assertExists()
     }
 
     @Test

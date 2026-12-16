@@ -169,7 +169,8 @@ private fun StopRow(
 
 /**
  * A stop that can be done now as a button, its words its name and [label] what a tap does, at least
- * [MinTarget] tall by the floor on its words; the row as it was otherwise, so a stop behind, the one on screen and a rest aren't announced as buttons.
+ * [MinTarget] tall by the floor on its words; the row as it was otherwise, so a stop behind, the one
+ * on screen and a rest aren't announced as buttons.
  */
 private fun Modifier.doItNow(
     target: MoveUpTarget?,

@@ -38,6 +38,7 @@ import com.casco.kettle.domain.ExerciseSubmit
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.draftOf
+import com.casco.kettle.domain.ownEquipment
 import com.casco.kettle.domain.submitExercise
 import com.casco.kettle.domain.withDefaults
 import com.casco.kettle.domain.withExercise
@@ -55,6 +56,7 @@ import com.casco.kettle.shell.files.text
 import com.casco.kettle.shell.form.EditorTitleBar
 import com.casco.kettle.shell.form.RefusalAction
 import com.casco.kettle.shell.i18n.deviceUnitSystem
+import com.casco.kettle.shell.i18n.knownEquipmentNames
 import com.casco.kettle.shell.library.EXERCISE_PARAM
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.nav.Destination
@@ -192,6 +194,16 @@ private class Editor(
         private set
     private val writes = EditorWrites<Unwritten>(scope)
 
+    /**
+     * The user's own equipment on the library's other exercises (#395), read as the library is now: what
+     * the field suggests besides the vocabulary ([known]'s keys).
+     */
+    fun ownEquipment(known: Set<String>): List<String> =
+        files.library
+            ?.let { library ->
+                ownEquipment(library.copy(exercises = library.exercises.filter { it.id != existing?.id }), known)
+            }.orEmpty()
+
     /** The exercise a taken name belongs to, on its own page (#609), the one its Library row opens. */
     fun openTaken(exercise: Exercise) =
         actions.open(Route(Destination.ExerciseDetail, mapOf(EXERCISE_PARAM to exercise.id)))
@@ -310,11 +322,10 @@ private fun Editing(editor: Editor) {
     val units = editor.units
     val existing = editor.existing
     val previousKg = (existing?.config as? ExerciseConfig.Reps)?.targetWeightKg
-    ExerciseSheetFields(
-        FieldContext(editor.draft, { editor.draft = it }, units, previousKg),
-        typeLocked =
-            existing != null,
-    )
+    val context = FieldContext(editor.draft, { editor.draft = it }, units, previousKg)
+    ExerciseSheetFields(context, typeLocked = existing != null)
+    val known = knownEquipmentNames()
+    EquipmentField(context, known, editor.ownEquipment(known.keys))
     // Only for a saved exercise: the bundled set is keyed by id, which a new one doesn't have yet.
     if (existing != null) {
         Box(Modifier.fillMaxWidth().padding(top = Spacing.three), contentAlignment = Alignment.Center) {

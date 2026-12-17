@@ -6,9 +6,8 @@ package com.casco.kettle.domain
 /**
  * What the form holds: every field as the text typed, keyed so a type switch keeps what the two share.
  *
- * [equipment] is carried through as the exercise has it, though the form doesn't show it yet (#393):
- * Save builds a whole new [Exercise] from the draft, so a field the draft didn't carry would be
- * dropped from the file by any edit.
+ * [equipment] is the list as it will be stored (#395): each add resolves an item to its key or the
+ * user's spelling as it's made (`addEquipment`), so the draft never holds text still to be matched.
  */
 data class ExerciseDraft(
     val name: String,
@@ -191,7 +190,7 @@ private fun configOf(
         }
     }
 
-/** Why the form can't be saved: the name's two problems, or the config's. */
+/** Why the form can't be saved: the name's two problems, the config's, or the equipment's. */
 sealed interface ExerciseProblem {
     data object NameRequired : ExerciseProblem
 
@@ -200,6 +199,10 @@ sealed interface ExerciseProblem {
 
     data class Config(
         val problem: ConfigProblem,
+    ) : ExerciseProblem
+
+    data class Equipment(
+        val problem: EquipmentProblem,
     ) : ExerciseProblem
 
     /** Another exercise already has this name, or the id it would make ([nameTakenBy]). */
@@ -239,10 +242,22 @@ fun submitExercise(
     // In this order, as RN checked: the name first, so a blank form says what's missing first.
     val problem =
         when {
-            draft.name.isBlank() -> ExerciseProblem.NameRequired
-            id.isEmpty() -> ExerciseProblem.NoId
-            taken != null -> ExerciseProblem.NameTaken(taken)
-            else -> validateConfig(locked.type, locked.values)?.let(ExerciseProblem::Config)
+            draft.name.isBlank() -> {
+                ExerciseProblem.NameRequired
+            }
+
+            id.isEmpty() -> {
+                ExerciseProblem.NoId
+            }
+
+            taken != null -> {
+                ExerciseProblem.NameTaken(taken)
+            }
+
+            else -> {
+                validateConfig(locked.type, locked.values)?.let(ExerciseProblem::Config)
+                    ?: validateEquipment(locked.equipment)?.let(ExerciseProblem::Equipment)
+            }
         }
     val previousWeightKg = (existing?.config as? ExerciseConfig.Reps)?.targetWeightKg
     return problem?.let(ExerciseSubmit::Refused)

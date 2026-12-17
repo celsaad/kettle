@@ -222,7 +222,7 @@ internal fun Label(
     color = KettleTheme.colors.textSecondary,
 )
 
-/** Why Save refused, in words: the name's problems, or the config's. */
+/** Why Save refused, in words: the name's problems, the config's, or the equipment's. */
 @Composable
 fun exerciseProblemText(problem: ExerciseProblem): String =
     when (problem) {
@@ -230,6 +230,7 @@ fun exerciseProblemText(problem: ExerciseProblem): String =
         ExerciseProblem.NoId -> stringResource(R.string.common_couldNotDeriveId)
         is ExerciseProblem.Config -> configProblemText(problem.problem)
         is ExerciseProblem.NameTaken -> stringResource(R.string.exerciseEditor_nameTaken, problem.existing.name)
+        is ExerciseProblem.Equipment -> equipmentProblemText(problem.problem)
     }
 
 /** Why a config can't be saved, in words: the exercise form's, and the override panel's (#243). */

@@ -490,6 +490,8 @@
       "lastRound": "{{round}}ラウンド目：{{reps}}",
       "nowLine": "{{first}} · {{then}}",
       "end": "ワークアウト終了",
+      "moveUpHint": "エクササイズをタップすると、今すぐ行えます",
+      "moveUp": "今すぐ行う",
       "reps_other": "{{count}}回",
       "line": "{{name}} · {{detail}}",
       "rests": "{{moves}} · {{rounds}}"

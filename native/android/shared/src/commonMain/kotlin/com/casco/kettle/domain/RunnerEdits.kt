@@ -9,6 +9,8 @@ package com.casco.kettle.domain
 // commit that now belongs to a different step, retracting a set the user kept. **A refused edit
 // keeps it**: an add, drop or swap aimed at a step since left changes nothing (#613), so the commit
 // that left it, a hold that ended by itself, is still the one Back should take back.
+//
+// A move up (#629) is the one edit that keeps it, for the reason in `MoveUpTarget.kt`.
 
 /**
  * Whether the set count of the exercise on screen can change: on a reps or hold step outside a
@@ -80,6 +82,10 @@ internal fun editSteps(
     val next = edited(state, edit, key)
     // RN returns before its undo clear only when nothing is on screen; a parked ad-hoc session still adds.
     return when {
+        edit is RunnerCommand.MoveUp -> {
+            moveUp(state, edit.target)
+        }
+
         key == null && edit !is RunnerCommand.AddExercise -> {
             unchanged(state)
         }
@@ -123,6 +129,11 @@ private fun edited(
 
         is RunnerCommand.AddExercise -> {
             added(snapshot, edit.exercise)
+        }
+
+        // Its own transition in editSteps, as the one edit that keeps the undo record.
+        is RunnerCommand.MoveUp -> {
+            null
         }
     }
 }

@@ -235,7 +235,7 @@ private val RAIL_WIDTH = 24.dp
 private val RAIL_GAP = Spacing.two + Spacing.one
 
 /** The gap under a stop's words before the next stop's node. */
-private val STOP_GAP = Spacing.three
+internal val STOP_GAP = Spacing.three
 private val NODE_CENTER = 12.dp
 private val LINE = 2.dp
 private val STOP_NODE = 16.dp

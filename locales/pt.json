@@ -564,6 +564,8 @@
       "lastRound": "rodada {{round}}: {{reps}}",
       "nowLine": "{{first}} · {{then}}",
       "end": "Fim do treino",
+      "moveUpHint": "Toque em um exercício para fazê-lo agora",
+      "moveUp": "Fazer agora",
       "reps_zero": "{{count}} repetições",
       "reps_one": "{{count}} repetição",
       "reps_other": "{{count}} repetições",

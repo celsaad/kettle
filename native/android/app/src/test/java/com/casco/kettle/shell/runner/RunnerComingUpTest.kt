@@ -1,9 +1,23 @@
 package com.casco.kettle.shell.runner
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.CircuitMember
+import com.casco.kettle.domain.MoveUpTarget
+import com.casco.kettle.domain.RunnerCommand
+import com.casco.kettle.domain.RunnerPlan
+import com.casco.kettle.domain.SessionEntry
 import com.casco.kettle.domain.WorkoutBlock
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -115,5 +129,85 @@ class RunnerComingUpTest : RunnerScreenHarness() {
         show(running(rested))
         button("Pernas").performClick()
         compose.onNodeWithText("Descanso 1:00").assertExists()
+    }
+
+    /** Doing a stop out of order (#629): only what's ahead is a button, named by what a tap does. */
+    @Test
+    fun `an exercise ahead is a button that does it now, and the sheet closes on the tap`() {
+        val rested = plan(block(squat), block(rest), block(plank))
+        val state = started(rested)
+        show(running(rested, state))
+        button("Pernas").performClick()
+        compose.onNodeWithText(HINT).assertExists()
+        // The stop on screen and the rest tick aren't buttons: only the plank says what a tap does.
+        compose.onAllNodes(hasClickLabel(DO_IT_NOW)).assertCountEquals(1)
+        val plankStop = compose.onNode(hasText("Prancha", substring = true) and isButton)
+        plankStop.assert(hasClickLabel(DO_IT_NOW)).assertHeightIsAtLeast(48.dp)
+
+        plankStop.performClick()
+
+        assertEquals(RunnerCommand.MoveUp(MoveUpTarget.Member("2"), state.snapshot.visit), sent.last())
+        compose.onAllNodesWithText(HINT).assertCountEquals(0)
+    }
+
+    /** A set logged, then another exercise tapped: the set stays logged and the rest of the exercise waits behind. */
+    @Test
+    fun `after a logged set, tapping another exercise does it now and keeps the set`() {
+        val two = plan(block(squat), block(plank))
+        // A squat set of 7 logged: the rest before set 2 on screen.
+        val logged = started(two).withReps(7).advanced()
+        show(running(two, logged))
+        button("Pernas").performClick()
+
+        compose.onNode(hasText("Prancha", substring = true) and isButton).performClick()
+
+        val move = sent.last()
+        assertEquals(RunnerCommand.MoveUp(MoveUpTarget.Member("1"), logged.snapshot.visit), move)
+        val moved = logged.after(move)
+        assertEquals(
+            listOf(listOf(7L)),
+            moved.session.entries.map {
+                (it as SessionEntry.Reps).sets.map { set ->
+                    set.reps
+                }
+            },
+        )
+        show(running(two, moved))
+        compose.onNodeWithText("Prancha", useUnmergedTree = true).assertExists()
+        button("Pernas").performClick()
+        // The set logged is ticked off, the plank is Now, and the squat's last set waits behind it.
+        compose.onNodeWithText("1 de 4 etapas concluídas").assertExists()
+        compose.onNodeWithText("Agachamento · 1 série · 7").assertExists()
+        compose.onNodeWithText("Agachamento · 1 série · 5 repetições").assertExists()
+    }
+
+    /** An ad-hoc session's last stop has no gap below it, so its words alone fall short and the floor holds it. */
+    @Test
+    fun `a stop ahead is the target's height even as the last stop of an ad-hoc session`() {
+        val adhoc = RunnerPlan.Runnable(null, exercises, emptyList())
+        show(running(adhoc, started(adhoc).after(RunnerCommand.AddExercise(squat), RunnerCommand.AddExercise(plank))))
+        button("Sessão avulsa").performClick()
+
+        compose.onNode(hasText("Prancha", substring = true) and isButton).assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun `inside a circuit nothing can be tapped, and the hint says nothing`() {
+        val circuit =
+            WorkoutBlock.Circuit(rounds = 2, members = listOf(CircuitMember(squat.id), CircuitMember(plank.id)))
+        val then = plan(circuit, block(bench))
+        show(running(then))
+        button("Pernas").performClick()
+        compose.onNodeWithText("Supino", substring = true).assertExists()
+        compose.onAllNodes(hasClickLabel(DO_IT_NOW)).assertCountEquals(0)
+        compose.onAllNodesWithText(HINT).assertCountEquals(0)
+    }
+
+    private fun hasClickLabel(label: String) =
+        SemanticsMatcher("click label is $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label }
+
+    private companion object {
+        const val HINT = "Toque em um exercício para fazê-lo agora"
+        const val DO_IT_NOW = "Fazer agora"
     }
 }

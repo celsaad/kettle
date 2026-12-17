@@ -69,6 +69,12 @@ internal class Runner(
         visit: Long = snapshot.visit,
     ) = send(RunnerCommand.Swap(exercise(id), visit))
 
+    /** Do [target] now (#629), aimed at the step on screen unless [visit] names an earlier one. */
+    fun moveUp(
+        target: MoveUpTarget,
+        visit: Long = snapshot.visit,
+    ) = send(RunnerCommand.MoveUp(target, visit))
+
     /** Back, aimed at the step on screen. */
     fun prev() = send(RunnerCommand.Prev(snapshot.visit))
 

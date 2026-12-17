@@ -412,35 +412,31 @@ class ConformanceTest {
         // A second field (#394), beside each name: Library's equipment as displayed. Spans are code points,
         // which every platform counts alike, where Kotlin's own offsets are UTF-16.
         case.stringsOrNull("also")?.let { also ->
-            val alsoOf = names.zip(also).toMap()
+            require(also.size == names.size) { "${case.name}: `also` needs one entry per name" }
+            // By position, so two rows that share a name keep their own second field.
             result["then"] =
-                rankByNameThen(names, query, { it }) { alsoOf.getValue(it) }.map { ranked ->
-                    val text = if (ranked.by == MatchedBy.Also) alsoOf.getValue(ranked.item) else ranked.item
+                rankByNameThen(names.indices.toList(), query, { names[it] }) { also[it] }.map { ranked ->
+                    val name = names[ranked.item]
+                    val text = if (ranked.by == MatchedBy.Also) also[ranked.item] else name
                     mapOf(
-                        "name" to ranked.item,
+                        "name" to name,
                         "by" to ranked.by?.name?.lowercase(),
-                        "spans" to
-                            ranked.by?.let { by ->
-                                matchSpans(text, query, by).map {
-                                    listOf(
-                                        codePointsBefore(text, it.first),
-                                        codePointsBefore(
-                                            text,
-                                            it.last + 1,
-                                        ),
-                                    )
-                                }
-                            },
+                        "spans" to ranked.by?.let { by -> codePointSpans(text, query, by) },
                     )
                 }
         }
         return result
     }
 
-    private fun codePointsBefore(
+    /** [matchSpans] as `[start, end)` pairs of code points, which every platform counts alike. */
+    private fun codePointSpans(
         text: String,
-        index: Int,
-    ): Int = codePoints(text.substring(0, index)).size
+        query: String,
+        by: MatchedBy,
+    ): List<List<Int>> {
+        fun before(index: Int) = codePoints(text.substring(0, index)).size
+        return matchSpans(text, query, by).map { listOf(before(it.first), before(it.last + 1)) }
+    }
 
     private fun unitSystem(value: String): UnitSystem =
         when (value) {

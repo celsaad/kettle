@@ -104,3 +104,51 @@ cases:
     why: Distances count code points, so a letter outside the BMP is one edit where UTF-16 would count two
     query: sqat
     names: [Sqa𝐱t, Squat]
+  # A second field (#394): `also` sits beside `names`, one each, as Library's equipment as displayed.
+  # `then` is rankByNameThen's list, each name with what found it and its matchSpans, in code points.
+  - name: also-a-name-match-ranks-above-the-second-field
+    why: Bench Press is last in the list, so only the tiers put it above the exercise that only needs a bench
+    query: bench
+    names: [Bulgarian Split Squat, Plank, Bench Press]
+    also: ['Dumbbell, Bench', '', 'Barbell, Bench']
+  - name: also-the-raw-key-never-matches
+    why: By the name rule pull_up_bar is three words, which Pull-up bar has; by the second field's it is one word
+    query: pull_up_bar
+    names: [Pull-ups]
+    also: [Pull-up bar]
+  - name: also-displayed-punctuation-typed-as-spaces
+    query: up bar
+    names: [Pull-ups, Plank]
+    also: [Pull-up bar, '']
+  - name: also-the-displayed-name-in-the-readers-language
+    query: banco
+    names: [Bench Press]
+    also: ['Barra, Banco']
+  - name: also-has-no-typo-tolerance
+    why: A row listed for its second field shows the matched words as the reason, and a typo has none; the name keeps its typos
+    query: dumbell
+    names: [Goblet Squat, Dumbel Row]
+    also: [Dumbbell, '']
+  - name: also-every-word-in-one-field
+    why: A query split across the name and the second field matches neither
+    query: bench dumbbell
+    names: [Bench Press, Goblet Squat]
+    also: ['Barbell, Bench', Dumbbell]
+  - name: also-a-blank-query-is-found-by-nothing
+    query: '  '
+    names: [Plank]
+    also: [Mat]
+  - name: also-spans-count-code-points
+    why: An astral letter before the match is one code point, where UTF-16 counts two
+    query: sandbag
+    names: [Carry]
+    also: ["\U0001D400 Sandbag"]
+  - name: also-a-span-keeps-the-mark-after-it
+    why: The match ends on the c, and the decomposed cedilla after it is part of that letter
+    query: elevac
+    names: ['Elevação']
+    also: ['']
+  - name: also-a-span-through-a-folded-accent
+    query: flexao
+    names: [Flexão de braço]
+    also: ['']

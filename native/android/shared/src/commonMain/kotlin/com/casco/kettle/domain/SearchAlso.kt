@@ -13,8 +13,7 @@ package com.casco.kettle.domain
  */
 private val KEY_WORD = Regex("[\\p{L}\\p{N}_][\\p{L}\\p{N}\\p{M}_]*")
 
-private fun keyWordsOf(value: String): List<String> =
-    KEY_WORD.findAll(foldKana(foldName(value))).map { it.value }.toList()
+private fun keyWordsOf(value: String): List<String> = foldedWords(value, KEY_WORD)
 
 /** Which field a search found an item by. */
 enum class MatchedBy {
@@ -35,7 +34,9 @@ class Ranked<T>(
  * [rankByName], then the items whose name doesn't match but whose [alsoOf] text does, ranked the same
  * way among themselves (#394): Library's exercises, found by their equipment as the reader sees it. A
  * name match always ranks first, so searching "bench" lists Bench Press before an exercise that only
- * needs a bench. The secondary text is read by [KEY_WORD], never the name rule.
+ * needs a bench. The secondary text is read by [KEY_WORD], never the name rule, and without typo
+ * tolerance: a row listed only for its equipment shows the matched words as the reason it's there, and
+ * a typo has no run of letters to show.
  */
 fun <T> rankByNameThen(
     items: List<T>,
@@ -52,7 +53,7 @@ fun <T> rankByNameThen(
     val also =
         items.indices
             .filter { tiers[it] == null }
-            .mapNotNull { i -> matchTier(keyTokens, alsoOf(items[i]), ::keyWordsOf)?.let { i to it } }
+            .mapNotNull { i -> matchTier(keyTokens, alsoOf(items[i]), ::keyWordsOf, typos = false)?.let { i to it } }
             .sortedBy { it.second }
     return named.map { Ranked(items[it], MatchedBy.Name) } + also.map { Ranked(items[it.first], MatchedBy.Also) }
 }
@@ -61,8 +62,14 @@ fun <T> rankByNameThen(
  * Where each of [query]'s words was found in [text], as ranges of [text]'s own characters, for a screen
  * to draw the match (#394). [by] says which word rule found it. A word's start wins over the inside of a
  * word, as the ranking's tiers do; a word matched only as a typo has no span, since no run of letters
- * is the match. Folding is done a character at a time to keep each one's place, which can differ from
- * folding the whole string in a rare case (a final sigma): that loses a highlight, never a result.
+ * is the match.
+ *
+ * The ranges count UTF-16 units, as Compose's text offsets do; the corpus writes them as code points,
+ * which is what every platform can agree on (`conformance/README.md`). Folding is done a code point at
+ * a time to keep each one's place, which can differ from folding the whole string where folding joins
+ * or reads across code points: a final sigma, a combining dakuten after its kana, conjoining Hangul
+ * jamo. The app's own names are precomposed, so only text a user typed that way can hit it, and it loses
+ * a highlight, never a result.
  */
 fun matchSpans(
     text: String,
@@ -72,7 +79,7 @@ fun matchSpans(
     val rule = if (by == MatchedBy.Name) NAME_WORD else KEY_WORD
     val folded = foldWithOrigin(text)
     val words = rule.findAll(folded.text).toList()
-    val tokens = rule.findAll(foldKana(foldName(query))).map { it.value }.toList()
+    val tokens = foldedWords(query, rule)
     return tokens
         .mapNotNull { token ->
             val start =

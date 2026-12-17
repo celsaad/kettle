@@ -31,7 +31,7 @@ internal fun foldKana(value: String): String =
         }
     }
 
-internal fun wordsOf(value: String): List<String> = nameWords(foldKana(foldName(value)))
+internal fun wordsOf(value: String): List<String> = foldedWords(value, NAME_WORD)
 
 /**
  * Explicit ranges, never a script class, so no platform's Unicode tables can change the answer. They
@@ -96,6 +96,7 @@ private fun withinOneTypo(
 private fun tierOf(
     token: String,
     words: List<String>,
+    typos: Boolean,
 ): Int? =
     when {
         words.any { it.startsWith(token) } -> {
@@ -107,6 +108,10 @@ private fun tierOf(
         }
 
         // Code points only once both substring checks have failed.
+        !typos -> {
+            null
+        }
+
         else -> {
             codePoints(token)
                 .takeIf(::forgivesTypos)
@@ -114,16 +119,20 @@ private fun tierOf(
         }
     }
 
-/** A name ranks by its worst word, so one typo drops it below every clean match. */
+/**
+ * A name ranks by its worst word, so one typo drops it below every clean match. [words] splits the
+ * name, and [typos] off keeps only matches a run of letters is the proof of (`SearchAlso.kt`'s).
+ */
 internal fun matchTier(
     tokens: List<String>,
     name: String,
     words: (String) -> List<String> = ::wordsOf,
+    typos: Boolean = true,
 ): Int? {
     val words = words(name)
     var worst = TIER_WORD_START
     for (token in tokens) {
-        val tier = tierOf(token, words) ?: return null
+        val tier = tierOf(token, words, typos) ?: return null
         worst = max(worst, tier)
     }
     return worst

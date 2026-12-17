@@ -22,5 +22,11 @@ internal fun foldName(name: String): String =
 /** The letter-or-digit tokens of an already folded name; a token may carry marks after its first character. */
 internal fun nameWords(folded: String): List<String> = NAME_WORD.findAll(folded).map { it.value }.toList()
 
+/** [value] folded as search folds it (accents, case, kana), then split by [rule]. */
+internal fun foldedWords(
+    value: String,
+    rule: Regex,
+): List<String> = rule.findAll(foldKana(foldName(value))).map { it.value }.toList()
+
 private val COMBINING_DIACRITICS = Regex("[\\u0300-\\u036f]")
 internal val NAME_WORD = Regex("[\\p{L}\\p{N}][\\p{L}\\p{N}\\p{M}]*")

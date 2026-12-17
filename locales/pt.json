@@ -93,7 +93,7 @@
     "edit": "Editar treino",
     "changesTitle": "Alterações para este dia",
     "changesHint": "Definido pelo programa. Editar altera o próprio treino.",
-    "equipment": "Você vai precisar de"
+    "equipment": "Equipamento necessário"
   },
   "build": {
     "workoutCount_one": "{{count}} treino",

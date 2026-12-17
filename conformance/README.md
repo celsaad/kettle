@@ -42,7 +42,7 @@ shows up as a diff.
 | `overrides` | `mergeExerciseOverride`, `mergeBlockOverride`, `diffExerciseOverride`, `diffBlockOverride` per op | `[{ op, result }]` |
 | `units` | `toDisplayWeight`, `fromDisplayWeight`, `weightStep`, `emomIntervalCount` | a number |
 | `equipment` | by `op`: `equipmentMatchKey` and `knownEquipment` per value in `values`, against `content/equipment.json`; or `workoutEquipment` of workout `workout` in the inline `library` | a list of `{ value, matchKey, known }`, `known` null for the user's own words; or the combined list |
-| `search` | `rankByName` and `filterByName` over `names` with `query` | `{ ranked, filtered }`, lists of names |
+| `search` | `rankByName` and `filterByName` over `names` with `query`; with `also` beside `names`, `rankByNameThen` and `matchSpans` too | `{ ranked, filtered }`, lists of names; with `also`, `then`: each kept name with `by` (`name`, `also`, or null for a blank query) and its `spans` as `[start, end)` code points |
 | `preferences` | `parsePreferences(input)`, the text of a `preferences.json` | the preferences with defaults filled in, or `null` where the file is refused |
 | `supporter` | `parseSupporterState(input)`, the text of a `supporter.json` | the supporter state, the empty one where the file is refused |
 | `steps` | the runner's `buildStepsWithLimits`, its mid-session edits, `upcomingOutline` and Coming up's `comingUpTimeline`, over the workout in `library` | the step list, the list after each edit, or the outline or timeline per index (the file's header) |
@@ -55,7 +55,9 @@ labels, and its header lists the rules.
 
 `search` isn't part of the file format, but it is the same problem: every platform must find the
 same workout for the same search. Its rules are in `:shared`'s `Search.kt`, held by
-`search.yaml`.
+`search.yaml`. Its `also` cases hold `SearchAlso.kt`'s second field (#394), Library's equipment as
+displayed: names rank first, the second field splits words with `_` kept inside them so a YAML key is
+never matched, it has no typo tolerance, and a span counts code points.
 
 `equipment` is what an exercise's `equipment:` items mean once parsed: which known item each one is,
 and what a workout needs in all. The parse itself, trimming, the ceilings and the one-per-match rule,

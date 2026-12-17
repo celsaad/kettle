@@ -71,6 +71,14 @@ class SearchAlsoTest {
             assertEquals(library.map { it.name to null }, ranked(library, "  "))
         }
 
+        /** A typo would list the row with nothing on it to mark, so it shows no reason for being there. */
+        @Test
+        fun `equipment is matched without typo tolerance, which names keep`() {
+            val rows = listOf(Row("Goblet Squat", "Dumbbell"), Row("Dumbel Row"))
+
+            assertEquals(listOf("Dumbel Row" to MatchedBy.Name), ranked(rows, "dumbell"))
+        }
+
         @Test
         fun `equipment matches rank among themselves, word starts first`() {
             val rows = listOf(Row("A", "Superband"), Row("B", "Band"))
@@ -101,11 +109,12 @@ class SearchAlsoTest {
             assertEquals(listOf(0..5), matchSpans("Flexão de braço", "flexao", MatchedBy.Name))
         }
 
+        /** The match ends on the c, and the cedilla after it is part of the letter, so it's marked too. */
         @Test
         fun `a combining mark after the match stays with its letter`() {
-            val decomposed = "Elevação"
+            val decomposed = "Elevac\u0327a\u0303o"
 
-            assertEquals(listOf(0 until decomposed.length), matchSpans(decomposed, "elevação", MatchedBy.Name))
+            assertEquals(listOf(0 until 7), matchSpans(decomposed, "elevac", MatchedBy.Name))
         }
 
         @Test

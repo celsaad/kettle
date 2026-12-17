@@ -1,6 +1,7 @@
 package com.casco.kettle.shell.preview
 
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -290,8 +291,18 @@ class WorkoutPreviewScreenTest {
 
         show(planned(SessionParams.Workout("day")), library(workout, exercises = tagged))
 
-        compose.onNodeWithText("Você vai precisar de").assertExists()
+        compose.onNodeWithText("Equipamento necessário").assertExists()
         compose.onNodeWithText("Barra fixa, Chalk, Barras paralelas").assertExists()
+    }
+
+    /** TalkBack hears the label and the list as one item, not "Equipment" and then a bare list. */
+    @Test
+    fun `the label and the list are one node`() {
+        val tagged = listOf(pullUps.copy(equipment = listOf("pull_up_bar")), dips)
+
+        show(planned(SessionParams.Workout("day")), library(pullUpsDay, exercises = tagged))
+
+        compose.onNode(hasText("Equipamento necessário") and hasText("Barra fixa")).assertExists()
     }
 
     /** Never "You'll need: nothing": an untagged exercise may still need something. */
@@ -300,7 +311,7 @@ class WorkoutPreviewScreenTest {
         show(planned(SessionParams.Workout("day")), library(pullUpsDay))
 
         compose.onNodeWithText("Pull day").assertExists()
-        compose.onNodeWithText("Você vai precisar de").assertDoesNotExist()
+        compose.onNodeWithText("Equipamento necessário").assertDoesNotExist()
     }
 
     @Test

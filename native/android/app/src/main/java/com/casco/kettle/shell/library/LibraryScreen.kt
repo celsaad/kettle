@@ -106,7 +106,9 @@ fun LibraryScreen(
     val library = files.library
     val all = remember(library) { library?.exercises.orEmpty().filter { it.config !is ExerciseConfig.Rest } }
     // Each exercise's equipment as its row says it, in the reader's language, which is also what the
-    // search reads: a reader searches the words on screen, never the file's keys.
+    // search reads: a reader searches the words on screen, never the file's keys. Built on every
+    // recomposition, since the names are resources read in composition; a library is small, and the
+    // map's equality keeps the ranking below from rerunning unless a name changed.
     val equipment = all.associate { it.id to equipmentListText(it.equipment) }
     val visible =
         remember(all, filter, query, equipment) {
@@ -260,7 +262,24 @@ private fun TypeFilter(
 private class Found(
     val query: String,
     val by: MatchedBy?,
-)
+) {
+    /** Where the search matched [name], if it found the row by its name. */
+    fun inName(name: String): List<IntRange> =
+        if (by == MatchedBy.Name) matchSpans(name, query, MatchedBy.Name) else emptyList()
+
+    /**
+     * Where it matched [equipment] within [line], if it found the row by its equipment only. The bundle
+     * places the list, so it's found by where it lands rather than assumed to come last.
+     */
+    fun inLine(
+        line: String,
+        equipment: String,
+    ): List<IntRange> {
+        if (by != MatchedBy.Also || equipment.isEmpty()) return emptyList()
+        val at = line.lastIndexOf(equipment)
+        return matchSpans(equipment, query, MatchedBy.Also).map { (it.first + at)..(it.last + at) }
+    }
+}
 
 /**
  * One exercise: its name, then its type, its target in the reader's units and its equipment, "Reps · 4 ×
@@ -284,32 +303,24 @@ private fun ExerciseRow(
     // Placeholders are numbered alphabetically: summary, then type; equipment, then summary.
     val typed = type?.let { stringResource(R.string.library_typedSummary, summary, stringResource(it)) } ?: summary
     val line = if (equipment.isEmpty()) typed else stringResource(R.string.library_withEquipment, equipment, typed)
-    val nameSpans =
-        if (found.by ==
-            MatchedBy.Name
-        ) {
-            matchSpans(exercise.name, found.query, MatchedBy.Name)
-        } else {
-            emptyList()
-        }
-    // The bundle places the list, so it's found by where it lands rather than assumed to come last.
-    val lineSpans =
-        if (found.by == MatchedBy.Also && equipment.isNotEmpty()) {
-            val at = line.lastIndexOf(equipment)
-            matchSpans(equipment, found.query, MatchedBy.Also).map { (it.first + at)..(it.last + at) }
-        } else {
-            emptyList()
-        }
     Box(Modifier.clickable(role = Role.Button, onClick = onClick)) {
         ListRow {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    marked(exercise.name, nameSpans, SpanStyle(textDecoration = TextDecoration.Underline)),
+                    marked(
+                        exercise.name,
+                        found.inName(exercise.name),
+                        SpanStyle(textDecoration = TextDecoration.Underline),
+                    ),
                     style = KettleType.rowTitle,
                     color = colors.text,
                 )
                 Text(
-                    marked(line, lineSpans, SpanStyle(color = colors.text, fontWeight = FontWeight.SemiBold)),
+                    marked(
+                        line,
+                        found.inLine(line, equipment),
+                        SpanStyle(color = colors.text, fontWeight = FontWeight.SemiBold),
+                    ),
                     style = KettleType.small,
                     color = colors.textSecondary,
                     maxLines = if (equipment.isEmpty()) Int.MAX_VALUE else 1,

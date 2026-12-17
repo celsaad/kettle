@@ -118,5 +118,111 @@
   "an-astral-letter-is-one-edit": {
     "ranked": ["Sqa𝐱t", "Squat"],
     "filtered": ["Sqa𝐱t", "Squat"]
+  },
+  "also-a-name-match-ranks-above-the-second-field": {
+    "ranked": ["Bench Press"],
+    "filtered": ["Bench Press"],
+    "then": [
+      {
+        "name": "Bench Press",
+        "by": "name",
+        "spans": [[0, 5]]
+      },
+      {
+        "name": "Bulgarian Split Squat",
+        "by": "also",
+        "spans": [[10, 15]]
+      }
+    ]
+  },
+  "also-the-raw-key-never-matches": {
+    "ranked": [],
+    "filtered": [],
+    "then": []
+  },
+  "also-displayed-punctuation-typed-as-spaces": {
+    "ranked": [],
+    "filtered": [],
+    "then": [
+      {
+        "name": "Pull-ups",
+        "by": "also",
+        "spans": [
+          [5, 7],
+          [8, 11]
+        ]
+      }
+    ]
+  },
+  "also-the-displayed-name-in-the-readers-language": {
+    "ranked": [],
+    "filtered": [],
+    "then": [
+      {
+        "name": "Bench Press",
+        "by": "also",
+        "spans": [[7, 12]]
+      }
+    ]
+  },
+  "also-has-no-typo-tolerance": {
+    "ranked": ["Dumbel Row"],
+    "filtered": ["Dumbel Row"],
+    "then": [
+      {
+        "name": "Dumbel Row",
+        "by": "name",
+        "spans": []
+      }
+    ]
+  },
+  "also-every-word-in-one-field": {
+    "ranked": [],
+    "filtered": [],
+    "then": []
+  },
+  "also-a-blank-query-is-found-by-nothing": {
+    "ranked": ["Plank"],
+    "filtered": ["Plank"],
+    "then": [
+      {
+        "name": "Plank",
+        "by": null,
+        "spans": null
+      }
+    ]
+  },
+  "also-spans-count-code-points": {
+    "ranked": [],
+    "filtered": [],
+    "then": [
+      {
+        "name": "Carry",
+        "by": "also",
+        "spans": [[2, 9]]
+      }
+    ]
+  },
+  "also-a-span-keeps-the-mark-after-it": {
+    "ranked": ["Elevação"],
+    "filtered": ["Elevação"],
+    "then": [
+      {
+        "name": "Elevação",
+        "by": "name",
+        "spans": [[0, 7]]
+      }
+    ]
+  },
+  "also-a-span-through-a-folded-accent": {
+    "ranked": ["Flexão de braço"],
+    "filtered": ["Flexão de braço"],
+    "then": [
+      {
+        "name": "Flexão de braço",
+        "by": "name",
+        "spans": [[0, 6]]
+      }
+    ]
   }
 }

@@ -7,7 +7,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -26,6 +25,8 @@ import com.casco.kettle.domain.MAX_EQUIPMENT_LENGTH
 import com.casco.kettle.domain.addEquipment
 import com.casco.kettle.domain.equipmentMatchKey
 import com.casco.kettle.domain.equipmentSuggestions
+import com.casco.kettle.domain.knownEquipment
+import com.casco.kettle.domain.resolveEquipment
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.form.FieldKind
 import com.casco.kettle.shell.form.FieldOptions
@@ -56,9 +57,9 @@ internal fun EquipmentField(
 ) {
     val draft = context.draft
     var typed by rememberSaveable { mutableStateOf("") }
-    var refused by remember { mutableStateOf<EquipmentProblem?>(null) }
+    var refused by rememberSaveable { mutableStateOf<EquipmentProblem?>(null) }
     val add = { text: String ->
-        when (val result = addEquipment(draft.equipment, text, known.keys, own)) {
+        when (val result = addEquipment(draft.equipment, text, known, own)) {
             is EquipmentAdd.Added -> {
                 context.onChange(draft.copy(equipment = result.equipment))
                 typed = ""
@@ -97,12 +98,13 @@ internal fun EquipmentField(
     }
     refused?.let { RefusedText(it) }
     val suggestions = equipmentSuggestions(typed, known, own, draft.equipment)
-    suggestions.forEach { suggestion ->
-        val name = if (suggestion.source == EquipmentSource.Known) known.getValue(suggestion.item) else suggestion.item
-        SuggestionRow(name, sourceText(suggestion)) { add(suggestion.item) }
-        ListRowSeparator()
+    // Hairlines between the rows, never after the last: the form below starts there.
+    suggestions.forEachIndexed { index, suggestion ->
+        if (index > 0) ListRowSeparator()
+        SuggestionRow(known[suggestion.item] ?: suggestion.item, sourceText(suggestion)) { add(suggestion.item) }
     }
-    if (offersTyped(typed, suggestions, known, draft.equipment)) {
+    if (offersTyped(typed, suggestions, known, own, draft.equipment)) {
+        if (suggestions.isNotEmpty()) ListRowSeparator()
         val text = typed.trim()
         SuggestionRow(
             stringResource(R.string.exerciseEditor_equipmentAddTyped, text),
@@ -113,18 +115,21 @@ internal fun EquipmentField(
 
 /**
  * Whether the last row offers [typed] as the user's own: not before anything is typed, and not where
- * it's already a suggestion, by its stored item or its name as shown, or already on the list.
+ * it's not the user's own at all: a known item by its key or its name, one of their [own], already a
+ * suggestion, or already on the list, by what it would store ([resolveEquipment]).
  */
 private fun offersTyped(
     typed: String,
     suggestions: List<EquipmentSuggestion>,
     known: Map<String, String>,
+    own: List<String>,
     current: List<String>,
 ): Boolean {
-    val key = equipmentMatchKey(typed)
-    if (key.isEmpty()) return false
-    val shown = suggestions.map { known[it.item] ?: it.item }
-    return (suggestions.map { it.item } + shown + current).none { equipmentMatchKey(it) == key }
+    val item = resolveEquipment(typed.trim(), known, own)
+    val key = equipmentMatchKey(item)
+    return key.isNotEmpty() &&
+        knownEquipment(item, known.keys) == null &&
+        (suggestions.map { it.item } + current).none { equipmentMatchKey(it) == key }
 }
 
 @Composable

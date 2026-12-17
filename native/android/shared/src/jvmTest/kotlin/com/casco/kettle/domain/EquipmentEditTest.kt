@@ -69,11 +69,21 @@ class EquipmentEditTest {
             current: List<String>,
             typed: String,
             own: List<String> = emptyList(),
-        ) = addEquipment(current, typed, pt.keys, own)
+        ) = addEquipment(current, typed, pt, own)
 
         @Test
         fun `a known item typed in any spelling stores its key`() {
             assertEquals(EquipmentAdd.Added(listOf("dumbbell")), add(emptyList(), " Dumbbell "))
+        }
+
+        @Test
+        fun `a known item typed by its name in the reader's language stores its key`() {
+            assertEquals(EquipmentAdd.Added(listOf("bench")), add(emptyList(), "banco"))
+        }
+
+        @Test
+        fun `a translated name of an item already listed does nothing`() {
+            assertEquals(EquipmentAdd.Unchanged, add(listOf("dumbbell"), "Halter"))
         }
 
         @Test

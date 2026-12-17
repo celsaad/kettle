@@ -122,6 +122,33 @@ class ExerciseEditorEquipmentTest {
     }
 
     @Test
+    fun `Done on a known item's Portuguese name stores its key, and beside it does nothing`() {
+        val files = Files(listOf(squat))
+        show("squat", files)
+
+        typeEquipment("Halter")
+        pressDone()
+        typeEquipment("halter")
+        compose.onNode(hasText("Adicionar “halter”", substring = true)).assertDoesNotExist()
+        pressDone()
+        save()
+
+        assertEquals(listOf("dumbbell"), files.savedEquipment())
+    }
+
+    // The exercise's own items aren't "on your other exercises": removed, they come back as typed text.
+    @Test
+    fun `leaves the exercise being edited out of the user's own items`() {
+        val files = Files(listOf(squat.copy(equipment = listOf("Door bar"))))
+        show("squat", files)
+
+        compose.onNode(hasContentDescription("Remover Door bar") and isButton).performScrollTo().performClick()
+        typeEquipment("door")
+
+        compose.onNodeWithText("Nos seus outros exercícios").assertDoesNotExist()
+    }
+
+    @Test
     fun `removes an item by its named control, a button of 44dp or more`() {
         val files = Files(listOf(squat.copy(equipment = listOf("dumbbell", "Sled"))))
         show("squat", files)

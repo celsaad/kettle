@@ -70,27 +70,45 @@ fun equipmentSuggestions(
 }
 
 /**
- * [typed] added to [current]: as the vocabulary's key where [known] matches it ("Dumbbell" stores
- * `dumbbell`), as the existing spelling where it matches one of the user's [own], and otherwise as typed,
- * trimmed. A line break, which a paste can carry into a one-line field, is read as a space: an item is
- * one line, and the schema would refuse it. Refused over [MAX_EQUIPMENT_ITEMS] items or
- * [MAX_EQUIPMENT_LENGTH] characters, counted in code points as the schema counts them.
+ * [typed] added to [current]: as the vocabulary's key where it matches a key or that item's name in the
+ * reader's language ([known], key to name), so "Dumbbell" and Portuguese "Halter" both store
+ * `dumbbell`; as the existing spelling where it matches one of the user's [own]; otherwise as typed,
+ * trimmed. Already on the list once resolved, it does nothing, so "Halter" beside `dumbbell` isn't a
+ * second row reading the same. A line break, which a paste can carry into a one-line field, is read as
+ * a space: an item is one line, and the schema would refuse it. Refused over [MAX_EQUIPMENT_ITEMS]
+ * items or [MAX_EQUIPMENT_LENGTH] characters, counted in code points as the schema counts them.
  */
 fun addEquipment(
     current: List<String>,
     typed: String,
-    known: Set<String>,
+    known: Map<String, String>,
     own: List<String>,
 ): EquipmentAdd {
     val text = trimEquipment(typed.map { if (it in LINE_BREAKS) ' ' else it }.joinToString(""))
-    val key = equipmentMatchKey(text)
-    val item = knownEquipment(text, known) ?: own.firstOrNull { equipmentMatchKey(it) == key } ?: text
+    val item = resolveEquipment(text, known, own)
+    val key = equipmentMatchKey(item)
     return when {
         text.isEmpty() || current.any { equipmentMatchKey(it) == key } -> EquipmentAdd.Unchanged
         current.size >= MAX_EQUIPMENT_ITEMS -> EquipmentAdd.Refused(EquipmentProblem.TooMany)
         codePoints(item).size > MAX_EQUIPMENT_LENGTH -> EquipmentAdd.Refused(EquipmentProblem.TooLong)
         else -> EquipmentAdd.Added(current + item)
     }
+}
+
+/**
+ * What [text] stores as: a known item's key, by its key or its name in the reader's language ([known]),
+ * else the user's own spelling from [own], else [text] itself.
+ */
+fun resolveEquipment(
+    text: String,
+    known: Map<String, String>,
+    own: List<String>,
+): String {
+    val key = equipmentMatchKey(text)
+    return knownEquipment(text, known.keys)
+        ?: known.entries.firstOrNull { equipmentMatchKey(it.value) == key }?.key
+        ?: own.firstOrNull { equipmentMatchKey(it) == key }
+        ?: text
 }
 
 /**

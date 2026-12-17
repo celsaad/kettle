@@ -20,12 +20,39 @@ here, next to what it describes.
 
 ## Unreleased
 
+Nothing since 0.19.0.
+
+---
+
+## 0.19.0 — versionCode 26, 16 December 2026
+
 ### What changed
 
 - **Do an exercise out of order**: when the next machine is taken, open Coming up during a session
   and tap an exercise or a circuit further down to do it now. It moves up to where you are, and what
   you were on, with any sets you hadn't finished, follows it, so nothing gets skipped. The workout in
   your library keeps its order (#629).
+
+### Play release notes
+
+Counted at 171 (en-US) and 188 (pt-BR), against a limit of 500. Re-count programmatically
+if you edit them rather than trusting these numbers — over-limit copy is a rejected upload, not a
+truncated one.
+
+Two blocks, as in 0.8.0 onwards: the Play listing does not carry ja-JP.
+
+```
+<en-US>
+What's new
+
+Machine taken? During a session, open Coming up and tap an exercise further down to do it now. What you were on waits right behind it, so nothing gets skipped.
+</en-US>
+<pt-BR>
+Novidades
+
+Aparelho ocupado? Durante a sessão, abra A seguir e toque em um exercício mais abaixo para fazê-lo agora. O que você estava fazendo espera logo atrás, então nada fica para trás.
+</pt-BR>
+```
 
 ---
 

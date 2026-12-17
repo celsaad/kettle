@@ -20,7 +20,13 @@ here, next to what it describes.
 
 ## Unreleased
 
-Nothing since 0.19.0.
+### What changed
+
+- **See what equipment a workout needs**: a workout's preview lists everything its exercises are
+  tagged with under "You'll need", so you know what to get out before you start. Library's exercise
+  rows show their equipment after the target, an exercise's page lists it under "Equipment", and the
+  Library search finds exercises by their equipment too, with names that match listed first and the
+  matched words marked (#394).
 
 ---
 

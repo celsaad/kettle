@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.casco.kettle.domain.Exercise
+import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.RunnerPlan
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.RunnerStep
@@ -30,7 +31,9 @@ import com.casco.kettle.domain.planSummary
 import com.casco.kettle.domain.resolveRunnerPlan
 import com.casco.kettle.domain.restsBetweenSets
 import com.casco.kettle.domain.sessionOutline
+import com.casco.kettle.domain.workoutEquipment
 import com.casco.kettle.shell.R
+import com.casco.kettle.shell.describe.EquipmentList
 import com.casco.kettle.shell.describe.contentsText
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
@@ -116,14 +119,14 @@ fun WorkoutPreviewScreen(
                 }
 
                 is RunnerPlan.NoSteps -> {
-                    Header(plan.workout, emptyList(), header)
+                    Header(plan.workout, emptyList(), library, header)
                     header.slot?.let { DayNotes(it, plan.workout.id) }
                     Message(stringResource(R.string.session_nothingToRun_body, plan.workout.name))
                 }
 
                 // A truncated workout previews the steps that will run, which is what TooLong carries.
                 is RunnerPlan.TooLong -> {
-                    Preview(plan.plan, header, units) {
+                    Preview(plan.plan, library, header, units) {
                         Message(
                             stringResource(
                                 R.string.session_tooLong_body,
@@ -136,7 +139,7 @@ fun WorkoutPreviewScreen(
                 }
 
                 is RunnerPlan.Runnable -> {
-                    Preview(plan, header, units)
+                    Preview(plan, library, header, units)
                 }
             }
         }
@@ -146,6 +149,7 @@ fun WorkoutPreviewScreen(
 @Composable
 private fun Preview(
     plan: RunnerPlan.Runnable,
+    library: Library?,
     header: HeaderActions,
     units: UnitSystem,
     note: (@Composable () -> Unit)? = null,
@@ -156,7 +160,7 @@ private fun Preview(
         Message(stringResource(R.string.workoutPreview_notFound))
         return
     }
-    Header(workout, plan.exercises, header)
+    Header(workout, plan.exercises, library, header)
     header.slot?.let { DayNotes(it, workout.id) }
     // A workout the step ceiling cuts short says so, as the runner does before its count-in: the list
     // under it is what will run, which isn't the whole workout.
@@ -175,6 +179,7 @@ private class HeaderActions(
 private fun Header(
     workout: Workout,
     exercises: List<Exercise>,
+    library: Library?,
     actions: HeaderActions,
 ) {
     val colors = KettleTheme.colors
@@ -198,6 +203,10 @@ private fun Header(
     contentsText(summary)?.let {
         Text(it, Modifier.padding(top = Spacing.two), style = KettleType.default, color = colors.textSecondary)
     }
+    // What to get out before Start (#394), in the order the workout first reaches it; no line at all
+    // when nothing is tagged.
+    val equipment = remember(workout, library) { library?.let { workoutEquipment(it, workout) }.orEmpty() }
+    EquipmentList(stringResource(R.string.workoutPreview_equipment), equipment, Modifier.padding(top = Spacing.three))
 }
 
 /** The whole session on the runner's timeline, in Home's colours, ending where the runner's does. */

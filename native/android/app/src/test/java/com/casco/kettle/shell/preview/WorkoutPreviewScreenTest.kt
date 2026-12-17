@@ -270,6 +270,39 @@ class WorkoutPreviewScreenTest {
         compose.onNodeWithText("Alterações para este dia").assertExists()
     }
 
+    /**
+     * What to get out (#394): every exercise's equipment once, in the order the workout reaches it, known
+     * items in the reader's language and the user's own as written.
+     */
+    @Test
+    fun `lists the workout's equipment under You'll need, in order of first appearance`() {
+        val tagged =
+            listOf(
+                pullUps.copy(equipment = listOf("pull_up_bar", "Chalk")),
+                dips.copy(equipment = listOf("dip_bars", "Pull-up bar")),
+            )
+        val workout =
+            Workout(
+                "day",
+                "Pull day",
+                listOf(WorkoutBlock.ExerciseBlock("pull-ups"), WorkoutBlock.ExerciseBlock("dips")),
+            )
+
+        show(planned(SessionParams.Workout("day")), library(workout, exercises = tagged))
+
+        compose.onNodeWithText("Você vai precisar de").assertExists()
+        compose.onNodeWithText("Barra fixa, Chalk, Barras paralelas").assertExists()
+    }
+
+    /** Never "You'll need: nothing": an untagged exercise may still need something. */
+    @Test
+    fun `a workout with no tagged exercises has no You'll need line`() {
+        show(planned(SessionParams.Workout("day")), library(pullUpsDay))
+
+        compose.onNodeWithText("Pull day").assertExists()
+        compose.onNodeWithText("Você vai precisar de").assertDoesNotExist()
+    }
+
     @Test
     fun `the workout's name is a heading`() {
         show(planned(SessionParams.Workout("day")), library(pullUpsDay))

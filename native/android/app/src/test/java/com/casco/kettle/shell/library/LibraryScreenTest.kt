@@ -3,6 +3,7 @@ package com.casco.kettle.shell.library
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.ExerciseConfig
@@ -94,6 +96,68 @@ class LibraryScreenTest {
         row("Breather").assertDoesNotExist()
         compose.onNodeWithText("Reps · 3 × 8–12").assertExists()
         compose.onNodeWithText("Isometria · 3 × 0:30–1:00").assertExists()
+    }
+
+    /** Known items in the reader's language, the user's own as written, after the target (#394). */
+    @Test
+    fun `a tagged row ends its line with its equipment, and an untagged one is as it was`() {
+        show(Files(ringDips, plank))
+
+        compose.onNodeWithText("Reps · 3 × 8 · Argolas, Lifting straps").assertExists()
+        compose.onNodeWithText("Isometria · 3 × 0:30–1:00").assertExists()
+    }
+
+    /** The row that only needs a bench is first in the file, so only the ranking puts Bench Press above it. */
+    @Test
+    @Config(qualifiers = "en")
+    fun `searching lists a name match above an exercise found only by its equipment`() {
+        show(Files(splitSquat, plank, benchPress))
+
+        search("bench")
+
+        assertEquals(
+            listOf("Bench Press", "Bulgarian Split Squat"),
+            rowNames("Bench Press", "Bulgarian Split Squat", "Plank"),
+        )
+    }
+
+    @Test
+    fun `searching finds equipment by its name in the reader's language`() {
+        show(Files(splitSquat, plank, benchPress))
+
+        search("banco")
+
+        row("Bulgarian Split Squat").assertExists()
+        row("Bench Press").assertExists()
+        row("Plank").assertDoesNotExist()
+    }
+
+    /**
+     * Pull-ups is tagged `pull_up_bar`, shown as "Pull-up bar": in `en`, since the name rule would split
+     * the key into words that English display name has, which is the mistake this pins.
+     */
+    @Test
+    @Config(qualifiers = "en")
+    fun `searching the raw key finds nothing through equipment`() {
+        show(Files(pullUps.copy(equipment = listOf("pull_up_bar")), plank))
+
+        search("pull_up_bar")
+
+        compose.onNodeWithText("Nothing matched").assertExists()
+    }
+
+    /** So a row found only by its equipment says why it's listed, and a name match marks the name. */
+    @Test
+    @Config(qualifiers = "en")
+    fun `a search marks what it matched, in the name or in the equipment`() {
+        show(Files(splitSquat, benchPress))
+
+        search("bench")
+
+        assertEquals(listOf("Bench"), line("Bench Press", 0).marked())
+        assertEquals(emptyList<String>(), line("Bench Press", 1).marked())
+        assertEquals(emptyList<String>(), line("Bulgarian Split Squat", 0).marked())
+        assertEquals(listOf("Bench"), line("Bulgarian Split Squat", 1).marked())
     }
 
     @Test
@@ -250,6 +314,30 @@ class LibraryScreenTest {
 
     private val isButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
 
+    /** The rows' names top to bottom, each from the first line of its button. */
+    private fun rowNames(vararg among: String): List<String> =
+        compose
+            .onAllNodes(isButton)
+            .fetchSemanticsNodes()
+            .mapNotNull {
+                it.config
+                    .getOrNull(SemanticsProperties.Text)
+                    ?.firstOrNull()
+                    ?.text
+            }.filter { it in among }
+
+    /** The text of [row]'s line [index] (0 the name, 1 the detail line), with its styles. */
+    private fun line(
+        row: String,
+        index: Int,
+    ): AnnotatedString =
+        compose
+            .onNode(hasText(row) and isButton)
+            .fetchSemanticsNode()
+            .config[SemanticsProperties.Text][index]
+
+    private fun AnnotatedString.marked(): List<String> = spanStyles.map { text.substring(it.start, it.end) }
+
     private class Files(
         vararg exercises: Exercise,
         private val library: Library? = Library(1, exercises.toList(), emptyList(), emptyList()),
@@ -268,4 +356,25 @@ private val dips = Exercise("dips", "Dips", ExerciseConfig.Reps(3, 10, restSec =
 private val plank = Exercise("plank", "Plank", ExerciseConfig.TimedHold(3, 30.0, 60.0, 60.0))
 private val breather = Exercise("breather", "Breather", ExerciseConfig.Rest(30.0))
 private val rows = Exercise("rows", "Barbell row", ExerciseConfig.Reps(3, 5, targetWeightKg = 60.0, restSec = 120.0))
+private val ringDips =
+    Exercise(
+        "ring-dips",
+        "Ring Dips",
+        ExerciseConfig.Reps(3, 8, restSec = 60.0),
+        equipment = listOf("rings", "Lifting straps"),
+    )
+private val benchPress =
+    Exercise(
+        "bench-press",
+        "Bench Press",
+        ExerciseConfig.Reps(5, 5, restSec = 60.0),
+        equipment = listOf("barbell", "bench"),
+    )
+private val splitSquat =
+    Exercise(
+        "split-squat",
+        "Bulgarian Split Squat",
+        ExerciseConfig.Reps(3, 8, restSec = 60.0),
+        equipment = listOf("dumbbell", "bench"),
+    )
 private val imperial = Preferences(UnitSystem.IMPERIAL, ThemePreference.SYSTEM, false, true, null)

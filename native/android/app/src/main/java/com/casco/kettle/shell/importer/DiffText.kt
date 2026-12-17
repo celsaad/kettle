@@ -22,9 +22,9 @@ import com.casco.kettle.domain.FieldChange
 import com.casco.kettle.domain.FieldUnit
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.shell.R
+import com.casco.kettle.shell.describe.equipmentListText
 import com.casco.kettle.shell.exerciseeditor.label
 import com.casco.kettle.shell.form.unitSuffix
-import com.casco.kettle.shell.i18n.equipmentText
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
@@ -149,15 +149,8 @@ internal fun valueText(
         is DiffValue.Text -> value.text
         is DiffValue.Type -> stringResource(value.type.label)
         is DiffValue.Measured -> measuredText(value.number, value.unit, units)
-        is DiffValue.Items -> itemsText(value.items)
+        is DiffValue.Items -> equipmentListText(value.items)
     }
-
-/** Equipment items, each known one in the reader's language and the rest as written, as a list reads. */
-@Composable
-private fun itemsText(items: List<String>): String {
-    val separator = stringResource(R.string.format_listSeparator)
-    return items.map { equipmentText(it) }.joinToString(separator)
-}
 
 /**
  * A value with its unit, as the rest of the app writes one ("90 s", "5 min", "400 m"), not with a

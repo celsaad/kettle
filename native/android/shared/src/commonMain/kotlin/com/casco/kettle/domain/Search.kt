@@ -24,14 +24,14 @@ private const val HIRAGANA_LAST = 0x3096
 private const val KATAKANA_OFFSET = 0x60
 
 /** Every hiragana is in the BMP, so folding one `Char` at a time can't split a surrogate pair. */
-private fun foldKana(value: String): String =
+internal fun foldKana(value: String): String =
     buildString(value.length) {
         for (char in value) {
             append(if (char.code in HIRAGANA_FIRST..HIRAGANA_LAST) Char(char.code + KATAKANA_OFFSET) else char)
         }
     }
 
-private fun wordsOf(value: String): List<String> = nameWords(foldKana(foldName(value)))
+internal fun wordsOf(value: String): List<String> = nameWords(foldKana(foldName(value)))
 
 /**
  * Explicit ranges, never a script class, so no platform's Unicode tables can change the answer. They
@@ -115,11 +115,12 @@ private fun tierOf(
     }
 
 /** A name ranks by its worst word, so one typo drops it below every clean match. */
-private fun matchTier(
+internal fun matchTier(
     tokens: List<String>,
     name: String,
+    words: (String) -> List<String> = ::wordsOf,
 ): Int? {
-    val words = wordsOf(name)
+    val words = words(name)
     var worst = TIER_WORD_START
     for (token in tokens) {
         val tier = tierOf(token, words) ?: return null

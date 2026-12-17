@@ -23,4 +23,4 @@ internal fun foldName(name: String): String =
 internal fun nameWords(folded: String): List<String> = NAME_WORD.findAll(folded).map { it.value }.toList()
 
 private val COMBINING_DIACRITICS = Regex("[\\u0300-\\u036f]")
-private val NAME_WORD = Regex("[\\p{L}\\p{N}][\\p{L}\\p{N}\\p{M}]*")
+internal val NAME_WORD = Regex("[\\p{L}\\p{N}][\\p{L}\\p{N}\\p{M}]*")

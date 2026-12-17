@@ -37,13 +37,21 @@ import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.ExerciseConfig
+import com.casco.kettle.domain.MatchedBy
 import com.casco.kettle.domain.UnitSystem
-import com.casco.kettle.domain.rankByName
+import com.casco.kettle.domain.matchSpans
+import com.casco.kettle.domain.rankByNameThen
 import com.casco.kettle.shell.R
+import com.casco.kettle.shell.describe.equipmentListText
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.i18n.deviceUnitSystem
@@ -76,8 +84,9 @@ fun LibraryRoute() = LibraryScreen(LocalLatestFiles.current, LocalTabReselects.c
 
 /**
  * The library's exercises as rows (#234), under Library's tabs (#413), which hold its title and New
- * exercise: a name search, the Type filter beside it, and rows that name each one's type before its
- * target. [open] is a push, a parameter so a test hears each one.
+ * exercise: a search, the Type filter beside it, and rows that name each one's type before its target
+ * and its equipment after it. The search finds names first, then equipment as the row shows it (#394).
+ * [open] is a push, a parameter so a test hears each one.
  *
  * [reselected] carries taps on the tab already showing; one on Library scrolls back to the top.
  */
@@ -96,10 +105,16 @@ fun LibraryScreen(
     var filter by rememberSaveable { mutableIntStateOf(0) }
     val library = files.library
     val all = remember(library) { library?.exercises.orEmpty().filter { it.config !is ExerciseConfig.Rest } }
+    // Each exercise's equipment as its row says it, in the reader's language, which is also what the
+    // search reads: a reader searches the words on screen, never the file's keys. Built on every
+    // recomposition, since the names are resources read in composition; a library is small, and the
+    // map's equality keeps the ranking below from rerunning unless a name changed.
+    val equipment = all.associate { it.id to equipmentListText(it.equipment) }
     val visible =
-        remember(all, filter, query) {
+        remember(all, filter, query, equipment) {
             val type = Filters[filter].type
-            rankByName(if (type == null) all else all.filter { type.isInstance(it.config) }, query) { it.name }
+            val kept = if (type == null) all else all.filter { type.isInstance(it.config) }
+            rankByNameThen(kept, query, { it.name }) { equipment[it.id].orEmpty() }
         }
 
     Box(Modifier.fillMaxSize().statusBarsPadding(), contentAlignment = Alignment.TopCenter) {
@@ -132,9 +147,10 @@ fun LibraryScreen(
                 }
                 ListHeaderRule()
             }
-            itemsIndexed(visible, key = { _, exercise -> exercise.id }) { index, exercise ->
+            itemsIndexed(visible, key = { _, ranked -> ranked.item.id }) { index, ranked ->
+                val exercise = ranked.item
                 if (index > 0) ListRowSeparator()
-                ExerciseRow(exercise, units) {
+                ExerciseRow(exercise, units, equipment[exercise.id].orEmpty(), Found(query, ranked.by)) {
                     open(
                         Route(
                             Destination.ExerciseDetail,
@@ -242,30 +258,89 @@ private fun TypeFilter(
     }
 }
 
-/** One exercise: its name, then its type and its target in the reader's units, "Reps · 4 × 8–12 · 48.5 lb". */
+/** What a search found a row by, so the row can draw the match: [by] is null when nothing was typed. */
+private class Found(
+    val query: String,
+    val by: MatchedBy?,
+) {
+    /** Where the search matched [name], if it found the row by its name. */
+    fun inName(name: String): List<IntRange> =
+        if (by == MatchedBy.Name) matchSpans(name, query, MatchedBy.Name) else emptyList()
+
+    /**
+     * Where it matched [equipment] within [line], if it found the row by its equipment only. The bundle
+     * places the list, so it's found by where it lands rather than assumed to come last.
+     */
+    fun inLine(
+        line: String,
+        equipment: String,
+    ): List<IntRange> {
+        if (by != MatchedBy.Also || equipment.isEmpty()) return emptyList()
+        val at = line.lastIndexOf(equipment)
+        return matchSpans(equipment, query, MatchedBy.Also).map { (it.first + at)..(it.last + at) }
+    }
+}
+
+/**
+ * One exercise: its name, then its type, its target in the reader's units and its equipment, "Reps · 4 ×
+ * 8–12 · 48.5 lb · Dumbbell, Bench". With equipment the line is held to one line, ending in an ellipsis,
+ * so tagged and untagged rows stand the same height; the whole line still reaches TalkBack and Exercise
+ * detail lists it whole. A row with no equipment is as it was. [found] marks what the search matched: an
+ * underline in the name, or the matched words in ink on the line, so a row found only by its equipment
+ * shows why it's there.
+ */
 @Composable
 private fun ExerciseRow(
     exercise: Exercise,
     units: UnitSystem,
+    equipment: String,
+    found: Found,
     onClick: () -> Unit,
 ) {
     val colors = KettleTheme.colors
     val type = typeLabel(exercise.config)
     val summary = exerciseTarget(exercise.config, units)
+    // Placeholders are numbered alphabetically: summary, then type; equipment, then summary.
+    val typed = type?.let { stringResource(R.string.library_typedSummary, summary, stringResource(it)) } ?: summary
+    val line = if (equipment.isEmpty()) typed else stringResource(R.string.library_withEquipment, equipment, typed)
     Box(Modifier.clickable(role = Role.Button, onClick = onClick)) {
         ListRow {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(exercise.name, style = KettleType.rowTitle, color = colors.text)
                 Text(
-                    // Placeholders are numbered alphabetically: summary, then type.
-                    type?.let { stringResource(R.string.library_typedSummary, summary, stringResource(it)) } ?: summary,
+                    marked(
+                        exercise.name,
+                        found.inName(exercise.name),
+                        SpanStyle(textDecoration = TextDecoration.Underline),
+                    ),
+                    style = KettleType.rowTitle,
+                    color = colors.text,
+                )
+                Text(
+                    marked(
+                        line,
+                        found.inLine(line, equipment),
+                        SpanStyle(color = colors.text, fontWeight = FontWeight.SemiBold),
+                    ),
                     style = KettleType.small,
                     color = colors.textSecondary,
+                    maxLines = if (equipment.isEmpty()) Int.MAX_VALUE else 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
     }
 }
+
+/** [text] with [style] over each of [spans]. */
+private fun marked(
+    text: String,
+    spans: List<IntRange>,
+    style: SpanStyle,
+): AnnotatedString =
+    buildAnnotatedString {
+        append(text)
+        spans.forEach { addStyle(style, it.first, it.last + 1) }
+    }
 
 /** A type's short name, "Reps" or "Hold", as the filter and the rows name it; null for rest, never listed. */
 @StringRes

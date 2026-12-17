@@ -92,7 +92,8 @@
     "notFound": "Este treino não está mais na sua biblioteca.",
     "edit": "Editar treino",
     "changesTitle": "Alterações para este dia",
-    "changesHint": "Definido pelo programa. Editar altera o próprio treino."
+    "changesHint": "Definido pelo programa. Editar altera o próprio treino.",
+    "equipment": "Equipamento necessário"
   },
   "build": {
     "workoutCount_one": "{{count}} treino",
@@ -188,7 +189,8 @@
       "reps": "Reps",
       "cardio": "Cardio",
       "rest": "Descanso"
-    }
+    },
+    "withEquipment": "{{summary}} · {{equipment}}"
   },
   "programGuide": {
     "title": "Escrevendo um programa à mão",
@@ -1186,7 +1188,8 @@
     "workout": "treino",
     "programThrough": "programa, por meio de {{workout}}",
     "notUsed": "Ainda não está em nenhum treino.",
-    "missing": "Este exercício não está mais na sua biblioteca."
+    "missing": "Este exercício não está mais na sua biblioteca.",
+    "equipment": "Equipamento"
   },
   "durationPicker": {
     "minutes": "Minutos",

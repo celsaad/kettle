@@ -3,6 +3,7 @@ package com.casco.kettle.conformance
 import com.casco.kettle.domain.EntryBest
 import com.casco.kettle.domain.EntryResult
 import com.casco.kettle.domain.Library
+import com.casco.kettle.domain.MatchedBy
 import com.casco.kettle.domain.ParseResult
 import com.casco.kettle.domain.Preferences
 import com.casco.kettle.domain.RecordKind
@@ -16,6 +17,7 @@ import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.addSetForMember
 import com.casco.kettle.domain.buildStepsForExercise
 import com.casco.kettle.domain.buildStepsWithLimits
+import com.casco.kettle.domain.codePoints
 import com.casco.kettle.domain.comingUpTimeline
 import com.casco.kettle.domain.diffBlockOverride
 import com.casco.kettle.domain.diffExerciseOverride
@@ -29,6 +31,7 @@ import com.casco.kettle.domain.fromDisplayWeight
 import com.casco.kettle.domain.knownEquipment
 import com.casco.kettle.domain.libraryTranslationOf
 import com.casco.kettle.domain.localizeLibrary
+import com.casco.kettle.domain.matchSpans
 import com.casco.kettle.domain.mergeBlockOverride
 import com.casco.kettle.domain.mergeExerciseOverride
 import com.casco.kettle.domain.mergeLibraries
@@ -39,6 +42,7 @@ import com.casco.kettle.domain.parseSessionYaml
 import com.casco.kettle.domain.parseSupporterState
 import com.casco.kettle.domain.programWeekNumbers
 import com.casco.kettle.domain.rankByName
+import com.casco.kettle.domain.rankByNameThen
 import com.casco.kettle.domain.recordKey
 import com.casco.kettle.domain.repairLibrary
 import com.casco.kettle.domain.resolveWorkoutForWeek
@@ -400,10 +404,38 @@ class ConformanceTest {
     private fun runSearch(case: Case): Any {
         val names = case.strings("names")
         val query = case.string("query")!!
-        return mapOf(
-            "ranked" to rankByName(names, query) { it },
-            "filtered" to filterByName(names, query) { it },
-        )
+        val result =
+            mutableMapOf<String, Any?>(
+                "ranked" to rankByName(names, query) { it },
+                "filtered" to filterByName(names, query) { it },
+            )
+        // A second field (#394), beside each name: Library's equipment as displayed. Spans are code points,
+        // which every platform counts alike, where Kotlin's own offsets are UTF-16.
+        case.stringsOrNull("also")?.let { also ->
+            require(also.size == names.size) { "${case.name}: `also` needs one entry per name" }
+            // By position, so two rows that share a name keep their own second field.
+            result["then"] =
+                rankByNameThen(names.indices.toList(), query, { names[it] }) { also[it] }.map { ranked ->
+                    val name = names[ranked.item]
+                    val text = if (ranked.by == MatchedBy.Also) also[ranked.item] else name
+                    mapOf(
+                        "name" to name,
+                        "by" to ranked.by?.name?.lowercase(),
+                        "spans" to ranked.by?.let { by -> codePointSpans(text, query, by) },
+                    )
+                }
+        }
+        return result
+    }
+
+    /** [matchSpans] as `[start, end)` pairs of code points, which every platform counts alike. */
+    private fun codePointSpans(
+        text: String,
+        query: String,
+        by: MatchedBy,
+    ): List<List<Int>> {
+        fun before(index: Int) = codePoints(text.substring(0, index)).size
+        return matchSpans(text, query, by).map { listOf(before(it.first), before(it.last + 1)) }
     }
 
     private fun unitSystem(value: String): UnitSystem =
@@ -437,6 +469,8 @@ class Case(
     fun mapsOrEmpty(key: String): List<Map<String, Any?>> = fields[key] as List<Map<String, Any?>>? ?: emptyList()
 
     fun intsOrNull(key: String): List<Int>? = (fields[key] as List<*>?)?.map { it as Int }
+
+    fun stringsOrNull(key: String): List<String>? = (fields[key] as List<*>?)?.map { it as String }
 }
 
 /**

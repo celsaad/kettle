@@ -83,6 +83,24 @@ class ExerciseDetailScreenTest {
         text("Brace before every rep.").assertExists()
     }
 
+    /** Its known items in the reader's language, the user's own as written, under one label (#394). */
+    @Test
+    fun `lists its equipment under a label, whole`() {
+        show()
+
+        text("Equipamento").assertExists()
+        text("Barra, Rack, Lifting straps").assertExists()
+    }
+
+    /** "Equipment" over nothing would claim it needs nothing, which an untagged exercise may not. */
+    @Test
+    fun `an exercise with no equipment has no Equipment line`() {
+        show("lunge")
+
+        text("Lunge").assertExists()
+        text("Equipamento").assertDoesNotExist()
+    }
+
     @Test
     fun `YAML opens the exercise's own YAML, and Edit opens the form`() {
         show()
@@ -388,6 +406,8 @@ private val squat =
         "Squat",
         ExerciseConfig.Reps(3, 5, restSec = 120.0, targetWeightKg = 60.0),
         notes = "Brace before every rep.",
+        // A known item in the file's own spelling, another as the key, and one of the user's own words.
+        equipment = listOf("Barbell", "rack", "Lifting straps"),
     )
 private val lunge = Exercise("lunge", "Lunge", ExerciseConfig.Reps(3, 10, restSec = 60.0))
 private val plank =

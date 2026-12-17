@@ -89,7 +89,8 @@
     "notFound": "This workout isn't in your library any more.",
     "edit": "Edit workout",
     "changesTitle": "Changes for this day",
-    "changesHint": "Set by the program. Edit changes the workout itself."
+    "changesHint": "Set by the program. Edit changes the workout itself.",
+    "equipment": "You'll need"
   },
   "build": {
     "workoutCount_one": "{{count}} workout",
@@ -178,7 +179,8 @@
       "reps": "Reps",
       "cardio": "Cardio",
       "rest": "Rest"
-    }
+    },
+    "withEquipment": "{{summary}} · {{equipment}}"
   },
   "programGuide": {
     "title": "Writing a program by hand",
@@ -1122,7 +1124,8 @@
     "workout": "workout",
     "programThrough": "program, through {{workout}}",
     "notUsed": "Not in any workout yet.",
-    "missing": "This exercise isn't in your library any more."
+    "missing": "This exercise isn't in your library any more.",
+    "equipment": "Equipment"
   },
   "durationPicker": {
     "minutes": "Minutes",

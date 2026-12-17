@@ -1,6 +1,7 @@
 package com.casco.kettle.shell.preview
 
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -268,6 +269,49 @@ class WorkoutPreviewScreenTest {
         compose.onNodeWithText("\"Empty day\" não tem blocos", substring = true).assertExists()
         compose.onNodeWithText("Semana leve.").assertExists()
         compose.onNodeWithText("Alterações para este dia").assertExists()
+    }
+
+    /**
+     * What to get out (#394): every exercise's equipment once, in the order the workout reaches it, known
+     * items in the reader's language and the user's own as written.
+     */
+    @Test
+    fun `lists the workout's equipment under You'll need, in order of first appearance`() {
+        val tagged =
+            listOf(
+                pullUps.copy(equipment = listOf("pull_up_bar", "Chalk")),
+                dips.copy(equipment = listOf("dip_bars", "Pull-up bar")),
+            )
+        val workout =
+            Workout(
+                "day",
+                "Pull day",
+                listOf(WorkoutBlock.ExerciseBlock("pull-ups"), WorkoutBlock.ExerciseBlock("dips")),
+            )
+
+        show(planned(SessionParams.Workout("day")), library(workout, exercises = tagged))
+
+        compose.onNodeWithText("Equipamento necessário").assertExists()
+        compose.onNodeWithText("Barra fixa, Chalk, Barras paralelas").assertExists()
+    }
+
+    /** TalkBack hears the label and the list as one item, not "Equipment" and then a bare list. */
+    @Test
+    fun `the label and the list are one node`() {
+        val tagged = listOf(pullUps.copy(equipment = listOf("pull_up_bar")), dips)
+
+        show(planned(SessionParams.Workout("day")), library(pullUpsDay, exercises = tagged))
+
+        compose.onNode(hasText("Equipamento necessário") and hasText("Barra fixa")).assertExists()
+    }
+
+    /** Never "You'll need: nothing": an untagged exercise may still need something. */
+    @Test
+    fun `a workout with no tagged exercises has no You'll need line`() {
+        show(planned(SessionParams.Workout("day")), library(pullUpsDay))
+
+        compose.onNodeWithText("Pull day").assertExists()
+        compose.onNodeWithText("Equipamento necessário").assertDoesNotExist()
     }
 
     @Test

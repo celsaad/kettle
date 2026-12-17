@@ -32,6 +32,7 @@ import com.casco.kettle.domain.Exercise
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.art.ExerciseArt
 import com.casco.kettle.shell.art.hasArt
+import com.casco.kettle.shell.describe.EquipmentList
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.unitsOrDevice
@@ -73,8 +74,8 @@ fun ExerciseDetailRoute(params: Map<String, String>) {
 }
 
 /**
- * Exercise detail (#413), apart from the editor: what the exercise is (its type, target, drawing and
- * notes), how it has gone (Stats' own reading and chart, then the last few sessions), and what uses it.
+ * Exercise detail (#413), apart from the editor: what the exercise is (its type, target, equipment,
+ * drawing and notes), how it has gone (Stats' own reading and chart, then the last few sessions), and what uses it.
  * YAML shows it as the file holds it, and Edit opens the form. [open] pushes a route, a parameter so a
  * test hears each.
  *
@@ -182,6 +183,12 @@ private fun Identity(
         Modifier.padding(top = Spacing.one),
         style = KettleType.default,
         color = colors.textSecondary,
+    )
+    // The place a long list shows whole (#394): Library's row cuts it to one line.
+    EquipmentList(
+        stringResource(R.string.exerciseDetail_equipment),
+        exercise.equipment,
+        Modifier.padding(top = Spacing.three),
     )
     // On a card when there is a drawing, and no empty card when there isn't: a user's own exercise has none.
     if (hasArt(exercise.id)) {

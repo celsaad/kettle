@@ -86,7 +86,8 @@
     "notFound": "このワークアウトはライブラリにありません。",
     "edit": "ワークアウトを編集",
     "changesTitle": "この日の変更",
-    "changesHint": "プログラムによる変更です。編集するとワークアウト自体が変わります。"
+    "changesHint": "プログラムによる変更です。編集するとワークアウト自体が変わります。",
+    "equipment": "必要な器具"
   },
   "build": {
     "workoutCount_other": "{{count}}件のワークアウト",
@@ -168,7 +169,8 @@
       "reps": "レップ",
       "cardio": "カーディオ",
       "rest": "休憩"
-    }
+    },
+    "withEquipment": "{{summary}} · {{equipment}}"
   },
   "programGuide": {
     "title": "プログラムを手で書く",
@@ -1058,7 +1060,8 @@
     "workout": "ワークアウト",
     "programThrough": "プログラム（{{workout}} 経由）",
     "notUsed": "まだどのワークアウトにも入っていません。",
-    "missing": "このエクササイズはもうライブラリにありません。"
+    "missing": "このエクササイズはもうライブラリにありません。",
+    "equipment": "器具"
   },
   "durationPicker": {
     "minutes": "分",

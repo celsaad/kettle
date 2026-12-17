@@ -25,6 +25,13 @@ fun equipmentName(key: String): Int? = EQUIPMENT_NAMES[key]
 @Composable
 fun equipmentText(item: String): String = equipmentName(equipmentMatchKey(item))?.let { stringResource(it) } ?: item
 
+/**
+ * Every known item's key and its name in the reader's language, in the vocabulary's order: what the
+ * exercise editor's suggestions (#395) search, so a Portuguese name finds the key it stores.
+ */
+@Composable
+fun knownEquipmentNames(): Map<String, String> = EQUIPMENT_NAMES.mapValues { stringResource(it.value) }
+
 private val EQUIPMENT_NAMES: Map<String, Int> =
     mapOf(
         "barbell" to R.string.equipment_barbell,

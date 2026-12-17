@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +23,7 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -45,13 +47,15 @@ enum class FieldKind { Number, Text, Notes, Code }
 /**
  * How a field looks and behaves beyond its value and words. [minHeight] is a floor, never a height.
  * [fill] is the surface it sits on's opposite: the screen's background inside a card (the default),
- * the card's on the screen. [focus] for a field the screen puts the keyboard on.
+ * the card's on the screen. [focus] for a field the screen puts the keyboard on. [onDone] puts a
+ * Done key on a one-line field's keyboard and is what it does.
  */
 data class FieldOptions(
     val kind: FieldKind = FieldKind.Number,
     val minHeight: Dp = 46.dp,
     val fill: Color = Color.Unspecified,
     val focus: FocusRequester? = null,
+    val onDone: (() -> Unit)? = null,
 )
 
 /** A field the user types into, named by [name], since the label above it isn't tied to it. */
@@ -85,7 +89,9 @@ internal fun FormField(
                         KeyboardType.Text
                     },
                 autoCorrectEnabled = options.kind != FieldKind.Code,
+                imeAction = if (options.onDone != null) ImeAction.Done else ImeAction.Default,
             ),
+        keyboardActions = KeyboardActions(onDone = options.onDone?.let { done -> { done() } }),
         singleLine = singleLine,
         cursorBrush = SolidColor(colors.text),
         decorationBox = { input ->

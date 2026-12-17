@@ -27,6 +27,9 @@ here, next to what it describes.
   rows show their equipment after the target, an exercise's page lists it under "Equipment", and the
   Library search finds exercises by their equipment too, with names that match listed first and the
   matched words marked (#394).
+- **Tag an exercise's equipment in the app**: the exercise editor has an optional "Equipment" list.
+  Type to see matching equipment in your language and items you've already used on other exercises,
+  or add your own words as written. Each item has its own remove button (#395).
 
 ---
 

@@ -86,7 +86,7 @@ private val equipmentList: Read<List<String>> = { value, path ->
 }
 
 /** ECMAScript's LineTerminator: what JSON Schema's pattern for an item refuses inside one. */
-private const val LINE_BREAKS = "\n\r\u2028\u2029"
+internal const val LINE_BREAKS = "\n\r\u2028\u2029"
 
 /** `int().positive().max(…)`, for the counts the runner builds a step per unit of. */
 internal fun countUpTo(max: Int): Read<Long> =

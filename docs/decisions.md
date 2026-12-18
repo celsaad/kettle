@@ -845,8 +845,10 @@ decision assembled across several commits. Open work belongs in the sections at 
   - **Adopt writes the library on log, not on tap, and Try is hidden where a program sets the load
     (#410).** A tap on last time or "Try" sets the set's load at once; the library takes it only when
     that set is logged with that load (Log set, or ending the session on it). The pick is held by the
-    screen in memory (`PendingAdopt.kt`, wired in `RunnerScreen.kt`), so a kill between tap and log
-    leaves the library as it was and the snapshot needn't change; Undo after the log takes the set back
+    engine in memory, outside the snapshot (`RunnerState.pickedLoadKg`, emitted as
+    `RunnerEffect.AdoptLoad`), so a kill between tap and log leaves the library as it was and the
+    snapshot needn't change. It was the screen's until the engine took it, since a set logged from the
+    session card never passed the screen and so never adopted; Undo after the log takes the set back
     but not the target. Try is hidden for an exercise whose load this program week sets (the plan's
     `loadsSetByProgram`), which is the first bullet's corner seen from the other side: suggesting a
     load the week would override next time would be the same "appears to do nothing".

@@ -143,7 +143,7 @@ private fun LastTimeRow(
             {
                 TextControl(
                     text,
-                    { context.controls.adopt(step.exerciseId, kg, repsInRange(step, previous.reps)) },
+                    { context.pickLoad(kg, repsInRange(step, previous.reps)) },
                     Modifier.hang(start = Spacing.two),
                     style = KettleType.small.copy(color = runnerColors.textSecondary),
                     description =
@@ -162,7 +162,7 @@ private fun LastTimeRow(
         if (tryKg != null) {
             OutlinedPill(
                 stringResource(R.string.session_reps_tryLoad, resources.weightText(tryKg, context.units)),
-                { context.controls.adopt(step.exerciseId, tryKg, step.targetReps) },
+                { context.pickLoad(tryKg, step.targetReps) },
             )
         }
     }

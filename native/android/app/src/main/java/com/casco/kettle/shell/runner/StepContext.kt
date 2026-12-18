@@ -66,8 +66,6 @@ class StepControls(
     val open: (Overlay) -> Unit,
     val openPad: (PadRequest) -> Unit,
     val confirmFinish: () -> Unit,
-    /** Sets the set's load and reps at once: Try's or last time's, whose load the library takes on log. */
-    val adopt: (exerciseId: String, weightKg: Double, reps: Long) -> Unit,
     val minute: MinuteRest,
 )
 
@@ -128,6 +126,12 @@ class StepContext(
     fun setWeight(weightKg: Double) = send(RunnerCommand.SetWeight(weightKg, snapshot.visit))
 
     fun setRpe(rpe: Double?) = send(RunnerCommand.SetRpe(rpe, snapshot.visit))
+
+    /** Try's or last time's load and reps at once, aimed likewise; the engine adopts the load on log (#410). */
+    fun pickLoad(
+        weightKg: Double,
+        reps: Long,
+    ) = send(RunnerCommand.PickLoad(weightKg, reps, snapshot.visit))
 
     /** An AMRAP's extra reps into the round under way, aimed likewise: a late one would land on the next. */
     fun setExtraReps(extraReps: Long) = send(RunnerCommand.SetExtraReps(extraReps, snapshot.visit))

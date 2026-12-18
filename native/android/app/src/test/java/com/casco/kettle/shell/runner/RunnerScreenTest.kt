@@ -199,22 +199,15 @@ class RunnerScreenTest : RunnerScreenHarness() {
     }
 
     @Test
-    fun `last time shows and adopts its load, with the PR badge when this set beats it`() {
+    fun `last time shows and picks its load, with the PR badge when this set beats it`() {
         prior = listOf(finished("old", 50.0))
         show(running(plan(block(squat))))
         compose.onNodeWithText("Da última vez · 50 kg × 5 repetições").assertExists()
         // The target of 60 kg beats a best of 50.
         compose.onNodeWithText("Recorde").assertExists()
         button("Usar a série da última vez, 50 quilogramas, e salvar a carga como novo alvo").performClick()
-        assertEquals(
-            listOf(RunnerCommand.SetWeight(50.0, FIRST_VISIT), RunnerCommand.SetReps(5, FIRST_VISIT)),
-            sent.takeLast(2),
-        )
-        // The library takes it only once the set is logged with it (#410), not on the tap.
-        assertEquals(emptyList<Pair<String, Double>>(), adopted)
-        show(running(plan(block(squat)), started(plan(block(squat))).withWeight(50.0)))
-        button("Registrar série").performClick()
-        assertEquals(listOf("squat" to 50.0), adopted)
+        // The library takes it only once the set is logged with it (#410): the engine's, on the pick.
+        assertEquals(RunnerCommand.PickLoad(50.0, 5, FIRST_VISIT), sent.last())
     }
 
     // the number pad

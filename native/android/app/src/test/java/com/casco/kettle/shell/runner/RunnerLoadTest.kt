@@ -13,8 +13,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * The reps set's load (#410): "Try" for double progression, and both it and last time's adopt writing
- * the library only once the set is logged with the load picked. In `pt`, as [RunnerScreenTest] is.
+ * The reps set's load (#410): "Try" for double progression, and both it and last time's adopt sent as one
+ * pick of load and reps. When the library takes it is the engine's (`:shared`'s `RunnerAdoptTest`).
+ * In `pt`, as [RunnerScreenTest] is.
  */
 @RunWith(RobolectricTestRunner::class)
 // A phone's size, as RunnerScreenTest's: the runner's screens don't scroll.
@@ -35,20 +36,12 @@ class RunnerLoadTest : RunnerScreenHarness() {
         )
 
     @Test
-    fun `Try offers the next load once every set reached the top, and logging it adopts it`() {
+    fun `Try offers the next load once every set reached the top, and picks it`() {
         prior = listOf(lastBench(12))
         show(running(plan(block(bench))))
         button("Tentar 62.5 kg").assertIsTarget().performClick()
         // Adding load starts the reps over from the bottom of the range, as double progression does.
-        assertEquals(
-            listOf(RunnerCommand.SetWeight(62.5, FIRST_VISIT), RunnerCommand.SetReps(8, FIRST_VISIT)),
-            sent.takeLast(2),
-        )
-        assertEquals(emptyList<Pair<String, Double>>(), adopted)
-
-        show(running(plan(block(bench)), started(plan(block(bench))).withWeight(62.5)))
-        button("Registrar série").performClick()
-        assertEquals(listOf("bench" to 62.5), adopted)
+        assertEquals(RunnerCommand.PickLoad(62.5, 8, FIRST_VISIT), sent.last())
     }
 
     @Test
@@ -56,21 +49,7 @@ class RunnerLoadTest : RunnerScreenHarness() {
         prior = listOf(lastBench(10))
         show(running(plan(block(bench))))
         button("Usar a série da última vez, 60 quilogramas, e salvar a carga como novo alvo").performClick()
-        assertEquals(
-            listOf(RunnerCommand.SetWeight(60.0, FIRST_VISIT), RunnerCommand.SetReps(10, FIRST_VISIT)),
-            sent.takeLast(2),
-        )
-    }
-
-    @Test
-    fun `Try's load changed before logging is never adopted`() {
-        prior = listOf(lastBench(12))
-        show(running(plan(block(bench))))
-        button("Tentar 62.5 kg").performClick()
-
-        show(running(plan(block(bench)), started(plan(block(bench))).withWeight(65.0)))
-        button("Registrar série").performClick()
-        assertEquals(emptyList<Pair<String, Double>>(), adopted)
+        assertEquals(RunnerCommand.PickLoad(60.0, 10, FIRST_VISIT), sent.last())
     }
 
     @Test

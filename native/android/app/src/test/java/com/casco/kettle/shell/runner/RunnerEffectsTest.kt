@@ -42,6 +42,7 @@ class RunnerEffectsTest {
     private var soundsOn = true
     private var failWrites = false
     private val shown = mutableListOf<Stamped<Session>>()
+    private val adopted = mutableListOf<Pair<String, Double>>()
     private val stateFile by lazy { RunnerStateFile(folder.root.resolve("runner"), loop) }
 
     private val effects by lazy {
@@ -70,6 +71,7 @@ class RunnerEffectsTest {
                     cancel = { events += "cancel" },
                 ),
             backUp = { events += "backup" },
+            adopt = { id, kg -> adopted += id to kg },
         )
     }
 
@@ -90,6 +92,14 @@ class RunnerEffectsTest {
         assertEquals(listOf(start.state.session), written)
         assertEquals(listOf("write", "shown"), events)
         assertEquals(listOf(start.state.session), shown.map { it.value })
+    }
+
+    @Test
+    fun `hands a logged pick's load to the library`() {
+        val start = started(PULLUPS)
+        effects.carryOut(listOf(RunnerEffect.AdoptLoad("pullups", 25.0)), start.state.snapshot)
+
+        assertEquals(listOf("pullups" to 25.0), adopted)
     }
 
     @Test

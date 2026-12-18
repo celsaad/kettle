@@ -52,7 +52,6 @@ class RunnerActions(
     val startAnyway: () -> Unit,
     val leave: () -> Unit,
     val done: () -> Unit,
-    val adopt: (exerciseId: String, weightKg: Double) -> Unit,
     /** The receipt's Edit log (#416): the session editor on the session just finished. */
     val editLog: (sessionId: String) -> Unit = {},
 )
@@ -88,8 +87,7 @@ fun RunnerScreen(
     // dialog to a visit already left, and it would close as it opened.
     val current by rememberUpdatedState(running)
     val currentActions by rememberUpdatedState(actions)
-    val adopting = remember { AdoptingSend({ currentActions }, { current }) }
-    val send = adopting::send
+    val send: (RunnerCommand) -> Unit = { currentActions.send(it) }
     // End early is an overlay like the rest (#417): it closes once its step is left, so a rest ending
     // under it can't have Save and end log the next step's seeded target as a set (#317's review).
     val askToFinish: () -> Unit = {
@@ -106,7 +104,6 @@ fun RunnerScreen(
                 overlays = overlays.open(Overlay.PAD, view.snapshot.visit)
             },
             confirmFinish = askToFinish,
-            adopt = { id, kg, reps -> adopting.pickLoad(id, kg, reps, view.snapshot.visit) },
             // The one reading the field is drawn from, so the header and the colour can't disagree.
             minute = MinuteRest(resting) { restedAt = view.snapshot.visit },
         )

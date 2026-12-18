@@ -31,7 +31,6 @@ import com.casco.kettle.domain.RunnerCommand
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.preferencesOrDefault
 import com.casco.kettle.domain.resolveRunnerPlan
-import com.casco.kettle.shell.files.LibraryAdopt
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.nav.Destination
@@ -135,7 +134,6 @@ private fun routeActions(
         RunnerHost.dismiss()
         close()
     },
-    adopt = LibraryAdopt::adoptLoad,
     // Done's way out, then the editor on what was just logged: the runner owns no file once it's done.
     editLog = { id ->
         RunnerHost.dismiss()

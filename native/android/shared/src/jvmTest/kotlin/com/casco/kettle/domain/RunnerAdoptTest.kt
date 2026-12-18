@@ -76,6 +76,7 @@ class RunnerAdoptTest {
         runner.pick(25.0, 8)
 
         runner.send(RunnerCommand.Advance(stale))
+        assertEquals(25.0, runner.state.pickedLoadKg)
         runner.send(RunnerCommand.Finish(stale)) // ends the session, committing nothing
         assertEquals(emptyList<RunnerEffect.AdoptLoad>(), runner.adopted)
     }

@@ -26,6 +26,12 @@ An item of equipment from Kettle's own vocabulary, which every reader sees in th
 other item is the user's own words and reads exactly as written, as an exercise name does.
 _Avoid_: closed list, catalogue
 
+## Library item
+
+An exercise, a workout or a program: the three kinds of thing the library holds and the three editors
+edit. A logged session is not one. An editor's edit of one runs through `LibraryItemEditor` in `:app`'s
+`shell/files`, each kind bringing only its own rules (`LibraryItemKind`).
+
 ## Slot
 
 One entry of a program's `weeks`, and its identity: its `(week, day)`, the pair a logged session

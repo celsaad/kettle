@@ -1,7 +1,6 @@
 package com.casco.kettle.shell.workouteditor
 
 import androidx.compose.ui.test.performTextReplacement
-import com.casco.kettle.domain.Workout
 import kotlinx.coroutines.asCoroutineDispatcher
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -140,20 +139,6 @@ class WorkoutEditorWritesTest : WorkoutEditorHarness() {
                 .last()
                 .id,
         )
-        assertEquals(1, closed)
-    }
-
-    // Tapped while the sheet was still dismissing after the delete, Save wrote the workout back (#277).
-    @Test
-    fun `keeps a deleted workout deleted through a Save tapped after the delete has landed`() {
-        val files = Files(workouts = listOf(pushDay()))
-        show("push-day", files)
-
-        press("Excluir treino")
-        compose.pressDialogButton("Excluir")
-        press("Salvar")
-
-        assertEquals(listOf(emptyList<Workout>()), files.written.map { it.workouts })
         assertEquals(1, closed)
     }
 

@@ -3,12 +3,8 @@ package com.casco.kettle.shell.exerciseeditor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -19,8 +15,6 @@ import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.Preferences
 import com.casco.kettle.domain.ThemePreference
 import com.casco.kettle.domain.UnitSystem
-import com.casco.kettle.domain.Workout
-import com.casco.kettle.domain.WorkoutBlock
 import com.casco.kettle.shell.files.FakeStoredFiles
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.adoptTargetWeight
@@ -74,33 +68,7 @@ class ExerciseEditorLatestTest {
             .apply { if (label != "Salvar") performScrollTo() }
             .performClick()
 
-    private fun ComposeContentTestRule.pressDialogButton(label: String) =
-        onNode(hasText(label) and hasAnyAncestor(isDialog())).performClick()
-
     private val isButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
-
-    /**
-     * A workout that started using the exercise lands on the disk while the confirm is up, but isn't
-     * shown, as an adopt's write before its post: the check under the library's lock still sees it, and
-     * nothing is written.
-     */
-    @Test
-    fun `checks again under the lock, against a library not yet shown`() {
-        val files = Files(exercises = listOf(pullUps))
-        show("pull-ups", files)
-
-        press("Excluir exercício")
-        files.rewrite { it.copy(workouts = listOf(pushDay(WorkoutBlock.ExerciseBlock("pull-ups")))) }
-        compose.pressDialogButton("Excluir")
-
-        assertEquals(emptyList<Library>(), files.written)
-        assertEquals(0, closed)
-        // The library the delete was refused against is shown, so the row says why.
-        compose
-            .onNode(
-                hasText("Excluir exercício") and isButton,
-            ).assert(hasStateDescription("Não dá para excluir enquanto for usado por Push day. Tire-o de lá primeiro."))
-    }
 
     /**
      * An adopt onto the exercise being edited, landing while the sheet is up: a Save that left the
@@ -161,24 +129,6 @@ class ExerciseEditorLatestTest {
                 .config as ExerciseConfig.Reps
         ).targetWeightKg
 
-    /**
-     * A write that landed on the disk before it was shown, an adopt before its post, is kept by Save
-     * (#610): the edit is applied to the library under the lock, not to the copy on screen.
-     */
-    @Test
-    fun `a Save keeps a write that landed behind the editor`() {
-        val files = Files(exercises = listOf(pullUps))
-        show("pull-ups", files)
-
-        press("Aumentar Séries")
-        files.rewrite { it.copy(workouts = listOf(pushDay(WorkoutBlock.ExerciseBlock("pull-ups")))) }
-        press("Salvar")
-
-        val written = files.written.single()
-        assertEquals(listOf(pushDay(WorkoutBlock.ExerciseBlock("pull-ups"))), written.workouts)
-        assertEquals(4, (written.exercises.single().config as ExerciseConfig.Reps).sets)
-    }
-
     /** The runner's adopt itself, landing on another exercise while this one is being edited. */
     @Test
     fun `a Save keeps an adopt that raced it`() {
@@ -229,7 +179,3 @@ private val benchPress =
         ExerciseConfig.Reps(sets = 5, targetRepsMin = 5, targetWeightKg = 100.0, restSec = 120.0),
     )
 private val imperial = Preferences(UnitSystem.IMPERIAL, ThemePreference.SYSTEM, false, true, null)
-
-private fun pushDay(block: WorkoutBlock) = Workout("push-day", "Push day", listOf(block))
-
-private fun hasStateDescription(text: String) = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, text)

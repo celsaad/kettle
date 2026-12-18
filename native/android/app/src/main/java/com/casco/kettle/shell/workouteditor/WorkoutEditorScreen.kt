@@ -24,7 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -48,33 +47,24 @@ import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.DraftBlock
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.ExerciseDraft
-import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.WorkoutBlock
-import com.casco.kettle.domain.WorkoutDraft
 import com.casco.kettle.domain.WorkoutProblem
-import com.casco.kettle.domain.WorkoutSubmit
 import com.casco.kettle.domain.adding
 import com.casco.kettle.domain.addingCircuit
 import com.casco.kettle.domain.moving
 import com.casco.kettle.domain.movingBy
-import com.casco.kettle.domain.programsUsing
 import com.casco.kettle.domain.removing
-import com.casco.kettle.domain.submitWorkout
 import com.casco.kettle.domain.withCircuit
 import com.casco.kettle.domain.withExercise
 import com.casco.kettle.domain.withMember
 import com.casco.kettle.domain.withRestLength
-import com.casco.kettle.domain.withWorkout
-import com.casco.kettle.domain.withoutWorkout
 import com.casco.kettle.domain.workoutDraftOf
 import com.casco.kettle.shell.R
-import com.casco.kettle.shell.files.EditorWrites
 import com.casco.kettle.shell.files.LatestFiles
-import com.casco.kettle.shell.files.LibraryChange
-import com.casco.kettle.shell.files.LibraryWriteRefusal
+import com.casco.kettle.shell.files.LibraryItemEditor
+import com.casco.kettle.shell.files.LibraryItemOutcome
 import com.casco.kettle.shell.files.LocalLatestFiles
-import com.casco.kettle.shell.files.libraryWriteOrRefusal
 import com.casco.kettle.shell.files.text
 import com.casco.kettle.shell.form.EditorTitleBar
 import com.casco.kettle.shell.form.FieldKind
@@ -148,53 +138,37 @@ fun WorkoutEditorScreen(
     // Taken from the first read and kept: the shell reads again while the sheet is up, and from then
     // on the draft is the user's.
     val editor = remember(id) { Editor(library.workouts.firstOrNull { it.id == id }, files, scope, actions) }
-    UnsavedChanges { if (editor.unsaved) Unsaved(editor.name) else null }
+    UnsavedChanges { if (editor.unsaved) Unsaved(editor.item.name) else null }
     Editing(editor, BlockContext(library.exercises, units))
 }
 
-/** One edit, from opening to the write: the draft, the open picker, and why a write refused. */
+/**
+ * One edit, from opening to the write: the shared lifecycle ([item]), and the pickers, which are this
+ * editor's alone.
+ */
 private class Editor(
-    /** The workout being edited, or null for a new one: an `id` the library doesn't hold is one too. */
-    val existing: Workout?,
-    private val files: LatestFiles,
+    existing: Workout?,
+    files: LatestFiles,
     scope: CoroutineScope,
     private val actions: WorkoutEditorActions,
 ) {
-    private val opened = workoutDraftOf(existing)
-    private var drafted by mutableStateOf(opened)
-
-    /** What's typed. A new name drops a taken-name refusal, and its action with it: it named the old one. */
-    var draft: WorkoutDraft
-        get() = drafted
-        set(value) {
-            if (value.name != drafted.name && problem is WorkoutProblem.NameTaken) problem = null
-            drafted = value
+    /**
+     * Save and Delete wait on its gate: one tapped while the quick-add's write is landing runs once it has,
+     * rather than being dropped (#612).
+     */
+    val item =
+        LibraryItemEditor(existing, workoutDraftOf(existing), WorkoutKind, files, scope) {
+            if (it.landed) actions.close()
         }
+
+    val existing: Workout? get() = item.existing
+    val pickers = Pickers()
 
     /**
      * Whether the draft differs from what the editor opened with, or the quick-add holds something typed
      * that isn't in the library yet: a link asks before dropping either.
      */
-    val unsaved: Boolean get() = draft != opened || (pickers.quickAdd && pickers.form.draft != ExerciseDraft.New)
-
-    /** What the confirm names: the saved name, else the one typed so far, verbatim; null before either. */
-    val name: String? get() = existing?.name ?: draft.name.trim().ifEmpty { null }
-    val pickers = Pickers()
-    var problem by mutableStateOf<WorkoutProblem?>(null)
-        private set
-    var failure by mutableStateOf<Failure?>(null)
-        private set
-    var confirmingDelete by mutableStateOf(false)
-        private set
-
-    /**
-     * Save and Delete wait on it: one tapped while the quick-add's write is landing runs once it has,
-     * rather than being dropped (#612).
-     */
-    private val writes = EditorWrites<Unwritten>(scope)
-
-    /** The cancel, and the close that follows a write. */
-    val close = actions.close
+    val unsaved: Boolean get() = item.changed || (pickers.quickAdd && pickers.form.draft != ExerciseDraft.New)
 
     /**
      * "Open it", while Save is refused for a name another workout has (#609): that workout in its editor,
@@ -203,15 +177,19 @@ private class Editor(
      */
     val openTaken: (() -> Unit)?
         get() =
-            (problem as? WorkoutProblem.NameTaken)?.let { taken ->
+            (item.problem as? WorkoutProblem.NameTaken)?.let { taken ->
                 { actions.open(Route(Destination.WorkoutEditor, mapOf("id" to taken.existing.id))) }
             }
 
     /** A picked exercise: into the circuit the picker was opened from, or as a block at the end. */
     fun pick(exerciseId: String) {
         val into = pickers.open as? PickerMode.IntoCircuit
-        draft =
-            if (into != null) draft.withCircuit(into.key) { it.withMember(exerciseId) } else draft.adding(exerciseId)
+        item.draft =
+            if (into != null) {
+                item.draft.withCircuit(into.key) { it.withMember(exerciseId) }
+            } else {
+                item.draft.adding(exerciseId)
+            }
         pickers.close()
     }
 
@@ -220,7 +198,7 @@ private class Editor(
     /** Builds the circuit and closes its picker, taking the selection with it so the next one starts empty. */
     fun addCircuit() {
         if (pickers.selection.size < 2) return
-        draft = draft.addingCircuit(pickers.selection)
+        item.draft = item.draft.addingCircuit(pickers.selection)
         pickers.close()
     }
 
@@ -228,18 +206,10 @@ private class Editor(
      * A quick-added exercise, written to the library before it goes into the draft: a block on its own
      * closes the picker, as any pick does; a circuit member is selected and the picker stays up for
      * the next. A refused write keeps the form up, its values in it.
-     *
-     * Straight to the write, not through `whenFree`: a create tapped while a write is in flight is
-     * dropped, so a second tap can neither add the exercise twice nor take the queue's one slot from a
-     * Save or Delete waiting behind the first.
      */
     fun create(exercise: Exercise) {
         val mode = pickers.open ?: return
-        write(
-            Failure.Kind.Save,
-            { LibraryChange.Write(it.withExercise(exercise), Written.Done) },
-            closes = false,
-        ) { quickAdded(mode, exercise.id) }
+        item.writeAside({ it.withExercise(exercise) }) { quickAdded(mode, exercise.id) }
     }
 
     /**
@@ -247,7 +217,7 @@ private class Editor(
      * have gone: already in the library, so there is nothing to write.
      */
     fun useExisting(exerciseId: String) {
-        if (writes.closed) return
+        if (item.closed) return
         val mode = pickers.open ?: return
         // A circuit member already ticked stays ticked: the toggle would untick it.
         if (mode == PickerMode.Circuit && exerciseId in pickers.selection) {
@@ -261,119 +231,9 @@ private class Editor(
         fromKey: Any,
         toKey: Any,
     ) {
-        val from = draft.blocks.indexOfFirst { it.key == fromKey }
-        val to = draft.blocks.indexOfFirst { it.key == toKey }
-        if (from >= 0 && to >= 0) draft = draft.moving(from, to)
-    }
-
-    fun save() =
-        writes.whenFree {
-            failure = null
-            when (val submitted = submitWorkout(draft, existing, files.library?.workouts.orEmpty())) {
-                is WorkoutSubmit.Refused -> {
-                    problem = submitted.problem
-                }
-
-                // Deleted elsewhere while the sheet was up, it goes back in with the edit, as an exercise does.
-                is WorkoutSubmit.Built -> {
-                    problem = null
-                    write(
-                        Failure.Kind.Save,
-                        { LibraryChange.Write(it.withWorkout(submitted.workout), Written.Done) },
-                        closes = true,
-                        close,
-                    )
-                }
-            }
-        }
-
-    /**
-     * The programs pointing at this workout, by name, verbatim: Delete is unavailable while there are
-     * any, since a delete would leave a week resolving to nothing. Read from the library as it is now.
-     */
-    val usedBy: List<String>
-        get() =
-            existing
-                ?.let { workout ->
-                    files.library?.let { programsUsing(it, workout.id) }
-                }.orEmpty()
-                .map { it.name }
-
-    fun askToDelete() {
-        confirmingDelete = usedBy.isEmpty()
-    }
-
-    fun dismissDelete() {
-        confirmingDelete = false
-    }
-
-    /**
-     * Asks [usedBy] again when it runs, which is after the quick-add's write if one is landing, and once
-     * more under the library's lock (#610): the library can change while the confirm is up. Still in use
-     * there, nothing is written and the sheet stays, the Delete row saying why.
-     */
-    fun delete() {
-        confirmingDelete = false
-        writes.whenFree {
-            val workout = existing ?: return@whenFree
-            val change = { latest: Library ->
-                if (programsUsing(latest, workout.id).isEmpty()) {
-                    LibraryChange.Write(latest.withoutWorkout(workout.id), Written.Done)
-                } else {
-                    LibraryChange.Keep(Written.InUse)
-                }
-            }
-            if (usedBy.isEmpty()) write(Failure.Kind.Delete, change, closes = true, close)
-        }
-    }
-
-    /**
-     * [change] applied to the library as it is now, read under its lock, not as it was when the sheet
-     * opened, then [written], which [closes] the sheet or doesn't, once a change that lands has. A
-     * [LibraryChange.Keep] of [Written.InUse] writes nothing and leaves the sheet as it was, the library
-     * it was refused against shown.
-     */
-    private fun write(
-        kind: Failure.Kind,
-        change: (Library) -> LibraryChange<Written>,
-        closes: Boolean,
-        written: () -> Unit,
-    ) {
-        files.library ?: return
-        writes.write(
-            closes,
-            write = {
-                var outcome: Written? = null
-                val refused = libraryWriteOrRefusal { outcome = files.changeLibrary(change) }
-                when {
-                    refused != null -> Unwritten.Refused(Failure(kind, refused))
-                    outcome == Written.InUse -> Unwritten.InUse
-                    else -> null
-                }
-            },
-        ) { unwritten ->
-            failure = (unwritten as? Unwritten.Refused)?.failure
-            if (unwritten == null) written()
-        }
-    }
-
-    /** What a write came to: landed, or kept back by a program using the workout under the lock. */
-    enum class Written { Done, InUse }
-
-    /** Why a write didn't land: the disk refused it, or a program uses the workout by then. */
-    sealed interface Unwritten {
-        data class Refused(
-            val failure: Failure,
-        ) : Unwritten
-
-        data object InUse : Unwritten
-    }
-
-    data class Failure(
-        val kind: Kind,
-        val refusal: LibraryWriteRefusal,
-    ) {
-        enum class Kind { Save, Delete }
+        val from = item.draft.blocks.indexOfFirst { it.key == fromKey }
+        val to = item.draft.blocks.indexOfFirst { it.key == toKey }
+        if (from >= 0 && to >= 0) item.draft = item.draft.moving(from, to)
     }
 }
 
@@ -398,7 +258,7 @@ private fun Editing(
     val colors = KettleTheme.colors
     val listState = rememberLazyListState()
     val reorder = rememberReorderableLazyListState(listState) { from, to -> editor.move(from.key, to.key) }
-    val blocks = editor.draft.blocks
+    val blocks = editor.item.draft.blocks
     val title = if (editor.existing == null) R.string.workoutEditor_newTitle else R.string.workoutEditor_editTitle
     LazyColumn(
         Modifier
@@ -413,7 +273,7 @@ private fun Editing(
         stickyHeader(key = HEADER_KEY) {
             Column(SheetColumn.background(colors.background)) {
                 val openIt = editor.openTaken?.let { RefusalAction(stringResource(R.string.common_openIt), it) }
-                EditorTitleBar(stringResource(title), editor::save, refusalText(editor), openIt)
+                EditorTitleBar(stringResource(title), editor.item::save, refusalText(editor), openIt)
             }
         }
         item(key = NAME_KEY) { Column(SheetColumn) { NameAndSection(editor) } }
@@ -430,7 +290,7 @@ private fun Editing(
                 // still in the workout, and in the file Save writes.
                 val place =
                     BlockPlace(blocks.indexOf(draft), blocks.size, handle) {
-                        editor.draft = editor.draft.movingBy(draft.key, it)
+                        editor.item.draft = editor.item.draft.movingBy(draft.key, it)
                     }
                 // Filled, so a row lifted over the others hides them rather than showing through.
                 Box(Modifier.shadow(lift, RoundedCornerShape(12.dp)).background(colors.background)) {
@@ -453,8 +313,8 @@ private fun NameAndSection(editor: Editor) {
         color = colors.textSecondary,
     )
     FormField(
-        editor.draft.name,
-        { editor.draft = editor.draft.copy(name = it) },
+        editor.item.draft.name,
+        { editor.item.draft = editor.item.draft.copy(name = it) },
         name = stringResource(R.string.common_name),
         placeholder = stringResource(R.string.workoutEditor_namePlaceholder),
         FieldOptions(kind = FieldKind.Text, fill = colors.backgroundElement),
@@ -483,7 +343,7 @@ private fun Block(
     editor: Editor,
 ) {
     val key = draft.key
-    val remove = { editor.draft = editor.draft.removing(key) }
+    val remove = { editor.item.draft = editor.item.draft.removing(key) }
     when (val block = draft.block) {
         is WorkoutBlock.Circuit -> {
             val pickers = editor.pickers
@@ -492,7 +352,7 @@ private fun Block(
                 context,
                 place,
                 CircuitActions(
-                    change = { changed -> editor.draft = editor.draft.withCircuit(key) { changed } },
+                    change = { changed -> editor.item.draft = editor.item.draft.withCircuit(key) { changed } },
                     remove = remove,
                     togglePicker = { pickers.toggle(PickerMode.IntoCircuit(key)) },
                     picking = pickers.isOpen(PickerMode.IntoCircuit(key)),
@@ -507,7 +367,10 @@ private fun Block(
                 block,
                 context.units,
                 place,
-                BlockActions(remove) { seconds, own -> editor.draft = editor.draft.withRestLength(key, seconds, own) },
+                BlockActions(remove) { seconds, own ->
+                    editor.item.draft =
+                        editor.item.draft.withRestLength(key, seconds, own)
+                },
             )
         }
     }
@@ -592,7 +455,7 @@ private fun IdAndDelete(
     workout: Workout,
 ) {
     val colors = KettleTheme.colors
-    val usedBy = editor.usedBy
+    val usedBy = editor.item.usedBy
     ListRowSeparator(Modifier.padding(top = Spacing.four))
     val reason =
         usedBy.takeIf { it.isNotEmpty() }?.let {
@@ -614,7 +477,7 @@ private fun IdAndDelete(
             Modifier
                 .heightIn(min = 48.dp)
                 // Disabled rather than refusing after the tap: TalkBack says it's unavailable.
-                .clickable(enabled = enabled, role = Role.Button, onClick = editor::askToDelete)
+                .clickable(enabled = enabled, role = Role.Button, onClick = editor.item::askToDelete)
                 // Its reason with it, so TalkBack says why it is unavailable on the button itself.
                 .semantics { reason?.let { stateDescription = it } }
                 .padding(horizontal = Spacing.two)
@@ -625,27 +488,30 @@ private fun IdAndDelete(
     }
     // Seen, but not read a second time: the button's state already says it.
     reason?.let { Text(it, Modifier.clearAndSetSemantics {}, style = KettleType.small, color = colors.textSecondary) }
-    if (editor.confirmingDelete) {
+    if (editor.item.confirmingDelete) {
         KettleAlertDialog(
             title = stringResource(R.string.workoutEditor_deleteConfirmTitle),
             body = stringResource(R.string.common_deleteConfirmBody, workout.name),
-            onDismissRequest = editor::dismissDelete,
-            confirm = DialogAction(stringResource(R.string.common_delete), editor::delete),
-            dismiss = DialogAction(stringResource(R.string.common_cancel), editor::dismissDelete),
+            onDismissRequest = editor.item::dismissDelete,
+            confirm = DialogAction(stringResource(R.string.common_delete), editor.item::delete),
+            dismiss = DialogAction(stringResource(R.string.common_cancel), editor.item::dismissDelete),
         )
     }
 }
 
 @Composable
 private fun refusalText(editor: Editor): String? =
-    when (val problem = editor.problem) {
+    when (val problem = editor.item.problem) {
         WorkoutProblem.NameRequired -> stringResource(R.string.common_nameRequired)
         WorkoutProblem.NoId -> stringResource(R.string.common_couldNotDeriveId)
         is WorkoutProblem.NameTaken -> stringResource(R.string.workoutEditor_nameTaken, problem.existing.name)
         null -> null
-    } ?: editor.failure?.let {
+    } ?: editor.item.failure?.let {
         it.refusal.text(
-            if (it.kind == Editor.Failure.Kind.Save) R.string.common_saveFailed else R.string.common_deleteFailed,
+            when (it.action) {
+                LibraryItemOutcome.Action.Save -> R.string.common_saveFailed
+                LibraryItemOutcome.Action.Delete -> R.string.common_deleteFailed
+            },
         )
     }
 

@@ -563,6 +563,10 @@ class ExerciseEditorScreenTest {
         assertEquals(emptyList<Library>(), files.written)
     }
 
+    /**
+     * The confirm's buttons as this screen wires them; what a Delete does once it runs is
+     * `LibraryItemEditorTest`'s. Crossed, Cancel would delete without a word.
+     */
     @Test
     fun `deletes an unreferenced exercise once confirmed`() {
         val files = Files(exercises = listOf(pullUps))
@@ -576,6 +580,22 @@ class ExerciseEditorScreenTest {
         assertEquals(1, closed)
     }
 
+    /** The screen decides its close from the outcome: a delete refused under the lock leaves it up. */
+    @Test
+    fun `stays open when a workout started using it before the delete ran`() {
+        val files = Files(exercises = listOf(pullUps))
+        show("pull-ups", files)
+
+        press("Excluir exercício")
+        files.rewrite {
+            it.copy(workouts = listOf(Workout("push-day", "Push day", listOf(WorkoutBlock.ExerciseBlock("pull-ups")))))
+        }
+        compose.pressDialogButton("Excluir")
+
+        assertEquals(emptyList<Library>(), files.written)
+        assertEquals(0, closed)
+    }
+
     @Test
     fun `deletes nothing when the confirm is cancelled`() {
         val files = Files(exercises = listOf(pullUps))
@@ -584,29 +604,6 @@ class ExerciseEditorScreenTest {
         press("Excluir exercício")
         compose.pressDialogButton("Cancelar")
 
-        assertEquals(emptyList<Library>(), files.written)
-        assertEquals(0, closed)
-    }
-
-    /**
-     * The library can change while the sheet is up: a read on the return to the app, or an adopt. A
-     * workout that starts using the exercise while the confirm is open must stop the delete there,
-     * or the workout is left pointing at nothing.
-     */
-    @Test
-    fun `checks again at the confirm, against the library as it is by then`() {
-        val files = Files(exercises = listOf(pullUps))
-        show("pull-ups", files)
-
-        press("Excluir exercício")
-        files.rewrite { it.copy(workouts = listOf(pushDay(WorkoutBlock.ExerciseBlock("pull-ups")))) }
-        latest.reread()
-        compose.pressDialogButton("Excluir")
-
-        compose
-            .onNode(
-                hasText("Excluir exercício") and isButton,
-            ).assert(hasStateDescription("Não dá para excluir enquanto for usado por Push day. Tire-o de lá primeiro."))
         assertEquals(emptyList<Library>(), files.written)
         assertEquals(0, closed)
     }
@@ -651,23 +648,9 @@ class ExerciseEditorScreenTest {
         compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Image)).assertDoesNotExist()
     }
 
-    // Tapped while the sheet was still dismissing after the delete, Save wrote the exercise back (#277).
+    // The words are the screen's own (#612); that the editor stays open with the edit is LibraryItemEditorTest's.
     @Test
-    fun `keeps a deleted exercise deleted through a Save tapped after the delete has landed`() {
-        val files = Files(exercises = listOf(pullUps))
-        show("pull-ups", files)
-
-        press("Excluir exercício")
-        compose.pressDialogButton("Excluir")
-        press("Salvar")
-
-        assertEquals(listOf(emptyList<Exercise>()), files.written.map { it.exercises })
-        assertEquals(1, closed)
-    }
-
-    // Degrading beats losing the edit: the sheet stays open, with it, and says why.
-    @Test
-    fun `stays open and says why when the disk refuses the write`() {
+    fun `says why in the active language when the disk refuses the write`() {
         val files = Files(exercises = listOf(pullUps)).apply { failure = IOException("disk full") }
         show("pull-ups", files)
 

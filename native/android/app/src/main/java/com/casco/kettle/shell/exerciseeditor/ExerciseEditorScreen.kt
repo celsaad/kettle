@@ -16,11 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -35,25 +32,17 @@ import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.ExerciseDraft
 import com.casco.kettle.domain.ExerciseProblem
-import com.casco.kettle.domain.ExerciseSubmit
-import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.addEquipment
 import com.casco.kettle.domain.draftOf
 import com.casco.kettle.domain.ownEquipment
-import com.casco.kettle.domain.submitExercise
 import com.casco.kettle.domain.withDefaults
-import com.casco.kettle.domain.withExercise
-import com.casco.kettle.domain.withoutExercise
-import com.casco.kettle.domain.workoutsUsing
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.art.ExerciseArt
-import com.casco.kettle.shell.files.EditorWrites
 import com.casco.kettle.shell.files.LatestFiles
-import com.casco.kettle.shell.files.LibraryChange
-import com.casco.kettle.shell.files.LibraryWriteRefusal
+import com.casco.kettle.shell.files.LibraryItemEditor
+import com.casco.kettle.shell.files.LibraryItemOutcome
 import com.casco.kettle.shell.files.LocalLatestFiles
-import com.casco.kettle.shell.files.libraryWriteOrRefusal
 import com.casco.kettle.shell.files.text
 import com.casco.kettle.shell.form.EditorTitleBar
 import com.casco.kettle.shell.form.RefusalAction
@@ -137,13 +126,13 @@ fun ExerciseEditorScreen(
     val known = knownEquipmentNames()
     val editor =
         remember(id) { Editor(library.exercises.firstOrNull { it.id == id }, units, known, files, scope, actions) }
-    UnsavedChanges { if (editor.unsaved) Unsaved(editor.name) else null }
+    UnsavedChanges { if (editor.unsaved) Unsaved(editor.item.name) else null }
     val title = if (editor.existing == null) R.string.exerciseEditor_newTitle else R.string.exerciseEditor_editTitle
     Column(Modifier.fillMaxSize().imePadding()) {
         // Save pinned above what scrolls, as the program and workout editors' (#438, #440): the × is the cancel.
         Box(Modifier.fillMaxWidth().padding(horizontal = Spacing.three), contentAlignment = Alignment.TopCenter) {
             Column(Modifier.widthIn(max = MaxContentWidth).fillMaxWidth()) {
-                EditorTitleBar(stringResource(title), editor::save, refusalText(editor), refusalAction(editor))
+                EditorTitleBar(stringResource(title), editor.item::save, refusalText(editor), refusalAction(editor))
             }
         }
         Box(
@@ -164,10 +153,12 @@ fun ExerciseEditorScreen(
     }
 }
 
-/** One edit, from the first keystroke to the write: the form, and why Save or Delete refused. */
+/**
+ * One edit, from the first keystroke to the write: the shared lifecycle ([item]), and the equipment
+ * field's text, which is this editor's alone.
+ */
 private class Editor(
-    /** The exercise being edited, or null for a new one: an `id` the library doesn't hold is one too. */
-    val existing: Exercise?,
+    existing: Exercise?,
     /** What the editor shows and reads a weight in: the units it opened in, whatever Settings says since. */
     val units: UnitSystem,
     /** The vocabulary's keys and names in the reader's language: what an equipment add resolves against. */
@@ -176,18 +167,16 @@ private class Editor(
     scope: CoroutineScope,
     private val actions: ExerciseEditorActions,
 ) {
-    private val opened = existing?.let { draftOf(it, units) } ?: ExerciseDraft.New.withDefaults()
-    private var drafted by mutableStateOf(opened)
+    val item =
+        LibraryItemEditor(
+            existing,
+            existing?.let { draftOf(it, units) } ?: ExerciseDraft.New.withDefaults(),
+            ExerciseKind(units) { pending },
+            files,
+            scope,
+        ) { if (it.landed) actions.close() }
 
-    /** What's typed. A new name drops a taken-name refusal, and its action with it: it named the old one. */
-    var draft: ExerciseDraft
-        get() = drafted
-        set(value) {
-            if (value.name != drafted.name && problem is ExerciseProblem.NameTaken) problem = null
-            // A ceiling an "Add it" ran into was about the list as it was: an item removed answers it.
-            if (value.equipment != drafted.equipment && problem is ExerciseProblem.Equipment) problem = null
-            drafted = value
-        }
+    val existing: Exercise? get() = item.existing
 
     /**
      * What's typed in the equipment field (#634). A change to it drops a refusal for text left there, and
@@ -195,7 +184,8 @@ private class Editor(
      */
     val equipment =
         EquipmentEntry {
-            if (problem is ExerciseProblem.EquipmentPending || problem is ExerciseProblem.Equipment) problem = null
+            val problem = item.problem
+            if (problem is ExerciseProblem.EquipmentPending || problem is ExerciseProblem.Equipment) item.problem = null
         }
 
     /**
@@ -207,7 +197,7 @@ private class Editor(
         get() =
             equipment.typed.trim().takeIf {
                 addEquipment(
-                    draft.equipment,
+                    item.draft.equipment,
                     equipment.typed,
                     known,
                     ownEquipment(known.keys),
@@ -218,17 +208,7 @@ private class Editor(
      * Whether the draft differs from what the editor opened with, or text is left in the equipment field
      * (#634): a link or the × asks before dropping either.
      */
-    val unsaved: Boolean get() = draft != opened || pending != null
-
-    /** What the confirm names: the saved name, else the one typed so far, verbatim; null before either. */
-    val name: String? get() = existing?.name ?: draft.name.trim().ifEmpty { null }
-    var problem by mutableStateOf<ExerciseProblem?>(null)
-        private set
-    var failure by mutableStateOf<Failure?>(null)
-        private set
-    var confirmingDelete by mutableStateOf(false)
-        private set
-    private val writes = EditorWrites<Unwritten>(scope)
+    val unsaved: Boolean get() = item.changed || pending != null
 
     /**
      * The user's own equipment on the library's other exercises (#395), read as the library is now: what
@@ -245,8 +225,8 @@ private class Editor(
      * the add is refused, a 21st item or one too long, that refusal shows in its place.
      */
     fun addPending() {
-        val context = FieldContext(draft, { draft = it }, units, null)
-        problem =
+        val context = FieldContext(item.draft, { item.draft = it }, units, null)
+        item.problem =
             equipment.add(equipment.typed, context, known, ownEquipment(known.keys))?.let(ExerciseProblem::Equipment)
         // In the bar instead, not twice: under the field as well, TalkBack would read it over again.
         equipment.refused = null
@@ -255,121 +235,6 @@ private class Editor(
     /** The exercise a taken name belongs to, on its own page (#609), the one its Library row opens. */
     fun openTaken(exercise: Exercise) =
         actions.open(Route(Destination.ExerciseDetail, mapOf(EXERCISE_PARAM to exercise.id)))
-
-    fun save() =
-        writes.whenFree {
-            failure = null
-            val exercises = files.library?.exercises.orEmpty()
-            val pending = pending
-            when (val submitted = submitExercise(draft, existing, units, exercises)) {
-                is ExerciseSubmit.Refused -> {
-                    problem = submitted.problem
-                }
-
-                // Text left in the equipment field would be lost without a word (#634): asked after the
-                // draft's own problems, so a blank name still says what's missing first.
-                is ExerciseSubmit.Built if pending != null -> {
-                    problem = ExerciseProblem.EquipmentPending(pending)
-                }
-
-                // Deleted elsewhere while the sheet was up, it goes back in with the edit: what was typed is
-                // the newer intent, and nothing can point at it, since its delete needed no workout to use it.
-                is ExerciseSubmit.Built -> {
-                    problem = null
-                    write(Failure.Kind.Save) { latest ->
-                        val exercise = submitted.exercise.keepingLoadOf(existing, latest)
-                        LibraryChange.Write(latest.withExercise(exercise), Written.Done)
-                    }
-                }
-            }
-        }
-
-    /**
-     * The workouts using this exercise, plain or in a circuit, by name, verbatim: Delete is unavailable
-     * while there are any, since a delete would orphan them. Read from the library as it is now.
-     */
-    val usedBy: List<String>
-        get() =
-            existing
-                ?.let { exercise ->
-                    files.library?.let { workoutsUsing(it, exercise.id) }
-                }.orEmpty()
-                .map { it.name }
-
-    fun askToDelete() {
-        confirmingDelete = usedBy.isEmpty()
-    }
-
-    fun dismissDelete() {
-        confirmingDelete = false
-    }
-
-    /**
-     * Asks [usedBy] again, and once more under the library's lock (#610): the library can change while
-     * the confirm is up, and a workout that started using the exercise meanwhile would be left pointing
-     * at nothing. Still in use there, nothing is written and the sheet stays, the Delete row saying why.
-     */
-    fun delete() {
-        confirmingDelete = false
-        writes.whenFree {
-            val exercise = existing ?: return@whenFree
-            val change = { latest: Library ->
-                if (workoutsUsing(latest, exercise.id).isEmpty()) {
-                    LibraryChange.Write(latest.withoutExercise(exercise.id), Written.Done)
-                } else {
-                    LibraryChange.Keep(Written.InUse)
-                }
-            }
-            if (usedBy.isEmpty()) write(Failure.Kind.Delete, change)
-        }
-    }
-
-    /** What a write came to: landed, or kept back by a workout using the exercise under the lock. */
-    private enum class Written { Done, InUse }
-
-    /** Why a write didn't close the sheet: the disk refused it, or a workout uses the exercise by then. */
-    private sealed interface Unwritten {
-        data class Refused(
-            val failure: Failure,
-        ) : Unwritten
-
-        data object InUse : Unwritten
-    }
-
-    /**
-     * [change] applied to the library as it is now, read under its lock, not as it was when the sheet
-     * opened: the library can change meanwhile, and a write from the opening copy would undo whatever
-     * landed since. Through [writes], which closes the sheet once it lands.
-     */
-    private fun write(
-        kind: Failure.Kind,
-        change: (Library) -> LibraryChange<Written>,
-    ) {
-        files.library ?: return
-        writes.write(
-            closes = true,
-            write = {
-                var written: Written? = null
-                val refused = libraryWriteOrRefusal { written = files.changeLibrary(change) }
-                when {
-                    refused != null -> Unwritten.Refused(Failure(kind, refused))
-                    written == Written.InUse -> Unwritten.InUse
-                    else -> null
-                }
-            },
-        ) { unwritten ->
-            failure = (unwritten as? Unwritten.Refused)?.failure
-            if (unwritten == null) actions.close()
-        }
-    }
-
-    /** A write the disk refused, and why, which a full disk or a withdrawn permission can be. */
-    data class Failure(
-        val kind: Kind,
-        val refusal: LibraryWriteRefusal,
-    ) {
-        enum class Kind { Save, Delete }
-    }
 }
 
 @Composable
@@ -377,7 +242,7 @@ private fun Editing(editor: Editor) {
     val units = editor.units
     val existing = editor.existing
     val previousKg = (existing?.config as? ExerciseConfig.Reps)?.targetWeightKg
-    val context = FieldContext(editor.draft, { editor.draft = it }, units, previousKg)
+    val context = FieldContext(editor.item.draft, { editor.item.draft = it }, units, previousKg)
     ExerciseSheetFields(context, typeLocked = existing != null)
     EquipmentField(context, editor.equipment, editor.known, editor.ownEquipment(editor.known.keys))
     // Only for a saved exercise: the bundled set is keyed by id, which a new one doesn't have yet.
@@ -386,7 +251,7 @@ private fun Editing(editor: Editor) {
             ExerciseArt(existing.id)
         }
     }
-    ExerciseNotesField(editor.draft, { editor.draft = it })
+    ExerciseNotesField(editor.item.draft, { editor.item.draft = it })
     existing?.let { IdAndDelete(editor, it) }
 }
 
@@ -396,7 +261,7 @@ private fun Editing(editor: Editor) {
  */
 @Composable
 private fun refusalAction(editor: Editor): RefusalAction? =
-    when (val problem = editor.problem) {
+    when (val problem = editor.item.problem) {
         is ExerciseProblem.NameTaken -> {
             RefusalAction(stringResource(R.string.common_openIt)) { editor.openTaken(problem.existing) }
         }
@@ -412,15 +277,12 @@ private fun refusalAction(editor: Editor): RefusalAction? =
 
 @Composable
 private fun refusalText(editor: Editor): String? =
-    editor.problem?.let { exerciseProblemText(it) }
-        ?: editor.failure?.let {
+    editor.item.problem?.let { exerciseProblemText(it) }
+        ?: editor.item.failure?.let {
             it.refusal.text(
-                if (it.kind ==
-                    Editor.Failure.Kind.Save
-                ) {
-                    R.string.common_saveFailed
-                } else {
-                    R.string.common_deleteFailed
+                when (it.action) {
+                    LibraryItemOutcome.Action.Save -> R.string.common_saveFailed
+                    LibraryItemOutcome.Action.Delete -> R.string.common_deleteFailed
                 },
             )
         }
@@ -435,7 +297,7 @@ private fun IdAndDelete(
     exercise: Exercise,
 ) {
     val colors = KettleTheme.colors
-    val usedBy = editor.usedBy
+    val usedBy = editor.item.usedBy
     val reason =
         usedBy.takeIf { it.isNotEmpty() }?.let {
             stringResource(
@@ -457,7 +319,7 @@ private fun IdAndDelete(
             Modifier
                 .heightIn(min = 48.dp)
                 // Disabled rather than refusing after the tap: TalkBack says it's unavailable, and why.
-                .clickable(enabled = enabled, role = Role.Button, onClick = editor::askToDelete)
+                .clickable(enabled = enabled, role = Role.Button, onClick = editor.item::askToDelete)
                 .semantics { reason?.let { stateDescription = it } }
                 .padding(horizontal = Spacing.two)
                 .wrapContentHeight(Alignment.CenterVertically),
@@ -467,30 +329,13 @@ private fun IdAndDelete(
     }
     // Seen, but not read a second time: the button's state already says it.
     reason?.let { Text(it, Modifier.clearAndSetSemantics {}, style = KettleType.small, color = colors.textSecondary) }
-    if (editor.confirmingDelete) {
+    if (editor.item.confirmingDelete) {
         KettleAlertDialog(
             title = stringResource(R.string.exerciseEditor_deleteConfirmTitle),
             body = stringResource(R.string.common_deleteConfirmBody, exercise.name),
-            onDismissRequest = editor::dismissDelete,
-            confirm = DialogAction(stringResource(R.string.common_delete), editor::delete),
-            dismiss = DialogAction(stringResource(R.string.common_cancel), editor::dismissDelete),
+            onDismissRequest = editor.item::dismissDelete,
+            confirm = DialogAction(stringResource(R.string.common_delete), editor.item::delete),
+            dismiss = DialogAction(stringResource(R.string.common_cancel), editor.item::dismissDelete),
         )
     }
-}
-
-/**
- * This exercise as saved, with the target load [latest] holds where the form left the load as it
- * opened ([opened]'s): an adopt that landed while the sheet was up (#610) is kept, rather than the
- * opening load written back over it. A load typed in the form is the user's, and wins. Untouched, the
- * form gives back the opening kilograms exactly (`previousWeightKg`), so the comparison is exact.
- */
-private fun Exercise.keepingLoadOf(
-    opened: Exercise?,
-    latest: Library,
-): Exercise {
-    val saved = config as? ExerciseConfig.Reps
-    val openedKg = (opened?.config as? ExerciseConfig.Reps)?.targetWeightKg
-    val latestKg = (latest.exercises.firstOrNull { it.id == id }?.config as? ExerciseConfig.Reps)?.targetWeightKg
-    val untouched = saved != null && opened != null && saved.targetWeightKg == openedKg
-    return if (untouched && latestKg != null) copy(config = saved.copy(targetWeightKg = latestKg)) else this
 }

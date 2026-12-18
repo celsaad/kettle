@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import com.casco.kettle.domain.EquipmentAdd
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.ExerciseDraft
@@ -37,6 +38,7 @@ import com.casco.kettle.domain.ExerciseProblem
 import com.casco.kettle.domain.ExerciseSubmit
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.UnitSystem
+import com.casco.kettle.domain.addEquipment
 import com.casco.kettle.domain.draftOf
 import com.casco.kettle.domain.ownEquipment
 import com.casco.kettle.domain.submitExercise
@@ -132,7 +134,9 @@ fun ExerciseEditorScreen(
     // while the sheet is up, and from then on what's typed is the user's. In the units it opened in, kept
     // with it (#569): the weight is never shown in one unit and converted back in the other, and a units
     // switch in Settings, pushed over the editor by a link, doesn't throw the draft away.
-    val editor = remember(id) { Editor(library.exercises.firstOrNull { it.id == id }, units, files, scope, actions) }
+    val known = knownEquipmentNames()
+    val editor =
+        remember(id) { Editor(library.exercises.firstOrNull { it.id == id }, units, known, files, scope, actions) }
     UnsavedChanges { if (editor.unsaved) Unsaved(editor.name) else null }
     val title = if (editor.existing == null) R.string.exerciseEditor_newTitle else R.string.exerciseEditor_editTitle
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -166,6 +170,8 @@ private class Editor(
     val existing: Exercise?,
     /** What the editor shows and reads a weight in: the units it opened in, whatever Settings says since. */
     val units: UnitSystem,
+    /** The vocabulary's keys and names in the reader's language: what an equipment add resolves against. */
+    val known: Map<String, String>,
     private val files: LatestFiles,
     scope: CoroutineScope,
     private val actions: ExerciseEditorActions,
@@ -178,20 +184,41 @@ private class Editor(
         get() = drafted
         set(value) {
             if (value.name != drafted.name && problem is ExerciseProblem.NameTaken) problem = null
+            // A ceiling an "Add it" ran into was about the list as it was: an item removed answers it.
+            if (value.equipment != drafted.equipment && problem is ExerciseProblem.Equipment) problem = null
             drafted = value
         }
 
     /**
-     * What's typed in the equipment field (#634). A change to it drops a refusal for text left there,
-     * and its action with it: it named the old text.
+     * What's typed in the equipment field (#634). A change to it drops a refusal for text left there, and
+     * its action with it, since it named the old text, or the ceiling its "Add it" ran into.
      */
-    val equipment = EquipmentEntry { if (problem is ExerciseProblem.EquipmentPending) problem = null }
+    val equipment =
+        EquipmentEntry {
+            if (problem is ExerciseProblem.EquipmentPending || problem is ExerciseProblem.Equipment) problem = null
+        }
+
+    /**
+     * The text left in the equipment field that Save would lose (#634), trimmed: only what an add would
+     * change the list with, added or refused. Blank text, or an item already listed, which Done would
+     * just clear, is nothing lost; the field stays optional.
+     */
+    val pending: String?
+        get() =
+            equipment.typed.trim().takeIf {
+                addEquipment(
+                    draft.equipment,
+                    equipment.typed,
+                    known,
+                    ownEquipment(known.keys),
+                ) !is EquipmentAdd.Unchanged
+            }
 
     /**
      * Whether the draft differs from what the editor opened with, or text is left in the equipment field
      * (#634): a link or the × asks before dropping either.
      */
-    val unsaved: Boolean get() = draft != opened || equipment.pending != null
+    val unsaved: Boolean get() = draft != opened || pending != null
 
     /** What the confirm names: the saved name, else the one typed so far, verbatim; null before either. */
     val name: String? get() = existing?.name ?: draft.name.trim().ifEmpty { null }
@@ -217,12 +244,12 @@ private class Editor(
      * Save's "Add it" (#634): the text left in the field added as Done adds it, and the refusal gone; if
      * the add is refused, a 21st item or one too long, that refusal shows in its place.
      */
-    fun addPending(
-        known: Map<String, String>,
-        own: List<String>,
-    ) {
+    fun addPending() {
         val context = FieldContext(draft, { draft = it }, units, null)
-        problem = equipment.add(equipment.typed, context, known, own)?.let(ExerciseProblem::Equipment)
+        problem =
+            equipment.add(equipment.typed, context, known, ownEquipment(known.keys))?.let(ExerciseProblem::Equipment)
+        // In the bar instead, not twice: under the field as well, TalkBack would read it over again.
+        equipment.refused = null
     }
 
     /** The exercise a taken name belongs to, on its own page (#609), the one its Library row opens. */
@@ -233,20 +260,20 @@ private class Editor(
         writes.whenFree {
             failure = null
             val exercises = files.library?.exercises.orEmpty()
-            val pending = equipment.pending
+            val pending = pending
             when (val submitted = submitExercise(draft, existing, units, exercises)) {
                 is ExerciseSubmit.Refused -> {
                     problem = submitted.problem
                 }
 
-                // Deleted elsewhere while the sheet was up, it goes back in with the edit: what was typed is
-                // the newer intent, and nothing can point at it, since its delete needed no workout to use it.
                 // Text left in the equipment field would be lost without a word (#634): asked after the
                 // draft's own problems, so a blank name still says what's missing first.
                 is ExerciseSubmit.Built if pending != null -> {
                     problem = ExerciseProblem.EquipmentPending(pending)
                 }
 
+                // Deleted elsewhere while the sheet was up, it goes back in with the edit: what was typed is
+                // the newer intent, and nothing can point at it, since its delete needed no workout to use it.
                 is ExerciseSubmit.Built -> {
                     problem = null
                     write(Failure.Kind.Save) { latest ->
@@ -352,8 +379,7 @@ private fun Editing(editor: Editor) {
     val previousKg = (existing?.config as? ExerciseConfig.Reps)?.targetWeightKg
     val context = FieldContext(editor.draft, { editor.draft = it }, units, previousKg)
     ExerciseSheetFields(context, typeLocked = existing != null)
-    val known = knownEquipmentNames()
-    EquipmentField(context, editor.equipment, known, editor.ownEquipment(known.keys))
+    EquipmentField(context, editor.equipment, editor.known, editor.ownEquipment(editor.known.keys))
     // Only for a saved exercise: the bundled set is keyed by id, which a new one doesn't have yet.
     if (existing != null) {
         Box(Modifier.fillMaxWidth().padding(top = Spacing.three), contentAlignment = Alignment.Center) {
@@ -376,9 +402,7 @@ private fun refusalAction(editor: Editor): RefusalAction? =
         }
 
         is ExerciseProblem.EquipmentPending -> {
-            val known = knownEquipmentNames()
-            val own = editor.ownEquipment(known.keys)
-            RefusalAction(stringResource(R.string.exerciseEditor_equipmentAddIt)) { editor.addPending(known, own) }
+            RefusalAction(stringResource(R.string.exerciseEditor_equipmentAddIt)) { editor.addPending() }
         }
 
         else -> {

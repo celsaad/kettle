@@ -207,8 +207,39 @@ class ExerciseEditorEquipmentTest {
         save()
         compose.onNode(hasText("Adicionar") and isButton).performClick()
 
-        compose.onAllNodesWithText("Um exercício pode listar no máximo 20 equipamentos.").assertCountEquals(2)
+        // In the bar instead of the pending refusal, and only there: not read twice.
+        compose.onAllNodesWithText("Um exercício pode listar no máximo 20 equipamentos.").assertCountEquals(1)
         assertEquals(emptyList<Library>(), files.written)
+    }
+
+    @Test
+    fun `the ceiling Add it ran into goes once the field changes, or an item is removed`() {
+        val twenty = (1..MAX_EQUIPMENT_ITEMS).map { "Item $it" }
+        val files = Files(listOf(squat.copy(equipment = twenty)))
+        show("squat", files)
+
+        typeEquipment("Pedra")
+        save()
+        compose.onNode(hasText("Adicionar") and isButton).performClick()
+        typeEquipment("")
+        compose.onNodeWithText("Um exercício pode listar no máximo 20 equipamentos.").assertDoesNotExist()
+
+        typeEquipment("Pedra")
+        save()
+        compose.onNode(hasText("Adicionar") and isButton).performClick()
+        compose.onNode(hasContentDescription("Remover Item 1") and isButton).performScrollTo().performClick()
+        compose.onNodeWithText("Um exercício pode listar no máximo 20 equipamentos.").assertDoesNotExist()
+    }
+
+    @Test
+    fun `text matching an item already listed doesn't hold Save back`() {
+        val files = Files(listOf(squat.copy(equipment = listOf("barbell"))))
+        show("squat", files)
+
+        typeEquipment("Barra")
+        save()
+
+        assertEquals(listOf("barbell"), files.savedEquipment())
     }
 
     @Test

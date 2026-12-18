@@ -113,9 +113,6 @@ internal class EquipmentEntry(
 
     var refused by mutableStateOf<EquipmentProblem?>(null)
 
-    /** The text Save would drop, trimmed, or null for an empty field: the field stays optional. */
-    val pending: String? get() = text.trim().ifEmpty { null }
-
     /**
      * [value] added to [context]'s draft, as Done adds it ([addEquipment]): the field emptied, or kept
      * with why the add was refused, which is also returned.

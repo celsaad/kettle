@@ -29,7 +29,8 @@ here, next to what it describes.
   matched words marked (#394).
 - **Tag an exercise's equipment in the app**: the exercise editor has an optional "Equipment" list.
   Type to see matching equipment in your language and items you've already used on other exercises,
-  or add your own words as written. Each item has its own remove button (#395).
+  or add your own words as written. Each item has its own remove button (#395). Text left in the field
+  isn't lost: Save offers to add it first, and closing the editor asks (#634).
 
 ---
 

@@ -7,7 +7,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -45,58 +44,39 @@ import com.casco.kettle.shell.theme.TypeIcon
  * The exercise's equipment (#395), as rows rather than chips, as the design session chose: each item a
  * row with its ×, then an "Add equipment…" field whose suggestions open under it as rows too, pushing
  * the form down rather than floating over it, so TalkBack reaches them in reading order. The last
- * suggestion adds what was typed as the user's own; the keyboard's Done does the same. [own] is the
+ * suggestion adds what was typed as the user's own; the keyboard's Done does the same. [entry] holds
+ * what's typed, for the editor to see. [own] is the
  * user's own items from the rest of the library (`ownEquipment`), [known] the vocabulary's keys and
  * names (`knownEquipmentNames`). Optional: an empty list saves, and is left out of the file.
  */
 @Composable
 internal fun EquipmentField(
     context: FieldContext,
+    entry: EquipmentEntry,
     known: Map<String, String>,
     own: List<String>,
 ) {
     val draft = context.draft
-    var typed by rememberSaveable { mutableStateOf("") }
-    var refused by rememberSaveable { mutableStateOf<EquipmentProblem?>(null) }
-    val add = { text: String ->
-        when (val result = addEquipment(draft.equipment, text, known, own)) {
-            is EquipmentAdd.Added -> {
-                context.onChange(draft.copy(equipment = result.equipment))
-                typed = ""
-                refused = null
-            }
-
-            EquipmentAdd.Unchanged -> {
-                typed = ""
-                refused = null
-            }
-
-            is EquipmentAdd.Refused -> {
-                refused = result.problem
-            }
-        }
-    }
+    val add = { text: String -> entry.add(text, context, known, own) }
     Label(stringResource(R.string.exerciseEditor_equipmentOptional), compact = false)
     draft.equipment.forEach { item ->
         ItemRow(item) {
             context.onChange(draft.copy(equipment = draft.equipment - item))
-            refused = null
+            entry.refused = null
         }
         ListRowSeparator()
     }
     Column(Modifier.padding(top = if (draft.equipment.isEmpty()) 0.dp else Spacing.two)) {
         FormField(
-            typed,
-            {
-                typed = it
-                refused = null
-            },
+            entry.typed,
+            { entry.typed = it },
             name = stringResource(R.string.exerciseEditor_equipmentPlaceholder),
             placeholder = stringResource(R.string.exerciseEditor_equipmentPlaceholder),
-            FieldOptions(kind = FieldKind.Text, onDone = { add(typed) }),
+            FieldOptions(kind = FieldKind.Text, onDone = { add(entry.typed) }),
         )
     }
-    refused?.let { RefusedText(it) }
+    entry.refused?.let { RefusedText(it) }
+    val typed = entry.typed
     val suggestions = equipmentSuggestions(typed, known, own, draft.equipment)
     // Hairlines between the rows, never after the last: the form below starts there.
     suggestions.forEachIndexed { index, suggestion ->
@@ -110,6 +90,60 @@ internal fun EquipmentField(
             stringResource(R.string.exerciseEditor_equipmentAddTyped, text),
             stringResource(R.string.exerciseEditor_equipmentAsTyped),
         ) { add(typed) }
+    }
+}
+
+/**
+ * What's typed in the field, and why its last add was refused: held by the editor rather than the
+ * field (#634), so Save can refuse to drop text that was never added and the unsaved check can see it.
+ * [onTyped] runs on every change to the text, which is what drops a refusal that named the old text.
+ */
+internal class EquipmentEntry(
+    private val onTyped: () -> Unit = {},
+) {
+    private var text by mutableStateOf("")
+
+    var typed: String
+        get() = text
+        set(value) {
+            text = value
+            refused = null
+            onTyped()
+        }
+
+    var refused by mutableStateOf<EquipmentProblem?>(null)
+
+    /** The text Save would drop, trimmed, or null for an empty field: the field stays optional. */
+    val pending: String? get() = text.trim().ifEmpty { null }
+
+    /**
+     * [value] added to [context]'s draft, as Done adds it ([addEquipment]): the field emptied, or kept
+     * with why the add was refused, which is also returned.
+     */
+    fun add(
+        value: String,
+        context: FieldContext,
+        known: Map<String, String>,
+        own: List<String>,
+    ): EquipmentProblem? {
+        val draft = context.draft
+        return when (val result = addEquipment(draft.equipment, value, known, own)) {
+            is EquipmentAdd.Added -> {
+                context.onChange(draft.copy(equipment = result.equipment))
+                typed = ""
+                null
+            }
+
+            EquipmentAdd.Unchanged -> {
+                typed = ""
+                null
+            }
+
+            is EquipmentAdd.Refused -> {
+                refused = result.problem
+                result.problem
+            }
+        }
     }
 }
 

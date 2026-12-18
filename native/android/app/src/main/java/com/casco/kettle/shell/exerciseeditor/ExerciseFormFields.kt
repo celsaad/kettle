@@ -231,6 +231,7 @@ fun exerciseProblemText(problem: ExerciseProblem): String =
         is ExerciseProblem.Config -> configProblemText(problem.problem)
         is ExerciseProblem.NameTaken -> stringResource(R.string.exerciseEditor_nameTaken, problem.existing.name)
         is ExerciseProblem.Equipment -> equipmentProblemText(problem.problem)
+        is ExerciseProblem.EquipmentPending -> stringResource(R.string.exerciseEditor_equipmentPending, problem.text)
     }
 
 /** Why a config can't be saved, in words: the exercise form's, and the override panel's (#243). */

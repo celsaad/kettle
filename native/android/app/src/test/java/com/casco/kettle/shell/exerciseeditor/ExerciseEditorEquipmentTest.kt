@@ -3,11 +3,13 @@ package com.casco.kettle.shell.exerciseeditor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
@@ -165,6 +167,51 @@ class ExerciseEditorEquipmentTest {
     }
 
     @Test
+    fun `refuses to save text left in the field, and Add it adds it`() {
+        val files = Files(listOf(squat))
+        show("squat", files)
+
+        typeEquipment("  Pedra ")
+        save()
+        compose.onNodeWithText("“Pedra” ainda não foi adicionado.").assertExists()
+        assertEquals(emptyList<Library>(), files.written)
+
+        compose.onNode(hasText("Adicionar") and isButton).performClick()
+        compose.onNodeWithText("“Pedra” ainda não foi adicionado.").assertDoesNotExist()
+        save()
+
+        assertEquals(listOf("Pedra"), files.savedEquipment())
+    }
+
+    @Test
+    fun `clearing the field drops the refusal, and Save goes through without it`() {
+        val files = Files(listOf(squat))
+        show("squat", files)
+
+        typeEquipment("Pedra")
+        save()
+        typeEquipment("")
+        compose.onNodeWithText("“Pedra” ainda não foi adicionado.").assertDoesNotExist()
+        save()
+
+        assertEquals(emptyList<String>(), files.savedEquipment())
+    }
+
+    @Test
+    fun `Add it on a 21st item shows that refusal instead, and writes nothing`() {
+        val twenty = (1..MAX_EQUIPMENT_ITEMS).map { "Item $it" }
+        val files = Files(listOf(squat.copy(equipment = twenty)))
+        show("squat", files)
+
+        typeEquipment("Pedra")
+        save()
+        compose.onNode(hasText("Adicionar") and isButton).performClick()
+
+        compose.onAllNodesWithText("Um exercício pode listar no máximo 20 equipamentos.").assertCountEquals(2)
+        assertEquals(emptyList<Library>(), files.written)
+    }
+
+    @Test
     fun `refuses a 21st item in words, and Save writes only the twenty`() {
         val twenty = (1..MAX_EQUIPMENT_ITEMS).map { "Item $it" }
         val files = Files(listOf(squat.copy(equipment = twenty)))
@@ -173,6 +220,8 @@ class ExerciseEditorEquipmentTest {
         typeEquipment("Pedra")
         pressDone()
         compose.onNodeWithText("Um exercício pode listar no máximo 20 equipamentos.").assertExists()
+        // Left in the field, the refused text would hold Save back too (#634).
+        typeEquipment("")
         save()
 
         assertEquals(twenty, files.savedEquipment())
@@ -186,6 +235,7 @@ class ExerciseEditorEquipmentTest {
         typeEquipment("x".repeat(61))
         pressDone()
         compose.onNodeWithText("O nome de um equipamento pode ter no máximo 60 caracteres.").assertExists()
+        typeEquipment("")
         save()
 
         assertEquals(emptyList<String>(), files.savedEquipment())

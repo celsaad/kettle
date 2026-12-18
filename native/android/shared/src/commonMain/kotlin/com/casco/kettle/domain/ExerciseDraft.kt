@@ -205,6 +205,14 @@ sealed interface ExerciseProblem {
         val problem: EquipmentProblem,
     ) : ExerciseProblem
 
+    /**
+     * Text still in the equipment field, never added (#634): Save would drop it, so it refuses until the
+     * text is added or cleared. The editor asks this, not [submitExercise], whose draft can't hold it.
+     */
+    data class EquipmentPending(
+        val text: String,
+    ) : ExerciseProblem
+
     /** Another exercise already has this name, or the id it would make ([nameTakenBy]). */
     data class NameTaken(
         val existing: Exercise,

@@ -139,7 +139,7 @@ fun ExerciseEditorScreen(
         // Save pinned above what scrolls, as the program and workout editors' (#438, #440): the × is the cancel.
         Box(Modifier.fillMaxWidth().padding(horizontal = Spacing.three), contentAlignment = Alignment.TopCenter) {
             Column(Modifier.widthIn(max = MaxContentWidth).fillMaxWidth()) {
-                EditorTitleBar(stringResource(title), editor::save, refusalText(editor), openTaken(editor))
+                EditorTitleBar(stringResource(title), editor::save, refusalText(editor), refusalAction(editor))
             }
         }
         Box(
@@ -181,8 +181,17 @@ private class Editor(
             drafted = value
         }
 
-    /** Whether the draft differs from what the editor opened with: a link asks before dropping it. */
-    val unsaved: Boolean get() = draft != opened
+    /**
+     * What's typed in the equipment field (#634). A change to it drops a refusal for text left there,
+     * and its action with it: it named the old text.
+     */
+    val equipment = EquipmentEntry { if (problem is ExerciseProblem.EquipmentPending) problem = null }
+
+    /**
+     * Whether the draft differs from what the editor opened with, or text is left in the equipment field
+     * (#634): a link or the × asks before dropping either.
+     */
+    val unsaved: Boolean get() = draft != opened || equipment.pending != null
 
     /** What the confirm names: the saved name, else the one typed so far, verbatim; null before either. */
     val name: String? get() = existing?.name ?: draft.name.trim().ifEmpty { null }
@@ -204,6 +213,18 @@ private class Editor(
                 ownEquipment(library.copy(exercises = library.exercises.filter { it.id != existing?.id }), known)
             }.orEmpty()
 
+    /**
+     * Save's "Add it" (#634): the text left in the field added as Done adds it, and the refusal gone; if
+     * the add is refused, a 21st item or one too long, that refusal shows in its place.
+     */
+    fun addPending(
+        known: Map<String, String>,
+        own: List<String>,
+    ) {
+        val context = FieldContext(draft, { draft = it }, units, null)
+        problem = equipment.add(equipment.typed, context, known, own)?.let(ExerciseProblem::Equipment)
+    }
+
     /** The exercise a taken name belongs to, on its own page (#609), the one its Library row opens. */
     fun openTaken(exercise: Exercise) =
         actions.open(Route(Destination.ExerciseDetail, mapOf(EXERCISE_PARAM to exercise.id)))
@@ -212,6 +233,7 @@ private class Editor(
         writes.whenFree {
             failure = null
             val exercises = files.library?.exercises.orEmpty()
+            val pending = equipment.pending
             when (val submitted = submitExercise(draft, existing, units, exercises)) {
                 is ExerciseSubmit.Refused -> {
                     problem = submitted.problem
@@ -219,6 +241,12 @@ private class Editor(
 
                 // Deleted elsewhere while the sheet was up, it goes back in with the edit: what was typed is
                 // the newer intent, and nothing can point at it, since its delete needed no workout to use it.
+                // Text left in the equipment field would be lost without a word (#634): asked after the
+                // draft's own problems, so a blank name still says what's missing first.
+                is ExerciseSubmit.Built if pending != null -> {
+                    problem = ExerciseProblem.EquipmentPending(pending)
+                }
+
                 is ExerciseSubmit.Built -> {
                     problem = null
                     write(Failure.Kind.Save) { latest ->
@@ -325,7 +353,7 @@ private fun Editing(editor: Editor) {
     val context = FieldContext(editor.draft, { editor.draft = it }, units, previousKg)
     ExerciseSheetFields(context, typeLocked = existing != null)
     val known = knownEquipmentNames()
-    EquipmentField(context, known, editor.ownEquipment(known.keys))
+    EquipmentField(context, editor.equipment, known, editor.ownEquipment(known.keys))
     // Only for a saved exercise: the bundled set is keyed by id, which a new one doesn't have yet.
     if (existing != null) {
         Box(Modifier.fillMaxWidth().padding(top = Spacing.three), contentAlignment = Alignment.Center) {
@@ -336,11 +364,26 @@ private fun Editing(editor: Editor) {
     existing?.let { IdAndDelete(editor, it) }
 }
 
-/** "Open it", while Save is refused for a name another exercise has. */
+/**
+ * What a refusal offers: "Open it" for a name another exercise has, "Add it" for text left in the
+ * equipment field (#634).
+ */
 @Composable
-private fun openTaken(editor: Editor): RefusalAction? =
-    (editor.problem as? ExerciseProblem.NameTaken)?.let { taken ->
-        RefusalAction(stringResource(R.string.common_openIt)) { editor.openTaken(taken.existing) }
+private fun refusalAction(editor: Editor): RefusalAction? =
+    when (val problem = editor.problem) {
+        is ExerciseProblem.NameTaken -> {
+            RefusalAction(stringResource(R.string.common_openIt)) { editor.openTaken(problem.existing) }
+        }
+
+        is ExerciseProblem.EquipmentPending -> {
+            val known = knownEquipmentNames()
+            val own = editor.ownEquipment(known.keys)
+            RefusalAction(stringResource(R.string.exerciseEditor_equipmentAddIt)) { editor.addPending(known, own) }
+        }
+
+        else -> {
+            null
+        }
     }
 
 @Composable

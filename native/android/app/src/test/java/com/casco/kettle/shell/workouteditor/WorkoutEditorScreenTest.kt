@@ -567,6 +567,19 @@ class WorkoutEditorScreenTest : WorkoutEditorHarness() {
         assertEquals(1, closed)
     }
 
+    /** The screen decides its close from the outcome: a delete refused under the lock leaves it up. */
+    @Test
+    fun `stays open when a program started using it before the delete ran`() {
+        val files = show("push-day", Files(workouts = listOf(pushDay())))
+
+        press("Excluir treino")
+        files.rewrite { it.copy(programs = listOf(base)) }
+        compose.pressDialogButton("Excluir")
+
+        assertEquals(emptyList<Library>(), files.written)
+        assertEquals(0, closed)
+    }
+
     @Test
     fun `deletes nothing when the confirm is cancelled`() {
         val files = show("push-day", Files(workouts = listOf(pushDay())))

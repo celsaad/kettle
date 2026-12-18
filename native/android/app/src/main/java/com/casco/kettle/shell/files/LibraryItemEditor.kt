@@ -217,6 +217,7 @@ internal class LibraryItemEditor<T : Any, D : Any, P : Any>(
     fun delete() {
         confirmingDelete = false
         writes.whenFree {
+            failure = null
             val item = existing ?: return@whenFree
             if (usedBy.isNotEmpty()) return@whenFree
             write(LibraryItemOutcome.Action.Delete, closes = true, { reported(it ?: LibraryItemOutcome.Deleted) }) {

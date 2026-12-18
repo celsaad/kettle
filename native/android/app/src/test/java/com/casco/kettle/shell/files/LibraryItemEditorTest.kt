@@ -205,13 +205,20 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
         assertEquals(listOf(refused, LibraryItemOutcome.Saved), reported)
     }
 
+    /** A Save's refusal is cleared as the Delete starts: it isn't about the write now landing. */
     @Test
     fun `stays open and says why when the disk refuses a Delete`() {
         val editor = editing(item)
         files.refuseWrites = true
+        editor.save()
+        var whileWriting = editor.failure
+        files.onWrite = { whileWriting = editor.failure }
+        reported.clear()
         editor.askToDelete()
 
         editor.delete()
+
+        assertNull(whileWriting)
 
         val refused =
             LibraryItemOutcome.Refused(

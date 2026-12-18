@@ -31,6 +31,9 @@ here, next to what it describes.
   Type to see matching equipment in your language and items you've already used on other exercises,
   or add your own words as written. Each item has its own remove button (#395). Text left in the field
   isn't lost: Save offers to add it first, and closing the editor asks (#634).
+- **A load you pick sticks when you log from the notification**: picking last time's set or "Try"
+  and then pressing Log set on the lock-screen notification or a watch now saves that load as the
+  exercise's new target, as logging on the phone always did.
 
 ---
 

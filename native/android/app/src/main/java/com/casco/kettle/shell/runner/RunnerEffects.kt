@@ -24,10 +24,13 @@ interface CueSounds {
  *   can't interleave, then [onSessionWritten] hands the screens the session, stamped, to show (#324).
  * - [sounds]' preference is read at each cue, so a toggle mid-session applies on the next one (#296).
  * - [backUp] starts the finish backup, which the caller runs off this thread.
+ * - [adopt] hands a logged pick's load to the library (#410), which writes it off this thread: the
+ *   engine decides it, so a set logged from the session card adopts as one logged on the phone does.
  *
  * Each effect is tried on its own: one that throws is logged and the rest still run, so a disk that
  * refuses the session file still gets the state file, and the clock keeps going (#297).
  */
+@Suppress("LongParameterList") // one adapter per kind of RunnerEffect, each a test's to replace
 class RunnerEffects(
     private val writeSession: (Session) -> Unit,
     private val onSessionWritten: (Stamped<Session>) -> Unit,
@@ -35,6 +38,7 @@ class RunnerEffects(
     private val sounds: CueSounds,
     val alerts: StepAlerts,
     private val backUp: () -> Unit,
+    private val adopt: (exerciseId: String, weightKg: Double) -> Unit,
 ) {
     /** [effects] from one transition, with [after], the snapshot it left. */
     fun carryOut(
@@ -97,6 +101,10 @@ class RunnerEffects(
                 // news; a Finish was tapped on the screen, where there's nothing to tell.
                 if (!alerted) alerts.clear()
                 backUp()
+            }
+
+            is RunnerEffect.AdoptLoad -> {
+                adopt(effect.exerciseId, effect.weightKg)
             }
         }
     }

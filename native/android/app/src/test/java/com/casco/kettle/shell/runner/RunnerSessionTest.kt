@@ -44,6 +44,7 @@ class RunnerSessionTest {
     private val cues = mutableListOf<RunnerCue>()
     private val views = mutableListOf<RunnerView>()
     private var backups = 0
+    private val adopted = mutableListOf<Pair<String, Double>>()
     private var failCues = false
     private var failClock = false
     private val stateFile by lazy { RunnerStateFile(folder.root.resolve("runner"), loop) }
@@ -73,6 +74,7 @@ class RunnerSessionTest {
                         }
                     },
                 backUp = { backups++ },
+                adopt = { id, kg -> adopted += id to kg },
             ),
         publish = { views += it },
     )
@@ -371,6 +373,24 @@ class RunnerSessionTest {
 
         assertEquals(shown, views.size)
         assertEquals(FinishBackupState.FAILED, (view as RunnerView.Completed).backup)
+    }
+
+    /**
+     * A load picked on the phone and logged from the session card adopts as one logged on the phone does.
+     * The card's Log set never passed the screen, which held the pick, so it used to adopt nothing.
+     */
+    @Test
+    fun `adopts a picked load whose set is logged from the session card`() {
+        val session = session(planOf(PULLUPS))
+        session.begin()
+        loop.advanceBy(3000)
+        val running = view as RunnerView.Running
+        session.send(RunnerCommand.PickLoad(25.0, 8, running.snapshot.visit))
+        assertEquals(emptyList<Pair<String, Double>>(), adopted)
+
+        val aim = SessionAim(running.snapshot.sessionId, running.snapshot.visit)
+        assertTrue(sendSessionTap(sessionControlUri(aim, SessionControl.Advance), view, session::send))
+        assertEquals(listOf("pullups" to 25.0), adopted)
     }
 
     private fun slot(

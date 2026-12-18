@@ -54,6 +54,8 @@ internal fun seeded(
                 inputs = seededInputs(state, step, context),
             ),
         cues = CueMarks(),
+        // Whatever leaves the set drops its pick: only that set, logged, adopts it.
+        pickedLoadKg = null,
     )
 }
 

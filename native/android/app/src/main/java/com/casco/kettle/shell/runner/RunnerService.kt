@@ -34,6 +34,7 @@ import com.casco.kettle.domain.resumedPlan
 import com.casco.kettle.shell.MainActivity
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.DiskFiles
+import com.casco.kettle.shell.files.LibraryAdopt
 import com.casco.kettle.shell.files.StoragePaths
 import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.nav.routeParams
@@ -226,6 +227,7 @@ class RunnerService : Service() {
                 val app = applicationContext
                 background.launch { owner()?.backedUp(app.backUpFinishedSession()) }
             },
+            adopt = LibraryAdopt::adoptLoad,
         )
     }
 

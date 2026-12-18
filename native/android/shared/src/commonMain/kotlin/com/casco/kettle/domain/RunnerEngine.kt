@@ -81,7 +81,11 @@ data class CueMarks(
 
 /**
  * The engine's whole state. [snapshot] and [session] change only on transitions, so the UI can
- * observe them; [lastCommit] and [cues] are kept in memory only.
+ * observe them; [lastCommit], [cues] and [pickedLoadKg] are kept in memory only.
+ *
+ * [pickedLoadKg] is the load a [RunnerCommand.PickLoad] set on the reps set on screen, held until that
+ * set is logged ([RunnerEffect.AdoptLoad]) or left. In memory only, so a kill between the tap and the
+ * log leaves the library as it was (#410).
  */
 data class RunnerState(
     val snapshot: RunnerSnapshot,
@@ -89,6 +93,7 @@ data class RunnerState(
     val finished: Boolean = false,
     val lastCommit: LastCommit? = null,
     val cues: CueMarks = CueMarks(),
+    val pickedLoadKg: Double? = null,
 )
 
 /**
@@ -99,6 +104,7 @@ data class RunnerState(
  *   for the alert posted while the runner isn't visible (#296).
  * - [SaveSnapshot] writes the state file, at once or, for an input edit, debounced.
  * - [Completed] ends the session: the state file goes and the finish backup runs.
+ * - [AdoptLoad] is a picked load logged with its set: the library takes it as the exercise's target.
  */
 sealed interface RunnerEffect {
     data class WriteSession(
@@ -120,6 +126,11 @@ sealed interface RunnerEffect {
 
     data class Completed(
         val session: Session,
+    ) : RunnerEffect
+
+    data class AdoptLoad(
+        val exerciseId: String,
+        val weightKg: Double,
     ) : RunnerEffect
 }
 
@@ -190,6 +201,18 @@ sealed interface RunnerCommand {
 
     data class SetWeight(
         val weightKg: Double,
+        override val visit: Long,
+    ) : InputEdit
+
+    /**
+     * Last time's set or Try (#410): the reps set on screen takes [weightKg] and [reps] at once, and the
+     * engine holds the load until the set is logged with it, when it emits [RunnerEffect.AdoptLoad].
+     * Judged here rather than by the sender, so a set logged from the session card adopts as one logged on
+     * the phone does, and a log the engine refuses adopts nothing. Refused off a reps step.
+     */
+    data class PickLoad(
+        val weightKg: Double,
+        val reps: Long,
         override val visit: Long,
     ) : InputEdit
 
@@ -357,6 +380,10 @@ fun reduceRunner(
                 finish(state, aimed = command.visit == state.snapshot.visit, now)
             }
 
+            is RunnerCommand.PickLoad -> {
+                pickLoad(state, command)
+            }
+
             is RunnerCommand.InputEdit -> {
                 editInputs(state, command)
             }
@@ -413,6 +440,7 @@ internal fun advance(
     val current = snapshot.step ?: return unchanged(state)
     val nextIndex = snapshot.stepIndex + 1
     val next = snapshot.steps.getOrNull(nextIndex)
+    val adopt = adopted(state, current)
     val committed = commitStep(state, current, now)
     val undo = undoKind(current)?.takeIf { committed.wrote }
     val after =
@@ -422,6 +450,7 @@ internal fun advance(
     val effects =
         listOfNotNull(
             RunnerEffect.WriteSession(after.session).takeIf { committed.wrote },
+            adopt,
             RunnerEffect
                 .PlayCue(
                     RunnerCue.EXERCISE_CHANGE,
@@ -460,7 +489,7 @@ private fun finish(
 ): RunnerTransition {
     val current = state.snapshot.step?.takeIf { aimed }
     val committed = current?.let { commitStep(state, it, now).state } ?: state
-    return complete(committed, emptyList(), now)
+    return complete(committed, listOfNotNull(current?.let { adopted(state, it) }), now)
 }
 
 /**
@@ -476,7 +505,7 @@ private fun goPrev(state: RunnerState): RunnerTransition {
     return RunnerTransition(moved, listOfNotNull(commit?.let { RunnerEffect.WriteSession(moved.session) }))
 }
 
-private fun editInputs(
+internal fun editInputs(
     state: RunnerState,
     edit: RunnerCommand.InputEdit,
 ): RunnerTransition {
@@ -487,6 +516,8 @@ private fun editInputs(
             is RunnerCommand.SetReps -> inputs.copy(reps = max(0, edit.reps))
 
             is RunnerCommand.SetWeight -> inputs.copy(weightKg = max(0.0, edit.weightKg))
+
+            is RunnerCommand.PickLoad -> inputs.copy(weightKg = max(0.0, edit.weightKg), reps = max(0, edit.reps))
 
             is RunnerCommand.SetRpe -> inputs.copy(rpe = edit.rpe)
 

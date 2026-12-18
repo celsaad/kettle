@@ -48,6 +48,15 @@ internal class Runner(
     /** A set's load, aimed at the step on screen. */
     fun weight(kg: Double) = send(RunnerCommand.SetWeight(kg, snapshot.visit))
 
+    /** Last time's set or Try: a load and reps picked at once, aimed at the step on screen. */
+    fun pick(
+        kg: Double,
+        reps: Long,
+    ) = send(RunnerCommand.PickLoad(kg, reps, snapshot.visit))
+
+    /** The loads the library was told to adopt, in order. */
+    val adopted: List<RunnerEffect.AdoptLoad> get() = effects.filterIsInstance<RunnerEffect.AdoptLoad>()
+
     /** A set's effort, aimed at the step on screen. */
     fun rpe(value: Double?) = send(RunnerCommand.SetRpe(value, snapshot.visit))
 

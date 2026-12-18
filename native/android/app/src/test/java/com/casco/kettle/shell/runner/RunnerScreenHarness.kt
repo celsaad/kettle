@@ -81,7 +81,6 @@ abstract class RunnerScreenHarness {
     protected var backupFolder: String? = null
     protected val editedLogs = mutableListOf<String>()
     protected var startedAnyway = 0
-    protected val adopted = mutableListOf<Pair<String, Double>>()
 
     protected fun plan(vararg blocks: WorkoutBlock): RunnerPlan.Runnable {
         val workout = Workout("w", "Pernas", blocks.toList())
@@ -159,7 +158,6 @@ abstract class RunnerScreenHarness {
                     startAnyway = { startedAnyway += 1 },
                     leave = { left += 1 },
                     done = { done += 1 },
-                    adopt = { id, kg -> adopted += id to kg },
                     editLog = { editedLogs += it },
                 ),
             )

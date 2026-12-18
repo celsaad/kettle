@@ -73,12 +73,13 @@ internal class FakeRunnerLoop(
     }
 }
 
-/** The session's effects with nothing behind them but [writeSession], [stateFile] and [sounds]. */
+/** The session's effects with nothing behind them but [writeSession], [stateFile], [sounds] and [adopt]. */
 internal fun testEffects(
     stateFile: RunnerStateFile,
     writeSession: (Session) -> Unit,
     sounds: CueSounds = SILENT,
     backUp: () -> Unit = {},
+    adopt: (exerciseId: String, weightKg: Double) -> Unit = { _, _ -> },
 ) = RunnerEffects(
     writeSession = writeSession,
     onSessionWritten = {},
@@ -86,6 +87,7 @@ internal fun testEffects(
     sounds = sounds,
     alerts = StepAlerts(post = {}, cancel = {}),
     backUp = backUp,
+    adopt = adopt,
 )
 
 private val SILENT =

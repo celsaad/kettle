@@ -6,6 +6,8 @@ import com.casco.kettle.domain.ExerciseDraft
 import com.casco.kettle.domain.ExerciseProblem
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.Program
+import com.casco.kettle.domain.ProgramDraft
+import com.casco.kettle.domain.ProgramProblem
 import com.casco.kettle.domain.ProgramWeek
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.Workout
@@ -13,8 +15,10 @@ import com.casco.kettle.domain.WorkoutBlock
 import com.casco.kettle.domain.WorkoutDraft
 import com.casco.kettle.domain.WorkoutProblem
 import com.casco.kettle.domain.draftOf
+import com.casco.kettle.domain.programDraftOf
 import com.casco.kettle.domain.workoutDraftOf
 import com.casco.kettle.shell.exerciseeditor.ExerciseKind
+import com.casco.kettle.shell.programeditor.ProgramKind
 import com.casco.kettle.shell.workouteditor.WorkoutKind
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +27,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.IOException
 
@@ -43,8 +48,11 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
     /** The library holding [items], and whatever they need to resolve. */
     abstract fun libraryOf(items: List<T>): Library
 
-    /** [library] with something now pointing at [item], which a delete would leave dangling. */
-    abstract fun usingItem(library: Library): Library
+    /**
+     * [library] with something now pointing at [item], which a delete would leave dangling; null for a
+     * kind nothing can point at (a program), whose in-use cases are skipped.
+     */
+    abstract val usingItem: ((Library) -> Library)?
 
     abstract fun draftOf(item: T): D
 
@@ -63,7 +71,7 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
     abstract fun idOf(item: T): String
 
     private val scope = CoroutineScope(Dispatchers.Unconfined + Job())
-    private val reported = mutableListOf<LibraryItemOutcome>()
+    private val reported = mutableListOf<LibraryItemOutcome<T, D>>()
     private lateinit var files: Files
     private lateinit var latest: LatestFiles
 
@@ -88,8 +96,21 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
 
         val written = files.written.single()
         assertEquals(listOf(idOf(item), idOf(other)), idsIn(written))
-        assertEquals(listOf(LibraryItemOutcome.Saved), reported)
+        assertEquals(listOf("Renamed"), reported.map { nameOf((it as LibraryItemOutcome.Saved).item) })
         assertTrue(editor.closed)
+    }
+
+    /** What follows a save (a program's log carry) reckons from the draft Save built from, not a later one. */
+    @Test
+    fun `reports the draft the save was built from, not one typed while it landed`() {
+        val editor = editing(item)
+        val saving = renamed(editor.draft, "Renamed")
+        editor.draft = saving
+        files.onWrite = { editor.draft = renamed(editor.draft, "Typed meanwhile") }
+
+        editor.save()
+
+        assertEquals(listOf(saving), reported.map { (it as LibraryItemOutcome.Saved).draft })
     }
 
     @Test
@@ -100,7 +121,7 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
         editor.save()
         assertEquals(taken(other), editor.problem)
         assertEquals(emptyList<Library>(), files.written)
-        assertEquals(emptyList<LibraryItemOutcome>(), reported)
+        assertEquals(emptyList<LibraryItemOutcome<T, D>>(), reported)
 
         editor.draft = renamed(editor.draft, "Something else")
         assertNull(editor.problem)
@@ -126,7 +147,7 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
 
         assertFalse(editor.confirmingDelete)
         assertEquals(emptyList<Library>(), files.written)
-        assertEquals(emptyList<LibraryItemOutcome>(), reported)
+        assertEquals(emptyList<LibraryItemOutcome<T, D>>(), reported)
     }
 
     /**
@@ -137,7 +158,7 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
     fun `checks again at the confirm, against the library as it is by then`() {
         val editor = editing(item)
         editor.askToDelete()
-        files.rewrite(::usingItem)
+        files.rewrite(assumeUsable())
         latest.reread()
         val reads = files.reads
 
@@ -145,7 +166,7 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
 
         assertEquals(reads, files.reads)
         assertEquals(emptyList<Library>(), files.written)
-        assertEquals(emptyList<LibraryItemOutcome>(), reported)
+        assertEquals(emptyList<LibraryItemOutcome<T, D>>(), reported)
         assertEquals(1, editor.usedBy.size)
     }
 
@@ -157,7 +178,7 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
     fun `checks again under the lock, against a library not yet shown`() {
         val editor = editing(item)
         editor.askToDelete()
-        files.rewrite(::usingItem)
+        files.rewrite(assumeUsable())
 
         editor.delete()
 
@@ -193,16 +214,17 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
 
         val refused = LibraryItemOutcome.Refused(LibraryItemOutcome.Action.Save, LibraryWriteRefusal.Disk("disk full"))
         assertEquals(refused, editor.failure)
-        assertEquals(listOf<LibraryItemOutcome>(refused), reported)
+        assertEquals(listOf<LibraryItemOutcome<T, D>>(refused), reported)
         assertFalse(editor.closed)
 
         files.refuseWrites = false
-        var whileWriting: LibraryItemOutcome? = refused
+        var whileWriting: LibraryItemOutcome<T, D>? = refused
         files.onWrite = { whileWriting = editor.failure }
         editor.save()
         assertNull(whileWriting)
         assertNull(editor.failure)
-        assertEquals(listOf(refused, LibraryItemOutcome.Saved), reported)
+        assertEquals(refused, reported.first())
+        assertTrue(reported.last() is LibraryItemOutcome.Saved)
     }
 
     /** A Save's refusal is cleared as the Delete starts: it isn't about the write now landing. */
@@ -226,8 +248,14 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
                 LibraryWriteRefusal.Disk("disk full"),
             )
         assertEquals(refused, editor.failure)
-        assertEquals(listOf<LibraryItemOutcome>(refused), reported)
+        assertEquals(listOf<LibraryItemOutcome<T, D>>(refused), reported)
         assertFalse(editor.closed)
+    }
+
+    private fun assumeUsable(): (Library) -> Library {
+        val using = usingItem
+        assumeTrue("nothing can point at this kind", using != null)
+        return using!!
     }
 
     private class Files(
@@ -264,8 +292,9 @@ class ExerciseItemEditorTest : LibraryItemEditorTest<Exercise, ExerciseDraft, Ex
 
     override fun libraryOf(items: List<Exercise>) = Library(1, items, emptyList(), emptyList())
 
-    override fun usingItem(library: Library) =
+    override val usingItem: (Library) -> Library = { library ->
         library.copy(workouts = listOf(Workout("pull-day", "Pull day", listOf(WorkoutBlock.ExerciseBlock(item.id)))))
+    }
 
     override fun draftOf(item: Exercise) = draftOf(item, UnitSystem.METRIC)
 
@@ -291,8 +320,9 @@ class WorkoutItemEditorTest : LibraryItemEditorTest<Workout, WorkoutDraft, Worko
 
     override fun libraryOf(items: List<Workout>) = Library(1, listOf(pullUps), items, emptyList())
 
-    override fun usingItem(library: Library) =
+    override val usingItem: (Library) -> Library = { library ->
         library.copy(programs = listOf(Program("base", "Base", listOf(ProgramWeek.Training(1, workoutId = item.id)))))
+    }
 
     override fun draftOf(item: Workout) = workoutDraftOf(item)
 
@@ -308,4 +338,36 @@ class WorkoutItemEditorTest : LibraryItemEditorTest<Workout, WorkoutDraft, Worko
     override fun idsIn(library: Library) = library.workouts.map { it.id }
 
     override fun idOf(item: Workout) = item.id
+}
+
+class ProgramItemEditorTest : LibraryItemEditorTest<Program, ProgramDraft, ProgramProblem>() {
+    private val pushDay = Workout("push-day", "Push day", listOf(WorkoutBlock.ExerciseBlock("push-ups")))
+    override val kind = ProgramKind
+    override val item = Program("base", "Base", listOf(ProgramWeek.Training(1, workoutId = pushDay.id)))
+    override val other = Program("peak", "Peak", listOf(ProgramWeek.Training(1, workoutId = pushDay.id)))
+
+    override fun libraryOf(items: List<Program>) =
+        Library(
+            1,
+            listOf(Exercise("push-ups", "Push-ups", ExerciseConfig.Reps(3, 10, restSec = 60.0))),
+            listOf(pushDay),
+            items,
+        )
+
+    override val usingItem = null
+
+    override fun draftOf(item: Program) = programDraftOf(item)
+
+    override fun renamed(
+        draft: ProgramDraft,
+        name: String,
+    ) = draft.copy(name = name)
+
+    override fun nameOf(item: Program) = item.name
+
+    override fun taken(owner: Program) = ProgramProblem.NameTaken(owner)
+
+    override fun idsIn(library: Library) = library.programs.map { it.id }
+
+    override fun idOf(item: Program) = item.id
 }

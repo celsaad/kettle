@@ -11,13 +11,11 @@ import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.unit.dp
-import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.OverrideValue
 import com.casco.kettle.domain.Program
 import com.casco.kettle.domain.ProgramOverride
 import com.casco.kettle.domain.ProgramWeek
-import com.casco.kettle.domain.withExercise
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.programdetail.PROGRAM_ID_PARAM
@@ -65,23 +63,6 @@ class ProgramEditorScreenTest : ProgramEditorHarness() {
         assertEquals(0, closed)
         press("Abrir")
         assertEquals(listOf(Route(Destination.ProgramDetail, mapOf(PROGRAM_ID_PARAM to "base"))), opened)
-    }
-
-    /**
-     * A write that landed on the disk before it was shown, an adopt before its post, is kept by Save
-     * (#610): the program is applied to the library under the lock, not to the copy on screen.
-     */
-    @Test
-    fun `a Save keeps a write that landed behind the editor`() {
-        val files = draftWith(1)
-        val adopted = pullUps.copy(config = (pullUps.config as ExerciseConfig.Reps).copy(targetWeightKg = 20.0))
-
-        files.rewrite { it.withExercise(adopted) }
-        press("Salvar")
-
-        val written = files.written.single()
-        assertEquals(adopted, written.exercises.first { it.id == "pull-ups" })
-        assertEquals("Base", written.programs.single().name)
     }
 
     @Test
@@ -167,8 +148,9 @@ class ProgramEditorScreenTest : ProgramEditorHarness() {
         assertEquals("Winter block", saved.name)
     }
 
+    // The words are the screen's own (#612); that the editor stays open with the edit is LibraryItemEditorTest's.
     @Test
-    fun `says why a write failed, and stays open`() {
+    fun `says why in the active language when the disk refuses the write`() {
         val files = Files().apply { failure = IOException("disk full") }
         show(files = files)
         type("Nome", "Base")
@@ -284,6 +266,10 @@ class ProgramEditorScreenTest : ProgramEditorHarness() {
         named("0 semanas").assertExists()
     }
 
+    /**
+     * The confirm's buttons as this screen wires them, and where a Delete goes; what a Delete does once
+     * it runs is `LibraryItemEditorTest`'s. Crossed, Cancel would delete without a word.
+     */
     @Test
     fun `deletes a program once confirmed, past the detail sheet`() {
         val files = show("base", Files(programs = listOf(base())))
@@ -294,21 +280,6 @@ class ProgramEditorScreenTest : ProgramEditorHarness() {
 
         assertEquals(emptyList<Program>(), files.written.last().programs)
         // Not back onto Program detail, which would find nothing at the deleted id.
-        assertEquals(1, deleted)
-        assertEquals(0, closed)
-    }
-
-    // Tapped while the sheet is still going after the delete, Save would write the program back, and close
-    // a second time.
-    @Test
-    fun `keeps a deleted program deleted through a Save tapped after the delete has landed`() {
-        val files = show("base", Files(programs = listOf(base())))
-
-        press("Excluir programa")
-        compose.pressDialogButton("Excluir")
-        press("Salvar")
-
-        assertEquals(listOf(emptyList<Program>()), files.written.map { it.programs })
         assertEquals(1, deleted)
         assertEquals(0, closed)
     }

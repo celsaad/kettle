@@ -45,7 +45,6 @@ import com.casco.kettle.domain.Program
 import com.casco.kettle.domain.ProgramDraft
 import com.casco.kettle.domain.ProgramOverride
 import com.casco.kettle.domain.ProgramProblem
-import com.casco.kettle.domain.ProgramSubmit
 import com.casco.kettle.domain.Reslot
 import com.casco.kettle.domain.Slot
 import com.casco.kettle.domain.UnitSystem
@@ -56,19 +55,14 @@ import com.casco.kettle.domain.programDraftOf
 import com.casco.kettle.domain.removingWeek
 import com.casco.kettle.domain.reslotted
 import com.casco.kettle.domain.slotMoves
-import com.casco.kettle.domain.submitProgram
 import com.casco.kettle.domain.togglingRest
 import com.casco.kettle.domain.weekNumbers
 import com.casco.kettle.domain.withOverrides
-import com.casco.kettle.domain.withProgram
-import com.casco.kettle.domain.withoutProgram
 import com.casco.kettle.shell.R
-import com.casco.kettle.shell.files.EditorWrites
 import com.casco.kettle.shell.files.LatestFiles
-import com.casco.kettle.shell.files.LibraryChange
-import com.casco.kettle.shell.files.LibraryWriteRefusal
+import com.casco.kettle.shell.files.LibraryItemEditor
+import com.casco.kettle.shell.files.LibraryItemOutcome
 import com.casco.kettle.shell.files.LocalLatestFiles
-import com.casco.kettle.shell.files.libraryWriteOrRefusal
 import com.casco.kettle.shell.files.text
 import com.casco.kettle.shell.files.writeOrRefusal
 import com.casco.kettle.shell.form.EditorTitleBar
@@ -190,7 +184,7 @@ fun ProgramEditorScreen(
     // on the draft is the user's.
     val editor = remember(id) { Editor(library.programs.firstOrNull { it.id == id }, files, scope, actions) }
     val outline = remember(editor) { EditorOutline(editor) }
-    UnsavedChanges { if (editor.unsaved) Unsaved(editor.name) else null }
+    UnsavedChanges { if (editor.unsaved) Unsaved(editor.item.name) else null }
     Editing(editor, WeekContext(library, units), outline)
 }
 
@@ -217,28 +211,28 @@ internal sealed interface OverridePanel {
 
 /** One edit, from opening to the write: the draft, what is open on each week, and why a write refused. */
 internal class Editor(
-    /** The program being edited, or null for a new one: an `id` the library doesn't hold is one too. */
-    val existing: Program?,
+    existing: Program?,
     private val files: LatestFiles,
     scope: CoroutineScope,
     private val actions: ProgramEditorActions,
 ) {
-    private val opened = programDraftOf(existing)
-    var draft by mutableStateOf(opened)
-        private set
+    /** The edit's lifecycle, the one every library item's editor shares (#636): this class keeps the program's own. */
+    val item =
+        LibraryItemEditor(existing, programDraftOf(existing), ProgramKind, files, scope) { outcome ->
+            when (outcome) {
+                is LibraryItemOutcome.Saved -> carry(outcome)
+                LibraryItemOutcome.Deleted -> actions.deleted()
+                else -> Unit
+            }
+        }
+
+    /** The program being edited, or null for a new one: an `id` the library doesn't hold is one too. */
+    val existing: Program? get() = item.existing
+
+    val draft: ProgramDraft get() = item.draft
 
     /** Whether the draft differs from what the editor opened with: a link asks before dropping it. */
-    val unsaved: Boolean get() = draft != opened
-
-    /** What the confirm names: the saved name, else the one typed so far, verbatim; null before either. */
-    val name: String? get() = existing?.name ?: draft.name.trim().ifEmpty { null }
-    var problem by mutableStateOf<ProgramProblem?>(null)
-        private set
-    var failure by mutableStateOf<Failure?>(null)
-        private set
-
-    /** Delete's confirm is up. No in-use guard asks first, unlike a workout's: nothing points at a program. */
-    var confirmingDelete by mutableStateOf(false)
+    val unsaved: Boolean get() = item.changed
 
     /** The week whose workout picker is open, by key: one at a time, as RN had it. */
     var pickerOpen by mutableStateOf<Int?>(null)
@@ -250,8 +244,6 @@ internal class Editor(
      */
     val panels = mutableStateMapOf<Int, OverridePanel>()
 
-    private val writes = EditorWrites<Failure>(scope)
-
     val close = actions.close
 
     /**
@@ -260,15 +252,13 @@ internal class Editor(
      */
     val openTaken: (() -> Unit)?
         get() =
-            (problem as? ProgramProblem.NameTaken)?.let { taken ->
+            (item.problem as? ProgramProblem.NameTaken)?.let { taken ->
                 { actions.open(Route(Destination.ProgramDetail, mapOf(PROGRAM_ID_PARAM to taken.existing.id))) }
             }
 
-    /** A new name drops a taken-name refusal, and its action with it: it named the old one. */
+    /** A new name drops a taken-name refusal, and its action with it: [item]'s rule. */
     fun edit(change: (ProgramDraft) -> ProgramDraft) {
-        val edited = change(draft)
-        if (edited.name != draft.name && problem is ProgramProblem.NameTaken) problem = null
-        draft = edited
+        item.draft = change(item.draft)
     }
 
     fun closePicker() {
@@ -310,70 +300,21 @@ internal class Editor(
         overrides: List<ProgramOverride>,
     ) = edit { it.withOverrides(key, overrides) }
 
-    fun save() =
-        writes.whenFree {
-            failure = null
-            when (val submitted = submitProgram(draft, existing, files.library?.programs.orEmpty())) {
-                is ProgramSubmit.Refused -> {
-                    problem = submitted.problem
-                }
-
-                // Deleted elsewhere while the sheet was up, it goes back in with the edit, as a workout does.
-                is ProgramSubmit.Built -> {
-                    problem = null
-                    val program = submitted.program
-                    // Against the program as the sheet opened it. A second editor that saved the same program
-                    // since is not seen: its moves are already in the log, and these are reckoned from the
-                    // slots this sheet started with, so a slot both moved goes where this Save says only if
-                    // its old pair is still the one the log holds. Rare, and named rather than merged.
-                    val moves = existing?.let { slotMoves(it, draft, program) }.orEmpty()
-                    write(Failure.Kind.Save, { it.withProgram(program) }) {
-                        // The sheet first: a long log is written after it has gone, never while it sits there.
-                        close()
-                        val failed = carryLog(files, actions, program.id, moves)
-                        if (failed > 0) actions.sessionsNotMoved(failed)
-                    }
-                }
-            }
-        }
-
-    fun delete() {
-        confirmingDelete = false
-        writes.whenFree {
-            val program = existing ?: return@whenFree
-            write(Failure.Kind.Delete, { it.withoutProgram(program.id) }) { actions.deleted() }
-        }
-    }
-
     /**
-     * [change] applied to the library as it is now, read under its lock, not as it was when the sheet
-     * opened, then [written], which closes the sheet. The library first: a Save's sessions are written
-     * after it, by [written], inside [writes]' NonCancellable span, so a Save's sessions follow its
-     * program however soon the sheet goes.
+     * The sheet first, then the log: a long log is written after it has gone, never while it sits there,
+     * and inside the write's NonCancellable span, so a Save's sessions follow its program however soon the
+     * sheet goes.
+     *
+     * Moves reckoned against the program as the sheet opened it. A second editor that saved the same
+     * program since is not seen: its moves are already in the log, and these are reckoned from the slots
+     * this sheet started with, so a slot both moved goes where this Save says only if its old pair is still
+     * the one the log holds. Rare, and named rather than merged.
      */
-    private fun write(
-        kind: Failure.Kind,
-        change: (Library) -> Library,
-        written: suspend () -> Unit,
-    ) {
-        files.library ?: return
-        writes.write(
-            closes = true,
-            write = {
-                libraryWriteOrRefusal { files.changeLibrary { LibraryChange.Write(change(it), Unit) } }
-                    ?.let { Failure(kind, it) }
-            },
-        ) { refused ->
-            failure = refused
-            if (refused == null) written()
-        }
-    }
-
-    data class Failure(
-        val kind: Kind,
-        val refusal: LibraryWriteRefusal,
-    ) {
-        enum class Kind { Save, Delete }
+    private suspend fun carry(saved: LibraryItemOutcome.Saved<Program, ProgramDraft>) {
+        close()
+        val moves = existing?.let { slotMoves(it, saved.draft, saved.item) }.orEmpty()
+        val failed = carryLog(files, actions, saved.item.id, moves)
+        if (failed > 0) actions.sessionsNotMoved(failed)
     }
 }
 
@@ -468,7 +409,7 @@ private fun Editing(
 private fun TitleBar(editor: Editor) {
     val title = if (editor.existing == null) R.string.programEditor_newTitle else R.string.programEditor_editTitle
     val openIt = editor.openTaken?.let { RefusalAction(stringResource(R.string.common_openIt), it) }
-    EditorTitleBar(stringResource(title), editor::save, refusalText(editor), openIt)
+    EditorTitleBar(stringResource(title), editor.item::save, refusalText(editor), openIt)
 }
 
 /** The name, then "10 weeks · Runs top to bottom", and where to go first with no workouts to pick. */
@@ -556,26 +497,29 @@ private fun Footer(
             stringResource(R.string.programEditor_deleteProgram),
             KettleType.smallMedium,
             colors.textSecondary,
-            onClick = { editor.confirmingDelete = true },
+            onClick = editor.item::askToDelete,
         )
     }
-    if (editor.confirmingDelete) {
+    if (editor.item.confirmingDelete) {
         KettleAlertDialog(
             title = stringResource(R.string.programEditor_deleteConfirmTitle),
             // The name is the user's, interpolated verbatim.
             body = stringResource(R.string.common_deleteConfirmBody, existing.name),
-            onDismissRequest = { editor.confirmingDelete = false },
-            confirm = DialogAction(stringResource(R.string.common_delete), editor::delete),
-            dismiss = DialogAction(stringResource(R.string.common_cancel)) { editor.confirmingDelete = false },
+            onDismissRequest = editor.item::dismissDelete,
+            confirm = DialogAction(stringResource(R.string.common_delete), editor.item::delete),
+            dismiss = DialogAction(stringResource(R.string.common_cancel), editor.item::dismissDelete),
         )
     }
 }
 
 @Composable
 private fun refusalText(editor: Editor): String? =
-    editor.problem?.let { problemText(it) } ?: editor.failure?.let {
+    editor.item.problem?.let { problemText(it) } ?: editor.item.failure?.let {
         it.refusal.text(
-            if (it.kind == Editor.Failure.Kind.Save) R.string.common_saveFailed else R.string.common_deleteFailed,
+            when (it.action) {
+                LibraryItemOutcome.Action.Save -> R.string.common_saveFailed
+                LibraryItemOutcome.Action.Delete -> R.string.common_deleteFailed
+            },
         )
     }
 

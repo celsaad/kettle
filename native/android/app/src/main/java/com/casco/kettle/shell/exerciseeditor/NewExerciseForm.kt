@@ -8,7 +8,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -22,6 +21,7 @@ import com.casco.kettle.domain.ExerciseSubmit
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.submitExercise
 import com.casco.kettle.shell.R
+import com.casco.kettle.shell.files.ItemDraft
 import com.casco.kettle.shell.form.EditorButtons
 import com.casco.kettle.shell.form.SmallButton
 import com.casco.kettle.shell.theme.KettleTheme
@@ -97,18 +97,15 @@ class NewExerciseActions(
     val cancel: () -> Unit,
 )
 
-/** What the quick-add form holds: the draft, and why its Create refused. */
+/**
+ * What the quick-add form holds: the draft, and why its Create refused. A new name drops a taken-name
+ * refusal, as the editor's does: "Use the existing" named the old one.
+ */
 class NewExerciseFormState {
-    private var drafted by mutableStateOf(ExerciseDraft.New)
+    private val drafting = ItemDraft(ExerciseDraft.New, ::exerciseAnswers)
 
-    /** What's typed. A new name drops a taken-name refusal: "Use the existing" named the old one. */
-    var draft: ExerciseDraft
-        get() = drafted
-        set(value) {
-            if (value.name != drafted.name && problem is ExerciseProblem.NameTaken) problem = null
-            drafted = value
-        }
-    var problem by mutableStateOf<ExerciseProblem?>(null)
+    var draft: ExerciseDraft by drafting::draft
+    var problem: ExerciseProblem? by drafting::problem
 }
 
 private val CardShape = RoundedCornerShape(14.dp)

@@ -9,8 +9,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * The write gate the editors share (#612): one write in flight at a time, and none once a closing
- * write has landed. The editors keep their drafts, validation, delete policy and how they word a
- * refusal; this keeps only when a tap may write. [R] is the editor's refusal, whatever it words.
+ * write has landed. This keeps only when a tap may write; the rest of an edit's lifecycle is
+ * [LibraryItemEditor]'s (#636), and the session editor's own. [R] is the editor's refusal.
  *
  * [closed] is needed past the close itself, which is not instant: the sheet animates out, and
  * `rememberCloseThis` falls back to `back()`, so a second close would pop the screen under the sheet.

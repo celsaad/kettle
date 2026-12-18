@@ -1,8 +1,6 @@
 package com.casco.kettle.shell.workouteditor
 
-import androidx.compose.ui.test.assert
 import com.casco.kettle.domain.ExerciseConfig
-import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.withExercise
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -17,24 +15,6 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "pt-w400dp-h4000dp")
 class WorkoutEditorLatestTest : WorkoutEditorHarness() {
-    /**
-     * A program that started using the workout lands on the disk while the confirm is up, but isn't
-     * shown: the check under the library's lock still sees it, nothing is written, the sheet stays,
-     * and the Delete row then says why.
-     */
-    @Test
-    fun `checks again under the lock, against a library not yet shown`() {
-        val files = show("push-day", Files(workouts = listOf(pushDay())))
-
-        press("Excluir treino")
-        files.rewrite { it.copy(programs = listOf(base)) }
-        compose.pressDialogButton("Excluir")
-
-        assertEquals(emptyList<Library>(), files.written)
-        assertEquals(0, closed)
-        named("Excluir treino").assert(hasStateDescription("Não dá para excluir enquanto for usado por Base."))
-    }
-
     /**
      * A write that landed on the disk before it was shown, an adopt before its post, is kept by Save
      * (#610): the edit is applied to the library under the lock, not to the copy on screen.

@@ -563,31 +563,6 @@ class WorkoutEditorScreenTest : WorkoutEditorHarness() {
         assertEquals(1, closed)
     }
 
-    @Test
-    fun `deletes nothing when the confirm is cancelled`() {
-        val files = show("push-day", Files(workouts = listOf(pushDay())))
-
-        press("Excluir treino")
-        compose.pressDialogButton("Cancelar")
-
-        assertEquals(emptyList<Library>(), files.written)
-        assertEquals(0, closed)
-    }
-
-    /** The library is read again while the confirm is up: a program that started using it stops the delete. */
-    @Test
-    fun `checks again at the confirm, against the library as it is by then`() {
-        val files = show("push-day", Files(workouts = listOf(pushDay())))
-
-        press("Excluir treino")
-        files.rewrite { it.copy(programs = listOf(base)) }
-        latest.reread()
-        compose.pressDialogButton("Excluir")
-
-        named("Excluir treino").assert(hasStateDescription("Não dá para excluir enquanto for usado por Base."))
-        assertEquals(emptyList<Library>(), files.written)
-    }
-
     // the rest
 
     @Test

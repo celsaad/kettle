@@ -18,12 +18,7 @@ internal object WorkoutKind : LibraryItemKind<Workout, WorkoutDraft, WorkoutProb
 
     override fun draftName(draft: WorkoutDraft) = draft.name
 
-    /** A new name answers a taken one, which named the old. */
-    override fun answers(
-        problem: WorkoutProblem,
-        before: WorkoutDraft,
-        after: WorkoutDraft,
-    ) = problem is WorkoutProblem.NameTaken && after.name != before.name
+    override fun isNameTaken(problem: WorkoutProblem) = problem is WorkoutProblem.NameTaken
 
     override fun submit(
         draft: WorkoutDraft,

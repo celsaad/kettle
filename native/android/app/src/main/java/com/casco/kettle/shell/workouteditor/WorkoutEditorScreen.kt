@@ -63,7 +63,7 @@ import com.casco.kettle.domain.workoutDraftOf
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LibraryItemEditor
-import com.casco.kettle.shell.files.LibraryItemFailure
+import com.casco.kettle.shell.files.LibraryItemOutcome
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.text
 import com.casco.kettle.shell.form.EditorTitleBar
@@ -156,7 +156,10 @@ private class Editor(
      * Save and Delete wait on its gate: one tapped while the quick-add's write is landing runs once it has,
      * rather than being dropped (#612).
      */
-    val item = LibraryItemEditor(existing, workoutDraftOf(existing), WorkoutKind, files, scope, actions.close)
+    val item =
+        LibraryItemEditor(existing, workoutDraftOf(existing), WorkoutKind, files, scope) {
+            if (it.landed) actions.close()
+        }
 
     val existing: Workout? get() = item.existing
     val pickers = Pickers()
@@ -505,12 +508,9 @@ private fun refusalText(editor: Editor): String? =
         null -> null
     } ?: editor.item.failure?.let {
         it.refusal.text(
-            if (it.action ==
-                LibraryItemFailure.Action.Save
-            ) {
-                R.string.common_saveFailed
-            } else {
-                R.string.common_deleteFailed
+            when (it.action) {
+                LibraryItemOutcome.Action.Save -> R.string.common_saveFailed
+                LibraryItemOutcome.Action.Delete -> R.string.common_deleteFailed
             },
         )
     }

@@ -15,8 +15,6 @@ import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.Preferences
 import com.casco.kettle.domain.ThemePreference
 import com.casco.kettle.domain.UnitSystem
-import com.casco.kettle.domain.Workout
-import com.casco.kettle.domain.WorkoutBlock
 import com.casco.kettle.shell.files.FakeStoredFiles
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.adoptTargetWeight
@@ -131,24 +129,6 @@ class ExerciseEditorLatestTest {
                 .config as ExerciseConfig.Reps
         ).targetWeightKg
 
-    /**
-     * A write that landed on the disk before it was shown, an adopt before its post, is kept by Save
-     * (#610): the edit is applied to the library under the lock, not to the copy on screen.
-     */
-    @Test
-    fun `a Save keeps a write that landed behind the editor`() {
-        val files = Files(exercises = listOf(pullUps))
-        show("pull-ups", files)
-
-        press("Aumentar Séries")
-        files.rewrite { it.copy(workouts = listOf(pushDay(WorkoutBlock.ExerciseBlock("pull-ups")))) }
-        press("Salvar")
-
-        val written = files.written.single()
-        assertEquals(listOf(pushDay(WorkoutBlock.ExerciseBlock("pull-ups"))), written.workouts)
-        assertEquals(4, (written.exercises.single().config as ExerciseConfig.Reps).sets)
-    }
-
     /** The runner's adopt itself, landing on another exercise while this one is being edited. */
     @Test
     fun `a Save keeps an adopt that raced it`() {
@@ -199,5 +179,3 @@ private val benchPress =
         ExerciseConfig.Reps(sets = 5, targetRepsMin = 5, targetWeightKg = 100.0, restSec = 120.0),
     )
 private val imperial = Preferences(UnitSystem.IMPERIAL, ThemePreference.SYSTEM, false, true, null)
-
-private fun pushDay(block: WorkoutBlock) = Workout("push-day", "Push day", listOf(block))

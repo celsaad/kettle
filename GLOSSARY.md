@@ -28,10 +28,9 @@ _Avoid_: closed list, catalogue
 
 ## Library item
 
-An exercise, a workout or a program: the three kinds of thing the library holds, each with its own
-editor. A logged session is not one. The exercise and workout editors share one edit's lifecycle,
-`LibraryItemEditor` in `:app`'s `shell/files`, each kind bringing only its own rules
-(`LibraryItemKind`); the program editor joins them in #636's second part.
+An exercise, a workout or a program: the three kinds of thing the library holds and the three editors
+edit. A logged session is not one. An editor's edit of one runs through `LibraryItemEditor` in `:app`'s
+`shell/files`, each kind bringing only its own rules (`LibraryItemKind`).
 
 ## Slot
 

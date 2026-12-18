@@ -41,7 +41,7 @@ import com.casco.kettle.shell.R
 import com.casco.kettle.shell.art.ExerciseArt
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LibraryItemEditor
-import com.casco.kettle.shell.files.LibraryItemFailure
+import com.casco.kettle.shell.files.LibraryItemOutcome
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.text
 import com.casco.kettle.shell.form.EditorTitleBar
@@ -174,8 +174,7 @@ private class Editor(
             ExerciseKind(units) { pending },
             files,
             scope,
-            actions.close,
-        )
+        ) { if (it.landed) actions.close() }
 
     val existing: Exercise? get() = item.existing
 
@@ -281,12 +280,9 @@ private fun refusalText(editor: Editor): String? =
     editor.item.problem?.let { exerciseProblemText(it) }
         ?: editor.item.failure?.let {
             it.refusal.text(
-                if (it.action ==
-                    LibraryItemFailure.Action.Save
-                ) {
-                    R.string.common_saveFailed
-                } else {
-                    R.string.common_deleteFailed
+                when (it.action) {
+                    LibraryItemOutcome.Action.Save -> R.string.common_saveFailed
+                    LibraryItemOutcome.Action.Delete -> R.string.common_deleteFailed
                 },
             )
         }

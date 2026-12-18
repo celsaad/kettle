@@ -563,6 +563,10 @@ class ExerciseEditorScreenTest {
         assertEquals(emptyList<Library>(), files.written)
     }
 
+    /**
+     * The confirm's buttons as this screen wires them; what a Delete does once it runs is
+     * `LibraryItemEditorTest`'s. Crossed, Cancel would delete without a word.
+     */
     @Test
     fun `deletes an unreferenced exercise once confirmed`() {
         val files = Files(exercises = listOf(pullUps))
@@ -574,6 +578,18 @@ class ExerciseEditorScreenTest {
 
         assertEquals(emptyList<Exercise>(), files.written.single().exercises)
         assertEquals(1, closed)
+    }
+
+    @Test
+    fun `deletes nothing when the confirm is cancelled`() {
+        val files = Files(exercises = listOf(pullUps))
+        show("pull-ups", files)
+
+        press("Excluir exercício")
+        compose.pressDialogButton("Cancelar")
+
+        assertEquals(emptyList<Library>(), files.written)
+        assertEquals(0, closed)
     }
 
     /**
@@ -616,9 +632,9 @@ class ExerciseEditorScreenTest {
         compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Image)).assertDoesNotExist()
     }
 
-    // Degrading beats losing the edit: the sheet stays open, with it, and says why.
+    // The words are the screen's own (#612); that the editor stays open with the edit is LibraryItemEditorTest's.
     @Test
-    fun `stays open and says why when the disk refuses the write`() {
+    fun `says why in the active language when the disk refuses the write`() {
         val files = Files(exercises = listOf(pullUps)).apply { failure = IOException("disk full") }
         show("pull-ups", files)
 

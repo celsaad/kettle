@@ -117,9 +117,9 @@ class WorkoutEditorScreenTest : WorkoutEditorHarness() {
         assertEquals(listOf(pushDay().copy(name = "Upper body")), files.written.single().workouts)
     }
 
-    // Degrading beats losing the edit: the sheet stays open, with it, and says why.
+    // The words are the screen's own (#612); that the editor stays open with the edit is LibraryItemEditorTest's.
     @Test
-    fun `stays open and says why when the disk refuses the write`() {
+    fun `says why in the active language when the disk refuses the write`() {
         val files = Files().apply { failure = IOException("disk full") }
         show(files = files)
 
@@ -550,6 +550,10 @@ class WorkoutEditorScreenTest : WorkoutEditorHarness() {
         named("ワークアウトを削除").assert(hasStateDescription("Base、Peakが使用中のため削除できません。"))
     }
 
+    /**
+     * The confirm's buttons as this screen wires them; what a Delete does once it runs is
+     * `LibraryItemEditorTest`'s. Crossed, Cancel would delete without a word.
+     */
     @Test
     fun `deletes an unreferenced workout once confirmed`() {
         val files = show("push-day", Files(workouts = listOf(pushDay())))
@@ -561,6 +565,17 @@ class WorkoutEditorScreenTest : WorkoutEditorHarness() {
 
         assertEquals(emptyList<Workout>(), files.written.single().workouts)
         assertEquals(1, closed)
+    }
+
+    @Test
+    fun `deletes nothing when the confirm is cancelled`() {
+        val files = show("push-day", Files(workouts = listOf(pushDay())))
+
+        press("Excluir treino")
+        compose.pressDialogButton("Cancelar")
+
+        assertEquals(emptyList<Library>(), files.written)
+        assertEquals(0, closed)
     }
 
     // the rest

@@ -11,6 +11,7 @@ import com.casco.kettle.domain.submitExercise
 import com.casco.kettle.domain.withExercise
 import com.casco.kettle.domain.withoutExercise
 import com.casco.kettle.domain.workoutsUsing
+import com.casco.kettle.shell.files.DraftRules
 import com.casco.kettle.shell.files.LibraryItemKind
 import com.casco.kettle.shell.files.Submitted
 
@@ -21,16 +22,9 @@ import com.casco.kettle.shell.files.Submitted
 internal class ExerciseKind(
     private val units: UnitSystem,
     private val pending: () -> String? = { null },
-) : LibraryItemKind<Exercise, ExerciseDraft, ExerciseProblem> {
+) : LibraryItemKind<Exercise, ExerciseDraft, ExerciseProblem>,
+    DraftRules<ExerciseDraft, ExerciseProblem> by ExerciseDraftRules {
     override fun nameOf(item: Exercise) = item.name
-
-    override fun draftName(draft: ExerciseDraft) = draft.name
-
-    override fun answers(
-        problem: ExerciseProblem,
-        before: ExerciseDraft,
-        after: ExerciseDraft,
-    ) = exerciseAnswers(problem, before, after)
 
     /**
      * Text left in the equipment field would be lost without a word (#634): asked after the draft's own
@@ -67,19 +61,18 @@ internal class ExerciseKind(
     ) = workoutsUsing(library, item.id).map { it.name }
 }
 
-/**
- * Whether [after] answers [problem], raised against [before]: a new name answers a taken one, which named
- * the old. A ceiling an "Add it" ran into was about the equipment list as it was: an item removed answers
- * it. The editor's and the quick-add's one rule.
- */
-internal fun exerciseAnswers(
-    problem: ExerciseProblem,
-    before: ExerciseDraft,
-    after: ExerciseDraft,
-) = when (problem) {
-    is ExerciseProblem.NameTaken -> after.name != before.name
-    is ExerciseProblem.Equipment -> after.equipment != before.equipment
-    else -> false
+/** An exercise draft's rules, the editor's and the quick-add's both. */
+internal object ExerciseDraftRules : DraftRules<ExerciseDraft, ExerciseProblem> {
+    override fun draftName(draft: ExerciseDraft) = draft.name
+
+    override fun isNameTaken(problem: ExerciseProblem) = problem is ExerciseProblem.NameTaken
+
+    /** A ceiling an "Add it" ran into was about the equipment list as it was: an item removed answers it. */
+    override fun answers(
+        problem: ExerciseProblem,
+        before: ExerciseDraft,
+        after: ExerciseDraft,
+    ) = problem is ExerciseProblem.Equipment && after.equipment != before.equipment
 }
 
 /**

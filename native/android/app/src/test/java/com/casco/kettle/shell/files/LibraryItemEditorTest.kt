@@ -63,14 +63,14 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
     abstract fun idOf(item: T): String
 
     private val scope = CoroutineScope(Dispatchers.Unconfined + Job())
-    private var closed = 0
+    private val reported = mutableListOf<LibraryItemOutcome>()
     private lateinit var files: Files
     private lateinit var latest: LatestFiles
 
     private fun editing(vararg library: T): LibraryItemEditor<T, D, P> {
         files = Files(libraryOf(library.toList()))
         latest = LatestFiles(files, scope, io = Dispatchers.Unconfined).apply { reread() }
-        return LibraryItemEditor(item, draftOf(item), kind, latest, scope) { closed += 1 }
+        return LibraryItemEditor(item, draftOf(item), kind, latest, scope) { reported += it }
     }
 
     /**
@@ -88,7 +88,7 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
 
         val written = files.written.single()
         assertEquals(listOf(idOf(item), idOf(other)), idsIn(written))
-        assertEquals(1, closed)
+        assertEquals(listOf(LibraryItemOutcome.Saved), reported)
         assertTrue(editor.closed)
     }
 
@@ -100,7 +100,7 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
         editor.save()
         assertEquals(taken(other), editor.problem)
         assertEquals(emptyList<Library>(), files.written)
-        assertEquals(0, closed)
+        assertEquals(emptyList<LibraryItemOutcome>(), reported)
 
         editor.draft = renamed(editor.draft, "Something else")
         assertNull(editor.problem)
@@ -115,7 +115,7 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
         editor.delete()
 
         assertEquals(listOf(idOf(other)), idsIn(files.written.single()))
-        assertEquals(1, closed)
+        assertEquals(listOf(LibraryItemOutcome.Deleted), reported)
     }
 
     @Test
@@ -126,21 +126,26 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
 
         assertFalse(editor.confirmingDelete)
         assertEquals(emptyList<Library>(), files.written)
-        assertEquals(0, closed)
+        assertEquals(emptyList<LibraryItemOutcome>(), reported)
     }
 
-    /** The library is read again while the confirm is up: something that started using the item stops the delete. */
+    /**
+     * The library is read again while the confirm is up: something that started using the item stops the
+     * delete there, before it takes the library's lock, which the check under it would otherwise repeat.
+     */
     @Test
     fun `checks again at the confirm, against the library as it is by then`() {
         val editor = editing(item)
         editor.askToDelete()
         files.rewrite(::usingItem)
         latest.reread()
+        val reads = files.reads
 
         editor.delete()
 
+        assertEquals(reads, files.reads)
         assertEquals(emptyList<Library>(), files.written)
-        assertEquals(0, closed)
+        assertEquals(emptyList<LibraryItemOutcome>(), reported)
         assertEquals(1, editor.usedBy.size)
     }
 
@@ -157,7 +162,7 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
         editor.delete()
 
         assertEquals(emptyList<Library>(), files.written)
-        assertEquals(0, closed)
+        assertEquals(listOf(LibraryItemOutcome.InUse), reported)
         assertFalse(editor.closed)
         // The library the delete was refused against is shown, so the Delete row says why.
         assertEquals(1, editor.usedBy.size)
@@ -174,28 +179,48 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
         editor.save()
 
         assertEquals(listOf(emptyList<String>()), files.written.map(::idsIn))
-        assertEquals(1, closed)
+        assertEquals(listOf(LibraryItemOutcome.Deleted), reported)
     }
 
+    /** The refusal is cleared as the retry starts, not once it lands: a second refusal reads as new. */
     @Test
-    fun `stays open and says why when the disk refuses the write`() {
+    fun `stays open and says why when the disk refuses a Save`() {
         val editor = editing(item)
         files.refuseWrites = true
         editor.draft = renamed(editor.draft, "Renamed")
 
         editor.save()
 
-        assertEquals(
-            LibraryItemFailure(LibraryItemFailure.Action.Save, LibraryWriteRefusal.Disk("disk full")),
-            editor.failure,
-        )
-        assertEquals(0, closed)
+        val refused = LibraryItemOutcome.Refused(LibraryItemOutcome.Action.Save, LibraryWriteRefusal.Disk("disk full"))
+        assertEquals(refused, editor.failure)
+        assertEquals(listOf<LibraryItemOutcome>(refused), reported)
         assertFalse(editor.closed)
 
         files.refuseWrites = false
+        var whileWriting: LibraryItemOutcome? = refused
+        files.onWrite = { whileWriting = editor.failure }
         editor.save()
+        assertNull(whileWriting)
         assertNull(editor.failure)
-        assertEquals(1, closed)
+        assertEquals(listOf(refused, LibraryItemOutcome.Saved), reported)
+    }
+
+    @Test
+    fun `stays open and says why when the disk refuses a Delete`() {
+        val editor = editing(item)
+        files.refuseWrites = true
+        editor.askToDelete()
+
+        editor.delete()
+
+        val refused =
+            LibraryItemOutcome.Refused(
+                LibraryItemOutcome.Action.Delete,
+                LibraryWriteRefusal.Disk("disk full"),
+            )
+        assertEquals(refused, editor.failure)
+        assertEquals(listOf<LibraryItemOutcome>(refused), reported)
+        assertFalse(editor.closed)
     }
 
     private class Files(
@@ -203,8 +228,13 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
     ) : FakeStoredFiles() {
         val written = mutableListOf<Library>()
         var refuseWrites = false
+        var reads = 0
+        var onWrite: () -> Unit = {}
 
-        override fun library() = library
+        override fun library(): Library {
+            reads += 1
+            return library
+        }
 
         /** A write landing on the disk behind the editor, as an adopt's does before its post. */
         fun rewrite(change: (Library) -> Library) {
@@ -212,6 +242,7 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
         }
 
         override fun writeLibrary(library: Library) {
+            onWrite()
             if (refuseWrites) throw IOException("disk full")
             written += library
             this.library = library

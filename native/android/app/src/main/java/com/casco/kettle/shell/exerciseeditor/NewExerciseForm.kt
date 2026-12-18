@@ -102,7 +102,7 @@ class NewExerciseActions(
  * refusal, as the editor's does: "Use the existing" named the old one.
  */
 class NewExerciseFormState {
-    private val drafting = ItemDraft(ExerciseDraft.New, ::exerciseAnswers)
+    private val drafting = ItemDraft(ExerciseDraft.New, ExerciseDraftRules)
 
     var draft: ExerciseDraft by drafting::draft
     var problem: ExerciseProblem? by drafting::problem

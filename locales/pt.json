@@ -924,6 +924,8 @@
     "equipmentAsTyped": "Seu, como digitado",
     "equipmentRemove": "Remover {{item}}",
     "equipmentAdd": "Adicionar",
+    "equipmentPending": "“{{item}}” ainda não foi adicionado.",
+    "equipmentAddIt": "Adicionar",
     "equipmentTooMany_one": "Um exercício pode listar no máximo {{count}} equipamento.",
     "equipmentTooMany_other": "Um exercício pode listar no máximo {{count}} equipamentos.",
     "equipmentTooMany_zero": "Um exercício pode listar no máximo {{count}} equipamentos.",

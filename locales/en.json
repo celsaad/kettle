@@ -873,6 +873,8 @@
     "equipmentAsTyped": "Your own, as typed",
     "equipmentRemove": "Remove {{item}}",
     "equipmentAdd": "Add",
+    "equipmentPending": "“{{item}}” isn’t added yet.",
+    "equipmentAddIt": "Add it",
     "equipmentTooMany_one": "An exercise can list at most {{count}} piece of equipment.",
     "equipmentTooMany_other": "An exercise can list at most {{count}} pieces of equipment.",
     "equipmentTooLong_one": "Equipment names can be at most {{count}} character long.",

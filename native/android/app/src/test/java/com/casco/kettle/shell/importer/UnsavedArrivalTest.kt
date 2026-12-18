@@ -7,6 +7,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import com.casco.kettle.domain.Library
 import com.casco.kettle.shell.exerciseeditor.ExerciseEditorRoute
@@ -107,6 +108,20 @@ class UnsavedArrivalTest {
         assertTrue(navigator.sheets.isEmpty())
         assertEquals(Tab.Progress, navigator.tab)
         assertEquals(emptyList<Library>(), files.written)
+    }
+
+    // Text typed into the equipment field and never added is a change too (#634): closing would lose it.
+    @Test
+    fun `a tab link over equipment text never added asks`() {
+        showEditor()
+        compose
+            .onNode(hasContentDescription("Adicionar equipamento…"))
+            .performScrollTo()
+            .performTextReplacement("Sled")
+        history()
+
+        confirm.assertExists()
+        assertEquals(Destination.ExerciseEditor, navigator.sheet?.destination)
     }
 
     @Test

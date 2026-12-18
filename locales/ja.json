@@ -822,6 +822,8 @@
     "equipmentAsTyped": "入力どおりに追加",
     "equipmentRemove": "{{item}}を削除",
     "equipmentAdd": "追加",
+    "equipmentPending": "「{{item}}」はまだ追加されていません。",
+    "equipmentAddIt": "追加する",
     "equipmentTooMany_other": "1つのエクササイズに登録できる器具は{{count}}個までです。",
     "equipmentTooLong_other": "器具の名前は{{count}}文字までです。",
     "deleteExercise": "エクササイズを削除",

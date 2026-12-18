@@ -847,8 +847,7 @@ decision assembled across several commits. Open work belongs in the sections at 
     that set is logged with that load (Log set, or ending the session on it). The pick is held by the
     engine in memory, outside the snapshot (`RunnerState.pickedLoadKg`, emitted as
     `RunnerEffect.AdoptLoad`), so a kill between tap and log leaves the library as it was and the
-    snapshot needn't change. It was the screen's until the engine took it, since a set logged from the
-    session card never passed the screen and so never adopted; Undo after the log takes the set back
+    snapshot needn't change; Undo after the log takes the set back
     but not the target. Try is hidden for an exercise whose load this program week sets (the plan's
     `loadsSetByProgram`), which is the first bullet's corner seen from the other side: suggesting a
     load the week would override next time would be the same "appears to do nothing".

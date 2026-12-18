@@ -63,22 +63,31 @@ class RunnerAdoptTest {
     }
 
     /**
-     * A Back from the session card that lands first leaves the phone's Log set stale, and the engine
-     * refuses it. The screen used to judge the adopt from a view that hadn't caught up, and adopted a load
-     * for a set that was never logged.
+     * A log aimed at a step already left is refused, and refused logs adopt nothing. The screen used to
+     * judge the adopt from a view that hadn't caught up with a card's tap, and adopted a load for a set that
+     * was never logged. The pick stays held for a log that does land.
      */
     @Test
-    fun `adopts nothing for a log the engine refuses, and the set left drops the pick`() {
+    fun `adopts nothing for a log or a finish the engine refuses`() {
+        val runner = pullups()
+        val stale = runner.snapshot.visit
+        runner.advance() // the first set
+        runner.advance() // the rest
+        runner.pick(25.0, 8)
+
+        runner.send(RunnerCommand.Advance(stale))
+        runner.send(RunnerCommand.Finish(stale)) // ends the session, committing nothing
+        assertEquals(emptyList<RunnerEffect.AdoptLoad>(), runner.adopted)
+    }
+
+    @Test
+    fun `drops the pick once its set is left by Back, so the set come back to adopts nothing`() {
         val runner = pullups()
         runner.advance() // the first set
         runner.advance() // the rest
         runner.pick(25.0, 8)
-        val picked = runner.snapshot.visit
 
         runner.prev()
-        runner.send(RunnerCommand.Advance(picked))
-        assertEquals(emptyList<RunnerEffect.AdoptLoad>(), runner.adopted)
-
         runner.advance() // the rest again, back to the second set at a fresh visit
         runner.weight(25.0)
         runner.advance()
@@ -99,11 +108,17 @@ class RunnerAdoptTest {
 
     /** Memory only (#410): a kill between the tap and the log leaves the library as it was. */
     @Test
-    fun `holds the pick outside the snapshot, so a resumed session adopts nothing`() {
+    fun `holds the pick outside the snapshot, so a session resumed after a kill adopts nothing`() {
         val runner = pullups()
         runner.pick(25.0, 8)
-        runner.state = RunnerState(runner.snapshot, runner.state.session)
+        val prompt =
+            recoverRunner(
+                encodeRunnerSnapshot(runner.snapshot),
+                SessionFile.Read(runner.written, runner.now),
+            ) as RunnerRecovery.Prompt
+        runner.state = resumeRunner(prompt, runner.now).state
 
+        assertEquals(25.0, runner.inputs.weightKg)
         assertNull(runner.state.pickedLoadKg)
         runner.advance()
         assertEquals(emptyList<RunnerEffect.AdoptLoad>(), runner.adopted)

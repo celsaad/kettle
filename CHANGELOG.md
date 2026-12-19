@@ -36,9 +36,10 @@ here, next to what it describes.
   exercise's new target, as logging on the phone always did.
 - **Kettle is no longer in Android's Google backup**: the app had been left eligible for the
   platform's automatic backup, which could copy your library and log to your Google account. It is
-  now off, so the only copies are the ones you make, with Export or a backup folder you choose.
-  Before switching phones, export your library and log or pick a backup folder: a phone-to-phone
-  transfer may not bring them across.
+  now off, so nothing of yours is kept on a server. On Android 12 and later, copying your old phone
+  straight to the new one, by cable or the setup's phone-to-phone copy, brings your library and log
+  across; restoring from a Google backup doesn't, and older Android doesn't either. Before switching
+  phones, Export or a backup folder you choose is still the sure way.
 
 ---
 

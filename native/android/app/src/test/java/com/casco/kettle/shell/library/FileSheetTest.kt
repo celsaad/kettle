@@ -103,10 +103,11 @@ class FileSheetTest {
 
     /** Rest is block structure, not an exercise anyone browses for, so it isn't counted, as Library lists. */
     @Test
-    fun `is titled with the file's name, and counts what's in it`() {
+    fun `is titled for what it does, names the file, and counts what's in it`() {
         show()
 
-        compose.onNodeWithText("exercises.yaml").assert(isHeading())
+        compose.onNodeWithText("Importar e exportar").assert(isHeading())
+        compose.onNodeWithText("exercises.yaml").assertExists()
         compose.onNodeWithText("1 exercício · 1 treino · 0 programas").assertExists()
     }
 
@@ -114,9 +115,9 @@ class FileSheetTest {
     fun `each way in opens Import on that one source`() {
         show()
 
-        row("Abrir um arquivo .yaml").performClick()
-        row("Colar YAML").performClick()
-        row("Pacotes iniciais").performClick()
+        row("Abrir um arquivo .yaml").performScrollTo().performClick()
+        row("Colar YAML").performScrollTo().performClick()
+        row("Pacotes iniciais").performScrollTo().performClick()
 
         assertEquals(listOf("file", "paste", "packs").map(::importOn), opened)
     }

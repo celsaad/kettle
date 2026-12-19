@@ -20,7 +20,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.home.WorkoutsRoute
@@ -85,9 +84,11 @@ private fun Header(
                 Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onFile),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                // Named for what the sheet does, as its title is: the file's name said nothing to anyone
+                // who hadn't opened the file.
                 Text(
-                    LIBRARY_FILE_NAME,
-                    style = KettleType.small.copy(fontFamily = FontFamily.Monospace),
+                    stringResource(R.string.file_title),
+                    style = KettleType.small,
                     color = colors.textSecondary,
                 )
                 Chevron()

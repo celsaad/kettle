@@ -139,7 +139,7 @@ abstract class ImportHarness {
 
     internal fun chooseFile(files: Files = Files()): Files {
         val shown = show(files)
-        press("Escolher exercises.yaml")
+        press("Escolher um arquivo")
         return shown
     }
 

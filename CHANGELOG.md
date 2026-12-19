@@ -39,6 +39,9 @@ here, next to what it describes.
   now off, so the only copies are the ones you make, with Export or a backup folder you choose.
   Before switching phones, export your library and log or pick a backup folder: a phone-to-phone
   transfer may not bring them across.
+- **Clearer names for import and export**: the link under Library's title and the Settings row that
+  read "exercises.yaml" now say "Import & export", as does the sheet they open. On the import screen,
+  "Choose exercises.yaml" is now "Choose a file".
 
 ---
 

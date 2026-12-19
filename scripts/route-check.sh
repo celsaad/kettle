@@ -95,15 +95,15 @@ steps=(
   'tap:Exercises|tab:Exercises' 'tap:Push-ups|YAML' 'tap:Edit|Edit exercise' 'back|YAML'
   'back|tab:Exercises'
   'tap:New exercise|New exercise' 'back|tab:Exercises'
-  # The file's name under Library's title opens the file sheet; Paste YAML opens its own sheet over it,
+  # Import & export under Library's title opens the file sheet; Paste YAML opens its own sheet over it,
   # and back returns through it (#413).
-  'tap:exercises.yaml|Have an assistant write your training'
+  'tap:Import & export|Have an assistant write your training'
   'tap:Paste YAML|Import library'
   'back|Have an assistant write your training' 'back|tab:Exercises'
   # Today's gear pushes native Settings over it, and back returns (#235); a sheet over Settings closes
   # back onto it (#489). All workouts opens Library's Workouts (#412), whose New workout opens the
   # native editor over it (#238).
-  'tap:Today|tab:Today' 'tap:Settings|Settings' 'tap:exercises.yaml|Have an assistant write your training'
+  'tap:Today|tab:Today' 'tap:Settings|Settings' 'tap:Import & export|Have an assistant write your training'
   'back|Settings' 'back|tab:Today' 'tap:All workouts|tab:Workouts'
   'tap:New workout|New workout' 'back|tab:Workouts'
   # From a modal: to a tab, and to another modal. Either way back reaches Today and then leaves.

@@ -28,7 +28,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -143,8 +142,6 @@ internal fun ActionRow(
     title: String,
     detail: String,
     enabled: Boolean = true,
-    // A file's name, set in the file's face as Library's link and the file sheet set it (#486).
-    fileName: Boolean = false,
     onClick: () -> Unit,
 ) {
     val colors = KettleTheme.colors
@@ -164,7 +161,7 @@ internal fun ActionRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = if (fileName) FileNameStyle else KettleType.rowLabel, color = colors.text)
+                Text(title, style = KettleType.rowLabel, color = colors.text)
                 Text(detail, style = KettleType.small, color = colors.textSecondary)
             }
             // Decoration, as on the list rows: the row is named by its two texts, never by a chevron.
@@ -226,6 +223,3 @@ private const val DISABLED_ALPHA = 0.5f
 
 /** The board's 16px section heading. */
 private val SECTION_SIZE = 16.sp
-
-/** The board's 14px mono for a file's name. */
-private val FileNameStyle = KettleType.default.copy(fontFamily = FontFamily.Monospace, fontSize = 14.sp)

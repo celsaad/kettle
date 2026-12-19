@@ -120,12 +120,12 @@ class LibraryTabTest {
         assertEquals(Route(Destination.ExerciseEditor), navigator.sheet)
     }
 
-    /** Named by its own words, the file's name, which is also the sheet's title. */
+    /** Named by its own words, which are also the sheet's title. */
     @Test
-    fun `the file's name under the title opens the file sheet`() {
+    fun `Import and export under the title opens the file sheet`() {
         show()
 
-        compose.onNode(hasText("exercises.yaml") and isButton).assertHeightIsAtLeast(48.dp).performClick()
+        compose.onNode(hasText("Importar e exportar") and isButton).assertHeightIsAtLeast(48.dp).performClick()
 
         assertEquals(Route(Destination.YourFile), navigator.sheet)
     }

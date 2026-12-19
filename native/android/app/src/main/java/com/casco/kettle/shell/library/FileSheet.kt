@@ -35,7 +35,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.casco.kettle.domain.AssistantBrief
 import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.Library
@@ -71,7 +70,7 @@ import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import kotlinx.coroutines.launch
 
-/** The library's file name on disk, which the sheet is titled with and Library's header links by. */
+/** The library's file name on disk, shown under the sheet's title so the sheet still says it is one file. */
 const val LIBRARY_FILE_NAME = "exercises.yaml"
 
 /** What the file sheet does outside itself: open a route, share a file, and the backup folder's IO. */
@@ -140,7 +139,13 @@ fun FileSheetScreen(
                 .padding(bottom = Spacing.four)
                 .navigationBarsPadding(),
         ) {
-            FileNameTitle()
+            Text(
+                stringResource(R.string.file_title),
+                Modifier.semantics { heading() },
+                style = KettleType.subtitle,
+                color = colors.text,
+            )
+            Text(LIBRARY_FILE_NAME, style = FileNameCaption, color = colors.textSecondary)
             files.library?.let { Text(counts(it), style = KettleType.small, color = colors.textSecondary) }
             AssistantCard(files.library, actions) {
                 actions.open(
@@ -238,15 +243,12 @@ private fun counts(library: Library): String {
     )
 }
 
-/** The file's name as the sheet's title, in monospace. */
-@Composable
-private fun FileNameTitle() =
-    Text(
-        LIBRARY_FILE_NAME,
-        Modifier.semantics { heading() },
-        style = KettleType.subtitle.copy(fontFamily = FontFamily.Monospace, fontSize = 22.sp),
-        color = KettleTheme.colors.text,
-    )
+/**
+ * The file's name in its own face, as a caption rather than the title: the title says what the sheet does,
+ * which a file name doesn't to anyone who hasn't opened the file, and the caption still teaches that the
+ * library is one file, which Open a .yaml file and Paste YAML below assume.
+ */
+private val FileNameCaption = KettleType.small.copy(fontFamily = FontFamily.Monospace)
 
 /**
  * The assistant, a card since it's the one thing here that isn't a row of peers: what it does, and

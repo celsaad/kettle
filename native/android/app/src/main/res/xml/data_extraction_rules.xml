@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Android 12+'s backup rules (android:dataExtractionRules), where allowBackup no longer reaches.
-  Nothing goes to the cloud: every domain is excluded, since the privacy page and the zero-data Play
-  listing say no copy of the library or log sits on a server (docs/decisions.md). A device-to-device
-  transfer is local and keeps everything, so moving to a new phone still brings the data across.
+  Android 12+'s backup rules (android:dataExtractionRules). allowBackup="false" already turns the
+  cloud copy off there; these are its second guard, excluding every domain, since the privacy page
+  and the zero-data Play listing say no copy of the library or log sits on a server
+  (docs/decisions.md). A device-to-device transfer is left alone: it is local, and with
+  allowBackup="false" only some makers' phones run it at all.
 -->
 <data-extraction-rules>
     <cloud-backup>

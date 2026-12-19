@@ -55,9 +55,10 @@
       enableOnBackInvokedCallback: predictive back, which the shell's back callbacks draw.
       allowBackup off: platform auto-backup would copy the library and log to Google's servers,
       which the privacy page and the zero-data Play listing say never happens (docs/decisions.md).
-      It governs Android 11 and below (fullBackupContent's rules exclude everything as well); from
-      Android 12 dataExtractionRules does, and its rules exclude everything from the cloud copy while
-      the local device-to-device transfer keeps it all.
+      false turns the cloud copy off on every version, Android 12 and later included. The two rule
+      files exclude everything as well: dataExtractionRules is a second guard on 12+, and
+      fullBackupContent is there because lint asks for it beside dataExtractionRules at minSdk 26.
+      A device-to-device transfer is off on 11 and below, and on 12+ only some makers' phones run it.
     -->
     <application
         android:allowBackup="false"

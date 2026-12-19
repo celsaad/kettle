@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Android 11 and below's backup rules (android:fullBackupContent). allowBackup="false" already keeps
-  the app out of backup there, so this is the second guard: every domain is excluded, as
-  data_extraction_rules.xml excludes them from Android 12+'s cloud copy.
+  Android 11 and below's backup rules (android:fullBackupContent). With allowBackup="false" they are
+  never read: they are here because lint requires them beside dataExtractionRules at minSdk 26. Were
+  allowBackup ever turned back on, they would keep every domain out of backup and device transfer on
+  11 and below, as data_extraction_rules.xml keeps them out of 12+'s cloud copy.
 -->
 <full-backup-content>
     <exclude domain="root" path="." />

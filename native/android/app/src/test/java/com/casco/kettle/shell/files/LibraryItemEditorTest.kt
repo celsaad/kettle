@@ -253,9 +253,8 @@ abstract class LibraryItemEditorTest<T : Any, D : Any, P : Any> {
     }
 
     private fun assumeUsable(): (Library) -> Library {
-        val using = usingItem
-        assumeTrue("nothing can point at this kind", using != null)
-        return using!!
+        assumeTrue("nothing can point at this kind", usingItem != null)
+        return checkNotNull(usingItem)
     }
 
     private class Files(

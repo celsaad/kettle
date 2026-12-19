@@ -514,14 +514,7 @@ private fun Footer(
 
 @Composable
 private fun refusalText(editor: Editor): String? =
-    editor.item.problem?.let { problemText(it) } ?: editor.item.failure?.let {
-        it.refusal.text(
-            when (it.action) {
-                LibraryItemOutcome.Action.Save -> R.string.common_saveFailed
-                LibraryItemOutcome.Action.Delete -> R.string.common_deleteFailed
-            },
-        )
-    }
+    editor.item.problem?.let { problemText(it) } ?: editor.item.failure?.text()
 
 @Composable
 private fun problemText(problem: ProgramProblem): String =

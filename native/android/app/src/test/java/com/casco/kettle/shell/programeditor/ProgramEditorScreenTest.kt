@@ -163,6 +163,8 @@ class ProgramEditorScreenTest : ProgramEditorHarness() {
     }
 
     // A Delete confirmed while the Save's write is in flight: Program's `deleted` would close past the detail too.
+    // The gate itself is EditorWritesTest's; this is the program screen's wiring, kept for `deleted`, which
+    // the other editors don't have and which isn't safe to run twice.
     @Test
     fun `writes and closes once when Delete is confirmed while a Save is landing`() {
         val io = Steps()

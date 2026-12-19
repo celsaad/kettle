@@ -116,14 +116,17 @@ internal sealed interface LibraryItemOutcome<out T, out D> {
 
     data object Deleted : LibraryItemOutcome<Nothing, Nothing>
 
+    /** Why a write didn't land, and never a landed outcome: what [EditorWrites] carries back. */
+    sealed interface Unwritten : LibraryItemOutcome<Nothing, Nothing>
+
     /** The delete found something pointing at the item by the time it ran, and wrote nothing. */
-    data object InUse : LibraryItemOutcome<Nothing, Nothing>
+    data object InUse : Unwritten
 
     /** The disk refused the write, which a full disk or a withdrawn permission can. */
     data class Refused(
         val action: Action,
         val refusal: LibraryWriteRefusal,
-    ) : LibraryItemOutcome<Nothing, Nothing>
+    ) : Unwritten
 
     enum class Action { Save, Delete }
 }
@@ -178,7 +181,7 @@ internal class LibraryItemEditor<T : Any, D : Any, P : Any>(
     var confirmingDelete by mutableStateOf(false)
         private set
 
-    private val writes = EditorWrites<Unwritten>(scope)
+    private val writes = EditorWrites<LibraryItemOutcome.Unwritten>(scope)
 
     /** Once a Save or a Delete has landed: the editor is on its way out, and writes nothing more. */
     val closed: Boolean get() = writes.closed
@@ -265,14 +268,14 @@ internal class LibraryItemEditor<T : Any, D : Any, P : Any>(
     private fun write(
         action: LibraryItemOutcome.Action,
         closes: Boolean,
-        done: suspend (Unwritten?) -> Unit,
-        change: (Library) -> LibraryChange<Unwritten?>,
+        done: suspend (LibraryItemOutcome.Unwritten?) -> Unit,
+        change: (Library) -> LibraryChange<LibraryItemOutcome.Unwritten?>,
     ) {
         files.library ?: return
         writes.write(
             closes,
             write = {
-                var kept: Unwritten? = null
+                var kept: LibraryItemOutcome.Unwritten? = null
                 val refused = libraryWriteOrRefusal { kept = files.changeLibrary(change) }
                 refused?.let { LibraryItemOutcome.Refused(action, it) } ?: kept
             },
@@ -282,6 +285,3 @@ internal class LibraryItemEditor<T : Any, D : Any, P : Any>(
         }
     }
 }
-
-/** Why a write didn't land, which is every outcome but a landed one's: what [EditorWrites] carries. */
-private typealias Unwritten = LibraryItemOutcome<Nothing, Nothing>

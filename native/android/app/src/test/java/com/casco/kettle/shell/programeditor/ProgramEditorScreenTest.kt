@@ -162,6 +162,18 @@ class ProgramEditorScreenTest : ProgramEditorHarness() {
         assertEquals(0, closed)
     }
 
+    // The Delete framing of LibraryItemOutcome.Refused.text(), which all three editors word a refusal with.
+    @Test
+    fun `says a refused Delete was a delete, in the active language`() {
+        val files = show("base", Files(programs = listOf(base())).apply { failure = IOException("disk full") })
+
+        press("Excluir programa")
+        compose.pressDialogButton("Excluir")
+
+        named("Não foi possível excluir: disk full").assertExists()
+        assertEquals(0, deleted)
+    }
+
     // A Delete confirmed while the Save's write is in flight: Program's `deleted` would close past the detail too.
     // The gate itself is EditorWritesTest's; this is the program screen's wiring, kept for `deleted`, which
     // the other editors don't have and which isn't safe to run twice.

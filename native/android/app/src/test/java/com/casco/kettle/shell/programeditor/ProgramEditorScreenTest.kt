@@ -171,6 +171,7 @@ class ProgramEditorScreenTest : ProgramEditorHarness() {
         compose.pressDialogButton("Excluir")
 
         named("Não foi possível excluir: disk full").assertExists()
+        assertEquals(emptyList<Library>(), files.written)
         assertEquals(0, deleted)
     }
 

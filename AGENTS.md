@@ -21,7 +21,7 @@ plus a local session log, one file per session. No server, no account.
   On a Mac it also runs `:shared`'s conformance corpus on the iOS simulator (#368), so it needs Xcode
   and an iOS simulator runtime there; Linux and Windows leave the iOS targets out.
   It covers more than the app: `:repo-checks` holds the docs, the site and the store copy, so a
-  prose-only change runs it too. It needs no `pnpm install`, since it reads the repo's plain files
+  prose-only change runs it too, and the app's backup rules. It needs no `pnpm install`, since it reads the repo's plain files
   and nothing from Node. `./gradlew ktlintFormat` formats the Kotlin; a single module's tests are
   `./gradlew :<module>:test` (`:shared:jvmTest`, `:app:testDebugUnitTest`).
 
@@ -100,7 +100,8 @@ mistake here that cannot be fixed for anyone who has already installed it.
 - `native/android/repo-checks/` — `:repo-checks`, tests only: the guards on the repo's own prose and
   published files (the site's samples and examples, the docs' samples, the format mirrors' tables,
   the Play copy), read in place with `:shared` doing the parsing. It runs in `gradlew build`, so a
-  docs-only change fails CI's native job.
+  docs-only change fails CI's native job. It also holds the app's backup rules (`BackupRulesTest`,
+  #640): with `allowBackup="true"`, they alone keep the library and log out of Google's cloud copy.
 
 - `native/android/` — the app: a Kotlin Multiplatform `:shared` module (the domain port), a
   Compose `:app`, and `:strings`, which generates `:app`'s string resources from the locale bundles

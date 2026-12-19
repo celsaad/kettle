@@ -58,9 +58,11 @@ tasks.test {
             root.dir("store"),
             root.file("CHANGELOG.md"),
             root.dir("content"),
-            // The backup rules and their wiring, held by BackupRulesTest (#640).
-            root.file("native/android/app/src/main/AndroidManifest.xml"),
-            root.dir("native/android/app/src/main/res/xml"),
+            // The backup rules and their wiring, held by BackupRulesTest (#640): every source set's
+            // manifest and xml resources, so a rule file added anywhere reruns it.
+            fileTree(root.dir("native/android/app/src")) {
+                include("*/AndroidManifest.xml", "*/res/xml*/**")
+            },
         )
     jvmArgumentProviders.add(RepoFiles(objects.fileCollection().from(read), root))
     testLogging {

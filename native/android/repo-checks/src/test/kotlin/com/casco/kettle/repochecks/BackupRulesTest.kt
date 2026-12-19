@@ -11,17 +11,22 @@ import javax.xml.parsers.DocumentBuilderFactory
  * phone-to-phone transfer carry the library and log on every Android 12+ phone, which left these files
  * the only thing between the user's data and a copy on Google's servers, against the privacy page and
  * the zero-data Play listing. This test is the second guard that `allowBackup="false"` used to be: an
- * `<include>`, a dropped `<exclude>` or an unwired file fails the build rather than shipping.
+ * `<include>`, a dropped `<exclude>`, an unwired or shadowed file, or a backup agent fails the build
+ * rather than shipping.
  */
 class BackupRulesTest {
     private val app = "native/android/app/src/main"
 
-    private fun xml(path: String): Element =
+    private val sources = File(repoRoot, "native/android/app/src")
+
+    private fun xml(path: String): Element = xml(File(repoRoot, path))
+
+    private fun xml(file: File): Element =
         DocumentBuilderFactory
             .newInstance()
             .apply { isNamespaceAware = true }
             .newDocumentBuilder()
-            .parse(File(repoRoot, path))
+            .parse(file)
             .documentElement
 
     private fun Element.children(tag: String): List<Element> =
@@ -29,7 +34,7 @@ class BackupRulesTest {
             it.tagName == tag
         }
 
-    /** What [rules] would let through: an include, or a domain not excluded whole (`path="."`). */
+    /** What [rules] would let through: an include, or a domain not excluded whole (`path="."`, or `"./"`). */
     private fun leaks(rules: Element): List<String> =
         rules.children("include").map { "includes ${it.getAttribute("domain")}/${it.getAttribute("path")}" } +
             (
@@ -37,7 +42,7 @@ class BackupRulesTest {
                     rules
                         .children(
                             "exclude",
-                        ).filter { it.getAttribute("path") == "." }
+                        ).filter { it.getAttribute("path") in WHOLE }
                         .map { it.getAttribute("domain") }
                         .toSet()
             ).map { "doesn't exclude $it" }
@@ -66,8 +71,61 @@ class BackupRulesTest {
         assertEquals("@xml/backup_rules", application.getAttributeNS(ANDROID, "fullBackupContent"))
     }
 
+    /**
+     * A rule file in a qualified folder (`res/xml-v31`) or another source set (`src/release`) wins over
+     * the two above wherever it applies, so the files checked here would no longer be the ones read.
+     */
+    @Test
+    fun `no other backup rule file anywhere in the app's sources`() {
+        val checked =
+            setOf("main/res/xml/data_extraction_rules.xml", "main/res/xml/backup_rules.xml")
+        val others =
+            sources
+                .walk()
+                .filter { it.isFile && it.extension == "xml" && it.parentFile.name.startsWith("xml") }
+                .filter { xml(it).tagName in RULE_ROOTS }
+                .map { it.relativeTo(sources).invariantSeparatorsPath }
+                .filterNot { it in checked }
+                .toList()
+
+        assertEquals(emptyList<String>(), others)
+    }
+
+    /**
+     * A backup agent writes whatever its code does to the cloud copy, whatever the rule files say; and
+     * a manifest other than main's could set backup over it in its own variant. A library's manifest
+     * could still merge an agent in, which no source file here shows: the merged manifest had none
+     * when this was written.
+     */
+    @Test
+    fun `no manifest declares a backup agent, and only main's sets backup at all`() {
+        val found =
+            sources
+                .walk()
+                .filter { it.name == "AndroidManifest.xml" }
+                .flatMap { manifest ->
+                    val sourceSet = manifest.relativeTo(sources).invariantSeparatorsPath.substringBefore('/')
+                    val application = xml(manifest).children("application").singleOrNull()
+                    val forbidden = if (sourceSet == "main") setOf("backupAgent") else BACKUP_ATTRIBUTES
+                    forbidden
+                        .filter { application?.hasAttributeNS(ANDROID, it) == true }
+                        .map { "$sourceSet sets android:$it" }
+                }.toList()
+
+        assertEquals(emptyList<String>(), found)
+    }
+
     private companion object {
         const val ANDROID = "http://schemas.android.com/apk/res/android"
+
+        /** The two ways a rule names a whole domain: Android reads `./` as the current directory too. */
+        val WHOLE = setOf(".", "./")
+
+        /** The root elements of Android's two rule formats. */
+        val RULE_ROOTS = setOf("data-extraction-rules", "full-backup-content")
+
+        val BACKUP_ATTRIBUTES =
+            setOf("allowBackup", "dataExtractionRules", "fullBackupContent", "fullBackupOnly", "backupAgent")
 
         /** Every domain Android's rule formats name: one left out is backed up whole. */
         val DOMAINS =

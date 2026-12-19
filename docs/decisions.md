@@ -403,7 +403,7 @@ decision assembled across several commits. Open work belongs in the sections at 
     transfer on most makers' phones, and that transfer is local: it is how a new phone gets the
     library and log without an Export, not the opaque server copy rejected here. The cost is one
     guard rather than two, which is why `:repo-checks`' `BackupRulesTest` fails the build on an
-    include, a domain left out, or a rule file unwired.
+    include, a domain left out, a rule file unwired or shadowed, or a backup agent.
   - **A folder the user picks, written by us** — taken. The user's own filesystem, so no SDK, no
     network call, and nothing to declare: the zero-data-collected claim is untouched. The files land
     where whatever sync client they already run can see them, which means the choice of *where* stays

@@ -37,8 +37,9 @@ here, next to what it describes.
 - **Kettle is no longer in Android's Google backup**: the app had been left eligible for the
   platform's automatic backup, which could copy your library and log to your Google account. It is
   now off, so the only copies are the ones you make, with Export or a backup folder you choose.
-  Before switching phones, export your library and log or pick a backup folder: a phone-to-phone
-  transfer may not bring them across.
+  On Android 12 and later, moving to a new phone with the phone-to-phone transfer brings your
+  library and log across. On older Android it doesn't, so export them or pick a backup folder
+  before you switch.
 
 ---
 

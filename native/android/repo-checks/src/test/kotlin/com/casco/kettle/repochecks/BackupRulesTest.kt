@@ -8,7 +8,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 /**
  * The cloud copy kept empty by the rule files alone (#640). The manifest's `allowBackup="true"` lets a
- * phone-to-phone transfer carry the library and log on every Android 12+ phone, which left these files
+ * phone-to-phone transfer carry the library and log on Android 12+, which left these files
  * the only thing between the user's data and a copy on Google's servers, against the privacy page and
  * the zero-data Play listing. This test is the second guard that `allowBackup="false"` used to be: an
  * `<include>`, a dropped `<exclude>`, an unwired or shadowed file, or a backup agent fails the build
@@ -93,12 +93,13 @@ class BackupRulesTest {
 
     /**
      * A backup agent writes whatever its code does to the cloud copy, whatever the rule files say; and
-     * a manifest other than main's could set backup over it in its own variant. A library's manifest
-     * could still merge an agent in, which no source file here shows: the merged manifest had none
-     * when this was written.
+     * a manifest other than main's could set backup over it in its own variant, or take main's rule
+     * attributes away with the merger's `tools:` instructions, leaving `allowBackup="true"` with no
+     * rules, which backs up everything. A library's manifest could still merge an agent in, which no
+     * source file here shows: the merged manifest had none when this was written.
      */
     @Test
-    fun `no manifest declares a backup agent, and only main's sets backup at all`() {
+    fun `no manifest declares a backup agent, and only main's touches backup at all`() {
         val found =
             sources
                 .walk()
@@ -106,17 +107,41 @@ class BackupRulesTest {
                 .flatMap { manifest ->
                     val sourceSet = manifest.relativeTo(sources).invariantSeparatorsPath.substringBefore('/')
                     val application = xml(manifest).children("application").singleOrNull()
-                    val forbidden = if (sourceSet == "main") setOf("backupAgent") else BACKUP_ATTRIBUTES
-                    forbidden
-                        .filter { application?.hasAttributeNS(ANDROID, it) == true }
-                        .map { "$sourceSet sets android:$it" }
+                    if (application == null) emptyList() else touches(sourceSet, application)
                 }.toList()
 
         assertEquals(emptyList<String>(), found)
     }
 
+    /** What [application] in [sourceSet]'s manifest does to backup that only main's may. */
+    private fun touches(
+        sourceSet: String,
+        application: Element,
+    ): List<String> {
+        val set = if (sourceSet == "main") setOf("backupAgent") else BACKUP_ATTRIBUTES
+        val sets = set.filter { application.hasAttributeNS(ANDROID, it) }.map { "$sourceSet sets android:$it" }
+        if (sourceSet == "main") return sets
+        val merged =
+            listOf("remove", "replace").flatMap { instruction ->
+                application
+                    .getAttributeNS(TOOLS, instruction)
+                    .split(',')
+                    .map { it.trim().removePrefix("android:") }
+                    .filter { it in BACKUP_ATTRIBUTES }
+                    .map { "$sourceSet's tools:$instruction names android:$it" }
+            }
+        val node =
+            application
+                .getAttributeNS(TOOLS, "node")
+                .ifEmpty {
+                    null
+                }?.let { listOf("$sourceSet sets tools:node=\"$it\"") }
+        return sets + merged + node.orEmpty()
+    }
+
     private companion object {
         const val ANDROID = "http://schemas.android.com/apk/res/android"
+        const val TOOLS = "http://schemas.android.com/tools"
 
         /** The two ways a rule names a whole domain: Android reads `./` as the current directory too. */
         val WHOLE = setOf(".", "./")

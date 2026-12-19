@@ -238,6 +238,9 @@ class Steps : Executor {
         queued += task
     }
 
+    /** Nothing held: what a write ran has queued nothing further. */
+    val idle: Boolean get() = queued.isEmpty()
+
     fun run() {
         while (queued.isNotEmpty()) queued.removeFirst().run()
     }

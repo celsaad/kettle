@@ -100,32 +100,43 @@ internal class ItemDraft<D : Any, P : Any>(
     var problem by mutableStateOf<P?>(null)
 }
 
-/** What came of a Save or a Delete, as [LibraryItemEditor] reports it to its screen. */
-internal sealed interface LibraryItemOutcome {
+/** What came of a Save or a Delete, as [LibraryItemEditor] reports it to its screen. [T] is the item, [D] its draft. */
+internal sealed interface LibraryItemOutcome<out T, out D> {
     /** Whether the write landed, which ends the edit: the screen closes. */
-    val landed: Boolean get() = this is Saved || this is Deleted
+    val landed: Boolean get() = this is Saved<*, *> || this is Deleted
 
-    data object Saved : LibraryItemOutcome
+    /**
+     * [item] written, as Save built it from [draft]: what follows a save of the kind's own (a program's log
+     * carry) reckons from these, not from the draft on screen, which a tap can change while the write lands.
+     */
+    data class Saved<out T, out D>(
+        val item: T,
+        val draft: D,
+    ) : LibraryItemOutcome<T, D>
 
-    data object Deleted : LibraryItemOutcome
+    data object Deleted : LibraryItemOutcome<Nothing, Nothing>
+
+    /** Why a write didn't land, and never a landed outcome: what [EditorWrites] carries back. */
+    sealed interface Unwritten : LibraryItemOutcome<Nothing, Nothing>
 
     /** The delete found something pointing at the item by the time it ran, and wrote nothing. */
-    data object InUse : LibraryItemOutcome
+    data object InUse : Unwritten
 
     /** The disk refused the write, which a full disk or a withdrawn permission can. */
     data class Refused(
         val action: Action,
         val refusal: LibraryWriteRefusal,
-    ) : LibraryItemOutcome
+    ) : Unwritten
 
     enum class Action { Save, Delete }
 }
 
 /**
- * One edit of a library item (#636), from opening to the write: the lifecycle the exercise and workout
- * editors share, so a fix to it lands once. The screens keep their layout, their own extras (an
- * exercise's equipment field, a workout's pickers) and how they word a refusal; [kind] brings the item's
- * own rules. What came of each Save and Delete goes to [reported], once.
+ * One edit of a library item (#636), from opening to the write: the lifecycle the exercise, workout and
+ * program editors share, so a fix to it lands once. The screens keep their layout, their own extras (an
+ * exercise's equipment field, a workout's pickers, a program's log carry after a save) and how they word
+ * a refusal; [kind] brings the item's own rules. What came of each Save and Delete goes to [reported],
+ * once.
  *
  * Save-at-the-end: the draft is this editor's copy, so closing writes nothing, and Save and Delete write
  * the library once, built on it as it is under its lock by then (#610), never as it was when the editor
@@ -143,9 +154,11 @@ internal class LibraryItemEditor<T : Any, D : Any, P : Any>(
     scope: CoroutineScope,
     /**
      * Every Save's and Delete's outcome, once it's known: the screen closes on [LibraryItemOutcome.Saved]
-     * and [LibraryItemOutcome.Deleted], and runs whatever follows a save of its own kind.
+     * and [LibraryItemOutcome.Deleted], and runs whatever follows a save of its own kind. Suspending, and
+     * run inside the write's NonCancellable span ([EditorWrites.write]), so that follow-up isn't cut off
+     * by the close it makes.
      */
-    private val reported: (LibraryItemOutcome) -> Unit,
+    private val reported: suspend (LibraryItemOutcome<T, D>) -> Unit,
 ) {
     private val drafting = ItemDraft(opened, kind)
 
@@ -168,7 +181,7 @@ internal class LibraryItemEditor<T : Any, D : Any, P : Any>(
     var confirmingDelete by mutableStateOf(false)
         private set
 
-    private val writes = EditorWrites<LibraryItemOutcome>(scope)
+    private val writes = EditorWrites<LibraryItemOutcome.Unwritten>(scope)
 
     /** Once a Save or a Delete has landed: the editor is on its way out, and writes nothing more. */
     val closed: Boolean get() = writes.closed
@@ -184,7 +197,8 @@ internal class LibraryItemEditor<T : Any, D : Any, P : Any>(
         writes.whenFree {
             failure = null
             val library = files.library ?: return@whenFree
-            when (val submitted = kind.submit(draft, existing, library)) {
+            val submitting = draft
+            when (val submitted = kind.submit(submitting, existing, library)) {
                 is Submitted.Refused -> {
                     problem = submitted.problem
                 }
@@ -193,7 +207,8 @@ internal class LibraryItemEditor<T : Any, D : Any, P : Any>(
                 // the newer intent, and nothing can point at it, since its delete needed nothing to.
                 is Submitted.Built -> {
                     problem = null
-                    write(LibraryItemOutcome.Action.Save, closes = true, { reported(it ?: LibraryItemOutcome.Saved) }) {
+                    val saved = LibraryItemOutcome.Saved(submitted.item, submitting)
+                    write(LibraryItemOutcome.Action.Save, closes = true, { reported(it ?: saved) }) {
                         LibraryChange.Write(kind.withItem(it, submitted.item, existing), null)
                     }
                 }
@@ -253,14 +268,14 @@ internal class LibraryItemEditor<T : Any, D : Any, P : Any>(
     private fun write(
         action: LibraryItemOutcome.Action,
         closes: Boolean,
-        done: (LibraryItemOutcome?) -> Unit,
-        change: (Library) -> LibraryChange<LibraryItemOutcome?>,
+        done: suspend (LibraryItemOutcome.Unwritten?) -> Unit,
+        change: (Library) -> LibraryChange<LibraryItemOutcome.Unwritten?>,
     ) {
         files.library ?: return
         writes.write(
             closes,
             write = {
-                var kept: LibraryItemOutcome? = null
+                var kept: LibraryItemOutcome.Unwritten? = null
                 val refused = libraryWriteOrRefusal { kept = files.changeLibrary(change) }
                 refused?.let { LibraryItemOutcome.Refused(action, it) } ?: kept
             },

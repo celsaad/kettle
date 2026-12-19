@@ -51,6 +51,16 @@ internal suspend fun libraryWriteOrRefusal(write: suspend () -> Unit): LibraryWr
         LibraryWriteRefusal.Disk(e.message ?: e.javaClass.simpleName)
     }
 
+/** A library item's refused write in words, framed by what it was: the three editors' one wording. */
+@Composable
+internal fun LibraryItemOutcome.Refused.text(): String =
+    refusal.text(
+        when (action) {
+            LibraryItemOutcome.Action.Save -> R.string.common_saveFailed
+            LibraryItemOutcome.Action.Delete -> R.string.common_deleteFailed
+        },
+    )
+
 /** [this] in words: the disk's detail inside [framing] ("Couldn't save: {{detail}}"), or the size's own. */
 @Composable
 internal fun LibraryWriteRefusal.text(

@@ -63,7 +63,6 @@ import com.casco.kettle.domain.workoutDraftOf
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LibraryItemEditor
-import com.casco.kettle.shell.files.LibraryItemOutcome
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.text
 import com.casco.kettle.shell.form.EditorTitleBar
@@ -506,14 +505,7 @@ private fun refusalText(editor: Editor): String? =
         WorkoutProblem.NoId -> stringResource(R.string.common_couldNotDeriveId)
         is WorkoutProblem.NameTaken -> stringResource(R.string.workoutEditor_nameTaken, problem.existing.name)
         null -> null
-    } ?: editor.item.failure?.let {
-        it.refusal.text(
-            when (it.action) {
-                LibraryItemOutcome.Action.Save -> R.string.common_saveFailed
-                LibraryItemOutcome.Action.Delete -> R.string.common_deleteFailed
-            },
-        )
-    }
+    } ?: editor.item.failure?.text()
 
 private const val HEADER_KEY = "header"
 private const val NAME_KEY = "name"

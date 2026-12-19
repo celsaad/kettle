@@ -126,6 +126,28 @@ class ProgramEditorLogTest : ProgramEditorHarness() {
         assertEquals(mapOf("s2" to Slot(3, "A"), "s3" to Slot(3, "B"), "s4" to Slot(2, null)), files.moved())
     }
 
+    /**
+     * Reckoned from the draft Save built the program from: a week deleted while the write lands is the
+     * next edit's, and zipped with the saved weeks it would move sessions to weeks they were never in.
+     */
+    @Test
+    fun `carries the log by the draft that was saved, not one edited while the write landed`() {
+        val io = Steps()
+        val files = show("p", Files(programs = listOf(program), sessions = log), io)
+        press("Ações da semana 3")
+        compose.onNodeWithText("Mover para cima").performClick()
+
+        press("Salvar")
+        deleteWeek(1)
+        // The carry writes one session per step, so it runs until nothing more is queued.
+        do {
+            io.run()
+            compose.waitForIdle()
+        } while (!io.idle)
+
+        assertEquals(mapOf("s2" to Slot(3, "A"), "s3" to Slot(3, "B"), "s4" to Slot(2, null)), files.moved())
+    }
+
     /** The lone day becomes A as B is added, and what was logged against it goes with it. */
     @Test
     fun `moves a lone day's sessions to A as a second day is added`() {

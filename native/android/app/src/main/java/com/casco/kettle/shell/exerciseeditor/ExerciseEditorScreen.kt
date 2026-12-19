@@ -41,7 +41,6 @@ import com.casco.kettle.shell.R
 import com.casco.kettle.shell.art.ExerciseArt
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LibraryItemEditor
-import com.casco.kettle.shell.files.LibraryItemOutcome
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.text
 import com.casco.kettle.shell.form.EditorTitleBar
@@ -278,14 +277,7 @@ private fun refusalAction(editor: Editor): RefusalAction? =
 @Composable
 private fun refusalText(editor: Editor): String? =
     editor.item.problem?.let { exerciseProblemText(it) }
-        ?: editor.item.failure?.let {
-            it.refusal.text(
-                when (it.action) {
-                    LibraryItemOutcome.Action.Save -> R.string.common_saveFailed
-                    LibraryItemOutcome.Action.Delete -> R.string.common_deleteFailed
-                },
-            )
-        }
+        ?: editor.item.failure?.text()
 
 /**
  * The exercise's id, as text, and Delete: unavailable while a workout uses the exercise, with why on

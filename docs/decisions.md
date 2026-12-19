@@ -398,6 +398,9 @@ decision assembled across several commits. Open work belongs in the sections at 
     identity*, there is no way to see whether it ran, and it silently does nothing for anyone with
     backup switched off. A backup a user cannot see, verify or read is not the reassurance the gap
     needs. It also interacts badly with the APK-vs-Play signing split recorded below.
+    The manifest holds it off: `allowBackup="false"`, which stops the cloud copy on every version,
+    with rule files excluding every domain behind it. Off rather than merely unused, since the
+    privacy page says there is no copy on a server.
   - **A folder the user picks, written by us** — taken. The user's own filesystem, so no SDK, no
     network call, and nothing to declare: the zero-data-collected claim is untouched. The files land
     where whatever sync client they already run can see them, which means the choice of *where* stays

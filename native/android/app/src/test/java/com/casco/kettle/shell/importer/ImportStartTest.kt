@@ -101,6 +101,6 @@ class ImportStartTest : ImportHarness() {
     }
 }
 
-private const val FILE_ROW = "Escolher exercises.yaml"
+private const val FILE_ROW = "Escolher um arquivo"
 private const val PASTE_TOGGLE = "Colar YAML"
 private const val FIRST_PACK = "Firme e Forte"

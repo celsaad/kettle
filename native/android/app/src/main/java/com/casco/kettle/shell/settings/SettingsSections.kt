@@ -17,7 +17,6 @@ import com.casco.kettle.domain.ThemePreference
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.pluralText
-import com.casco.kettle.shell.library.LIBRARY_FILE_NAME
 import com.casco.kettle.shell.nav.LocalUncovered
 import com.casco.kettle.shell.support.SupporterFile
 import kotlinx.coroutines.Dispatchers
@@ -86,12 +85,12 @@ internal fun Switches(
 
 /**
  * Your file, one row (#416): everything that moves the library or the log in or out lives on the file
- * sheet since #413, so Settings keeps only the way there, named by the file it is about.
+ * sheet since #413, so Settings keeps only the way there, named as the sheet is titled.
  */
 @Composable
 internal fun YourFile(open: () -> Unit) =
     Section(R.string.settings_yourFile) {
-        ActionRow(LIBRARY_FILE_NAME, stringResource(R.string.settings_yourFileDetail), fileName = true, onClick = open)
+        ActionRow(stringResource(R.string.file_title), stringResource(R.string.settings_yourFileDetail), onClick = open)
     }
 
 /**

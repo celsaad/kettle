@@ -34,6 +34,9 @@ here, next to what it describes.
 - **A load you pick sticks when you log from the notification**: picking last time's set or "Try"
   and then pressing Log set on the lock-screen notification or a watch now saves that load as the
   exercise's new target, as logging on the phone always did.
+- **Clearer names for import and export**: the link under Library's title and the Settings row that
+  read "exercises.yaml" now say "Import & export", as does the sheet they open. On the import screen,
+  "Choose exercises.yaml" is now "Choose a file".
 
 ---
 

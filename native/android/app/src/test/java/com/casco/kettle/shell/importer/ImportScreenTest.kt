@@ -60,7 +60,7 @@ class ImportScreenTest : ImportHarness() {
 
         assertEquals(1, picks)
         absent(NO_CHANGES)
-        shown("Escolher exercises.yaml")
+        shown("Escolher um arquivo")
         files.nothingWritten()
     }
 
@@ -146,7 +146,7 @@ class ImportScreenTest : ImportHarness() {
         val files = chooseFile()
 
         shown(READ_FAILED)
-        button("Escolher exercises.yaml").assertIsEnabled()
+        button("Escolher um arquivo").assertIsEnabled()
         files.nothingWritten()
     }
 
@@ -197,11 +197,11 @@ class ImportScreenTest : ImportHarness() {
     fun `shows a file's refusal under the file box`() {
         picks(Library(1, emptyList(), listOf(legDay), emptyList()))
         show(Files(log = SessionLog(listOf(unfinished), emptyList())))
-        press("Escolher exercises.yaml")
+        press("Escolher um arquivo")
 
         assertEquals(
-            listOf("Escolher exercises.yaml", UNKNOWN_SQUATS, SHARE_BRIEF, PACKS_TITLE),
-            inOrder(PACKS_TITLE, SHARE_BRIEF, UNKNOWN_SQUATS, "Escolher exercises.yaml"),
+            listOf("Escolher um arquivo", UNKNOWN_SQUATS, SHARE_BRIEF, PACKS_TITLE),
+            inOrder(PACKS_TITLE, SHARE_BRIEF, UNKNOWN_SQUATS, "Escolher um arquivo"),
         )
     }
 
@@ -210,11 +210,11 @@ class ImportScreenTest : ImportHarness() {
     fun `shows a failed pick under the file box`() {
         picked = { FilePick.Failed("Permission denied") }
         show(Files(log = SessionLog(listOf(unfinished), emptyList())))
-        press("Escolher exercises.yaml")
+        press("Escolher um arquivo")
 
         assertEquals(
-            listOf("Escolher exercises.yaml", READ_FAILED, SHARE_BRIEF),
-            inOrder(SHARE_BRIEF, READ_FAILED, "Escolher exercises.yaml"),
+            listOf("Escolher um arquivo", READ_FAILED, SHARE_BRIEF),
+            inOrder(SHARE_BRIEF, READ_FAILED, "Escolher um arquivo"),
         )
     }
 
@@ -237,8 +237,8 @@ class ImportScreenTest : ImportHarness() {
         press("Academia com Barra", substring = true)
 
         assertEquals(
-            listOf("Academia com Barra", NOT_LOADED, "Kettlebell Essencial", "Escolher exercises.yaml"),
-            inOrder("Escolher exercises.yaml", "Kettlebell Essencial", NOT_LOADED, "Academia com Barra"),
+            listOf("Academia com Barra", NOT_LOADED, "Kettlebell Essencial", "Escolher um arquivo"),
+            inOrder("Escolher um arquivo", "Kettlebell Essencial", NOT_LOADED, "Academia com Barra"),
         )
         compose.onAllNodesWithText(NOT_LOADED).assertCountEquals(1)
     }
@@ -419,7 +419,7 @@ class ImportScreenTest : ImportHarness() {
         press("Colar YAML")
         compose.onNode(hasContentDescription(PASTE_BOX)).performTextReplacement("version: 1")
 
-        press("Escolher exercises.yaml")
+        press("Escolher um arquivo")
 
         button("Firme e Forte", substring = true).assertIsNotEnabled()
         button("Revisar texto colado").assertIsNotEnabled()
@@ -671,7 +671,7 @@ class ImportScreenTest : ImportHarness() {
         val io = Steps()
         picks(Library(1, listOf(dips), emptyList(), emptyList()))
         val files = show(Files(), io)
-        press("Escolher exercises.yaml")
+        press("Escolher um arquivo")
 
         merge().performClick()
         merge().assertIsNotEnabled()
@@ -773,8 +773,8 @@ class ImportScreenTest : ImportHarness() {
         show()
 
         assertEquals(
-            listOf(PACKS_TITLE, "Escolher exercises.yaml", SHARE_BRIEF),
-            inOrder(PACKS_TITLE, "Escolher exercises.yaml", SHARE_BRIEF),
+            listOf(PACKS_TITLE, "Escolher um arquivo", SHARE_BRIEF),
+            inOrder(PACKS_TITLE, "Escolher um arquivo", SHARE_BRIEF),
         )
     }
 
@@ -785,8 +785,8 @@ class ImportScreenTest : ImportHarness() {
         show(Files(log = SessionLog(listOf(unfinished), emptyList())))
 
         assertEquals(
-            listOf("Escolher exercises.yaml", SHARE_BRIEF, "Colar YAML", PACKS_TITLE),
-            inOrder(PACKS_TITLE, "Escolher exercises.yaml", SHARE_BRIEF, "Colar YAML"),
+            listOf("Escolher um arquivo", SHARE_BRIEF, "Colar YAML", PACKS_TITLE),
+            inOrder(PACKS_TITLE, "Escolher um arquivo", SHARE_BRIEF, "Colar YAML"),
         )
     }
 
@@ -799,7 +799,7 @@ class ImportScreenTest : ImportHarness() {
         io.run()
         compose.waitForIdle()
 
-        assertTrue(top("Escolher exercises.yaml") < top(PACKS_TITLE))
+        assertTrue(top("Escolher um arquivo") < top(PACKS_TITLE))
     }
 
     @Test
@@ -810,7 +810,7 @@ class ImportScreenTest : ImportHarness() {
         latest.reread()
         compose.waitForIdle()
 
-        assertTrue(top(PACKS_TITLE) < top("Escolher exercises.yaml"))
+        assertTrue(top(PACKS_TITLE) < top("Escolher um arquivo"))
     }
 
     @Test
@@ -833,12 +833,12 @@ class ImportScreenTest : ImportHarness() {
     fun `makes every control at least 44dp tall`() {
         picks(Library(1, many, emptyList(), emptyList()))
         show()
-        for (label in listOf("Escolher exercises.yaml", "Colar YAML", "Firme e Forte")) {
+        for (label in listOf("Escolher um arquivo", "Colar YAML", "Firme e Forte")) {
             button(label, substring = true).assertHeightIsAtLeast(44.dp)
         }
         press("Colar YAML")
         for (label in listOf(SHARE_BRIEF, COPY_BRIEF, PASTE_FROM_CLIPBOARD)) button(label).assertHeightIsAtLeast(44.dp)
-        press("Escolher exercises.yaml")
+        press("Escolher um arquivo")
         merge().assertHeightIsAtLeast(44.dp)
         for (label in listOf("Cancelar", "Mostrar todas as 30 alterações")) {
             button(label).assertHeightIsAtLeast(44.dp)
@@ -851,7 +851,7 @@ class ImportScreenTest : ImportHarness() {
         show()
         press("Colar YAML")
         compose.onAllNodes(hasTextMatching(KEY_PATH)).assertCountEquals(0)
-        press("Escolher exercises.yaml")
+        press("Escolher um arquivo")
         compose.onAllNodes(hasTextMatching(KEY_PATH)).assertCountEquals(0)
     }
 }

@@ -501,7 +501,7 @@ class RunnerScreenTest : RunnerScreenHarness() {
                 RunnerView.Completed(plan(block(squat)), finished("s", 60.0), FinishBackupState.FAILED),
             ),
         )
-        compose.onNodeWithText("Veja em Seu arquivo, na Biblioteca", substring = true).assertExists()
+        compose.onNodeWithText("Veja em Importar e exportar, na Biblioteca", substring = true).assertExists()
         compose.onNode(isDialog()).assertDoesNotExist()
     }
 

@@ -269,7 +269,7 @@ Importing an `exercises.yaml` **merges** into the existing library rather than r
 
 **Recommended UX:** show a pre-merge summary — "X new exercises, Y updated, Z workouts affected" — and let the user confirm before writing. Because a re-imported id overwrites, surface updates clearly so users don't silently lose local tweaks.
 
-> **Note on sessions:** import/merge applies to the **library only**. Sessions are never imported or hand-edited; they are app-owned. On load they are validated leniently (they should always be well-formed since the app wrote them), and they change only through the app's own session editor.
+> **Note on sessions:** import/merge applies to the **library only**. Sessions are never imported or hand-edited; they are app-owned. On load they are validated leniently (they should always be well-formed since the app wrote them), and only the app changes them: the session editor, and the program editor when it moves a slot, and the launch repair when it relabels one (#461).
 
 ---
 

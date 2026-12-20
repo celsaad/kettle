@@ -16,8 +16,8 @@
   M8's UI decided (Compose Multiplatform) and its Phase 1 ticketed (map #397).** Moving to
   Kotlin/Compose (then iOS) inside the shipping app: the native shell hosted the not-yet-migrated RN
   screens via `expo-brownfield` until M7's first PR removed RN (#357), and each milestone ships to
-  Play and deletes RN code. Its M0 spike
-  report holds the brownfield build facts (AAR scopes, plugin resources, Windows CLI), history now.
+  Play and deletes RN code. Its M0 spike report holds the brownfield build facts (AAR scopes, plugin
+  resources, Windows CLI), history now.
 - `docs/ios-plan.md` — **superseded in its mechanics by M8's Compose Multiplatform decision; not
   executed.** Shipping to the App Store, planned as an Expo build of the RN app: the code changes it
   counts as shipped went with RN at M7 (#357), and iOS is re-planned as M8 when that starts. Its

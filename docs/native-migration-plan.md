@@ -14,11 +14,12 @@
 > map #219) is closed and 0.14.0 carries it. Programs, Program detail, Library, Home, Settings, Import
 > and the four editors are Compose screens, and native owns the preferences, edited-session and
 > library files, which meets its landmark: the only RN left is the session runner. **M6 is done**:
-> 0.15.0 carries the native runner (#308, map #292), and routing moved native after it (#309), on
-> `master` and shipping with M7. **M7 is done** (map #335, closed): the removal PR (#357), the eight
-> unpin PRs (#364, #356, #358–#363) and the TS domain's retirement (#348–#354) are all closed, and
-> 0.16.0 is the release with no JavaScript engine in it (#365). **M8's UI is decided: Compose Multiplatform** (#345). Written against the tree at `f1b3fea`,
-> SDK 57.
+> 0.15.0 carries the native runner (#308, map #292), and routing moved native after it (#309),
+> shipping with M7. **M7 is done** (map #335, closed): the removal PR (#357), the eight unpin PRs
+> (#364, #356, #358–#363) and the TS domain's retirement (#348–#354) are all closed, and 0.16.0 is
+> the release with no JavaScript engine in it (#365). **M8's UI is decided: Compose Multiplatform**
+> (#345), and its Phase 1 is ticketed (#589–#601, map #397). Written against the tree at
+> `f1b3fea`, SDK 57.
 > **Everything after M0 was conditional on a "go"**: had the spike failed, this file would carry a
 > banner saying so and the decision log the reason, so the idea isn't re-proposed from scratch.
 
@@ -498,10 +499,10 @@ it) came from the runner still being RN. Once RN draws nothing it is mostly dele
 **Gate: a `:benchmark` cold-start run**, folded into M7's: `.bench` can't be built from 0.15.0, so
 the one run against #168's baseline in #365 is routing's gate too.
 
-### M7 — React Native removed (Android) · ticketed
+### M7 — React Native removed (Android) · done, in 0.16.0
 
-> **Ticketed** on the wayfinder map #335, whose closed tickets hold the reasoning and the research
-> (#336–#339, #344). The hand-off issues are the spec; this section is their outline.
+> **Done**, on the wayfinder map #335, whose closed tickets hold the reasoning and the research
+> (#336–#339, #344). The hand-off issues were the spec; this section is their outline.
 
 **Release shape.** **One Play release**, reached by **sequential PRs on `master`**, each green,
 shippable and revertible on its own. There's no flag, because removal can't land dark. **No other

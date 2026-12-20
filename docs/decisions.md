@@ -652,7 +652,8 @@ decision assembled across several commits. Open work belongs in the sections at 
   missing path, so the `exists` check is load-bearing) → a store action → a destructive-confirm control
   in History's expanded card, mirroring the exercise/workout delete pattern. Whole sessions only;
   editing a past session's individual entries is still not possible. *(Superseded: History and its
-  delete went native in M4 (#187, #202), and the sessions flip, #240, deleted the RN `deleteSession`.)*
+  delete went native in M4 (#187, #202), and the sessions flip, #240, deleted the RN `deleteSession`.
+  Entry editing has shipped since, in the session editor, `shell/sessioneditor/`.)*
   **Search**: name search over the history list, reusing Library's search-bar styling. The stat tiles
   now aggregate the *visible* subset and the header switches from "All time" to "N of M", because three
   all-time numbers sitting above a filtered list would describe sessions that aren't on screen.

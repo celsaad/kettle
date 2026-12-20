@@ -269,7 +269,7 @@ Importing an `exercises.yaml` **merges** into the existing library rather than r
 
 **Recommended UX:** show a pre-merge summary — "X new exercises, Y updated, Z workouts affected" — and let the user confirm before writing. Because a re-imported id overwrites, surface updates clearly so users don't silently lose local tweaks.
 
-> **Note on sessions:** import/merge applies to the **library only**. Sessions are never imported or hand-edited; they are app-owned. On load they are validated leniently (they should always be well-formed since the app wrote them) and treated as read-only history.
+> **Note on sessions:** import/merge applies to the **library only**. Sessions are never imported or hand-edited; they are app-owned. On load they are validated leniently (they should always be well-formed since the app wrote them), and only the app changes them: the session editor, and the program editor when it moves a slot, and the launch repair when it relabels one (#461).
 
 ---
 
@@ -420,8 +420,8 @@ What's genuinely missing today, checked directly against the code:
   (§7.1, "the make-or-break issue"), and the highest-branch screens. Layout, animation, real audio and
   file writes are still verified by driving the running app rather than by test.
 - ~~**A logged session can't be deleted.**~~ ✅ Shipped — delete from the expanded card in History,
-  behind the usual destructive confirm. Editing a past session's *entries* is still not possible; only
-  whole-session delete.
+  behind the usual destructive confirm. Editing a past session's entries has shipped too: a table
+  per exercise in the session editor (`shell/sessioneditor/`).
 - ~~**No history search, no settings screen.**~~ ✅ Both shipped — History has name search (which also
   narrows the stat tiles), and there's a Settings modal with three-way appearance (light/dark/system),
   export/import, and library counts.

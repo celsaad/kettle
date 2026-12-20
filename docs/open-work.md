@@ -240,6 +240,11 @@ wanting states and assignees, it wants GitHub issues instead.
   strings at all. The system per-app picker would be the only override there is, which is a feature,
   not a duplicate, and cheaper than building the Settings row it would otherwise take.
 
+- **Muscle-group balance on Stats.** The push/pull/legs/core breakdown the design review asked for,
+  and the stats redesign left out. It needs a muscle-group field the YAML doesn't have, so it is a
+  format change first (see `AGENTS.md`, "Changing the YAML format") and a screen second; product-plan
+  §13 has the context.
+
 - **Holds that open from last time.** A reps set opens on last time's reps held to the range; a
   `timed_hold` with `hold_sec_max` has the same shape but no counter to seed, so it would need its
   own form (a mark at last time's hold on the clock, say). Not started.

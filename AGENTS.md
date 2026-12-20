@@ -100,7 +100,8 @@ mistake here that cannot be fixed for anyone who has already installed it.
 - `native/android/repo-checks/` — `:repo-checks`, tests only: the guards on the repo's own prose and
   published files (the site's samples and examples, the docs' samples, the format mirrors' tables,
   the Play copy), read in place with `:shared` doing the parsing. It runs in `gradlew build`, so a
-  docs-only change fails CI's native job.
+  docs-only change fails CI's native job. It also holds the app's backup rules (`BackupRulesTest`,
+  #640): Android's backup and phone-to-phone transfer must carry the library and log.
 
 - `native/android/` — the app: a Kotlin Multiplatform `:shared` module (the domain port), a
   Compose `:app`, and `:strings`, which generates `:app`'s string resources from the locale bundles

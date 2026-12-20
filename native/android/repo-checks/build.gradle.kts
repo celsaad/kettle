@@ -1,8 +1,9 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // The guards on the repo's own prose and published files (#352): the site's samples and example
-// libraries, the docs' samples, the format mirrors' type tables, and the Play copy. Tests only, read
-// against the files in place, with `:shared` doing the parsing and merging the app does. Nothing here
+// libraries, the docs' samples, the format mirrors' type tables, and the Play copy; and the backup
+// rules, which must let Android's backup and transfer carry the library and log (#640). Tests only,
+// read against the files in place, with `:shared` doing the parsing and merging the app does. Nothing here
 // ships, and nothing depends on it.
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -57,6 +58,11 @@ tasks.test {
             root.dir("store"),
             root.file("CHANGELOG.md"),
             root.dir("content"),
+            // The backup rules and their wiring, held by BackupRulesTest (#640): every source set's
+            // manifest and xml resources, so a rule file added anywhere reruns it.
+            fileTree(root.dir("native/android/app/src")) {
+                include("*/AndroidManifest.xml", "*/res/xml*/**")
+            },
         )
     jvmArgumentProviders.add(RepoFiles(objects.fileCollection().from(read), root))
     testLogging {

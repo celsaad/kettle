@@ -1041,6 +1041,7 @@
   "file": {
     "title": "インポートとエクスポート",
     "counts": "{{exercises}} · {{workouts}} · {{programs}}",
+    "summary": "{{file}} · {{counts}}",
     "assistantTitle": "アシスタントにトレーニングを書いてもらう",
     "assistantBody": "フォーマットとライブラリをアシスタントに送り、返ってきた内容を貼り付けて、マージする前に変更をひとつずつ確認します。",
     "shareBrief": "ブリーフを共有",

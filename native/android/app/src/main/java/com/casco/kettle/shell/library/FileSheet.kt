@@ -31,6 +31,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -145,8 +148,7 @@ fun FileSheetScreen(
                 style = KettleType.subtitle,
                 color = colors.text,
             )
-            Text(LIBRARY_FILE_NAME, style = FileNameCaption, color = colors.textSecondary)
-            files.library?.let { Text(counts(it), style = KettleType.small, color = colors.textSecondary) }
+            Text(summary(files.library), style = KettleType.small, color = colors.textSecondary)
             AssistantCard(files.library, actions) {
                 actions.open(
                     Route(
@@ -244,11 +246,23 @@ private fun counts(library: Library): String {
 }
 
 /**
- * The file's name in its own face, as a caption rather than the title: the title says what the sheet does,
+ * "exercises.yaml · 17 exercises · 7 workouts · 2 programs", one line under the title, with only the file's
+ * name in its own face. The name is a caption rather than the title: the title says what the sheet does,
  * which a file name doesn't to anyone who hasn't opened the file, and the caption still teaches that the
- * library is one file, which Open a .yaml file and Paste YAML below assume.
+ * library is one file, which Open a .yaml file and Paste YAML below assume. Two stacked lines in two faces
+ * read busier than one. Until the library is read there is nothing to count, so the name stands alone.
  */
-private val FileNameCaption = KettleType.small.copy(fontFamily = FontFamily.Monospace)
+@Composable
+private fun summary(library: Library?): AnnotatedString {
+    val text =
+        library?.let { stringResource(R.string.file_summary, counts(it), LIBRARY_FILE_NAME) } ?: LIBRARY_FILE_NAME
+    val at = text.indexOf(LIBRARY_FILE_NAME)
+    return buildAnnotatedString {
+        append(text)
+        // A translation may move the name; one that dropped it would just go unstyled.
+        if (at >= 0) addStyle(SpanStyle(fontFamily = FontFamily.Monospace), at, at + LIBRARY_FILE_NAME.length)
+    }
+}
 
 /**
  * The assistant, a card since it's the one thing here that isn't a row of peers: what it does, and

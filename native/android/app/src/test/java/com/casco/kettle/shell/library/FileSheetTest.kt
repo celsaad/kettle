@@ -107,8 +107,7 @@ class FileSheetTest {
         show()
 
         compose.onNodeWithText("Importar e exportar").assert(isHeading())
-        compose.onNodeWithText("exercises.yaml").assertExists()
-        compose.onNodeWithText("1 exercício · 1 treino · 0 programas").assertExists()
+        compose.onNodeWithText("exercises.yaml · 1 exercício · 1 treino · 0 programas").assertExists()
     }
 
     @Test

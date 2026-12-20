@@ -1173,6 +1173,7 @@
   "file": {
     "title": "Importar e exportar",
     "counts": "{{exercises}} · {{workouts}} · {{programs}}",
+    "summary": "{{file}} · {{counts}}",
     "assistantTitle": "Peça a um assistente para escrever seu treino",
     "assistantBody": "Envie a qualquer assistente o formato e sua biblioteca. Cole a resposta de volta e revise cada mudança antes de mesclar.",
     "shareBrief": "Compartilhar o resumo",

@@ -1107,6 +1107,7 @@
   "file": {
     "title": "Import & export",
     "counts": "{{exercises}} · {{workouts}} · {{programs}}",
+    "summary": "{{file}} · {{counts}}",
     "assistantTitle": "Have an assistant write your training",
     "assistantBody": "Send any assistant the format and your library. Paste its reply back and review every change before it merges.",
     "shareBrief": "Share the brief",

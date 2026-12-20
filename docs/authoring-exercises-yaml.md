@@ -582,22 +582,22 @@ programs:
 
 ## Getting it into the app
 
-The library is **merge-by-id** on import (Library tab → Import): any `id` already in your library
+The library is **merge-by-id** on import (Library → Import & export): any `id` already in your library
 gets replaced by the imported definition; new `id`s get added; everything else is left untouched.
 There's no need to include your whole existing library in a file you're importing — just the
 exercises/workouts/programs you want to add or change.
 
-If an assistant is writing the YAML for you, start from **Library → Import → Copy the format for an
-assistant**: that puts the format's JSON Schema, checked against the importer, plus every
-id/name/type already in your library, on the clipboard to paste into a chat. The ids matter as much
+If an assistant is writing the YAML for you, start from **Library → Import & export → Share the
+brief**: that sends the format's JSON Schema, checked against the importer, plus every
+id/name/type already in your library, to the chat you pick. The ids matter as much
 as the schema — import merges by `id`, so a generated program can only reference exercises that already exist (or
 that the same file defines).
 
 There are two ways in, both reaching the same validation and the same preview:
 
 1. **A file.** Save your YAML anywhere (any name — `exercises.yaml`, `my-workout.yaml`, whatever),
-   then **Library → Import → Choose exercises.yaml** and pick it.
-2. **Pasted text.** **Library → Import → Paste YAML instead**, paste the whole thing, then **Review
+   then **Library → Import & export → Open a .yaml file** and pick it.
+2. **Pasted text.** **Library → Import & export → Paste YAML**, paste the whole thing, then **Review
    paste**. Nothing is saved to a file first, which is the shorter path when the YAML came out of a
    chat window rather than an editor.
 

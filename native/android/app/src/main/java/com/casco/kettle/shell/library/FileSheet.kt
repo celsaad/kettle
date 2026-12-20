@@ -246,21 +246,21 @@ private fun counts(library: Library): String {
 }
 
 /**
- * "exercises.yaml · 17 exercises · 7 workouts · 2 programs", one line under the title, with only the file's
- * name in its own face. The name is a caption rather than the title: the title says what the sheet does,
- * which a file name doesn't to anyone who hasn't opened the file, and the caption still teaches that the
- * library is one file, which Open a .yaml file and Paste YAML below assume. Two stacked lines in two faces
- * read busier than one. Until the library is read there is nothing to count, so the name stands alone.
+ * "exercises.yaml · 17 exercises · 7 workouts · 2 programs", with only the name in its own face. The name
+ * stays, under a title that says what the sheet does, because Open a .yaml file and Paste YAML assume you
+ * know the library is one file. Until the library is read there is nothing to count.
  */
 @Composable
 private fun summary(library: Library?): AnnotatedString {
     val text =
         library?.let { stringResource(R.string.file_summary, counts(it), LIBRARY_FILE_NAME) } ?: LIBRARY_FILE_NAME
-    val at = text.indexOf(LIBRARY_FILE_NAME)
+    val nameStart = text.indexOf(LIBRARY_FILE_NAME)
     return buildAnnotatedString {
         append(text)
         // A translation may move the name; one that dropped it would just go unstyled.
-        if (at >= 0) addStyle(SpanStyle(fontFamily = FontFamily.Monospace), at, at + LIBRARY_FILE_NAME.length)
+        if (nameStart >= 0) {
+            addStyle(SpanStyle(fontFamily = FontFamily.Monospace), nameStart, nameStart + LIBRARY_FILE_NAME.length)
+        }
     }
 }
 

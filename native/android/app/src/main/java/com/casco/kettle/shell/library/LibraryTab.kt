@@ -61,9 +61,9 @@ internal fun LibraryTab(route: Route) {
 }
 
 /**
- * "Library", the file's name under it, which opens the file sheet (#413), and the +. The name is the
- * link's own words, so it needs no label: it's what Voice Access matches, and the sheet it opens is
- * titled the same.
+ * "Library", Import & export under it, which opens the file sheet (#413), and the +. The link's own words
+ * name it, so it needs no label: they're what Voice Access matches, and the sheet it opens is titled the
+ * same. They say what the sheet does rather than name the file, which means nothing until you've opened it.
  */
 @Composable
 private fun Header(
@@ -84,8 +84,6 @@ private fun Header(
                 Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onFile),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Named for what the sheet does, as its title is: the file's name said nothing to anyone
-                // who hadn't opened the file.
                 Text(
                     stringResource(R.string.file_title),
                     style = KettleType.small,

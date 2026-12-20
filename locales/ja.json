@@ -577,12 +577,12 @@
   "import": {
     "title": "ライブラリを読み込む",
     "chooseFile": "ファイルを選ぶ",
-    "chooseFileDetail": ".yaml のライブラリ。統合する前に変更をすべて確認できます。",
+    "chooseFileDetail": ".yaml のライブラリ。統合する前に、変更をすべて確認します。",
     "pickedFrom": "{{size}} · ファイルから選択",
     "pasteToggle": "代わりに YAML を貼り付ける",
     "pasteToggleDetail": "アシスタントや、任意のテキストエディタから",
     "pasteFromClipboard": "クリップボードから貼り付け",
-    "pastePlaceholder": "exercises.yaml の全文をここに貼り付けてください",
+    "pastePlaceholder": "ライブラリの全文をここに貼り付けてください",
     "packs": {
       "title": "スターターパック",
       "detail": "アプリに同梱されています。パックは今あるものに追加され、ご自身のエクササイズやワークアウトが置き換わることはありません。",

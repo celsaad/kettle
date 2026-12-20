@@ -223,7 +223,7 @@ internal val imperial = Preferences(UnitSystem.IMPERIAL, ThemePreference.SYSTEM,
 
 internal const val NO_CHANGES = "Nenhuma alteração — o arquivo importado é igual à sua biblioteca atual."
 internal const val SAME_VALUES = "nenhum campo alterado — substituído por uma definição idêntica"
-internal const val PASTE_BOX = "Cole aqui o exercises.yaml completo"
+internal const val PASTE_BOX = "Cole aqui a biblioteca inteira"
 internal const val SHARE_BRIEF = "Enviar o formato para um assistente"
 internal const val COPY_BRIEF = "Copiar em vez disso"
 internal const val COPIED = "Copiado"

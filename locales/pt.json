@@ -664,7 +664,7 @@
     "pasteToggle": "Colar YAML",
     "pasteToggleDetail": "De um assistente ou de qualquer editor de texto",
     "pasteFromClipboard": "Colar da área de transferência",
-    "pastePlaceholder": "Cole aqui o exercises.yaml completo",
+    "pastePlaceholder": "Cole aqui a biblioteca inteira",
     "packs": {
       "title": "Pacotes iniciais",
       "detail": "Vêm com o app. Um pacote se soma ao que você já tem e nunca substitui seus próprios exercícios ou treinos.",

@@ -203,11 +203,11 @@ class SettingsScreenTest {
     fun `opens Your file and Support, and has no data block of its own`() {
         show()
 
-        press("exercises.yaml")
+        press("Importar e exportar")
         press("Apoie o Kettle")
 
         assertEquals(listOf(Route(Destination.YourFile), Route(Destination.Support)), actions.routes)
-        text("Exportar, pasta de backup e importar")
+        text("Fazer backup, compartilhar ou adicionar de um arquivo")
         missing("Exportar histórico")
         missing("Pasta de backup")
         missing("Importar biblioteca")
@@ -336,7 +336,7 @@ class SettingsScreenTest {
     fun `every control is a button, 48dp at least, and sections are headings`() {
         show()
 
-        for (label in listOf("Claro", "exercises.yaml", "Escrever para o desenvolvedor")) {
+        for (label in listOf("Claro", "Importar e exportar", "Escrever para o desenvolvedor")) {
             compose
                 .onAllNodes(hasText(label) and isButton)[0]
                 .performScrollTo()

@@ -103,20 +103,20 @@ class FileSheetTest {
 
     /** Rest is block structure, not an exercise anyone browses for, so it isn't counted, as Library lists. */
     @Test
-    fun `is titled with the file's name, and counts what's in it`() {
+    fun `is titled for what it does, names the file, and counts what's in it`() {
         show()
 
-        compose.onNodeWithText("exercises.yaml").assert(isHeading())
-        compose.onNodeWithText("1 exercício · 1 treino · 0 programas").assertExists()
+        compose.onNodeWithText("Importar e exportar").assert(isHeading())
+        compose.onNodeWithText("exercises.yaml · 1 exercício · 1 treino · 0 programas").assertExists()
     }
 
     @Test
     fun `each way in opens Import on that one source`() {
         show()
 
-        row("Abrir um arquivo .yaml").performClick()
-        row("Colar YAML").performClick()
-        row("Pacotes iniciais").performClick()
+        row("Abrir um arquivo .yaml").performScrollTo().performClick()
+        row("Colar YAML").performScrollTo().performClick()
+        row("Pacotes iniciais").performScrollTo().performClick()
 
         assertEquals(listOf("file", "paste", "packs").map(::importOn), opened)
     }
@@ -161,6 +161,14 @@ class FileSheetTest {
         show(Files(library = null))
 
         brief().assertIsNotEnabled()
+    }
+
+    /** Nothing to count before the library is read, so the file's name stands alone rather than beside blanks. */
+    @Test
+    fun `names the file alone before the library is read`() {
+        show(Files(library = null))
+
+        compose.onNodeWithText("exercises.yaml").assertExists()
     }
 
     /** The packs' own names, from the import bundle, so the row says what a tap leads to. */

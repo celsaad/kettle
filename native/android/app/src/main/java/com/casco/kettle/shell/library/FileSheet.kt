@@ -31,11 +31,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.casco.kettle.domain.AssistantBrief
 import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.Library
@@ -71,7 +73,7 @@ import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import kotlinx.coroutines.launch
 
-/** The library's file name on disk, which the sheet is titled with and Library's header links by. */
+/** The library's file name on disk, shown under the sheet's title so the sheet still says it is one file. */
 const val LIBRARY_FILE_NAME = "exercises.yaml"
 
 /** What the file sheet does outside itself: open a route, share a file, and the backup folder's IO. */
@@ -140,8 +142,13 @@ fun FileSheetScreen(
                 .padding(bottom = Spacing.four)
                 .navigationBarsPadding(),
         ) {
-            FileNameTitle()
-            files.library?.let { Text(counts(it), style = KettleType.small, color = colors.textSecondary) }
+            Text(
+                stringResource(R.string.file_title),
+                Modifier.semantics { heading() },
+                style = KettleType.subtitle,
+                color = colors.text,
+            )
+            Text(summary(files.library), style = KettleType.small, color = colors.textSecondary)
             AssistantCard(files.library, actions) {
                 actions.open(
                     Route(
@@ -238,15 +245,24 @@ private fun counts(library: Library): String {
     )
 }
 
-/** The file's name as the sheet's title, in monospace. */
+/**
+ * "exercises.yaml · 17 exercises · 7 workouts · 2 programs", with only the name in its own face. The name
+ * stays, under a title that says what the sheet does, because Open a .yaml file and Paste YAML assume you
+ * know the library is one file. Until the library is read there is nothing to count.
+ */
 @Composable
-private fun FileNameTitle() =
-    Text(
-        LIBRARY_FILE_NAME,
-        Modifier.semantics { heading() },
-        style = KettleType.subtitle.copy(fontFamily = FontFamily.Monospace, fontSize = 22.sp),
-        color = KettleTheme.colors.text,
-    )
+private fun summary(library: Library?): AnnotatedString {
+    val text =
+        library?.let { stringResource(R.string.file_summary, counts(it), LIBRARY_FILE_NAME) } ?: LIBRARY_FILE_NAME
+    val nameStart = text.indexOf(LIBRARY_FILE_NAME)
+    return buildAnnotatedString {
+        append(text)
+        // A translation may move the name; one that dropped it would just go unstyled.
+        if (nameStart >= 0) {
+            addStyle(SpanStyle(fontFamily = FontFamily.Monospace), nameStart, nameStart + LIBRARY_FILE_NAME.length)
+        }
+    }
+}
 
 /**
  * The assistant, a card since it's the one thing here that isn't a row of peers: what it does, and

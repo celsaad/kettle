@@ -106,7 +106,7 @@ class ImportSharedTest : ImportHarness() {
         val files = share(ImportStart.File, Incoming.File { FilePick.TooLarge })
 
         compose.onNode(hasTextMatching(Regex(".*${MAX_IMPORT_BYTES / 1024}.*"))).assertExists()
-        button("Escolher exercises.yaml").assertExists()
+        button("Escolher um arquivo").assertExists()
         files.nothingWritten()
     }
 }

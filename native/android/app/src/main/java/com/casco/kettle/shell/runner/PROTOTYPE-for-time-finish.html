@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PROTOTYPE — for-time finish (throwaway)</title>
+<style>
+  :root { --ink:#1b1b1b; --muted:#6b6b6b; --line:#e3e3e3; --accent:#e8590c; --bg:#fafafa; }
+  * { box-sizing:border-box; }
+  body { font:15px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--bg); margin:0; padding:32px; max-width:980px; }
+  h1 { font-size:22px; margin:0 0 6px; }
+  .tag { display:inline-block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:3px; margin-bottom:10px; }
+  .intro { color:var(--muted); margin:0 0 20px; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:24px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:18px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 12px; }
+  .row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--line); }
+  .row:last-child { border-bottom:0; }
+  .row b { font-variant-numeric: tabular-nums; }
+  .clock { font-size:56px; font-weight:700; font-variant-numeric:tabular-nums; text-align:center; margin:4px 0 2px; }
+  .sub { text-align:center; color:var(--muted); margin-bottom:12px; }
+  .changed { background:#fff4e6; }
+  button { font:inherit; padding:8px 12px; margin:0 6px 8px 0; border:1px solid #bbb; background:#fff; border-radius:6px; cursor:pointer; }
+  button:hover { border-color:var(--ink); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .note { font-size:13px; padding:8px 10px; border-radius:6px; background:#f1f3f5; margin-top:10px; }
+  .note.bad { background:#ffe3e3; }
+  .note.good { background:#e6fcf5; }
+  .tabs button { margin-bottom:0; border-radius:6px 6px 0 0; }
+  .tabs button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .steps button.done { opacity:.4; }
+  .steps button.next { outline:2px solid var(--accent); }
+  .toggle label { margin-right:16px; }
+  pre { background:#f8f9fa; border:1px solid var(--line); border-radius:6px; padding:10px; font-size:13px; margin:8px 0 0; }
+  ol.log { margin:0; padding-left:20px; color:var(--muted); font-size:13px; max-height:160px; overflow:auto; }
+</style>
+</head>
+<body>
+<span class="tag">Prototype · throwaway</span>
+<h1>How does the runner finish a for-time step?</h1>
+<p class="intro">
+  A for-time step is “3 rounds, as fast as you can”, optionally with a time cap. You tap <em>Round done</em>
+  after each round. The question: what should the <strong>last</strong> round’s tap do? Pick a finish
+  model below, then press buttons (or run a walkthrough) and watch what gets logged. The clock is
+  simulated: use “+15 s” and “+1 min” to let time pass.
+</p>
+
+<section class="toggle" style="margin-bottom:24px">
+  <h2>Finish model</h2>
+  <label><input type="radio" name="model" value="instant" checked> <b>A · Ends at once</b> — the last tap logs the time and moves on; Undo is on the next screen</label><br>
+  <label><input type="radio" name="model" value="confirm"> <b>B · Stops, then Done</b> — the last tap freezes the clock on this screen; Done logs it, Undo carries on</label>
+  <div style="margin-top:10px">
+    Workout: <select id="preset">
+      <option value="3,">3 rounds, no cap</option>
+      <option value="3,600">3 rounds, 10:00 cap</option>
+      <option value="5,180">5 rounds, 3:00 cap</option>
+    </select>
+  </div>
+</section>
+
+<div class="grid">
+  <section>
+    <h2>The runner screen</h2>
+    <div id="screen"></div>
+    <div id="buttons" style="margin-top:12px"></div>
+  </section>
+  <section>
+    <h2>What is logged</h2>
+    <div id="state"></div>
+    <h2 style="margin-top:16px">What happened</h2>
+    <ol class="log" id="log"></ol>
+  </section>
+</div>
+
+<section style="margin-top:24px">
+  <h2>Walkthroughs</h2>
+  <div class="tabs" id="tabs"></div>
+  <div style="border-top:1px solid var(--ink); padding-top:12px">
+    <p id="scenario-text"></p>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<!-- ============ The portable logic: pure, no DOM. ============ -->
+<script>
+const ForTime = (() => {
+  // Times are whole simulated seconds. `model` is "instant" (A) or "confirm" (B).
+  function init({ rounds, capSec, model }) {
+    return {
+      model, target: rounds, capSec: capSec ?? null,
+      now: 0, pausedAt: null, pausedTotal: 0,
+      roundsDone: 0, extraReps: 0,
+      phase: "running",     // running | paused | stopped (B only) | onNextStep
+      stoppedAt: null,      // B: when the last tap froze the clock
+      entry: null,          // what the session file holds for this step
+      message: null,        // why the last action did or didn't do something
+    };
+  }
+
+  function elapsed(s) {
+    const until = s.stoppedAt ?? s.pausedAt ?? s.now;
+    return Math.max(0, until - s.pausedTotal);
+  }
+  const remaining = s => (s.capSec == null ? null : Math.max(0, s.capSec - elapsed(s)));
+  const inLastMinute = s => s.capSec != null && remaining(s) <= 60;
+  const live = s => s.phase === "running";
+
+  // AMRAP's zero-work rule: an unfinished run with nothing in it isn't written.
+  function unfinishedEntry(s, at) {
+    if (s.roundsDone === 0 && s.extraReps === 0) return null;
+    const e = { finished: false, rounds_completed: s.roundsDone, elapsed_sec: at };
+    if (s.extraReps > 0) e.extra_reps = s.extraReps;
+    return e;
+  }
+  const finishedEntry = (s, at) => ({ finished: true, rounds_completed: s.roundsDone, elapsed_sec: at });
+
+  function reduce(s, a) {
+    const n = { ...s, message: null };
+    switch (a.type) {
+      case "pass": {                                   // time passes
+        n.now = s.now + a.sec;
+        return clampCap(n);
+      }
+      case "roundDone": {
+        if (!live(s)) return { ...n, message: "Nothing to tap: the clock isn't running." };
+        n.roundsDone = s.roundsDone + 1;
+        n.extraReps = 0;
+        if (n.roundsDone < s.target) return n;
+        if (s.model === "instant") {
+          n.entry = finishedEntry(n, elapsed(n));
+          n.phase = "onNextStep";
+          return { ...n, message: "Last round: logged at once, and the runner moved to the next step." };
+        }
+        n.stoppedAt = s.now;
+        n.phase = "stopped";
+        return { ...n, message: "Last round: the clock stopped. The time is taken; Done logs it." };
+      }
+      case "undoRound": {
+        if (!live(s) || s.roundsDone === 0) return { ...n, message: "No round to take back." };
+        return { ...n, roundsDone: s.roundsDone - 1 };
+      }
+      case "extraReps": {
+        if (!live(s) || !inLastMinute(s)) return { ...n, message: "Extra reps only come in the cap's last minute, as on AMRAP." };
+        return { ...n, extraReps: Math.max(0, s.extraReps + a.by) };
+      }
+      case "pause":
+        if (!live(s)) return { ...n, message: "Only a running clock pauses." };
+        return { ...n, phase: "paused", pausedAt: s.now };
+      case "resume":
+        if (s.phase !== "paused") return { ...n, message: "Not paused." };
+        return { ...n, phase: "running", pausedTotal: s.pausedTotal + (s.now - s.pausedAt), pausedAt: null };
+      case "done": {                                   // B only: confirm the frozen finish
+        if (s.phase !== "stopped") return { ...n, message: "Done is only offered once the last round has stopped the clock." };
+        n.entry = finishedEntry(s, elapsed(s));
+        n.phase = "onNextStep";
+        return { ...n, message: "Logged with the time taken at the last tap, not now." };
+      }
+      case "undoFinish": {                             // B: the last tap was a mis-tap
+        if (s.phase !== "stopped") return { ...n, message: "Nothing to undo." };
+        // The clock never really stopped: it carries on as if the tap hadn't happened.
+        return { ...n, phase: "running", roundsDone: s.roundsDone - 1, stoppedAt: null,
+                 message: "Back to the race: the round is taken back and the clock includes the time since." };
+      }
+      case "undoFromNext": {                           // A: Undo on the next screen (the engine's Prev)
+        if (s.phase !== "onNextStep" || !s.entry) return { ...n, message: "Nothing to undo." };
+        if (!s.entry.finished) return { ...n, message: "(A capped run's Undo isn't the question here.)" };
+        // Today's Prev starts the step on a fresh clock. Keeping the race time needs the engine to
+        // restore the clock from the entry, which is new: shown here as restored.
+        return { ...n, phase: "running", entry: null, roundsDone: s.target - 1,
+                 message: "Back to the race. NOTE: today Prev restarts the step at 0:00; keeping the time needs an engine change." };
+      }
+      case "end": {                                    // End the session mid-step
+        if (s.phase === "onNextStep") return { ...n, message: "Already logged." };
+        if (s.phase === "stopped") {
+          n.entry = finishedEntry(s, elapsed(s));
+          n.phase = "onNextStep";
+          return { ...n, message: "Ended after the last tap: logged as finished, with the tapped time." };
+        }
+        n.entry = unfinishedEntry(s, elapsed(s));
+        n.phase = "onNextStep";
+        return { ...n, message: n.entry ? "Ended early: logged as unfinished." : "Ended with nothing done: nothing is logged." };
+      }
+    }
+    return n;
+  }
+
+  function clampCap(n) {
+    if (n.phase !== "running" || n.capSec == null || elapsed(n) < n.capSec) return n;
+    // The cap ends the step and logs it in one move, as AMRAP's does.
+    const at = n.capSec;
+    n.now = n.now - (elapsed(n) - at);
+    n.entry = unfinishedEntry(n, at);
+    n.phase = "onNextStep";
+    n.message = n.entry ? "The cap ran out: logged as unfinished, at the cap." : "The cap ran out with nothing done: nothing logged.";
+    return n;
+  }
+
+  return { init, reduce, elapsed, remaining, inLastMinute };
+})();
+</script>
+
+<!-- ============ The throwaway page. ============ -->
+<script>
+const fmt = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+let state, prev, log = [];
+
+function config() {
+  const [r, c] = document.getElementById("preset").value.split(",");
+  return { rounds: +r, capSec: c ? +c : null, model: document.querySelector("input[name=model]:checked").value };
+}
+function reset() { state = ForTime.init(config()); prev = state; log = []; render(); }
+function act(a, label) { prev = state; state = ForTime.reduce(state, a); log.push(label + (state.message ? " — " + state.message : "")); render(); }
+
+const ACTIONS = {
+  pass15: [{ type: "pass", sec: 15 }, "+15 s"],
+  pass60: [{ type: "pass", sec: 60 }, "+1 min"],
+  round:  [{ type: "roundDone" }, "Round done"],
+  undo:   [{ type: "undoRound" }, "Undo round"],
+  repUp:  [{ type: "extraReps", by: 1 }, "Extra rep +1"],
+  rep5:   [{ type: "extraReps", by: 5 }, "Extra reps +5"],
+  pause:  [{ type: "pause" }, "Pause"],
+  resume: [{ type: "resume" }, "Resume"],
+  done:   [{ type: "done" }, "Done"],
+  undoFin:[{ type: "undoFinish" }, "Undo (on this screen)"],
+  undoNext:[{ type: "undoFromNext" }, "Undo (on the next screen)"],
+  end:    [{ type: "end" }, "End session"],
+};
+
+function render() {
+  const s = state, el = ForTime.elapsed(s), rem = ForTime.remaining(s);
+  const title = s.phase === "onNextStep" ? "Next step" :
+                s.phase === "stopped" ? "Finished?" :
+                s.phase === "paused" ? "Paused" : `Round ${Math.min(s.roundsDone + 1, s.target)} of ${s.target}`;
+  document.getElementById("screen").innerHTML = `
+    <div class="sub">${title}</div>
+    <div class="clock">${fmt(el)}</div>
+    <div class="sub">${s.capSec != null ? `cap ${fmt(s.capSec)} · ${fmt(rem)} left` : "no cap"} · ${s.roundsDone} of ${s.target} rounds${s.extraReps ? ` + ${s.extraReps} reps` : ""}</div>
+    ${s.message ? `<div class="note ${/NOTE|nothing/i.test(s.message) ? "bad" : "good"}">${s.message}</div>` : ""}`;
+
+  const avail = s.phase === "running" ? ["round", "undo", "pause", "repUp", "rep5", "pass15", "pass60", "end"]
+              : s.phase === "paused" ? ["resume", "pass15", "pass60", "end"]
+              : s.phase === "stopped" ? ["done", "undoFin", "pass15", "pass60", "end"]
+              : ["undoNext"];
+  document.getElementById("buttons").innerHTML = avail.map(k =>
+    `<button class="${["round", "done"].includes(k) ? "primary" : ""}" onclick="act(ACTIONS['${k}'][0], ACTIONS['${k}'][1])">${ACTIONS[k][1]}</button>`).join("")
+    + `<button onclick="reset()">Start over</button>`;
+
+  const rows = [
+    ["Finish model", s.model === "instant" ? "A · Ends at once" : "B · Stops, then Done", "model"],
+    ["Clock (running time)", fmt(el), "now"],
+    ["Rounds done", `${s.roundsDone} of ${s.target}`, "roundsDone"],
+    ["Extra reps", s.extraReps, "extraReps"],
+    ["Where you are", { running: "racing", paused: "paused", stopped: "clock stopped, waiting for Done", onNextStep: "moved on" }[s.phase], "phase"],
+  ];
+  document.getElementById("state").innerHTML = rows.map(([k, v, f]) =>
+    `<div class="row ${prev && prev[f] !== s[f] ? "changed" : ""}"><span>${k}</span><b>${v}</b></div>`).join("")
+    + `<div style="margin-top:10px;color:var(--muted);font-size:13px">Session file entry:</div>`
+    + `<pre>${s.entry ? "type: for_time\n" + Object.entries(s.entry).map(([k, v]) => `${k}: ${v}`).join("\n") : "(nothing logged yet)"}</pre>`;
+  document.getElementById("log").innerHTML = log.map(l => `<li>${l}</li>`).join("");
+}
+
+// ---- Walkthroughs ----
+const SCENARIOS = [
+  { name: "Happy path", preset: "3,", text: "3 rounds, no cap. Race through and tap the last round. Compare A and B: B costs one more tap (Done), but the time is the same, because it was taken at the last round's tap.",
+    steps: ["pass60", "pass60", "round", "pass60", "pass60", "round", "pass60", "pass60", "round", "done"] },
+  { name: "Mis-tap on the last round", preset: "3,", text: "You tap Round done twice by accident on round 2, so the 'last' round is a mistake. In A the step has already ended: Undo is on the next screen, and today that reopens the step on a fresh 0:00 clock (an engine change would be needed to keep the time). In B you're still on the screen: Undo just carries on, and the clock includes the seconds since.",
+    steps: ["pass60", "round", "pass60", "round", "round", "pass15", "undoNext", "undoFin", "pass60", "round"] },
+  { name: "Cap runs out", preset: "5,180", text: "5 rounds with a 3:00 cap. You get 2 rounds in, then the last minute offers extra reps. The cap ends the step and logs it as unfinished, rounds + reps, at the cap. A and B behave the same here.",
+    steps: ["pass60", "round", "pass60", "round", "pass15", "rep5", "repUp", "pass60"] },
+  { name: "Pause mid-race", preset: "3,", text: "Pause for 2 minutes to fix a barbell. The paused time isn't counted: the logged time is the running clock.",
+    steps: ["pass60", "round", "pause", "pass60", "pass60", "resume", "pass60", "round", "pass60", "round", "done"] },
+  { name: "Walk away after the last tap", preset: "3,", text: "B only: you tap the last round, collapse on the floor, and forget Done for 3 minutes, then end the session. The time logged is still the one from the last tap: B never charges you for being slow to confirm.",
+    steps: ["pass60", "round", "pass60", "round", "pass60", "round", "pass60", "pass60", "pass60", "end"] },
+  { name: "Things that shouldn't work", preset: "3,600", text: "Extra reps outside the cap's last minute are refused; so is a round tap while paused; ending straight away logs nothing (AMRAP's zero-work rule).",
+    steps: ["repUp", "pause", "round", "resume", "end"] },
+];
+let current = 0, stepAt = 0;
+function showScenario(i) {
+  current = i; stepAt = 0;
+  const sc = SCENARIOS[i];
+  document.getElementById("preset").value = sc.preset;
+  reset();
+  document.getElementById("tabs").innerHTML = SCENARIOS.map((s, j) =>
+    `<button class="${j === i ? "on" : ""}" onclick="showScenario(${j})">${s.name}</button>`).join("");
+  document.getElementById("scenario-text").textContent = sc.text;
+  renderSteps();
+}
+function renderSteps() {
+  const sc = SCENARIOS[current];
+  document.getElementById("steps").innerHTML = sc.steps.map((k, j) =>
+    `<button class="${j < stepAt ? "done" : j === stepAt ? "next" : ""}" ${j === stepAt ? `onclick="runStep()"` : "disabled"}>${j + 1}. ${ACTIONS[k][1]}</button>`).join("")
+    + `<button onclick="showScenario(${current})">Restart walkthrough</button>`;
+}
+function runStep() { const k = SCENARIOS[current].steps[stepAt]; act(ACTIONS[k][0], ACTIONS[k][1]); stepAt++; renderSteps(); }
+
+document.querySelectorAll("input[name=model]").forEach(r => r.addEventListener("change", () => showScenario(current)));
+document.getElementById("preset").addEventListener("change", reset);
+showScenario(0);
+</script>
+</body>
+</html>

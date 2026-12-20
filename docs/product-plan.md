@@ -420,8 +420,8 @@ What's genuinely missing today, checked directly against the code:
   (§7.1, "the make-or-break issue"), and the highest-branch screens. Layout, animation, real audio and
   file writes are still verified by driving the running app rather than by test.
 - ~~**A logged session can't be deleted.**~~ ✅ Shipped — delete from the expanded card in History,
-  behind the usual destructive confirm. Editing a past session's *entries* is still not possible; only
-  whole-session delete.
+  behind the usual destructive confirm. Editing a past session's entries has shipped too: a table
+  per exercise in the session editor (`shell/sessioneditor/`).
 - ~~**No history search, no settings screen.**~~ ✅ Both shipped — History has name search (which also
   narrows the stat tiles), and there's a Settings modal with three-way appearance (light/dark/system),
   export/import, and library counts.

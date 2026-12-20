@@ -5,7 +5,7 @@
 > code. The target layout was Option A of the design canvas, at four weeks rather than the eight it
 > was drawn with (https://claude.ai/code/artifact/18cbce3e-f39b-431c-af3b-3e1064c43c60 — the owner's
 > private link). The canvas's other two options are recorded under "Not doing" so they aren't
-> re-proposed, and one of them is the named follow-up. The reasoning that outlives the commits — why
+> re-proposed; the one that was the named follow-up, an exercise's own chart, has since shipped. The reasoning that outlives the commits — why
 > the fixed-hold rule sits in `exerciseProgress` and not `entryBest` — is in
 > [`decisions.md`](decisions.md).
 >
@@ -178,8 +178,9 @@ browser can't reproduce it.
 
 ## Not doing
 
-- **An exercise's own chart, one tap from a row** — the canvas's Option C. It is the follow-up, logged
-  in [`open-work.md`](open-work.md), and deliberately its own PR.
+- **An exercise's own chart, one tap from a row** — the canvas's Option C. It was the follow-up, and
+  deliberately its own PR; it has since shipped: a Getting stronger row opens that exercise's progress
+  screen and its chart (`ProgressRow` in `StatsScreen.kt`, `shell/progress/`).
 - **Sets per week by kind of work** (Option B). A 45s stretch counts as one set, the same as a heavy
   set; it needs a three-colour palette; and it would drop sessions per week.
 - **A records section** — see decision 5.

@@ -15,9 +15,9 @@
 > and the four editors are Compose screens, and native owns the preferences, edited-session and
 > library files, which meets its landmark: the only RN left is the session runner. **M6 is done**:
 > 0.15.0 carries the native runner (#308, map #292), and routing moved native after it (#309), on
-> `master` and shipping with M7. **M7 is ticketed** (map #335): one removal PR (#357), eight unpin
-> PRs (#364, #356, #358–#363) and one release (#365), with retiring the TS domain (#348–#354) after
-> it. **M8's UI is decided: Compose Multiplatform** (#345). Written against the tree at `f1b3fea`,
+> `master` and shipping with M7. **M7 is done** (map #335, closed): the removal PR (#357), the eight
+> unpin PRs (#364, #356, #358–#363) and the TS domain's retirement (#348–#354) are all closed, and
+> 0.16.0 is the release with no JavaScript engine in it (#365). **M8's UI is decided: Compose Multiplatform** (#345). Written against the tree at `f1b3fea`,
 > SDK 57.
 > **Everything after M0 was conditional on a "go"**: had the spike failed, this file would carry a
 > banner saying so and the decision log the reason, so the idea isn't re-proposed from scratch.

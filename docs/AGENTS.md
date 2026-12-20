@@ -12,8 +12,8 @@
   map #540, whose tickets hold the reasoning; its "Aiming every tap" is why every button carries its
   session and step.
 - `docs/native-migration-plan.md` — **M0 executed (go); M1 landed; M2 shipped (0.11.2); M3 shipped
-  (0.12.0); M4 shipped (0.13.0); M5 done (0.14.0); M6 done (0.15.0); M7 ticketed (map #335); M8's UI
-  decided (Compose Multiplatform).** Moving to Kotlin/Compose (then iOS) inside the shipping
+  (0.12.0); M4 shipped (0.13.0); M5 done (0.14.0); M6 done (0.15.0); M7 done (0.16.0, map #335); M8's UI
+  decided (Compose Multiplatform) and its Phase 1 ticketed (map #397).** Moving to Kotlin/Compose (then iOS) inside the shipping
   app: the native shell hosted the not-yet-migrated RN screens via `expo-brownfield` until M7's
   first PR removed RN (#357), and each milestone ships to Play and deletes RN code. Its M0 spike
   report holds the brownfield build facts (AAR scopes, plugin resources, Windows CLI), history now.

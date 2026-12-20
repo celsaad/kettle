@@ -163,6 +163,14 @@ class FileSheetTest {
         brief().assertIsNotEnabled()
     }
 
+    /** Nothing to count before the library is read, so the file's name stands alone rather than beside blanks. */
+    @Test
+    fun `names the file alone before the library is read`() {
+        show(Files(library = null))
+
+        compose.onNodeWithText("exercises.yaml").assertExists()
+    }
+
     /** The packs' own names, from the import bundle, so the row says what a tap leads to. */
     @Test
     fun `the packs row names the packs`() {

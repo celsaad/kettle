@@ -1,18 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Android 11 and below's backup rules (android:fullBackupContent). There one set of rules covers the
-  cloud copy and a device-to-device transfer alike, so keeping the library and log off Google's
-  servers means a transfer carries nothing either: every domain is excluded, and :repo-checks'
-  BackupRulesTest holds it so (#640). Android 12+ reads data_extraction_rules.xml instead.
+  Android 11 and below's backup rules (android:fullBackupContent), one set for the Google backup and
+  a phone-to-phone transfer alike. It excludes nothing, as data_extraction_rules.xml doesn't on 12+,
+  and :repo-checks' BackupRulesTest holds both the same way.
 -->
-<full-backup-content>
-    <exclude domain="root" path="." />
-    <exclude domain="file" path="." />
-    <exclude domain="database" path="." />
-    <exclude domain="sharedpref" path="." />
-    <exclude domain="external" path="." />
-    <exclude domain="device_root" path="." />
-    <exclude domain="device_file" path="." />
-    <exclude domain="device_database" path="." />
-    <exclude domain="device_sharedpref" path="." />
-</full-backup-content>
+<full-backup-content />

@@ -53,14 +53,11 @@
 
     <!--
       enableOnBackInvokedCallback: predictive back, which the shell's back callbacks draw.
-      Backup on, its content ruled (#640): no copy of the library or log on Google's servers, which the
-      privacy page and the zero-data Play listing promise (docs/decisions.md), but Android 12+'s own
-      phone-to-phone transfer carries them. allowBackup="false" would stop the cloud copy too, but on
-      12+ it also stops that transfer on most phones. So the rule files are what
-      keep the cloud copy empty: data_extraction_rules.xml excludes every domain from it on 12+, and
-      backup_rules.xml every domain from backup and transfer alike on 11 and below. :repo-checks'
-      BackupRulesTest fails the build on an include, a domain left out, either file unwired here, a
-      rule file anywhere else in the app's sources, or a backupAgent.
+      Backup on, for everything (#640): the user's Google backup and a phone-to-phone transfer both
+      carry the library and log, so a new phone gets them back without an Export (docs/decisions.md).
+      The rule files exclude nothing and are here because lint wants them. :repo-checks'
+      BackupRulesTest fails the build on an include or an exclude reaching the library or log, either
+      file unwired here, a rule file anywhere else in the app's sources, or a backupAgent.
     -->
     <application
         android:allowBackup="true"

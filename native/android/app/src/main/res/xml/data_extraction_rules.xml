@@ -1,21 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Android 12+'s backup rules (android:dataExtractionRules), and with allowBackup="true" the only thing
-  keeping the library and log off Google's servers, which the privacy page and the zero-data Play
-  listing promise (docs/decisions.md): every domain is excluded from the cloud copy, and :repo-checks'
-  BackupRulesTest holds it so. A device-to-device transfer has no rules, so it carries everything: it
-  is local, and it is how a new phone gets the library and log without an Export (#640).
+  Android 12+'s backup rules (android:dataExtractionRules). Both copies carry everything: the user's
+  Google backup, encrypted with their screen lock, and a phone-to-phone transfer, so a new phone gets
+  the library and log back without an Export (docs/decisions.md). Rules that exclude nothing rather
+  than no rules at all, because lint wants the attribute beside allowBackup. An <include> anywhere
+  would turn either section into an allowlist and drop everything it didn't name, which is why
+  :repo-checks' BackupRulesTest refuses one, and any <exclude> that reaches the library or the log.
+  The runner's state needs no rule: it lives in noBackupFilesDir, which no backup copies.
 -->
 <data-extraction-rules>
-    <cloud-backup>
-        <exclude domain="root" path="." />
-        <exclude domain="file" path="." />
-        <exclude domain="database" path="." />
-        <exclude domain="sharedpref" path="." />
-        <exclude domain="external" path="." />
-        <exclude domain="device_root" path="." />
-        <exclude domain="device_file" path="." />
-        <exclude domain="device_database" path="." />
-        <exclude domain="device_sharedpref" path="." />
-    </cloud-backup>
+    <cloud-backup />
+    <device-transfer />
 </data-extraction-rules>

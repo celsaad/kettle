@@ -7,12 +7,11 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * The cloud copy kept empty by the rule files alone (#640). The manifest's `allowBackup="true"` lets a
- * phone-to-phone transfer carry the library and log on Android 12+, which left these files
- * the only thing between the user's data and a copy on Google's servers, against the privacy page and
- * the zero-data Play listing. This test is the second guard that `allowBackup="false"` used to be: an
- * `<include>`, a dropped `<exclude>`, an unwired or shadowed file, or a backup agent fails the build
- * rather than shipping.
+ * The library and the log carried by both of Android's copies (#640): the user's Google backup, and
+ * a phone-to-phone transfer. A rule file that excludes them, or an `<include>` that makes either copy
+ * an allowlist naming something else, leaves a new phone without the training log, with nothing on
+ * screen to say so. So does a backup agent, or a rule file shadowing the two checked here. All of
+ * those fail the build rather than shipping.
  */
 class BackupRulesTest {
     private val app = "native/android/app/src/main"
@@ -34,39 +33,75 @@ class BackupRulesTest {
             it.tagName == tag
         }
 
-    /** What [rules] would let through: an include, or a domain not excluded whole (`path="."`, or `"./"`). */
-    private fun leaks(rules: Element): List<String> =
-        rules.children("include").map { "includes ${it.getAttribute("domain")}/${it.getAttribute("path")}" } +
-            (
-                DOMAINS -
-                    rules
-                        .children(
-                            "exclude",
-                        ).filter { it.getAttribute("path") in WHOLE }
-                        .map { it.getAttribute("domain") }
-                        .toSet()
-            ).map { "doesn't exclude $it" }
+    private fun Element.descendants(tag: String): List<Element> =
+        getElementsByTagName(tag).let { nodes -> (0 until nodes.length).map { nodes.item(it) as Element } }
 
-    @Test
-    fun `Android 12 and later's cloud copy excludes every domain and includes nothing`() {
-        val rules = xml("$app/res/xml/data_extraction_rules.xml")
-        val cloud = rules.children("cloud-backup")
+    /**
+     * What [rules] would keep off a new phone: any include, since one turns its section into an
+     * allowlist, and any exclude whose path is the library, the log, or a folder holding either.
+     */
+    private fun losses(rules: Element): List<String> =
+        rules.descendants("include").map { "includes ${it.getAttribute("domain")}/${it.getAttribute("path")}" } +
+            rules
+                .descendants("exclude")
+                .filter { reachesKept(it.getAttribute("domain"), it.getAttribute("path")) }
+                .map { "excludes ${it.getAttribute("domain")}/${it.getAttribute("path")}" }
 
-        assertEquals(1, cloud.size, "data_extraction_rules.xml needs exactly one <cloud-backup>")
-        assertEquals(emptyList<String>(), leaks(cloud.single()))
+    /** Whether excluding [path] in [domain] takes away a [KEPT] file, by its path from that domain's root. */
+    private fun reachesKept(
+        domain: String,
+        path: String,
+    ): Boolean {
+        val base = DOMAIN_BASES[domain] ?: return false
+        val relative = path.trim().let { if (it == "." || it == "./") "" else it.removePrefix("./") }
+        val excluded = (base + relative).trim('/')
+        return KEPT.any { kept -> excluded.isEmpty() || kept == excluded || kept.startsWith("$excluded/") }
     }
 
-    /** Android 11 and below have one set of rules for the cloud copy and a transfer both. */
     @Test
-    fun `Android 11 and below's backup excludes every domain and includes nothing`() {
-        assertEquals(emptyList<String>(), leaks(xml("$app/res/xml/backup_rules.xml")))
+    fun `Android 12 and later's rules keep the library and log in the Google backup and a transfer`() {
+        assertEquals(emptyList<String>(), losses(xml("$app/res/xml/data_extraction_rules.xml")))
     }
 
-    /** Unwired, a rule file is read by nothing, and allowBackup="true" backs everything up. */
+    /** Android 11 and below have one set of rules for the Google backup and a transfer both. */
     @Test
-    fun `the manifest points backup at both rule files`() {
+    fun `Android 11 and below's rules keep the library and log`() {
+        assertEquals(emptyList<String>(), losses(xml("$app/res/xml/backup_rules.xml")))
+    }
+
+    /**
+     * The check itself, against the shapes that would lose the log: without this, a [reachesKept]
+     * that matched nothing would pass every rule file above.
+     */
+    @Test
+    fun `an exclude reaching the library or log counts as a loss, and one beside them doesn't`() {
+        val lost =
+            listOf(
+                "file" to ".",
+                "file" to "./",
+                "file" to "exercise-tracker",
+                "file" to "exercise-tracker/",
+                "file" to "exercise-tracker/sessions",
+                "file" to "exercise-tracker/exercises.yaml",
+                "root" to "files/exercise-tracker",
+                "root" to ".",
+            )
+        val kept = listOf("file" to "exercise-tracker/supporter.json", "database" to ".", "sharedpref" to ".")
+
+        assertEquals(emptyList<Pair<String, String>>(), lost.filterNot { (d, p) -> reachesKept(d, p) })
+        assertEquals(emptyList<Pair<String, String>>(), kept.filter { (d, p) -> reachesKept(d, p) })
+    }
+
+    /**
+     * Unwired, a rule file is read by nothing. Today that backs up the same as the files do, but it
+     * leaves this test checking files Android never reads, so the next exclude added to them would
+     * pass here and do nothing, or the other way round.
+     */
+    @Test
+    fun `the manifest turns backup on and points it at both rule files`() {
         val application = xml("$app/AndroidManifest.xml").children("application").single()
 
+        assertEquals("true", application.getAttributeNS(ANDROID, "allowBackup"))
         assertEquals("@xml/data_extraction_rules", application.getAttributeNS(ANDROID, "dataExtractionRules"))
         assertEquals("@xml/backup_rules", application.getAttributeNS(ANDROID, "fullBackupContent"))
     }
@@ -92,11 +127,11 @@ class BackupRulesTest {
     }
 
     /**
-     * A backup agent writes whatever its code does to the cloud copy, whatever the rule files say; and
-     * a manifest other than main's could set backup over it in its own variant, or take main's rule
-     * attributes away with the merger's `tools:` instructions, leaving `allowBackup="true"` with no
-     * rules, which backs up everything. A library's manifest could still merge an agent in, which no
-     * source file here shows: the merged manifest had none when this was written.
+     * A backup agent backs up whatever its code does, whatever the rule files say; and a manifest
+     * other than main's could set backup over it in its own variant (`allowBackup="false"` in
+     * release would take the restore away from every Play install), or swap main's rule attributes
+     * with the merger's `tools:` instructions. A library's manifest could still merge an agent in,
+     * which no source file here shows: the merged manifest had none when this was written.
      */
     @Test
     fun `no manifest declares a backup agent, and only main's touches backup at all`() {
@@ -143,27 +178,19 @@ class BackupRulesTest {
         const val ANDROID = "http://schemas.android.com/apk/res/android"
         const val TOOLS = "http://schemas.android.com/tools"
 
-        /** The two ways a rule names a whole domain: Android reads `./` as the current directory too. */
-        val WHOLE = setOf(".", "./")
+        /** What has to reach a new phone, by path from the app's data directory: the library and the log. */
+        val KEPT = listOf("files/exercise-tracker/exercises.yaml", "files/exercise-tracker/sessions")
+
+        /**
+         * Where each domain that can hold [KEPT] starts, from the app's data directory. `device_*` is
+         * device-protected storage, which holds none of it.
+         */
+        val DOMAIN_BASES = mapOf("root" to "", "file" to "files/")
 
         /** The root elements of Android's two rule formats. */
         val RULE_ROOTS = setOf("data-extraction-rules", "full-backup-content")
 
         val BACKUP_ATTRIBUTES =
             setOf("allowBackup", "dataExtractionRules", "fullBackupContent", "fullBackupOnly", "backupAgent")
-
-        /** Every domain Android's rule formats name: one left out is backed up whole. */
-        val DOMAINS =
-            setOf(
-                "root",
-                "file",
-                "database",
-                "sharedpref",
-                "external",
-                "device_root",
-                "device_file",
-                "device_database",
-                "device_sharedpref",
-            )
     }
 }

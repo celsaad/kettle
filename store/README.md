@@ -285,13 +285,13 @@ Recorded because the reasoning is not obvious from the answers, and each will be
 - **Data safety — no data collected, no data shared.** Consistent with the above rather than
   contradicting it: Google defines collection as data transmitted off the device, and the session log
   never leaves it. Android's own backup, left on (#640), doesn't change that: the OS, not the app,
-  copies it to the user's own Google account, and with a screen lock set it is encrypted with it, so
-  no one in between can read it, the form's end-to-end exemption. The help page never names Android's
-  backup, so this is a reading rather than a quote, and a phone with no screen lock is the case it
-  fits least: "collect" is still the app transmitting, which it never does. Play Billing keeps payment
-  data out of app code. Play Billing's own diagnostics (sent once the Support screen opens) are read
-  as part of Google Play's billing system, which the form exempts; see the tip-jar entry in
-  `docs/decisions.md`.
+  copies it to the user's own Google account, and on Android 9+ with a screen lock set it is encrypted
+  with it, so no one in between can read it, the form's end-to-end exemption. The help page never
+  names Android's backup, so this is a reading rather than a quote, and a phone with no screen lock,
+  or on Android 8, is the case it fits least: "collect" is still the app transmitting, which it never
+  does. Play Billing keeps payment data out of app code. Play Billing's own diagnostics (sent once the
+  Support screen opens) are read as part of Google Play's billing system, which the form exempts; see
+  the tip-jar entry in `docs/decisions.md`.
 - **Foreground service permissions — not applicable.** `FOREGROUND_SERVICE_MEDIA_PLAYBACK` was
   removed rather than declared; the declaration wanted a public video demonstrating media playback
   for a permission the app never used. See the `enableBackgroundPlayback` commit.

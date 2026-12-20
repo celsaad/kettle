@@ -55,9 +55,8 @@
       enableOnBackInvokedCallback: predictive back, which the shell's back callbacks draw.
       Backup on, for everything (#640): the user's Google backup and a phone-to-phone transfer both
       carry the library and log, so a new phone gets them back without an Export (docs/decisions.md).
-      The rule files exclude nothing and are here because lint wants them. :repo-checks'
-      BackupRulesTest fails the build on an include or an exclude reaching the library or log, either
-      file unwired here, a rule file anywhere else in the app's sources, or a backupAgent.
+      The rule files exclude nothing and are here because lint wants them; :repo-checks'
+      BackupRulesTest holds them, and this, to that.
     -->
     <application
         android:allowBackup="true"

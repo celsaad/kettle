@@ -38,24 +38,34 @@ class BackupRulesTest {
 
     /**
      * What [rules] would keep off a new phone: any include, since one turns its section into an
-     * allowlist, and any exclude whose path is the library, the log, or a folder holding either.
+     * allowlist; any exclude of the library, the log, a folder holding either or a file inside the
+     * log; and a cloud copy that switches itself off on a phone with no screen lock.
      */
     private fun losses(rules: Element): List<String> =
         rules.descendants("include").map { "includes ${it.getAttribute("domain")}/${it.getAttribute("path")}" } +
             rules
                 .descendants("exclude")
                 .filter { reachesKept(it.getAttribute("domain"), it.getAttribute("path")) }
-                .map { "excludes ${it.getAttribute("domain")}/${it.getAttribute("path")}" }
+                .map { "excludes ${it.getAttribute("domain")}/${it.getAttribute("path")}" } +
+            rules
+                .descendants("cloud-backup")
+                .filter { it.getAttribute("disableIfNoEncryptionCapabilities").trim() == "true" }
+                .map { "turns the cloud copy off without encryption" }
 
-    /** Whether excluding [path] in [domain] takes away a [KEPT] file, by its path from that domain's root. */
+    /**
+     * Whether excluding [path] in [domain] takes away any of a [KEPT] path: the path itself, a folder
+     * above it, or anything inside it. Android resolves a leading `/` and a `./` segment the way a
+     * file path does, so they are dropped here too.
+     */
     private fun reachesKept(
         domain: String,
         path: String,
     ): Boolean {
         val base = DOMAIN_BASES[domain] ?: return false
-        val relative = path.trim().let { if (it == "." || it == "./") "" else it.removePrefix("./") }
-        val excluded = (base + relative).trim('/')
-        return KEPT.any { kept -> excluded.isEmpty() || kept == excluded || kept.startsWith("$excluded/") }
+        val excluded = "$base/${path.trim()}".split('/').filter { it.isNotEmpty() && it != "." }.joinToString("/")
+        return KEPT.any { kept ->
+            excluded.isEmpty() || kept == excluded || kept.startsWith("$excluded/") || excluded.startsWith("$kept/")
+        }
     }
 
     @Test
@@ -85,8 +95,17 @@ class BackupRulesTest {
                 "file" to "exercise-tracker/exercises.yaml",
                 "root" to "files/exercise-tracker",
                 "root" to ".",
+                "file" to "exercise-tracker/sessions/2026-01-01T10-00-00.yaml",
+                "file" to "/exercise-tracker",
+                "file" to "./exercise-tracker/./sessions",
             )
-        val kept = listOf("file" to "exercise-tracker/supporter.json", "database" to ".", "sharedpref" to ".")
+        val kept =
+            listOf(
+                "file" to "exercise-tracker/supporter.json",
+                "file" to "exercise-tracker/sessions-old",
+                "database" to ".",
+                "sharedpref" to ".",
+            )
 
         assertEquals(emptyList<Pair<String, String>>(), lost.filterNot { (d, p) -> reachesKept(d, p) })
         assertEquals(emptyList<Pair<String, String>>(), kept.filter { (d, p) -> reachesKept(d, p) })
@@ -185,7 +204,7 @@ class BackupRulesTest {
          * Where each domain that can hold [KEPT] starts, from the app's data directory. `device_*` is
          * device-protected storage, which holds none of it.
          */
-        val DOMAIN_BASES = mapOf("root" to "", "file" to "files/")
+        val DOMAIN_BASES = mapOf("root" to "", "file" to "files")
 
         /** The root elements of Android's two rule formats. */
         val RULE_ROOTS = setOf("data-extraction-rules", "full-backup-content")

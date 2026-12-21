@@ -51,6 +51,13 @@ internal fun LibraryTab(route: Route) {
                 onNew = { navigator.push(Route(new.editor)) },
             )
         },
+        all = { each ->
+            when (each) {
+                Section.WORKOUTS -> WorkoutsRoute()
+                Section.PROGRAMS -> ProgramsRoute()
+                else -> LibraryRoute()
+            }
+        },
     ) {
         when (section) {
             Section.WORKOUTS -> WorkoutsRoute()

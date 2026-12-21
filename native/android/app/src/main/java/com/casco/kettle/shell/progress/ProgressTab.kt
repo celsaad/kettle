@@ -37,5 +37,6 @@ internal fun ProgressTab(
                 color = KettleTheme.colors.text,
             )
         },
+        all = content,
     ) { content(section) }
 }

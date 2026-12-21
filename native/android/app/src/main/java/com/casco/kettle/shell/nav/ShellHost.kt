@@ -5,6 +5,10 @@ import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -95,16 +99,46 @@ internal fun Shell(
     val pushedLayer: @Composable (StackEntry) -> Unit = { entry ->
         PushedLayer(entry, shown, playing, interactiveTop = shown.sheet == null && !runner, motion, endward, screens)
     }
-    Box(Modifier.fillMaxSize().onSizeChanged { size = it }) {
+    // PROTOTYPE (#660): the rail beside everything but the runner and the dialogs; variant B's panes.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val wide = maxWidth >= 600.dp
+    val widthDp = maxWidth.value.toInt()
+    SideEffect {
+        ProtoLayout.wide = wide
+        ProtoLayout.widthDp = widthDp
+    }
+    // The bar stays under what covers the tab, as it was under the sheet's scrim when that was a picture.
+    val tabCovered = navigator.sheets.isNotEmpty() || runner
+    Row(Modifier.fillMaxSize()) {
+    if (wide) {
+        Inert(tabCovered) {
+            TabRail(navigator.tab) { tab ->
+                ProtoLayout.detail = null
+                if (navigator.entries.isNotEmpty()) navigator.navigate(navigator.tabRoute(tab)) else navigator.select(tab)
+            }
+        }
+    }
+    Box(Modifier.weight(1f).fillMaxHeight().onSizeChanged { size = it }) {
         Covered(layers.covered, screens)
         SplashExit(LocalLatestFiles.current, LocalSplashExit.current)
-        // The bar stays under what covers the tab, as it was under the sheet's scrim when that was a picture.
-        val tabCovered = navigator.sheets.isNotEmpty() || runner
         Inert(tabCovered) {
             CompositionLocalProvider(LocalReachable provides !tabCovered) {
                 Column(Modifier.fillMaxSize()) {
-                    Box(Modifier.weight(1f)) { Destinations(navigator, content) }
-                    TabBar(navigator.tab, navigator::select)
+                    Box(Modifier.weight(1f)) {
+                        if (ProtoLayout.listDetail) {
+                            Row(Modifier.fillMaxSize()) {
+                                Box(Modifier.width(ListPaneWidth).fillMaxHeight()) { Destinations(navigator, content) }
+                                Box(Modifier.width(1.dp).fillMaxHeight().background(KettleTheme.colors.border))
+                                Box(Modifier.weight(1f).fillMaxHeight().background(KettleTheme.colors.background)) {
+                                    val detail = ProtoLayout.detail
+                                    if (detail == null) EmptyDetail(KettleTheme.colors.textSecondary) else key(detail) { content(detail) }
+                                }
+                            }
+                        } else {
+                            Destinations(navigator, content)
+                        }
+                    }
+                    if (!wide) TabBar(navigator.tab, navigator::select)
                 }
             }
         }
@@ -122,12 +156,15 @@ internal fun Shell(
             )
         }
         for (entry in layers.pushedOverFrame) pushedLayer(entry)
+    }
+    }
         // The runner (#302), full screen over everything, the sheet it grew from included.
         NativeRunner(navigator, content)
         // The launch's Resume / Finish prompt (#307): a dialog, a window of its own over every layer.
         RecoveryPrompt()
         // A link or a share that would remove unsaved changes, asking first (#569).
         ArrivalConfirm(navigator)
+        if (!runner) ProtoSwitcher(Modifier.align(Alignment.BottomCenter))
     }
 }
 

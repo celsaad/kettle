@@ -76,7 +76,14 @@ class Navigator(
     }
 
     /** Opens [route] over what shows: a sheet or a pushed screen stacks, and a tab's route goes to that tab. */
-    fun push(route: Route) = stacking(route) { go(MoveKind.Push, entries = entries + StackEntry(nextId++, route)) }
+    fun push(route: Route) {
+        // PROTOTYPE (#660): variant B opens details in the pane beside the list instead.
+        if (ProtoLayout.paneTakes(route)) {
+            ProtoLayout.detail = route
+            return
+        }
+        stacking(route) { go(MoveKind.Push, entries = entries + StackEntry(nextId++, route)) }
+    }
 
     /** Opens [route] in the top sheet's place, so back skips the sheet it replaced. */
     fun replace(route: Route) =

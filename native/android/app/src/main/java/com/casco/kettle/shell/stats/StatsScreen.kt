@@ -72,7 +72,7 @@ import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.progress.Readings
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
-import com.casco.kettle.shell.theme.MaxContentWidth
+import com.casco.kettle.shell.nav.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.TimeZone

@@ -33,7 +33,7 @@ import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.support.SupporterFile
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
-import com.casco.kettle.shell.theme.MaxContentWidth
+import com.casco.kettle.shell.nav.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.storage.BackupFailure
 import kotlinx.coroutines.CoroutineScope

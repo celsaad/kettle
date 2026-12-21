@@ -38,7 +38,7 @@ import com.casco.kettle.shell.files.StoragePaths
 import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
-import com.casco.kettle.shell.theme.MaxContentWidth
+import com.casco.kettle.shell.nav.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.card
 

@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.KettleTheme
-import com.casco.kettle.shell.theme.MaxContentWidth
+import com.casco.kettle.shell.nav.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
 
 /** The row the grabber and × centre on, as RN's `ModalHeader` measured it: its button set its height. */

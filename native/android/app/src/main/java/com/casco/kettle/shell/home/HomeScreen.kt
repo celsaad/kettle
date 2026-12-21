@@ -39,7 +39,7 @@ import com.casco.kettle.shell.nav.Section
 import com.casco.kettle.shell.nav.Tab
 import com.casco.kettle.shell.nav.routeParams
 import com.casco.kettle.shell.programdetail.PROGRAM_ID_PARAM
-import com.casco.kettle.shell.theme.MaxContentWidth
+import com.casco.kettle.shell.nav.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
 import kotlinx.coroutines.flow.Flow
 import kotlin.time.Clock

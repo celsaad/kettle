@@ -1,6 +1,14 @@
 package com.casco.kettle.shell.nav
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.ui.unit.dp
+import com.casco.kettle.shell.theme.KettleTheme
+import com.casco.kettle.shell.theme.KettleType
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,7 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.casco.kettle.shell.list.UnderlineTabs
-import com.casco.kettle.shell.theme.MaxContentWidth
+import com.casco.kettle.shell.nav.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
 
 /**
@@ -27,9 +35,31 @@ import com.casco.kettle.shell.theme.Spacing
 internal fun SectionedTabFrame(
     section: Section,
     header: @Composable () -> Unit,
+    // PROTOTYPE (#660): every section's screen, for variant C's columns.
+    all: (@Composable (Section) -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val navigator = LocalNavigator.current
+    if (all != null && ProtoLayout.sectionsSideBySide) {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            Column(Modifier.padding(start = Spacing.three, end = Spacing.three, top = Spacing.two)) { header() }
+            Row(Modifier.weight(1f)) {
+                for (each in Section.of(section.tab)) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(each.label),
+                            Modifier.padding(horizontal = Spacing.three, vertical = Spacing.two),
+                            style = KettleType.rowLabel,
+                            color = KettleTheme.colors.textSecondary,
+                        )
+                        Box(Modifier.weight(1f)) { all(each) }
+                    }
+                    Box(Modifier.width(1.dp).fillMaxHeight().background(KettleTheme.colors.border))
+                }
+            }
+        }
+        return
+    }
     Column(Modifier.fillMaxSize().statusBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
             Modifier

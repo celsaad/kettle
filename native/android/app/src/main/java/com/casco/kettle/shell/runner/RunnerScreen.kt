@@ -27,7 +27,7 @@ import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.WorkStep
 import com.casco.kettle.domain.endProgress
 import com.casco.kettle.domain.swapChoices
-import com.casco.kettle.shell.theme.MaxContentWidth
+import com.casco.kettle.shell.nav.MaxContentWidth
 import com.casco.kettle.shell.theme.RunnerBarIcons
 import com.casco.kettle.shell.theme.Spacing
 

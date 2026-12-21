@@ -14,6 +14,7 @@ enum class IntervalVariant(
     HIIT("hiit"),
     EMOM("emom"),
     AMRAP("amrap"),
+    FOR_TIME("for_time"),
     CARDIO("cardio"),
 }
 
@@ -79,7 +80,11 @@ sealed interface RunnerStep {
         override val circuit: CircuitPosition? = null,
     ) : WorkStep
 
-    /** [countUp] is true only for cardio with no duration: it counts up and never auto-advances. */
+    /**
+     * [countUp] is true for cardio with no duration and an uncapped for time: it counts up and never
+     * auto-advances. A capped for time counts up on screen but ends at its cap, [targetSec], as an AMRAP
+     * does. [targetRounds] is a for time's round target; [targetWeightKg] an AMRAP's or for time's load.
+     */
     data class Interval(
         override val blockIndex: Int,
         override val memberKey: String,
@@ -92,6 +97,8 @@ sealed interface RunnerStep {
         override val setTotal: Long,
         val targetReps: Long? = null,
         val cardioDistanceMeters: Double? = null,
+        val targetRounds: Long? = null,
+        val targetWeightKg: Double? = null,
         override val notes: String?,
         override val circuit: CircuitPosition? = null,
     ) : WorkStep

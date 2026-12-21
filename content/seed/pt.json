@@ -70,6 +70,10 @@
       "name": "AMRAP 12",
       "notes": "Uma rodada são 10 flexões, 15 agachamentos livres e 10 remadas invertidas. O app cronometra o limite e conta as rodadas — os movimentos ficam aqui nas notas, já que um AMRAP não tem lista de movimentos própria."
     },
+    "for-time-bodyweight": {
+      "name": "Rodadas com Peso Corporal",
+      "notes": "Uma rodada são 15 agachamentos livres, 10 flexões e 20 escaladores. Toque em cada rodada ao terminá-la; o último toque para o relógio. Dispute com o seu próprio tempo, não com o limite."
+    },
     "easy-cardio": {
       "name": "Cardio Leve de Volta à Calma",
       "notes": "Corrida, bicicleta, remo, caminhada — o que você tiver. Adicione uma distância à configuração se quiser acompanhá-la também."
@@ -82,7 +86,8 @@
     "db-full-body-a": "Corpo Inteiro com Halteres A",
     "db-full-body-b": "Corpo Inteiro com Halteres B",
     "mixed-conditioning": "Condicionamento Misto",
-    "emom-10": "EMOM 10"
+    "emom-10": "EMOM 10",
+    "for-time-3": "3 Rodadas Por Tempo"
   },
   "programs": {
     "foundations": {

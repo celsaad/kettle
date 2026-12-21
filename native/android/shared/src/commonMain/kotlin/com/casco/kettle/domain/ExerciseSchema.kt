@@ -38,6 +38,7 @@ private val configReaders: Map<String, SchemaReader.(Fields) -> ExerciseConfig?>
         ExerciseType.Hiit.yamlName to SchemaReader::hiit,
         ExerciseType.Emom.yamlName to SchemaReader::emom,
         ExerciseType.Amrap.yamlName to SchemaReader::amrap,
+        ExerciseType.ForTime.yamlName to SchemaReader::forTime,
         ExerciseType.Reps.yamlName to SchemaReader::reps,
         ExerciseType.TimedHold.yamlName to SchemaReader::timedHold,
         ExerciseType.Cardio.yamlName to SchemaReader::cardio,
@@ -88,10 +89,6 @@ private val equipmentList: Read<List<String>> = { value, path ->
 /** ECMAScript's LineTerminator: what JSON Schema's pattern for an item refuses inside one. */
 internal const val LINE_BREAKS = "\n\r\u2028\u2029"
 
-/** `int().positive().max(…)`, for the counts the runner builds a step per unit of. */
-internal fun countUpTo(max: Int): Read<Long> =
-    { value, path -> integer(value, path, Bounds(min = 0.0, minInclusive = false, max = max.toDouble())) }
-
 private val totalMinutes: Read<Double> =
     { value, path -> number(value, path, Bounds(min = 0.0, minInclusive = false, max = MAX_TOTAL_MINUTES.toDouble())) }
 
@@ -127,8 +124,18 @@ private fun SchemaReader.emom(fields: Fields): ExerciseConfig? =
         }
     }
 
-private fun SchemaReader.amrap(fields: Fields): ExerciseConfig? =
-    fields.required("time_cap_sec", positive)?.let { ExerciseConfig.Amrap(it) }
+private fun SchemaReader.amrap(fields: Fields): ExerciseConfig? {
+    val timeCapSec = fields.required("time_cap_sec", positive)
+    val targetWeightKg = fields.optional("target_weight", nonNegative)
+    return timeCapSec?.let { ExerciseConfig.Amrap(it, targetWeightKg) }
+}
+
+private fun SchemaReader.forTime(fields: Fields): ExerciseConfig? {
+    val rounds = fields.required("rounds", countUpTo(MAX_ROUNDS))
+    val timeCapSec = fields.optional("time_cap_sec", positive)
+    val targetWeightKg = fields.optional("target_weight", nonNegative)
+    return rounds?.let { ExerciseConfig.ForTime(it, timeCapSec, targetWeightKg) }
+}
 
 private fun SchemaReader.reps(fields: Fields): ExerciseConfig? =
     refined(fields, {

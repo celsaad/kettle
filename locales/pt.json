@@ -176,6 +176,7 @@
     "searchPlaceholder_zero": "Buscar {{count}} exercícios",
     "filterEmom": "EMOM",
     "filterAmrap": "AMRAP",
+    "filterForTime": "Por tempo",
     "filterCardio": "Cardio",
     "filterType": "Tipo",
     "filterAllTypes": "todos os tipos",
@@ -188,6 +189,7 @@
       "hold": "Isometria",
       "reps": "Reps",
       "cardio": "Cardio",
+      "forTime": "Por tempo",
       "rest": "Descanso"
     },
     "withEquipment": "{{summary}} · {{equipment}}"
@@ -294,6 +296,7 @@
         "hiit": "Também HIIT",
         "emom": "Também EMOM",
         "amrap": "Também AMRAP",
+        "forTime": "Também Por tempo",
         "cardio": "Também cardio"
       },
       "otherTypes": "Outros tipos",
@@ -355,7 +358,7 @@
       "recordHeaviest": "Recorde · maior carga",
       "recordMostReps": "Recorde · mais repetições",
       "recordLongestHold": "Recorde · isometria mais longa",
-      "recordMostRounds": "Recorde · mais rodadas",
+      "recordBest": "Recorde · melhor até hoje",
       "oneRepMaxNote": "1RM estimado a partir da sua melhor série, pela fórmula de Epley.",
       "backupFailed": "Esta sessão está salva neste aparelho, mas a cópia para a sua pasta de backup não foi feita. Veja em Importar e exportar, na Biblioteca.",
       "dayDone": "Concluído: {{slot}}",
@@ -479,6 +482,8 @@
       "emomMinute": "EMOM · minuto {{index}} de {{total}}",
       "emomInterval": "EMOM · intervalo {{index}} de {{total}}",
       "amrap": "AMRAP · rodada {{index}}",
+      "forTime": "Por tempo · rodada {{index}} de {{total}}",
+      "forTimeFinished": "Por tempo · concluído",
       "cardio": "Cardio",
       "circuit": "Circuito · rodada {{index}} de {{total}}",
       "rest": "Descanso",
@@ -514,7 +519,16 @@
       "rounds_zero": "{{count}} rodadas",
       "rounds_one": "{{count}} rodada",
       "rounds_other": "{{count}} rodadas",
-      "lastTime": "última vez {{rounds}}"
+      "lastTime": "última vez {{rounds}}",
+      "lastTimeLoaded": "última vez {{rounds}} · {{weight}}"
+    },
+    "forTime": {
+      "roundsOf_zero": "{{done}} de {{count}} rodadas",
+      "roundsOf_one": "{{done}} de {{count}} rodada",
+      "roundsOf_other": "{{done}} de {{count}} rodadas",
+      "finished": "Concluído · {{time}}",
+      "stopped": "Tempo parado em {{time}}, aguardando Concluir",
+      "lastTime": "última vez {{result}}"
     },
     "end": {
       "title": "Encerrar o treino agora?",
@@ -792,6 +806,7 @@
       "hiit": "HIIT",
       "emom": "EMOM",
       "amrap": "AMRAP",
+      "forTime": "Por tempo",
       "cardio": "Cardio",
       "rest": "Descanso"
     },
@@ -844,11 +859,14 @@
       "hold": "Isometria",
       "rounds": "Rodadas",
       "extraReps": "Reps extras",
+      "finished": "Concluído",
+      "elapsed": "Tempo",
       "duration": "Duração",
       "distance": "Distância"
     },
     "error": {
-      "cardioNeedsOne": "Informe uma duração ou uma distância."
+      "cardioNeedsOne": "Informe uma duração ou uma distância.",
+      "finishedNeedsARound": "Uma execução concluída precisa de pelo menos 1 rodada."
     },
     "setField": "{{set}} · {{field}}",
     "hint": "Toque num número sublinhado para alterá-lo.",
@@ -884,6 +902,7 @@
     "burpees": "Burpee: descer até o chão e saltar com os braços acima da cabeça.",
     "emom-pushups": "Flexões no relógio: um cronômetro acima de uma flexão.",
     "amrap-12-bodyweight": "Rounds repetidos contra o relógio: uma seta em círculo ao redor de uma figura agachada.",
+    "for-time-bodyweight": "Rodadas contra o relógio: um cronômetro ao lado de uma figura de braços erguidos.",
     "easy-cardio": "Cardio leve: uma figura correndo ao lado de um coração.",
     "ss-sit-to-stand": "Levantar da cadeira: erguendo-se de uma cadeira, quadris pouco acima do assento.",
     "ss-wall-pushup": "Flexão na parede: em pé à distância de um braço da parede, corpo em linha reta.",
@@ -906,7 +925,8 @@
     "kb-single-leg-deadlift": "Levantamento terra unilateral: equilibrado em uma perna, a outra estendida para trás, kettlebell pendurado.",
     "kb-row": "Remada com kettlebell: tronco inclinado, cotovelo para cima e para trás, o kettlebell pendurado abaixo.",
     "kb-halo": "Halo: um kettlebell descrevendo um círculo ao redor da cabeça.",
-    "kb-carry": "Caminhada em rack: caminhando com um kettlebell junto ao peito."
+    "kb-carry": "Caminhada em rack: caminhando com um kettlebell junto ao peito.",
+    "kb-for-time": "Swing com kettlebell: quadril flexionado, com o kettlebell à frente na altura do peito."
   },
   "exerciseEditor": {
     "newTitle": "Novo exercício",
@@ -1100,6 +1120,7 @@
       "hiit": "HIIT",
       "emom": "EMOM",
       "amrap": "AMRAP",
+      "for_time": "por tempo",
       "reps": "repetições",
       "timed_hold": "isometria",
       "cardio": "cardio",
@@ -1141,7 +1162,8 @@
       "bodyweight": "Da última vez · {{reps}}",
       "hold": "Da última vez · {{seconds}}"
     },
-    "oneRepMax": "1RM estimado {{weight}}"
+    "oneRepMax": "1RM estimado {{weight}}",
+    "unfinished": "não concluído"
   },
   "summary": {
     "hiit": "trabalho {{work}} · descanso {{rest}} · ×{{rounds}}",
@@ -1196,6 +1218,7 @@
     "windowMostReps": "Mais repetições · {{count}} semanas",
     "windowLongestHold": "Isometria mais longa · {{count}} semanas",
     "windowMostRounds": "Mais rodadas · {{count}} semanas",
+    "windowForTime": "Melhor tempo · {{count}} semanas",
     "notTrained": "Não treinado nas últimas {{count}} semanas.",
     "tooFew": "Sessões insuficientes nas últimas {{count}} semanas para o gráfico: são precisas duas.",
     "fixed": "Cada sessão registra o tempo definido, então não há tendência para mostrar.",

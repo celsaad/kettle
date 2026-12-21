@@ -85,6 +85,16 @@ exercises:
       hold_sec_max: 60
       rest_sec: 60
     notes: Add time before adding weight.
+  - id: kb-for-time
+    name: Swings & Squats For Time
+    type: for_time
+    equipment: [kettlebell]
+    config:
+      rounds: 5
+      time_cap_sec: 900
+    notes: >-
+      One round is 15 swings and 10 goblet squats with the same bell. Set the
+      load to the bell you use, so your times compare like with like.
 workouts:
   - id: kb-strength-a
     name: Kettlebell · Strength A
@@ -123,6 +133,11 @@ workouts:
           duration_sec: 120
       - type: exercise
         exercise: kb-carry
+  - id: kb-for-time-day
+    name: Kettlebell · For Time
+    blocks:
+      - type: exercise
+        exercise: kb-for-time
 programs:
   - id: kb-4-weeks
     name: Kettlebell Basics · 4 Weeks

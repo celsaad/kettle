@@ -185,6 +185,7 @@ private val Filters =
         Filter(R.string.library_filterHold, ExerciseConfig.TimedHold::class),
         Filter(R.string.library_filterEmom, ExerciseConfig.Emom::class),
         Filter(R.string.library_filterAmrap, ExerciseConfig.Amrap::class),
+        Filter(R.string.library_filterForTime, ExerciseConfig.ForTime::class),
         Filter(R.string.library_filterCardio, ExerciseConfig.Cardio::class),
     )
 

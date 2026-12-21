@@ -38,7 +38,7 @@ fun stepEndAlert(
             is RunnerStep.Interval -> {
                 when (ended.variant) {
                     IntervalVariant.HIIT, IntervalVariant.EMOM -> StepEndTitle.INTERVAL
-                    IntervalVariant.AMRAP, IntervalVariant.CARDIO -> StepEndTitle.TIME_UP
+                    IntervalVariant.AMRAP, IntervalVariant.FOR_TIME, IntervalVariant.CARDIO -> StepEndTitle.TIME_UP
                 }
             }
 

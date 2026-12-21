@@ -46,7 +46,12 @@ internal fun ExerciseConfig.toRaw(): Pair<String, Map<String, Any?>> =
         }
 
         is ExerciseConfig.Amrap -> {
-            ExerciseType.Amrap.yamlName to optionals("time_cap_sec" to timeCapSec)
+            ExerciseType.Amrap.yamlName to optionals("time_cap_sec" to timeCapSec, "target_weight" to targetWeightKg)
+        }
+
+        is ExerciseConfig.ForTime -> {
+            ExerciseType.ForTime.yamlName to
+                optionals("rounds" to rounds, "time_cap_sec" to timeCapSec, "target_weight" to targetWeightKg)
         }
 
         is ExerciseConfig.Reps -> {

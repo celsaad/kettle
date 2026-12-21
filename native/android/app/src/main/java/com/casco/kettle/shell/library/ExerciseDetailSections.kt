@@ -127,6 +127,7 @@ private fun windowLabel(trend: ExerciseTrend): Int =
         RecordKind.MostReps -> R.string.exerciseDetail_windowMostReps
         RecordKind.LongestHold -> R.string.exerciseDetail_windowLongestHold
         RecordKind.MostRounds -> R.string.exerciseDetail_windowMostRounds
+        RecordKind.ForTimeScore -> R.string.exerciseDetail_windowForTime
         null -> R.string.exerciseDetail_window
     }
 

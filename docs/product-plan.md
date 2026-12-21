@@ -1,7 +1,7 @@
 # Kettle — Product Plan
 
 > **The product model, largely built.** This is what Kettle *is* — the data model, the file formats,
-> the seven exercise types and why each behaves as it does — and it stays useful because the model
+> the exercise types and why each behaves as it does — and it stays useful because the model
 > outlived the build. The roadmap (§11) and open questions (§12) are settled and marked; the live
 > backlog is [`open-work.md`](open-work.md), and §13 is the honest current gap list.
 >
@@ -54,7 +54,8 @@ Type is the heart of the model. Each type carries its own **config** (the plan) 
 |---|---|---|
 | `hiit` | work sec, rest sec, rounds | rounds completed |
 | `emom` | interval sec, total minutes, target reps/interval | reps done per interval (a missed interval logs no reps) |
-| `amrap` | time cap | rounds + optional extra reps |
+| `amrap` | time cap, optional target weight | rounds + optional extra reps, optional weight |
+| `for_time` | rounds, optional time cap, optional target weight | finished or not, rounds completed, elapsed time, optional weight, extra reps when unfinished |
 | `reps` | sets, target rep range (min, optional max), target weight, rest sec | per-set: actual reps, weight, RPE, rest taken |
 | `timed_hold` | sets, target hold range (optional min, optional max), rest sec | per-set: actual hold duration, rest taken |
 | `cardio` | duration or distance | duration and/or distance |

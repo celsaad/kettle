@@ -46,6 +46,7 @@ fun encodeRunnerSnapshot(snapshot: RunnerSnapshot): String =
         put("rpe", snapshot.inputs.rpe)
         put("roundsCompleted", snapshot.inputs.roundsCompleted)
         put("extraReps", snapshot.inputs.extraReps)
+        put("finishedAtSec", snapshot.inputs.finishedAtSec)
         put("entryIndex", JsonObject(snapshot.entryIndex.mapValues { JsonPrimitive(it.value) }))
         put("droppedLastSet", JsonArray(snapshot.droppedLastSet.sorted().map(::JsonPrimitive)))
         put("swapCount", snapshot.swapCount)
@@ -94,6 +95,7 @@ private fun snapshotOf(root: JsonFields): RunnerSnapshot {
                     root.optionalDouble("rpe"),
                     root.long("roundsCompleted"),
                     root.long("extraReps"),
+                    root.optional("finishedAtSec", orMissing = true)?.jsonPrimitive?.long,
                 ),
             entryIndex = entryIndex,
             droppedLastSet = root.array("droppedLastSet").map { JsonFields.stringOf(it, "droppedLastSet") }.toSet(),
@@ -140,6 +142,8 @@ private fun stepJson(step: RunnerStep): JsonObject =
                 put("countUp", step.countUp)
                 put("targetReps", step.targetReps)
                 put("cardioDistanceMeters", step.cardioDistanceMeters)
+                put("targetRounds", step.targetRounds)
+                put("targetWeightKg", step.targetWeightKg)
             }
 
             is RunnerStep.Rest -> {
@@ -255,6 +259,9 @@ private fun workStepOf(
                 setTotal = setTotal,
                 targetReps = fields.optional("targetReps")?.jsonPrimitive?.long,
                 cardioDistanceMeters = fields.optionalDouble("cardioDistanceMeters"),
+                // Absent from a file written before for time (#644), as null is.
+                targetRounds = fields.optional("targetRounds", orMissing = true)?.jsonPrimitive?.long,
+                targetWeightKg = fields.optional("targetWeightKg", orMissing = true)?.jsonPrimitive?.double,
                 notes = fields.notes(),
                 circuit = base.circuit,
             )
@@ -282,8 +289,14 @@ private class JsonFields(
 
     fun array(key: String): JsonArray = field(key).jsonArray
 
-    /** Null for a JSON null, which is how an absent optional is written. */
-    fun optional(key: String): JsonElement? = field(key).takeUnless { it is JsonNull }
+    /**
+     * Null for a JSON null, which is how an absent optional is written; and, [orMissing], for a key a file
+     * from an older build never wrote (#649's for-time fields).
+     */
+    fun optional(
+        key: String,
+        orMissing: Boolean = false,
+    ): JsonElement? = (if (orMissing) fields[key] else field(key))?.takeUnless { it is JsonNull }
 
     fun optionalDouble(key: String): Double? = optional(key)?.jsonPrimitive?.double
 

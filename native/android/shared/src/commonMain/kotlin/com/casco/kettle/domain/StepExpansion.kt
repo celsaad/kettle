@@ -62,7 +62,20 @@ internal fun expandExercise(
             }
 
             is ExerciseConfig.Amrap -> {
-                listOf(interval(origin, IntervalVariant.AMRAP, config.timeCapSec, 1, 1))
+                listOf(
+                    interval(origin, IntervalVariant.AMRAP, config.timeCapSec, 1, 1)
+                        .copy(targetWeightKg = config.targetWeightKg),
+                )
+            }
+
+            is ExerciseConfig.ForTime -> {
+                listOf(
+                    interval(origin, IntervalVariant.FOR_TIME, config.timeCapSec ?: 0.0, 1, 1).copy(
+                        countUp = config.timeCapSec == null,
+                        targetRounds = config.rounds,
+                        targetWeightKg = config.targetWeightKg,
+                    ),
+                )
             }
 
             is ExerciseConfig.Cardio -> {

@@ -20,6 +20,13 @@ The items an exercise needs at hand, such as a dumbbell or a bench. It belongs t
 a workout's equipment is everything its exercises need, combined, and is never stated separately.
 _Avoid_: gear, kit, props
 
+## For time
+
+A fixed amount of work, N rounds of the same movements, done as fast as possible and scored by the
+time it took. A run that reaches its cap first is unfinished, scored by the rounds it reached. The
+YAML type is `for_time`; `:shared`'s `ExerciseConfig.ForTime` and `SessionEntry.ForTime` name it.
+_Avoid_: time trial, RFT
+
 ## Known equipment
 
 An item of equipment from Kettle's own vocabulary, which every reader sees in their own language. Any

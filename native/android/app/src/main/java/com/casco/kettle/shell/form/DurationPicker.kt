@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.casco.kettle.domain.SECONDS_STEP
 import com.casco.kettle.domain.canAddMinute
 import com.casco.kettle.domain.durationParts
 import com.casco.kettle.domain.steppingMinutes
@@ -86,13 +87,15 @@ internal fun DurationButton(
 }
 
 /**
- * The picker: the length large, then minutes and seconds on steppers of their own, the seconds by five
- * and wrapping within the minute. Nothing changes until Done, so Cancel and back leave it as it was.
+ * The picker: the length large, then minutes and seconds on steppers of their own, the seconds by
+ * [secondsStep] and wrapping within the minute. Nothing changes until Done, so Cancel and back leave it as it was.
  */
 @Composable
 internal fun DurationDialog(
     title: String,
     initial: Double,
+    /** The seconds stepper's step: five, but one for a for time's logged time (#653). */
+    secondsStep: Int = SECONDS_STEP,
     onDone: (Double) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -119,7 +122,7 @@ internal fun DurationDialog(
                     steppingMinutes(seconds, it)
             }
             PartStepper(stringResource(R.string.durationPicker_seconds), "$rest".padStart(2, '0'), canAdd = true) {
-                seconds = steppingSeconds(seconds, it)
+                seconds = steppingSeconds(seconds, it, secondsStep)
             }
         }
     }

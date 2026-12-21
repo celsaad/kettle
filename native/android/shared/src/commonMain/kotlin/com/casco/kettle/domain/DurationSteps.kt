@@ -26,18 +26,19 @@ fun steppingMinutes(
 fun canAddMinute(seconds: Double): Boolean = durationParts(seconds).first < MAX_PICKER_MINUTES
 
 /**
- * [seconds] with its seconds moved [by] steps of [SECONDS_STEP], wrapping within the minute rather than
- * carrying into it, as a clock's seconds do: the minutes have their own stepper. A value off the step,
- * a file's 0:20 say, lands on the step from there, 0:25.
+ * [seconds] with its seconds moved [by] steps of [step] ([SECONDS_STEP] by default), wrapping within
+ * the minute rather than carrying into it, as a clock's seconds do: the minutes have their own stepper.
+ * A value off the step, a file's 0:20 say, lands on the step from there, 0:25.
  */
 fun steppingSeconds(
     seconds: Double,
     by: Int,
+    step: Int = SECONDS_STEP,
 ): Double {
     val (minutes, rest) = durationParts(seconds)
     // Up from the step below, down from the step above: an off-grid value lands on the next step its way.
-    val from = if (by > 0) rest / SECONDS_STEP else (rest + SECONDS_STEP - 1) / SECONDS_STEP
-    val snapped = (from + by) * SECONDS_STEP
+    val from = if (by > 0) rest / step else (rest + step - 1) / step
+    val snapped = (from + by) * step
     val wrapped = (snapped % SECONDS_PER_MINUTE + SECONDS_PER_MINUTE) % SECONDS_PER_MINUTE
     return (minutes * SECONDS_PER_MINUTE + wrapped).toDouble()
 }

@@ -27,6 +27,7 @@ enum class EntryField(
     val max: Double? = null,
     val integer: Boolean = false,
     val unit: FieldUnit? = null,
+    val flag: Boolean = false,
 ) {
     Reps(integer = true),
     Load(optional = true, unit = FieldUnit.Weight),
@@ -38,7 +39,15 @@ enum class EntryField(
     ExtraReps(optional = true, integer = true),
     Duration(optional = true, unit = FieldUnit.Seconds),
     Distance(optional = true, unit = FieldUnit.Metres),
+
+    // A for time's: a switch rather than a number, held as "true" or "false" (#653).
+    Finished(flag = true),
+    Elapsed(unit = FieldUnit.Seconds),
 }
+
+/** What a [EntryField.Finished] holds for on, and the only value read as on. */
+const val FLAG_ON = "true"
+const val FLAG_OFF = "false"
 
 /**
  * The fields [entry] is edited through, in the order they show, or null for an entry the editor can't
@@ -48,12 +57,33 @@ enum class EntryField(
  */
 fun entryFields(entry: SessionEntry): List<EntryField>? =
     when (entry) {
-        is SessionEntry.Reps -> listOf(EntryField.Reps, EntryField.Load, EntryField.Rpe)
-        is SessionEntry.TimedHold -> listOf(EntryField.Hold)
-        is SessionEntry.Hiit -> listOf(EntryField.Rounds)
-        is SessionEntry.Amrap -> listOf(EntryField.Rounds, EntryField.ExtraReps)
-        is SessionEntry.Cardio -> listOf(EntryField.Duration, EntryField.Distance)
-        is SessionEntry.Emom, is SessionEntry.Rest -> null
+        is SessionEntry.Reps -> {
+            listOf(EntryField.Reps, EntryField.Load, EntryField.Rpe)
+        }
+
+        is SessionEntry.TimedHold -> {
+            listOf(EntryField.Hold)
+        }
+
+        is SessionEntry.Hiit -> {
+            listOf(EntryField.Rounds)
+        }
+
+        is SessionEntry.Amrap -> {
+            listOf(EntryField.Rounds, EntryField.ExtraReps, EntryField.Load)
+        }
+
+        is SessionEntry.ForTime -> {
+            listOf(EntryField.Finished, EntryField.Rounds, EntryField.Elapsed, EntryField.Load, EntryField.ExtraReps)
+        }
+
+        is SessionEntry.Cardio -> {
+            listOf(EntryField.Duration, EntryField.Distance)
+        }
+
+        is SessionEntry.Emom, is SessionEntry.Rest -> {
+            null
+        }
     }
 
 /**
@@ -108,8 +138,21 @@ fun entryToSetForms(
                 mapOf(
                     EntryField.Rounds to entry.roundsCompleted.toString(),
                     EntryField.ExtraReps to entry.extraReps?.toString().orEmpty(),
+                    EntryField.Load to entry.weightKg?.let { jsNumber(toDisplayWeight(it, system)) }.orEmpty(),
                 )
-            listOf(SetForm(values, 0.0))
+            listOf(SetForm(values, 0.0, entry.weightKg))
+        }
+
+        is SessionEntry.ForTime -> {
+            val values =
+                mapOf(
+                    EntryField.Finished to if (entry.finished) FLAG_ON else FLAG_OFF,
+                    EntryField.Rounds to entry.roundsCompleted.toString(),
+                    EntryField.Elapsed to jsNumber(entry.elapsedSec),
+                    EntryField.Load to entry.weightKg?.let { jsNumber(toDisplayWeight(it, system)) }.orEmpty(),
+                    EntryField.ExtraReps to entry.extraReps?.toString().orEmpty(),
+                )
+            listOf(SetForm(values, 0.0, entry.weightKg))
         }
 
         is SessionEntry.Cardio -> {
@@ -151,6 +194,9 @@ sealed interface EntryProblem {
     ) : EntryProblem
 
     data object CardioNeedsOne : EntryProblem
+
+    /** A finished for time did every round, so at least one: a minimum the switch decides (#653). */
+    data object FinishedNeedsARound : EntryProblem
 }
 
 /**
@@ -160,17 +206,20 @@ sealed interface EntryProblem {
 fun validateEntryForm(
     entry: SessionEntry,
     forms: List<SetForm>,
-): EntryProblem? {
-    val fields = entryFields(entry).orEmpty()
-    return forms.firstNotNullOfOrNull { form ->
-        fields.firstNotNullOfOrNull { fieldProblem(it, form.values[it]?.trim().orEmpty()) }
+): EntryProblem? =
+    forms.firstNotNullOfOrNull { form ->
+        visibleFields(entry, form)
+            .filterNot { it.flag }
+            .firstNotNullOfOrNull { fieldProblem(it, form.values[it]?.trim().orEmpty()) }
             // Each cardio field is optional alone, as the format allows, but an entry with neither
             // records nothing, and the per-field check can't see that.
             ?: EntryProblem.CardioNeedsOne.takeIf {
                 entry is SessionEntry.Cardio && form.isBlank(EntryField.Duration) && form.isBlank(EntryField.Distance)
             }
+            ?: EntryProblem.FinishedNeedsARound.takeIf {
+                entry is SessionEntry.ForTime && form.finished && (form.optionalNumber(EntryField.Rounds) ?: 0.0) < 1.0
+            }
     }
-}
 
 private fun fieldProblem(
     field: EntryField,
@@ -247,6 +296,19 @@ private fun assembleEntry(
                 exercise,
                 (form.optionalNumber(EntryField.Rounds) ?: 0.0).toLong(),
                 form.optionalNumber(EntryField.ExtraReps)?.toLong(),
+                form.loadKg(system),
+            )
+        }
+
+        is SessionEntry.ForTime -> {
+            val form = forms[0]
+            SessionEntry.ForTime(
+                exercise,
+                finished = form.finished,
+                roundsCompleted = (form.optionalNumber(EntryField.Rounds) ?: 0.0).toLong(),
+                elapsedSec = form.optionalNumber(EntryField.Elapsed) ?: 0.0,
+                weightKg = form.loadKg(system),
+                extraReps = form.optionalNumber(EntryField.ExtraReps)?.toLong()?.takeUnless { form.finished },
             )
         }
 

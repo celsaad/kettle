@@ -64,7 +64,7 @@ private fun endSecond(
     when (step) {
         is RunnerStep.Hold -> step.holdEndSec?.let(::wholeSecondAt)
         is RunnerStep.Rest -> wholeSecondAt(endSec)
-        is RunnerStep.Interval -> if (step.countUp) null else wholeSecondAt(endSec)
+        is RunnerStep.Interval -> if (step.endsBy(endSec)) wholeSecondAt(endSec) else null
         is RunnerStep.Reps -> null
     }
 
@@ -86,7 +86,7 @@ private fun wakeSeconds(
 
         is RunnerStep.Interval -> {
             val halfway = if (step.variant == IntervalVariant.HIIT) step.targetSec / 2 else null
-            if (step.countUp) {
+            if (!step.endsBy(endSec)) {
                 emptyList()
             } else {
                 listOfNotNull(halfway?.let { wholeSecondAt(endSec - it) }) +

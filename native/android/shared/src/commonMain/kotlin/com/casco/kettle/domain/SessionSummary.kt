@@ -19,14 +19,16 @@ fun sessionDurationMinutes(session: Session): Int {
 }
 
 /**
- * Whether [session]'s [sessionSetCount] is rounds: a session of intervals alone, HIIT, AMRAP and EMOM, with
+ * Whether [session]'s [sessionSetCount] is rounds: a session of intervals alone, HIIT, AMRAP, for time and EMOM, with
  * rests not counted. Anything else in it keeps the count in sets, since a round of three moves and a set of
  * eight reps would add up to nothing. History's rows (#483) and the finish receipt (#520) both say it.
  */
 fun sessionInRounds(session: Session): Boolean {
     val worked = session.entries.filter { it !is SessionEntry.Rest }
     return worked.isNotEmpty() &&
-        worked.all { it is SessionEntry.Hiit || it is SessionEntry.Amrap || it is SessionEntry.Emom }
+        worked.all {
+            it is SessionEntry.Hiit || it is SessionEntry.Amrap || it is SessionEntry.ForTime || it is SessionEntry.Emom
+        }
 }
 
 /**
@@ -41,6 +43,7 @@ fun sessionSetCount(session: Session): Int =
             is SessionEntry.TimedHold -> entry.sets.size
             is SessionEntry.Hiit -> entry.roundsCompleted.toInt()
             is SessionEntry.Amrap -> entry.roundsCompleted.toInt()
+            is SessionEntry.ForTime -> entry.roundsCompleted.toInt()
             is SessionEntry.Emom -> entry.minutes.size
             is SessionEntry.Cardio -> 1
             is SessionEntry.Rest -> 0
@@ -61,7 +64,7 @@ private const val MS_PER_MINUTE = 60_000.0
 
 /**
  * What one logged entry put up: structured, never a
- * sentence, which History's screen renders. Seven entry types fold onto six shapes, since hiit and
+ * sentence, which History's screen renders. Eight entry types fold onto seven shapes, since hiit and
  * amrap both reduce to rounds.
  */
 sealed interface EntryResult {
@@ -75,9 +78,20 @@ sealed interface EntryResult {
         val weightsKg: List<Double?>,
     ) : EntryResult
 
+    /** [weightKg] is an AMRAP's load, when it logged one. */
     data class Rounds(
         val rounds: Long,
         val extraReps: Long?,
+        val weightKg: Double? = null,
+    ) : EntryResult
+
+    /** A for-time run: a time when [finished], else rounds and [extraReps] at [elapsedSec]. */
+    data class ForTime(
+        val finished: Boolean,
+        val rounds: Long,
+        val elapsedSec: Double,
+        val extraReps: Long?,
+        val weightKg: Double?,
     ) : EntryResult
 
     /** [totalReps] is null where the minutes add up to no reps, entered or not, rather than a total of 0. */
@@ -121,7 +135,17 @@ fun sessionEntryResult(entry: SessionEntry): EntryResult =
         }
 
         is SessionEntry.Amrap -> {
-            EntryResult.Rounds(entry.roundsCompleted, entry.extraReps)
+            EntryResult.Rounds(entry.roundsCompleted, entry.extraReps, entry.weightKg)
+        }
+
+        is SessionEntry.ForTime -> {
+            EntryResult.ForTime(
+                entry.finished,
+                entry.roundsCompleted,
+                entry.elapsedSec,
+                entry.extraReps,
+                entry.weightKg,
+            )
         }
 
         is SessionEntry.Cardio -> {

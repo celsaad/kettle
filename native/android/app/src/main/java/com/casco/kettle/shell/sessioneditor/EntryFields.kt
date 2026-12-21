@@ -64,6 +64,10 @@ internal fun problemText(problem: EntryProblem): String =
         EntryProblem.CardioNeedsOne -> {
             stringResource(R.string.sessionEditor_error_cardioNeedsOne)
         }
+
+        EntryProblem.FinishedNeedsARound -> {
+            stringResource(R.string.sessionEditor_error_finishedNeedsARound)
+        }
     }
 
 @get:StringRes
@@ -78,6 +82,8 @@ private val EntryField.label: Int
             EntryField.ExtraReps -> R.string.sessionEditor_field_extraReps
             EntryField.Duration -> R.string.sessionEditor_field_duration
             EntryField.Distance -> R.string.sessionEditor_field_distance
+            EntryField.Finished -> R.string.sessionEditor_field_finished
+            EntryField.Elapsed -> R.string.sessionEditor_field_elapsed
         }
 
 @Composable

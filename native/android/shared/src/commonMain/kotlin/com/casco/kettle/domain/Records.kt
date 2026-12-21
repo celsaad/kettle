@@ -13,15 +13,39 @@ enum class RecordKind(
     MostReps("mostReps"),
     LongestHold("longestHold"),
     MostRounds("mostRounds"),
+    ForTimeScore("forTimeScore"),
 }
 
-/** The single number an entry puts up for a record, and which record it competes for. */
+/** A for time's score is a time when finished, so down is the better direction for its trend (#650). */
+val RecordKind.lowerIsBetter: Boolean get() = this == RecordKind.ForTimeScore
+
+/**
+ * What an entry puts up for a record, and which record it competes for. [value] is the number shown;
+ * [rank] is what competes, compared in order, higher winning ([beats]), which for most kinds is [value]
+ * alone. An AMRAP ranks its load, then rounds, then extra reps; a for time a finish over none, then rounds,
+ * then load, then the faster time, or the extra reps and the earlier stop when unfinished (#650, #672).
+ * Kept apart from [value] so the order never leaks into a number on screen. [weightKg] is an AMRAP's or
+ * for time's load, and [forTime] the run itself, for the record's own words.
+ */
 data class EntryBest(
     val kind: RecordKind,
     val value: Double,
     val reps: Long,
     val oneRepMaxKg: Double?,
+    val rank: List<Double> = listOf(value),
+    val weightKg: Double? = null,
+    val forTime: SessionEntry.ForTime? = null,
 )
+
+/** Strictly better, so a tie is no record. */
+infix fun EntryBest.beats(other: EntryBest): Boolean {
+    for (i in 0 until maxOf(rank.size, other.rank.size)) {
+        val mine = rank.getOrElse(i) { Double.NEGATIVE_INFINITY }
+        val theirs = other.rank.getOrElse(i) { Double.NEGATIVE_INFINITY }
+        if (mine != theirs) return mine > theirs
+    }
+    return false
+}
 
 /**
  * `entryBest`, held by `conformance/records.yaml`. Null for
@@ -38,7 +62,20 @@ fun entryBest(entry: SessionEntry): EntryBest? =
         }
 
         is SessionEntry.Amrap -> {
-            EntryBest(RecordKind.MostRounds, entry.roundsCompleted.toDouble(), 0, null)
+            val rounds = entry.roundsCompleted.toDouble()
+            val rank = listOf(entry.weightKg ?: 0.0, rounds, (entry.extraReps ?: 0L).toDouble())
+            EntryBest(RecordKind.MostRounds, rounds, 0, null, rank, entry.weightKg)
+        }
+
+        is SessionEntry.ForTime -> {
+            val head = listOf(entry.roundsCompleted.toDouble(), entry.weightKg ?: 0.0)
+            val rank =
+                if (entry.finished) {
+                    listOf(1.0) + head + -entry.elapsedSec
+                } else {
+                    listOf(0.0) + head + (entry.extraReps ?: 0L).toDouble() + -entry.elapsedSec
+                }
+            EntryBest(RecordKind.ForTimeScore, entry.elapsedSec, 0, null, rank, entry.weightKg, entry)
         }
 
         is SessionEntry.Hiit, is SessionEntry.Emom, is SessionEntry.Cardio, is SessionEntry.Rest -> {
@@ -134,8 +171,22 @@ sealed interface SessionRecord {
         override val exerciseId: String,
         override val exerciseName: String,
         val rounds: Double,
+        val weightKg: Double? = null,
     ) : SessionRecord {
         override val kind get() = RecordKind.MostRounds
+    }
+
+    /** A for time's best run: a time when [finished], else rounds and [extraReps] at [elapsedSec]. */
+    data class ForTimeScore(
+        override val exerciseId: String,
+        override val exerciseName: String,
+        val finished: Boolean,
+        val rounds: Long,
+        val elapsedSec: Double,
+        val extraReps: Long?,
+        val weightKg: Double?,
+    ) : SessionRecord {
+        override val kind get() = RecordKind.ForTimeScore
     }
 }
 
@@ -154,24 +205,25 @@ fun sessionRecords(
     val beaten =
         session.entries
             .mapNotNull { entry -> entryBest(entry)?.let { entry.exercise to it } }
-            .filter { (exercise, best) -> before[recordKey(exercise, best.kind)]?.let { best.value > it } == true }
+            .filter { (exercise, best) -> before[recordKey(exercise, best.kind)]?.let { best beats it } == true }
     // The first of equals: the block that reached it first keeps the record.
     val strongest = linkedMapOf<String, Pair<String, EntryBest>>()
     for ((exercise, best) in beaten) {
         val key = recordKey(exercise, best.kind)
-        if ((strongest[key]?.second?.value ?: Double.NEGATIVE_INFINITY) < best.value) strongest[key] = exercise to best
+        val held = strongest[key]?.second
+        if (held == null || best beats held) strongest[key] = exercise to best
     }
     return strongest.values.map { (exercise, best) -> recordOf(exercise, exerciseName(exercises, exercise), best) }
 }
 
 /** Every finished session's best per exercise and kind, by [recordKey]. */
-private fun bestByKey(sessions: List<Session>): Map<String, Double> =
+private fun bestByKey(sessions: List<Session>): Map<String, EntryBest> =
     sessions
         .filter { it.endedAt != null }
         .flatMap { it.entries }
-        .mapNotNull { entry -> entryBest(entry)?.let { recordKey(entry.exercise, it.kind) to it.value } }
+        .mapNotNull { entry -> entryBest(entry)?.let { recordKey(entry.exercise, it.kind) to it } }
         .groupBy({ it.first }, { it.second })
-        .mapValues { (_, values) -> values.max() }
+        .mapValues { (_, bests) -> bests.reduce { held, best -> if (best beats held) best else held } }
 
 private fun recordOf(
     id: String,
@@ -179,10 +231,34 @@ private fun recordOf(
     best: EntryBest,
 ): SessionRecord =
     when (best.kind) {
-        RecordKind.HeaviestSet -> SessionRecord.HeaviestSet(id, name, best.value, best.reps, best.oneRepMaxKg)
-        RecordKind.MostReps -> SessionRecord.MostReps(id, name, best.value)
-        RecordKind.LongestHold -> SessionRecord.LongestHold(id, name, best.value)
-        RecordKind.MostRounds -> SessionRecord.MostRounds(id, name, best.value)
+        RecordKind.HeaviestSet -> {
+            SessionRecord.HeaviestSet(id, name, best.value, best.reps, best.oneRepMaxKg)
+        }
+
+        RecordKind.MostReps -> {
+            SessionRecord.MostReps(id, name, best.value)
+        }
+
+        RecordKind.LongestHold -> {
+            SessionRecord.LongestHold(id, name, best.value)
+        }
+
+        RecordKind.MostRounds -> {
+            SessionRecord.MostRounds(id, name, best.value, best.weightKg)
+        }
+
+        RecordKind.ForTimeScore -> {
+            val run = requireNotNull(best.forTime)
+            SessionRecord.ForTimeScore(
+                id,
+                name,
+                run.finished,
+                run.roundsCompleted,
+                run.elapsedSec,
+                run.extraReps,
+                run.weightKg,
+            )
+        }
     }
 
 /**
@@ -199,7 +275,7 @@ private fun recordOf(
  * place in the order and is left out, and so is never a record or the best one is judged against.
  */
 fun recordsAtTheTime(sessions: List<Session>): Map<String, Int> {
-    val bests = HashMap<String, Double>()
+    val bests = HashMap<String, EntryBest>()
     val records = LinkedHashMap<String, Int>()
     val inOrder =
         sessions
@@ -220,11 +296,12 @@ fun recordsAtTheTime(sessions: List<Session>): Map<String, Int> {
             }
         entries
             .firstOrNull { (_, exercise, best) ->
-                bests[recordKey(exercise, best.kind)]?.let { best.value > it } == true
+                bests[recordKey(exercise, best.kind)]?.let { best beats it } == true
             }?.let { (index) -> records[session.id] = index }
         for ((_, exercise, best) in entries) {
             val key = recordKey(exercise, best.kind)
-            if (best.value > (bests[key] ?: Double.NEGATIVE_INFINITY)) bests[key] = best.value
+            val held = bests[key]
+            if (held == null || best beats held) bests[key] = best
         }
     }
     return records

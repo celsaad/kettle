@@ -55,7 +55,7 @@
   collapsed. Names what it deliberately doesn't do (circuit names are the follow-up, and a format
   change), plus a bug it found outside its scope, RN's runner stranding a session left by back or
   swipe, which went with that runner (#308).
-- `docs/for-time-plan.md` — **planned, not built.** The `for_time` exercise type: N rounds of the same
+- `docs/for-time-plan.md` — **built; kept for its rationale and its device checks.** The `for_time` exercise type: N rounds of the same
   work done as fast as possible and scored by the clock, plus an optional load on `for_time` and
   `amrap` alike (AMRAP's record order changing with it). Decided on the map #644, whose tickets hold
   the reasoning. Names per-round splits as its follow-on.

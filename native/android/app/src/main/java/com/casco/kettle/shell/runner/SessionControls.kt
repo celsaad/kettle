@@ -20,7 +20,10 @@ sealed interface SessionControl {
 
     data object Resume : SessionControl
 
-    /** An AMRAP's "Round N done": [rounds] is the round it names, counted only if it is the next. */
+    /**
+     * An AMRAP's or a for time's "Round N done": [rounds] is the round it names, counted only if it is
+     * the next. From a for time's held finish, the round before the last is its Undo (#655).
+     */
     data class Rounds(
         val rounds: Long,
     ) : SessionControl

@@ -48,4 +48,12 @@ class DurationStepsTest {
         assertEquals(25.0, steppingSeconds(22.0, +1))
         assertEquals(20.0, steppingSeconds(22.0, -1))
     }
+
+    // A for time's logged time (#653): 9:42 has to be reachable, so its picker steps by one.
+    @Test
+    fun `steps seconds by one where asked, still wrapping within the minute`() {
+        assertEquals(583.0, steppingSeconds(582.0, +1, step = 1))
+        assertEquals(540.0, steppingSeconds(599.0, +1, step = 1))
+        assertEquals(599.0, steppingSeconds(540.0, -1, step = 1))
+    }
 }

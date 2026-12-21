@@ -123,6 +123,21 @@ class ExerciseFormTest {
         }
 
         @Test
+        fun `rejects a for time with no rounds or past the ceiling, and takes its cap and load as optional`() {
+            assertEquals(
+                ConfigProblem.Required(FieldName.Rounds),
+                validateConfig(ExerciseType.ForTime, mapOf(Rounds to "")),
+            )
+            assertEquals(
+                ConfigProblem.MustBeAtMost(FieldName.Rounds, 500.0),
+                validateConfig(ExerciseType.ForTime, mapOf(Rounds to "501")),
+            )
+            assertNull(
+                validateConfig(ExerciseType.ForTime, mapOf(Rounds to "3", TimeCapSec to "", TargetWeightKg to "")),
+            )
+        }
+
+        @Test
         fun `rejects a round count past the ceiling`() {
             assertEquals(
                 ConfigProblem.MustBeAtMost(FieldName.Rounds, 500.0),
@@ -315,6 +330,14 @@ class ExerciseFormTest {
                 ),
                 ExerciseDraft("N", ExerciseType.Emom, mapOf(IntervalSec to "90", TotalMinutes to "9"), ""),
                 ExerciseDraft("N", ExerciseType.Amrap, mapOf(TimeCapSec to "600"), ""),
+                ExerciseDraft("N", ExerciseType.Amrap, mapOf(TimeCapSec to "600", TargetWeightKg to "24"), ""),
+                ExerciseDraft("N", ExerciseType.ForTime, mapOf(Rounds to "3"), ""),
+                ExerciseDraft(
+                    "N",
+                    ExerciseType.ForTime,
+                    mapOf(Rounds to "5", TimeCapSec to "900", TargetWeightKg to "43"),
+                    "",
+                ),
                 ExerciseDraft(
                     "N",
                     ExerciseType.Reps,
@@ -341,7 +364,7 @@ class ExerciseFormTest {
         for (draft in cases) {
             val built = buildExercise("id", draft, system)
             val reopened = draftOf(built, system)
-            val previous = (built.config as? ExerciseConfig.Reps)?.targetWeightKg
+            val previous = built.config.targetWeightKg
             assertEquals(built, buildExercise("id", reopened, system, previous), "${draft.type}")
         }
     }
@@ -488,6 +511,20 @@ class ExerciseFormTest {
                 ExerciseConfig.Reps(sets = 6, targetRepsMin = 5, targetWeightKg = 100.0, restSec = 120.0),
                 (built as ExerciseSubmit.Built).exercise.config,
             )
+        }
+
+        @Test
+        fun `keeps an untouched stored load exactly on an AMRAP and a for time too`() {
+            val loaded =
+                listOf(
+                    Exercise("thrusters", "Thrusters", ExerciseConfig.Amrap(600.0, targetWeightKg = 60.0)),
+                    Exercise("fran", "Fran", ExerciseConfig.ForTime(rounds = 3, targetWeightKg = 60.0)),
+                )
+            for (exercise in loaded) {
+                val reopened = draftOf(exercise, imperial)
+                val built = submitExercise(reopened, exercise, imperial, emptyList()) as ExerciseSubmit.Built
+                assertEquals(exercise, built.exercise, exercise.id)
+            }
         }
 
         // The form doesn't show equipment yet (#393), and Save builds a whole new exercise: a field the

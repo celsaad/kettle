@@ -166,6 +166,7 @@
     "searchPlaceholder_other": "Search {{count}} exercises",
     "filterEmom": "EMOM",
     "filterAmrap": "AMRAP",
+    "filterForTime": "For time",
     "filterCardio": "Cardio",
     "filterType": "Type",
     "filterAllTypes": "all types",
@@ -178,6 +179,7 @@
       "hold": "Hold",
       "reps": "Reps",
       "cardio": "Cardio",
+      "forTime": "For time",
       "rest": "Rest"
     },
     "withEquipment": "{{summary}} · {{equipment}}"
@@ -281,6 +283,7 @@
         "hiit": "Also HIIT",
         "emom": "Also EMOM",
         "amrap": "Also AMRAP",
+        "forTime": "Also For time",
         "cardio": "Also cardio"
       },
       "otherTypes": "Other types",
@@ -331,7 +334,7 @@
       "recordHeaviest": "PR · heaviest yet",
       "recordMostReps": "PR · most reps yet",
       "recordLongestHold": "PR · longest hold yet",
-      "recordMostRounds": "PR · most rounds yet",
+      "recordBest": "PR · best yet",
       "oneRepMaxNote": "1RM estimated from your best set with the Epley formula.",
       "backupFailed": "This session is saved on this device, but the copy to your backup folder didn't go through. Check Import & export, in Library.",
       "dayDone": "{{slot}} done",
@@ -454,6 +457,8 @@
       "emomMinute": "EMOM · minute {{index}} of {{total}}",
       "emomInterval": "EMOM · interval {{index}} of {{total}}",
       "amrap": "AMRAP · round {{index}}",
+      "forTime": "For time · round {{index}} of {{total}}",
+      "forTimeFinished": "For time · finished",
       "cardio": "Cardio",
       "circuit": "Circuit · round {{index}} of {{total}}",
       "rest": "Rest",
@@ -485,7 +490,15 @@
       "roundDone": "Round {{index}} done",
       "rounds_one": "{{count}} round",
       "rounds_other": "{{count}} rounds",
-      "lastTime": "last time {{rounds}}"
+      "lastTime": "last time {{rounds}}",
+      "lastTimeLoaded": "last time {{rounds}} · {{weight}}"
+    },
+    "forTime": {
+      "roundsOf_one": "{{done}} of {{count}} round",
+      "roundsOf_other": "{{done}} of {{count}} rounds",
+      "finished": "Finished · {{time}}",
+      "stopped": "Time stopped at {{time}}, waiting for Done",
+      "lastTime": "last time {{result}}"
     },
     "end": {
       "title": "End the session early?",
@@ -741,6 +754,7 @@
       "hiit": "HIIT",
       "emom": "EMOM",
       "amrap": "AMRAP",
+      "forTime": "For time",
       "cardio": "Cardio",
       "rest": "Rest"
     },
@@ -793,11 +807,14 @@
       "hold": "Hold",
       "rounds": "Rounds",
       "extraReps": "Extra reps",
+      "finished": "Finished",
+      "elapsed": "Time",
       "duration": "Duration",
       "distance": "Distance"
     },
     "error": {
-      "cardioNeedsOne": "Enter a duration or a distance."
+      "cardioNeedsOne": "Enter a duration or a distance.",
+      "finishedNeedsARound": "A finished run needs at least 1 round."
     },
     "setField": "{{set}} · {{field}}",
     "hint": "Tap an underlined number to change it.",
@@ -833,6 +850,7 @@
     "burpees": "Burpee: down to the floor, then a jump with the arms overhead.",
     "emom-pushups": "Push-ups on a timer: a stopwatch above a push-up.",
     "amrap-12-bodyweight": "Rounds repeated against a clock: a looping arrow around a squatting figure.",
+    "for-time-bodyweight": "Rounds against the clock: a stopwatch beside a figure with its arms raised.",
     "easy-cardio": "Easy cardio: a running figure beside a heart.",
     "ss-sit-to-stand": "Sit to stand: rising from a chair, hips just clear of the seat.",
     "ss-wall-pushup": "Wall push-up: standing at arm’s length from a wall, body in a straight line.",
@@ -855,7 +873,8 @@
     "kb-single-leg-deadlift": "Single-leg deadlift: balanced on one leg, the other extended back, kettlebell hanging.",
     "kb-row": "Kettlebell row: bent over, elbow up and back, the bell hanging below.",
     "kb-halo": "Halo: a kettlebell travelling in a circle around the head.",
-    "kb-carry": "Rack carry: walking with a kettlebell held at the chest."
+    "kb-carry": "Rack carry: walking with a kettlebell held at the chest.",
+    "kb-for-time": "Kettlebell swing: hinged at the hips with the bell out in front at chest height."
   },
   "exerciseEditor": {
     "newTitle": "New exercise",
@@ -1040,6 +1059,7 @@
       "hiit": "HIIT",
       "emom": "EMOM",
       "amrap": "AMRAP",
+      "for_time": "for time",
       "reps": "reps",
       "timed_hold": "hold",
       "cardio": "cardio",
@@ -1075,7 +1095,8 @@
       "bodyweight": "Last time · {{reps}}",
       "hold": "Last time · {{seconds}}"
     },
-    "oneRepMax": "Est. 1RM {{weight}}"
+    "oneRepMax": "Est. 1RM {{weight}}",
+    "unfinished": "unfinished"
   },
   "summary": {
     "hiit": "work {{work}} · rest {{rest}} · ×{{rounds}}",
@@ -1130,6 +1151,7 @@
     "windowMostReps": "Most reps · {{count}} weeks",
     "windowLongestHold": "Longest hold · {{count}} weeks",
     "windowMostRounds": "Most rounds · {{count}} weeks",
+    "windowForTime": "Best time · {{count}} weeks",
     "notTrained": "Not trained in the last {{count}} weeks.",
     "tooFew": "Not enough sessions in the last {{count}} weeks to chart: it takes two.",
     "fixed": "Each session logs the time it's set to, so there's no trend to chart.",

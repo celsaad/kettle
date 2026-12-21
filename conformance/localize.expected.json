@@ -732,6 +732,16 @@
         "notes": "Uma rodada são 10 flexões, 15 agachamentos livres e 10 remadas invertidas. O app cronometra o limite e conta as rodadas — os movimentos ficam aqui nas notas, já que um AMRAP não tem lista de movimentos própria."
       },
       {
+        "id": "for-time-bodyweight",
+        "name": "Rodadas com Peso Corporal",
+        "type": "for_time",
+        "config": {
+          "rounds": 3,
+          "timeCapSec": 900
+        },
+        "notes": "Uma rodada são 15 agachamentos livres, 10 flexões e 20 escaladores. Toque em cada rodada ao terminá-la; o último toque para o relógio. Dispute com o seu próprio tempo, não com o limite."
+      },
+      {
         "id": "easy-cardio",
         "name": "Cardio Leve de Volta à Calma",
         "type": "cardio",
@@ -920,6 +930,16 @@
           {
             "kind": "exercise",
             "exerciseId": "emom-pushups"
+          }
+        ]
+      },
+      {
+        "id": "for-time-3",
+        "name": "3 Rodadas Por Tempo",
+        "blocks": [
+          {
+            "kind": "exercise",
+            "exerciseId": "for-time-bodyweight"
           }
         ]
       }
@@ -1656,6 +1676,16 @@
         "notes": "1ラウンドは腕立て伏せ10回、自重スクワット15回、インバーテッドロウ10回です。制限時間の計測とラウンド数の記録はアプリが行います。AMRAP には種目リストがないので、動作はこのメモに書いてあります。"
       },
       {
+        "id": "for-time-bodyweight",
+        "name": "自重ラウンド",
+        "type": "for_time",
+        "config": {
+          "rounds": 3,
+          "timeCapSec": 900
+        },
+        "notes": "1ラウンドは自重スクワット15回、腕立て伏せ10回、マウンテンクライマー20回です。ラウンドを終えるたびにタップし、最後のタップで時計が止まります。制限時間ではなく、自分のタイムと競います。"
+      },
+      {
         "id": "easy-cardio",
         "name": "軽い有酸素のクールダウン",
         "type": "cardio",
@@ -1844,6 +1874,16 @@
           {
             "kind": "exercise",
             "exerciseId": "emom-pushups"
+          }
+        ]
+      },
+      {
+        "id": "for-time-3",
+        "name": "3ラウンド フォータイム",
+        "blocks": [
+          {
+            "kind": "exercise",
+            "exerciseId": "for-time-bodyweight"
           }
         ]
       }
@@ -4262,6 +4302,17 @@
         },
         "notes": "Aumente o tempo antes de aumentar a carga.",
         "equipment": ["kettlebell"]
+      },
+      {
+        "id": "kb-for-time",
+        "name": "Swings e Agachamentos Por Tempo",
+        "type": "for_time",
+        "config": {
+          "rounds": 5,
+          "timeCapSec": 900
+        },
+        "notes": "Uma rodada são 15 swings e 10 agachamentos goblet com o mesmo kettlebell. Ajuste a carga para o kettlebell que você usa, para que seus tempos sejam comparáveis.",
+        "equipment": ["kettlebell"]
       }
     ],
     "workouts": [
@@ -4335,6 +4386,16 @@
           {
             "kind": "exercise",
             "exerciseId": "kb-carry"
+          }
+        ]
+      },
+      {
+        "id": "kb-for-time-day",
+        "name": "Kettlebell · Por Tempo",
+        "blocks": [
+          {
+            "kind": "exercise",
+            "exerciseId": "kb-for-time"
           }
         ]
       }
@@ -4703,6 +4764,17 @@
         },
         "notes": "重量を増やす前に、まず時間を伸ばします。",
         "equipment": ["kettlebell"]
+      },
+      {
+        "id": "kb-for-time",
+        "name": "スイング＆スクワット フォータイム",
+        "type": "for_time",
+        "config": {
+          "rounds": 5,
+          "timeCapSec": 900
+        },
+        "notes": "1ラウンドは同じベルでスイング15回とゴブレットスクワット10回です。使うベルに負荷を合わせておくと、タイムを同じ条件で比べられます。",
+        "equipment": ["kettlebell"]
       }
     ],
     "workouts": [
@@ -4776,6 +4848,16 @@
           {
             "kind": "exercise",
             "exerciseId": "kb-carry"
+          }
+        ]
+      },
+      {
+        "id": "kb-for-time-day",
+        "name": "ケトルベル · フォータイム",
+        "blocks": [
+          {
+            "kind": "exercise",
+            "exerciseId": "kb-for-time"
           }
         ]
       }

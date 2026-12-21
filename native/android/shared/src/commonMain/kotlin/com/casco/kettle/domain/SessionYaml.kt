@@ -86,6 +86,16 @@ private fun SessionEntry.toRaw(): Map<String, Any?> =
                 put("type", ExerciseType.Amrap.yamlName)
                 put("rounds_completed", entry.roundsCompleted)
                 putIfPresent("extra_reps", entry.extraReps)
+                putIfPresent("weight", entry.weightKg)
+            }
+
+            is SessionEntry.ForTime -> {
+                put("type", ExerciseType.ForTime.yamlName)
+                put("finished", entry.finished)
+                put("rounds_completed", entry.roundsCompleted)
+                put("elapsed_sec", entry.elapsedSec)
+                putIfPresent("weight", entry.weightKg)
+                putIfPresent("extra_reps", entry.extraReps)
             }
 
             is SessionEntry.Cardio -> {

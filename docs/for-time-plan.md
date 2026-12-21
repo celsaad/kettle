@@ -1,6 +1,6 @@
 # For time — plan
 
-> **Planned, not built.** A new exercise type, `for_time`: a fixed amount of work done as fast as
+> **Built (map #644); kept for its rationale and its device checks.** A new exercise type, `for_time`: a fixed amount of work done as fast as
 > possible, scored by the clock. It also adds an optional load to `for_time` and `amrap` alike. Every
 > decision here was made on the map
 > [Wayfinder: for-time sessions (fixed work, measure the clock)](https://github.com/celsaad/kettle/issues/644),

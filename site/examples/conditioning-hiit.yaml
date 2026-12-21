@@ -1,10 +1,11 @@
 # Kettle example library — Conditioning
 #
-# Four weeks, two sessions a week, and the four timer types the other examples
-# don't use: `hiit` (work/rest intervals), `emom` (every minute on the minute),
-# `amrap` (one time cap, as many rounds as you can) and `cardio` (time and/or
-# distance). Equipment: a kettlebell for the swings and the AMRAP, and a rowing
-# machine for the 2k test. The easy runs are run, bike or row, whatever you have.
+# Four weeks, two sessions a week, and the timer types the other examples don't
+# use: `hiit` (work/rest intervals), `emom` (every minute on the minute), `amrap`
+# (one time cap, as many rounds as you can), `for_time` (a set number of rounds,
+# as fast as you can) and `cardio` (time and/or distance). Equipment: a
+# kettlebell for the swings, the AMRAP and the for time, and a rowing machine for
+# the 2k test. The easy runs are run, bike or row, whatever you have.
 #
 # The timed types have no notion of sets or rounds you log per movement — the
 # round itself lives in `notes`, which Kettle shows on screen while the clock is
@@ -65,6 +66,16 @@ exercises:
       time_cap_sec: 720
     notes: One round is 10 swings, 10 push-ups, 15 air squats. Count the rounds.
 
+  - id: cnd-for-time-5
+    name: 5 Rounds For Time
+    type: for_time
+    equipment: [kettlebell]
+    config:
+      rounds: 5
+      time_cap_sec: 900
+      target_weight: 16
+    notes: One round is 10 swings, 10 goblet squats, 200 m run. Tap each round as you finish it.
+
   - id: cnd-row-2k
     name: Row 2k
     type: cardio
@@ -120,6 +131,14 @@ workouts:
       - type: exercise
         exercise: cnd-rest
         config: { duration_sec: 180 }
+      - type: exercise
+        exercise: cnd-cooldown
+
+  - id: cnd-for-time
+    name: 5 Rounds For Time
+    blocks:
+      - type: exercise
+        exercise: cnd-for-time-5
       - type: exercise
         exercise: cnd-cooldown
 

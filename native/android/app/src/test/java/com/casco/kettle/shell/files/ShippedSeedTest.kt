@@ -12,13 +12,14 @@ class ShippedSeedTest {
     private val shipped = ShippedLibraries()
 
     @Test
-    fun demonstratesAllSevenExerciseTypes() {
+    fun demonstratesAllEightExerciseTypes() {
         // The seed is where each type first shows what it does; one with no live example isn't taught.
         val types =
             setOf(
                 ExerciseConfig.Hiit::class,
                 ExerciseConfig.Emom::class,
                 ExerciseConfig.Amrap::class,
+                ExerciseConfig.ForTime::class,
                 ExerciseConfig.Reps::class,
                 ExerciseConfig.TimedHold::class,
                 ExerciseConfig.Cardio::class,

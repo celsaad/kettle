@@ -32,6 +32,9 @@ internal fun Resources.variantName(variant: IntervalVariant): String =
 
             IntervalVariant.AMRAP -> R.string.format_type_amrap
 
+            // Its badge's, capitalised, for the same reason as cardio's.
+            IntervalVariant.FOR_TIME -> R.string.library_badge_forTime
+
             // Its badge's: format.type's lower-case "cardio" is for lists, where it reads mid-sentence.
             IntervalVariant.CARDIO -> R.string.library_badge_cardio
         },

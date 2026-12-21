@@ -43,6 +43,33 @@
           }
         },
         {
+          "id": "amrap-loaded",
+          "name": "Thrusters",
+          "type": "amrap",
+          "config": {
+            "timeCapSec": 720,
+            "targetWeightKg": 43
+          }
+        },
+        {
+          "id": "for-time-full",
+          "name": "Fran",
+          "type": "for_time",
+          "config": {
+            "rounds": 3,
+            "timeCapSec": 600,
+            "targetWeightKg": 43
+          }
+        },
+        {
+          "id": "for-time-bare",
+          "name": "Burpee ladder",
+          "type": "for_time",
+          "config": {
+            "rounds": 5
+          }
+        },
+        {
           "id": "reps-full",
           "name": "Bench",
           "type": "reps",
@@ -1115,6 +1142,18 @@
           "equipment": ["kettlebell"]
         },
         {
+          "id": "cnd-for-time-5",
+          "name": "5 Rounds For Time",
+          "type": "for_time",
+          "config": {
+            "rounds": 5,
+            "timeCapSec": 900,
+            "targetWeightKg": 16
+          },
+          "notes": "One round is 10 swings, 10 goblet squats, 200 m run. Tap each round as you finish it.",
+          "equipment": ["kettlebell"]
+        },
+        {
           "id": "cnd-row-2k",
           "name": "Row 2k",
           "type": "cardio",
@@ -1199,6 +1238,20 @@
               "configOverride": {
                 "durationSec": 180
               }
+            },
+            {
+              "kind": "exercise",
+              "exerciseId": "cnd-cooldown"
+            }
+          ]
+        },
+        {
+          "id": "cnd-for-time",
+          "name": "5 Rounds For Time",
+          "blocks": [
+            {
+              "kind": "exercise",
+              "exerciseId": "cnd-for-time-5"
             },
             {
               "kind": "exercise",
@@ -2238,6 +2291,16 @@
           "notes": "One round is 10 push-ups, 15 bodyweight squats, 10 inverted rows. The app times the cap and counts rounds — the movements live here in the notes, since an AMRAP has no movement list of its own."
         },
         {
+          "id": "for-time-bodyweight",
+          "name": "Bodyweight Rounds",
+          "type": "for_time",
+          "config": {
+            "rounds": 3,
+            "timeCapSec": 900
+          },
+          "notes": "One round is 15 bodyweight squats, 10 push-ups, 20 mountain climbers. Tap each round as you finish it; the last tap stops the clock. Race your own time, not the cap."
+        },
+        {
           "id": "easy-cardio",
           "name": "Easy Cardio Cooldown",
           "type": "cardio",
@@ -2426,6 +2489,16 @@
             {
               "kind": "exercise",
               "exerciseId": "emom-pushups"
+            }
+          ]
+        },
+        {
+          "id": "for-time-3",
+          "name": "3 Rounds For Time",
+          "blocks": [
+            {
+              "kind": "exercise",
+              "exerciseId": "for-time-bodyweight"
             }
           ]
         }
@@ -3963,6 +4036,17 @@
           },
           "notes": "Add time before adding weight.",
           "equipment": ["kettlebell"]
+        },
+        {
+          "id": "kb-for-time",
+          "name": "Swings & Squats For Time",
+          "type": "for_time",
+          "config": {
+            "rounds": 5,
+            "timeCapSec": 900
+          },
+          "notes": "One round is 15 swings and 10 goblet squats with the same bell. Set the load to the bell you use, so your times compare like with like.",
+          "equipment": ["kettlebell"]
         }
       ],
       "workouts": [
@@ -4036,6 +4120,16 @@
             {
               "kind": "exercise",
               "exerciseId": "kb-carry"
+            }
+          ]
+        },
+        {
+          "id": "kb-for-time-day",
+          "name": "Kettlebell · For Time",
+          "blocks": [
+            {
+              "kind": "exercise",
+              "exerciseId": "kb-for-time"
             }
           ]
         }
@@ -4768,6 +4862,36 @@
     "ok": false,
     "kind": "schemaMismatch",
     "paths": ["exercises.0.config.time_cap_sec"]
+  },
+  "for-time-missing-rounds": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["exercises.0.config.rounds"]
+  },
+  "for-time-rounds-zero": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["exercises.0.config.rounds"]
+  },
+  "for-time-rounds-past-ceiling": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["exercises.0.config.rounds"]
+  },
+  "for-time-cap-zero": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["exercises.0.config.time_cap_sec"]
+  },
+  "for-time-negative-weight": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["exercises.0.config.target_weight"]
+  },
+  "amrap-negative-weight": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["exercises.0.config.target_weight"]
   },
   "sets-zero": {
     "ok": false,

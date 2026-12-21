@@ -94,8 +94,8 @@ private fun commitSet(
 }
 
 /**
- * HIIT counts its round in place and EMOM adds its minute, both exempt from zero trimming. AMRAP and
- * cardio are one-shot, and dropped at zero. Cardio at 0 s is a skip whatever its distance says, since
+ * HIIT counts its round in place and EMOM adds its minute, both exempt from zero trimming. AMRAP, for
+ * time and cardio are one-shot, and dropped at zero. Cardio at 0 s is a skip whatever its distance says, since
  * that distance is the plan's, copied in. A cardio with a duration is clamped to it, as a hold is.
  */
 private fun commitInterval(
@@ -124,8 +124,25 @@ private fun commitInterval(
                     step.exerciseId,
                     inputs.roundsCompleted,
                     inputs.extraReps.takeIf { it != 0L },
+                    inputs.weightKg.takeIf { it > 0.0 },
                 )
             entryWithoutZeroWork(amrap)?.let(state::withOneShot) ?: Committed(state, false)
+        }
+
+        // Finished at the frozen second its last round was tapped, however late Done comes (#649);
+        // otherwise unfinished where it stopped, the cap's own second when the cap ended it.
+        IntervalVariant.FOR_TIME -> {
+            val frozen = inputs.finishedAtSec
+            val forTime =
+                SessionEntry.ForTime(
+                    step.exerciseId,
+                    finished = frozen != null,
+                    roundsCompleted = inputs.roundsCompleted,
+                    elapsedSec = frozen?.toDouble() ?: if (step.countUp) elapsed else min(elapsed, step.targetSec),
+                    weightKg = inputs.weightKg.takeIf { it > 0.0 },
+                    extraReps = inputs.extraReps.takeIf { it != 0L && frozen == null },
+                )
+            entryWithoutZeroWork(forTime)?.let(state::withOneShot) ?: Committed(state, false)
         }
 
         IntervalVariant.CARDIO -> {

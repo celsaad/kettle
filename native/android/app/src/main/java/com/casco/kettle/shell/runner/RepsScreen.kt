@@ -217,7 +217,7 @@ private fun RepsCounter(
  * and bottoms out at 0, which logs as bodyweight.
  */
 @Composable
-private fun LoadControl(context: StepContext) {
+internal fun LoadControl(context: StepContext) {
     val units = context.units
     val kg = context.snapshot.inputs.weightKg
     val display = toDisplayWeight(kg, units)

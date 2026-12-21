@@ -189,6 +189,16 @@ exercises:
       One round is 10 push-ups, 15 bodyweight squats, 10 inverted rows. The app
       times the cap and counts rounds — the movements live here in the notes,
       since an AMRAP has no movement list of its own.
+  - id: for-time-bodyweight
+    name: Bodyweight Rounds
+    type: for_time
+    config:
+      rounds: 3
+      time_cap_sec: 900
+    notes: >-
+      One round is 15 bodyweight squats, 10 push-ups, 20 mountain climbers. Tap
+      each round as you finish it; the last tap stops the clock. Race your own
+      time, not the cap.
   - id: easy-cardio
     name: Easy Cardio Cooldown
     type: cardio
@@ -293,6 +303,11 @@ workouts:
     blocks:
       - type: exercise
         exercise: emom-pushups
+  - id: for-time-3
+    name: 3 Rounds For Time
+    blocks:
+      - type: exercise
+        exercise: for-time-bodyweight
 programs:
   - id: foundations
     name: Foundations · 4 Weeks · No Equipment

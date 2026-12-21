@@ -39,6 +39,19 @@ internal fun Resources.doneDetail(
             )
         }
 
+        // A finish is its time; a capped run its rounds, as an AMRAP's (#650).
+        is SessionEntry.ForTime -> {
+            if (entry.finished) {
+                formatClock(entry.elapsedSec)
+            } else {
+                pluralText(
+                    R.plurals.session_amrap_rounds,
+                    R.string.session_amrap_rounds_zero,
+                    entry.roundsCompleted.toInt(),
+                )
+            }
+        }
+
         is SessionEntry.Cardio -> {
             entry.distanceMeters?.takeIf { it > 0 }?.let { getString(R.string.summary_cardioDistance, jsNumber(it)) }
                 ?: entry.durationSec?.let(::formatClock)

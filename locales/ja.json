@@ -156,6 +156,7 @@
     "searchPlaceholder_other": "{{count}}件のエクササイズを検索",
     "filterEmom": "EMOM",
     "filterAmrap": "AMRAP",
+    "filterForTime": "フォータイム",
     "filterCardio": "カーディオ",
     "filterType": "種類",
     "filterAllTypes": "すべての種類",
@@ -168,6 +169,7 @@
       "hold": "ホールド",
       "reps": "レップ",
       "cardio": "カーディオ",
+      "forTime": "フォータイム",
       "rest": "休憩"
     },
     "withEquipment": "{{summary}} · {{equipment}}"
@@ -268,6 +270,7 @@
         "hiit": "ほかのHIIT種目",
         "emom": "ほかのEMOM種目",
         "amrap": "ほかのAMRAP種目",
+        "forTime": "ほかのフォータイム種目",
         "cardio": "ほかのカーディオ種目"
       },
       "otherTypes": "ほかの種類",
@@ -307,7 +310,7 @@
       "recordHeaviest": "自己ベスト · 最重量",
       "recordMostReps": "自己ベスト · 最多レップ",
       "recordLongestHold": "自己ベスト · 最長ホールド",
-      "recordMostRounds": "自己ベスト · 最多ラウンド",
+      "recordBest": "自己ベスト · 過去最高",
       "oneRepMaxNote": "1RM はいちばん良かったセットから Epley の式で推定しています。",
       "backupFailed": "このセッションはこの端末に保存されましたが、バックアップフォルダへのコピーはできませんでした。ライブラリの「インポートとエクスポート」を確認してください。",
       "dayDone": "{{slot}} 完了",
@@ -429,6 +432,8 @@
       "emomMinute": "EMOM · {{total}}分中{{index}}分目",
       "emomInterval": "EMOM · {{total}}本中{{index}}本目",
       "amrap": "AMRAP · {{index}}ラウンド目",
+      "forTime": "フォータイム · {{total}}ラウンド中{{index}}ラウンド目",
+      "forTimeFinished": "フォータイム · 完了",
       "cardio": "カーディオ",
       "circuit": "サーキット · {{total}}ラウンド中{{index}}ラウンド目",
       "rest": "休憩",
@@ -456,7 +461,14 @@
     "amrap": {
       "roundDone": "{{index}}ラウンド完了",
       "rounds_other": "{{count}}ラウンド",
-      "lastTime": "前回 {{rounds}}"
+      "lastTime": "前回 {{rounds}}",
+      "lastTimeLoaded": "前回 {{rounds}} · {{weight}}"
+    },
+    "forTime": {
+      "roundsOf_other": "{{count}}ラウンド中{{done}}",
+      "finished": "完了 · {{time}}",
+      "stopped": "{{time}}で停止、完了待ち",
+      "lastTime": "前回 {{result}}"
     },
     "end": {
       "title": "セッションを途中で終了しますか？",
@@ -690,6 +702,7 @@
       "hiit": "HIIT",
       "emom": "EMOM",
       "amrap": "AMRAP",
+      "forTime": "フォータイム",
       "cardio": "カーディオ",
       "rest": "休憩"
     },
@@ -742,11 +755,14 @@
       "hold": "ホールド",
       "rounds": "ラウンド",
       "extraReps": "追加レップ",
+      "finished": "完了",
+      "elapsed": "タイム",
       "duration": "時間",
       "distance": "距離"
     },
     "error": {
-      "cardioNeedsOne": "時間か距離のどちらかを入力してください。"
+      "cardioNeedsOne": "時間か距離のどちらかを入力してください。",
+      "finishedNeedsARound": "完了した記録には1ラウンド以上が必要です。"
     },
     "setField": "{{set}}の{{field}}",
     "hint": "下線の付いた数字をタップすると変更できます。",
@@ -782,6 +798,7 @@
     "burpees": "バーピー：床まで下りてから、腕を頭上に上げて跳ぶ。",
     "emom-pushups": "タイマーに合わせた腕立て伏せ：腕立て伏せの上にストップウォッチ。",
     "amrap-12-bodyweight": "時間を計ってラウンドを繰り返す：スクワットする人の周りを回る矢印。",
+    "for-time-bodyweight": "時計と競うラウンド：両腕を上げた人の横にストップウォッチ。",
     "easy-cardio": "軽い有酸素運動：走る人とハート。",
     "ss-sit-to-stand": "椅子からの立ち座り：腰が座面から少し離れたところで立ち上がる。",
     "ss-wall-pushup": "壁腕立て伏せ：壁から腕1本分離れて立ち、体を一直線に保つ。",
@@ -804,7 +821,8 @@
     "kb-single-leg-deadlift": "片脚デッドリフト：片脚で支え、もう一方の脚を後ろに伸ばし、ケトルベルを下げる。",
     "kb-row": "ケトルベルロウ：前傾姿勢で肘を後ろ上に引き、ベルが下にぶら下がる。",
     "kb-halo": "ハロー：ケトルベルが頭の周りを一周する。",
-    "kb-carry": "ラックキャリー：ケトルベルを胸の前に保持して歩く。"
+    "kb-carry": "ラックキャリー：ケトルベルを胸の前に保持して歩く。",
+    "kb-for-time": "ケトルベルスイング：股関節から前に倒れ、ベルが胸の高さで前に出ている。"
   },
   "exerciseEditor": {
     "newTitle": "新しいエクササイズ",
@@ -980,6 +998,7 @@
       "hiit": "HIIT",
       "emom": "EMOM",
       "amrap": "AMRAP",
+      "for_time": "フォータイム",
       "reps": "レップ",
       "timed_hold": "ホールド",
       "cardio": "カーディオ",
@@ -1009,7 +1028,8 @@
       "bodyweight": "前回 · {{reps}}",
       "hold": "前回 · {{seconds}}"
     },
-    "oneRepMax": "推定1RM {{weight}}"
+    "oneRepMax": "推定1RM {{weight}}",
+    "unfinished": "未完了"
   },
   "summary": {
     "hiit": "運動{{work}} · 休憩{{rest}} · ×{{rounds}}",
@@ -1064,6 +1084,7 @@
     "windowMostReps": "最多レップ · {{count}}週間",
     "windowLongestHold": "最長ホールド · {{count}}週間",
     "windowMostRounds": "最多ラウンド · {{count}}週間",
+    "windowForTime": "最速タイム · {{count}}週間",
     "notTrained": "過去{{count}}週間はトレーニングしていません。",
     "tooFew": "過去{{count}}週間のセッションが足りず、グラフにできません（2回必要です）。",
     "fixed": "毎回設定された時間が記録されるため、グラフにする推移はありません。",

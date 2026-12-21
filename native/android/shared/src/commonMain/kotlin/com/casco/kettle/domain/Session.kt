@@ -50,9 +50,26 @@ sealed interface SessionEntry {
         val minutes: List<EmomMinuteLog>,
     ) : SessionEntry
 
+    /** [weightKg] is the load used, as a reps set logs it (`weight`). */
     data class Amrap(
         override val exercise: String,
         val roundsCompleted: Long,
+        val extraReps: Long? = null,
+        val weightKg: Double? = null,
+    ) : SessionEntry
+
+    /**
+     * A for-time run. [finished] is whether the last round's tap ended it; the cap or End leave it
+     * unfinished, scored by [roundsCompleted] and [extraReps]. The entry holds what happened and never
+     * the plan, so [finished] is stated rather than read off the library's `rounds`, which may have
+     * changed since. [elapsedSec] is the running clock, pauses excluded. [extraReps] only when unfinished.
+     */
+    data class ForTime(
+        override val exercise: String,
+        val finished: Boolean,
+        val roundsCompleted: Long,
+        val elapsedSec: Double,
+        val weightKg: Double? = null,
         val extraReps: Long? = null,
     ) : SessionEntry
 

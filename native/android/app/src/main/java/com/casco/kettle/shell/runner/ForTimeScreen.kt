@@ -1,0 +1,85 @@
+package com.casco.kettle.shell.runner
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import com.casco.kettle.domain.RunnerStep
+import com.casco.kettle.shell.R
+import com.casco.kettle.shell.i18n.formatClock
+import com.casco.kettle.shell.i18n.pluralText
+
+/**
+ * A for time (#649): AMRAP's screen with the clock counting up and the rounds counted against the target,
+ * "2 of 3 rounds". The last round's tap holds the clock at that second on this same screen: Done logs
+ * the time it held, however late it's pressed, and Undo takes the round back and races on, the clock
+ * having run underneath. A cap counts down beneath the time with AMRAP's bar and ends the run unfinished;
+ * its extra reps come in the cap's last minute, as on AMRAP. No Skip: the last round, the cap or End.
+ */
+@Composable
+internal fun ForTimeScreen(
+    step: RunnerStep.Interval,
+    context: StepContext,
+) {
+    val resources = LocalResources.current
+    val inputs = context.snapshot.inputs
+    val rounds = inputs.roundsCompleted
+    val target = step.targetRounds ?: 1
+    val held = inputs.finishedAtSec
+    val capped = !step.countUp
+    StepLayout(
+        top = {
+            StepHeader(resources.stepLabel(step, inputs), step.exerciseName, resources.circuitSpoken(step))
+            StepNotes(step.notes)
+        },
+        middle = {
+            PausedLine(context.paused)
+            if (held != null) {
+                // Drawn still, and said so: a clock that stopped ticking reads as frozen to the eye only.
+                val time = formatClock(held.toDouble())
+                val stopped = stringResource(R.string.session_forTime_stopped, time)
+                Numeral(time, CLOCK_NUMERAL, Modifier.semantics { stateDescription = stopped })
+            } else {
+                Numeral(formatClock(context.elapsed.toDouble()), CLOCK_NUMERAL, color = clockInk(context.paused))
+                if (capped) FillBar(context.spent, fill = barFill(context.paused))
+            }
+            val count =
+                pluralText(
+                    R.plurals.session_forTime_roundsOf,
+                    R.string.session_forTime_roundsOf_zero,
+                    target.toInt(),
+                    "$rounds",
+                )
+            PaceLine(count, lastTimeText(context))
+            IntervalLoad(context)
+            if (held == null && capped && context.remaining <= LAST_MINUTE_SEC) {
+                Stepper(
+                    stringResource(R.string.session_interval_repsIntoRound, "${rounds + 1}"),
+                    inputs.extraReps,
+                    context,
+                    onSet = context::setExtraReps,
+                )
+            }
+        },
+        controls = {
+            if (held != null) {
+                val undo = RowAction(stringResource(R.string.session_undo), null, { context.setRounds(target - 1) })
+                BottomRow(doneAction(context), back = { context.prev() }, side = undo)
+            } else {
+                if (rounds > 0) {
+                    LoggedPanel(stringResource(R.string.session_logged_round, "$rounds")) {
+                        context.setRounds(rounds - 1)
+                    }
+                }
+                // AMRAP's, sized for two digits and keeping the round in the main slot while paused (#566, #521).
+                val round = rounds + 1
+                val twoDigits = ROUND_DIGITS.map { stringResource(R.string.session_amrap_roundDone, "$it$it") }
+                val label = stringResource(R.string.session_amrap_roundDone, "$round")
+                val roundDone = RowAction(label, null, { context.setRounds(round) }, listOf(label) + twoDigits)
+                BottomRow(roundDone, back = { context.prev() }, side = pauseAction(context))
+            }
+        },
+    )
+}

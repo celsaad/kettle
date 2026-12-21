@@ -178,6 +178,40 @@ class RunnerNotificationsTest {
     }
 
     @Test
+    fun `races a for time counting up, its rounds against the target and its cap, with an AMRAP's button`() {
+        val race = started(FRAN).let { it.then(RunnerCommand.SetRounds(1, it.state.snapshot.visit)) }
+        val card = content(running(race, FRAN))
+
+        assertEquals("1 de 3 rodadas · limite de 10:00", card.text)
+        assertEquals(Chronometer(T0, countDown = false), card.chronometer)
+        assertEquals(
+            // No Back: the first step, with nothing logged, has nowhere to go back to.
+            listOf(SessionAction("Rodada 2 feita", SessionControl.Rounds(2))),
+            card.actions,
+        )
+    }
+
+    /** A chronometer can only tick, so the held finish is words, and Undo is the round before the last (#655). */
+    @Test
+    fun `holds a for time's finish as text, with Done and an Undo the engine takes back`() {
+        val held = started(FRAN).let { it.then(RunnerCommand.SetRounds(3, it.state.snapshot.visit), T0 + 582_000) }
+        val card = content(running(held, FRAN))
+
+        assertEquals("Concluído · 9:42", card.text)
+        assertEquals("Concluído · 9:42", card.shortText)
+        assertNull(card.chronometer)
+        assertEquals(
+            listOf(
+                SessionAction("Concluir", SessionControl.Advance),
+                SessionAction("Desfazer", SessionControl.Rounds(2)),
+            ),
+            card.actions,
+        )
+        val undone = held.then(RunnerCommand.RoundDone(2, held.state.snapshot.visit))
+        assertEquals("2 de 3 rodadas · limite de 10:00", content(running(undone, FRAN)).text)
+    }
+
+    @Test
     fun `stops the clock while paused, says so in the chip, and offers Resume alone`() {
         val paused = content(running(started(PLANK).then(RunnerCommand.TogglePause, T0 + 2000), PLANK))
 

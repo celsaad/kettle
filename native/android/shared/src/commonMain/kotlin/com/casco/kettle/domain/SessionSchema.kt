@@ -57,6 +57,7 @@ private val entryReaders: Map<String, SchemaReader.(Fields, String?) -> SessionE
         ExerciseType.Hiit.yamlName to SchemaReader::hiit,
         ExerciseType.Emom.yamlName to SchemaReader::emom,
         ExerciseType.Amrap.yamlName to SchemaReader::amrap,
+        ExerciseType.ForTime.yamlName to SchemaReader::forTime,
         ExerciseType.Cardio.yamlName to SchemaReader::cardio,
     )
 
@@ -135,12 +136,41 @@ private fun SchemaReader.amrap(
 ): SessionEntry? {
     val roundsCompleted = fields.required("rounds_completed", nonNegativeInteger)
     val extraReps = fields.optional("extra_reps", nonNegativeInteger)
+    val weightKg = fields.optional("weight", nonNegative)
     return if (exercise != null && roundsCompleted != null) {
-        SessionEntry.Amrap(exercise, roundsCompleted, extraReps)
+        SessionEntry.Amrap(exercise, roundsCompleted, extraReps, weightKg)
     } else {
         null
     }
 }
+
+/**
+ * A finished run did every round, so at least one, and has no unfinished round to hold extra reps.
+ * Neither is checked against the library's `rounds`, which may have changed since the session.
+ */
+private fun SchemaReader.forTime(
+    fields: Fields,
+    exercise: String?,
+): SessionEntry? =
+    refined(fields, {
+        val finished = fields.required("finished", SchemaReader::boolean)
+        val roundsCompleted = fields.required("rounds_completed", nonNegativeInteger)
+        val elapsedSec = fields.required("elapsed_sec", nonNegative)
+        val weightKg = fields.optional("weight", nonNegative)
+        val extraReps = fields.optional("extra_reps", nonNegativeInteger)
+        if (exercise != null && finished != null && roundsCompleted != null) {
+            elapsedSec?.let { SessionEntry.ForTime(exercise, finished, roundsCompleted, it, weightKg, extraReps) }
+        } else {
+            null
+        }
+    }) {
+        if (it.raw("finished") == true) {
+            if (it.rawNumber("rounds_completed") == 0.0) {
+                refuse(it.path + "rounds_completed", "must be >= 1 when finished", fatal = false)
+            }
+            if (it.has("extra_reps")) refuse(it.path + "extra_reps", "only when not finished", fatal = false)
+        }
+    }
 
 private fun SchemaReader.cardio(
     fields: Fields,

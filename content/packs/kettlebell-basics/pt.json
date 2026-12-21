@@ -39,12 +39,17 @@
     "kb-carry": {
       "name": "Caminhada em Rack",
       "notes": "Aumente o tempo antes de aumentar a carga."
+    },
+    "kb-for-time": {
+      "name": "Swings e Agachamentos Por Tempo",
+      "notes": "Uma rodada são 15 swings e 10 agachamentos goblet com o mesmo kettlebell. Ajuste a carga para o kettlebell que você usa, para que seus tempos sejam comparáveis."
     }
   },
   "workouts": {
     "kb-strength-a": "Kettlebell · Força A",
     "kb-strength-b": "Kettlebell · Força B",
-    "kb-swing-day": "Kettlebell · Swings"
+    "kb-swing-day": "Kettlebell · Swings",
+    "kb-for-time-day": "Kettlebell · Por Tempo"
   },
   "programs": {
     "kb-4-weeks": {

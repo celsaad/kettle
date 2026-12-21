@@ -62,20 +62,18 @@ fun previousSetFor(
 }
 
 /**
- * The rounds [exerciseId]'s AMRAP reached the last time it was run, for the pace line's "last time 7"
- * (#417): the newest finished session that logged one, as [previousSetFor] reads its sets.
+ * [exerciseId]'s AMRAP or for time the last time it was run, for the pace line's "last time 7 · 16 kg"
+ * (#417, #650): the newest finished session that logged one, as [previousSetFor] reads its sets.
  */
-fun previousAmrapRounds(
+fun previousIntervalEntry(
     sessions: List<Session>,
     exerciseId: String,
-): Long? =
+): SessionEntry? =
     sessions
         .asSequence()
         .filter { it.endedAt != null }
         .flatMap { it.entries }
-        .filterIsInstance<SessionEntry.Amrap>()
-        .firstOrNull { it.exercise == exerciseId }
-        ?.roundsCompleted
+        .firstOrNull { it.exercise == exerciseId && (it is SessionEntry.Amrap || it is SessionEntry.ForTime) }
 
 /** [exerciseId]'s best ever, by the rules the completion screen's records use: [entryBest], finished sessions only. */
 fun personalBestFor(

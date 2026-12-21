@@ -5,10 +5,13 @@ import com.casco.kettle.domain.CircuitPosition
 import com.casco.kettle.domain.IntervalVariant
 import com.casco.kettle.domain.RunnerSnapshot
 import com.casco.kettle.domain.RunnerStep
+import com.casco.kettle.domain.StepInputs
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.WorkStep
 import com.casco.kettle.shell.R
+import com.casco.kettle.shell.i18n.formatClock
 import com.casco.kettle.shell.i18n.pluralText
+import com.casco.kettle.shell.i18n.timeText
 
 /** A chronometer in the shade: counting down to [baseWallMs], or up from it. */
 data class Chronometer(
@@ -91,10 +94,16 @@ private fun Resources.stepContent(
     val snapshot = view.snapshot
     val clock = snapshot.clock
     val started = clock.phaseStartedAt + clock.pausedMs
+    val finished = snapshot.inputs.finishedAtSec?.takeIf { step.isForTime }
     val chronometer =
         when {
-            step is RunnerStep.Reps -> {
+            step is RunnerStep.Reps || finished != null -> {
                 null
+            }
+
+            // Up even when capped (#655): the time taken is the score, not what is left of the cap.
+            step.isForTime -> {
+                Chronometer(started, false)
             }
 
             step is RunnerStep.Rest || (step is RunnerStep.Interval && !step.countUp) -> {
@@ -106,11 +115,13 @@ private fun Resources.stepContent(
             }
         }
     // A reps step has no clock to put in the chip, so it says the set; not in a circuit, where its "set" is
-    // the circuit's round (#473), and the detail line already says so.
+    // the circuit's round (#473), and the detail line already says so. A held finish has no ticking clock
+    // either, so the chip says the time it held.
     val chip =
-        (step as? RunnerStep.Reps)?.takeIf { it.circuit == null }?.let {
-            getString(R.string.session_notification_chipSet, "${it.setIndex}", "${it.setTotal}")
-        }
+        finished?.let { finishedText(it) }
+            ?: (step as? RunnerStep.Reps)?.takeIf { it.circuit == null }?.let {
+                getString(R.string.session_notification_chipSet, "${it.setIndex}", "${it.setTotal}")
+            }
     val back = backAction(snapshot.stepIndex, view.logged != null)
     return OngoingContent(
         title,
@@ -118,7 +129,7 @@ private fun Resources.stepContent(
         workout,
         chronometer,
         chip,
-        actions(step, snapshot.inputs.roundsCompleted, back),
+        actions(step, snapshot.inputs, back),
         aim,
     )
 }
@@ -173,6 +184,10 @@ private fun Resources.detail(
                     pluralText(R.plurals.session_amrap_rounds, R.string.session_amrap_rounds_zero, rounds)
                 }
 
+                IntervalVariant.FOR_TIME -> {
+                    forTimeDetail(step, inputs)
+                }
+
                 IntervalVariant.CARDIO -> {
                     null
                 }
@@ -180,6 +195,30 @@ private fun Resources.detail(
         }
     }
 }
+
+/** "1 of 3 rounds · 12:00 cap" racing, "Finished · 9:42" once the last round has held the clock (#655). */
+private fun Resources.forTimeDetail(
+    step: RunnerStep.Interval,
+    inputs: StepInputs,
+): String {
+    inputs.finishedAtSec?.let { return finishedText(it) }
+    val target = (step.targetRounds ?: 1).toInt()
+    val rounds =
+        pluralText(
+            R.plurals.session_forTime_roundsOf,
+            R.string.session_forTime_roundsOf_zero,
+            target,
+            "${inputs.roundsCompleted}",
+        )
+    val cap = step.targetSec.takeIf { !step.countUp }?.let { getString(R.string.summary_amrap, timeText(it)) }
+    return listOfNotNull(rounds, cap).joinToString(" · ")
+}
+
+private fun Resources.finishedText(seconds: Long): String =
+    getString(R.string.session_forTime_finished, formatClock(seconds.toDouble()))
+
+private val RunnerStep.isForTime: Boolean
+    get() = this is RunnerStep.Interval && variant == IntervalVariant.FOR_TIME
 
 /** "Set 2 of 4", or a circuit's round, which a member's set is there (#473). */
 private fun Resources.setPosition(
@@ -211,9 +250,10 @@ private fun Resources.backAction(
  */
 private fun Resources.actions(
     step: RunnerStep,
-    roundsCompleted: Long,
+    inputs: StepInputs,
     back: SessionAction?,
 ): List<SessionAction> {
+    val roundsCompleted = inputs.roundsCompleted
     val done = SessionAction(getString(R.string.session_done), SessionControl.Advance)
     return when (step) {
         is RunnerStep.Reps -> {
@@ -242,6 +282,19 @@ private fun Resources.actions(
                     val next = roundsCompleted + 1
                     val label = getString(R.string.session_amrap_roundDone, "$next")
                     listOfNotNull(SessionAction(label, SessionControl.Rounds(next)), back)
+                }
+
+                // Held, Done logs the finish and Undo is the round before the last, which the engine
+                // reads from a held finish as taking it back (#655). Racing, it's an AMRAP's pair.
+                IntervalVariant.FOR_TIME -> {
+                    val target = step.targetRounds ?: 1
+                    if (inputs.finishedAtSec != null) {
+                        listOf(done, SessionAction(getString(R.string.session_undo), SessionControl.Rounds(target - 1)))
+                    } else {
+                        val next = roundsCompleted + 1
+                        val label = getString(R.string.session_amrap_roundDone, "$next")
+                        listOfNotNull(SessionAction(label, SessionControl.Rounds(next)), back)
+                    }
                 }
 
                 IntervalVariant.HIIT, IntervalVariant.CARDIO -> {

@@ -155,7 +155,9 @@ wanting states and assignees, it wants GitHub issues instead.
 
 - **Are the exercise types enough?** Checked against the config shapes rather than brainstormed, so
   the survey doesn't get re-run: the one candidate that was genuinely a new type, `for_time`, has
-  shipped, and most of what sounds like one is already expressible.
+  shipped, and most of what sounds like one is already expressible. The survey missed one, checked
+  against config shapes rather than real stations: see
+  [`docs/load-over-distance-plan.md`](load-over-distance-plan.md).
 
   - **Per-round splits on `for_time`** are its named follow-on: see "Not doing" in
     [`docs/for-time-plan.md`](for-time-plan.md).

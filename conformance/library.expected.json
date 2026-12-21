@@ -2292,7 +2292,7 @@
         },
         {
           "id": "for-time-bodyweight",
-          "name": "3 Rounds For Time",
+          "name": "Bodyweight Rounds",
           "type": "for_time",
           "config": {
             "rounds": 3,

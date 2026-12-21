@@ -733,7 +733,7 @@
       },
       {
         "id": "for-time-bodyweight",
-        "name": "3 Rodadas Por Tempo",
+        "name": "Rodadas com Peso Corporal",
         "type": "for_time",
         "config": {
           "rounds": 3,
@@ -1677,7 +1677,7 @@
       },
       {
         "id": "for-time-bodyweight",
-        "name": "3ラウンド フォータイム",
+        "name": "自重ラウンド",
         "type": "for_time",
         "config": {
           "rounds": 3,

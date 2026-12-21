@@ -303,32 +303,57 @@ new user sees every type.
   pack serve every tier. The user fills in their own.
 - **Notes state only the load convention:** the farmer's carry "per hand", the sleds "sled included".
   The pack is the convention's worked example.
-- **A race simulation workout:** 16 `exercise` blocks, a 1 km run then a station, in race order:
+- **Two exercises per loaded station: one for the race, one for training.** Records rank distance
+  first, and a workout block can't change an exercise's config. A race sled push (1 × 50 m) and a
+  training one (4 × 25 m) in one exercise would mix two distances in one history: every race entry
+  would outrank every training entry, and the trend would restart at each switch. Separate exercises
+  keep each history comparing like with like. The cardio stations and wall balls are shared, since
+  their configs are the same in both.
 
-  | Station | Type | Config |
-  | --- | --- | --- |
-  | Run (before each station) | `cardio` | 1000 m |
-  | Ski erg | `cardio` | 1000 m |
-  | Sled push | `loaded_distance` | 1 × 50 m, rest 0 |
-  | Sled pull | `loaded_distance` | 1 × 50 m, rest 0 |
-  | Burpee broad jumps | `cardio` | 80 m |
-  | Row | `cardio` | 1000 m |
-  | Farmer's carry | `loaded_distance` | 1 × 200 m, rest 0 |
-  | Sandbag lunges | `loaded_distance` | 1 × 100 m, rest 0 |
-  | Wall balls × 100 | `for_time` | `rounds: 1`, the reps in its name |
+  | Exercise | Id | Type | Config |
+  | --- | --- | --- | --- |
+  | Run | `hr-run` | `cardio` | 1000 m |
+  | Ski erg | `hr-ski-erg` | `cardio` | 1000 m |
+  | Row | `hr-row` | `cardio` | 1000 m |
+  | Burpee broad jumps | `hr-burpee-broad-jumps` | `cardio` | 80 m |
+  | Wall balls × 100 | `hr-wall-balls` | `for_time` | `rounds: 1`, the reps in its name |
+  | Sled push (race) | `hr-race-sled-push` | `loaded_distance` | 1 × 50 m, rest 0 |
+  | Sled pull (race) | `hr-race-sled-pull` | `loaded_distance` | 1 × 50 m, rest 0 |
+  | Farmer's carry (race) | `hr-race-farmers-carry` | `loaded_distance` | 1 × 200 m, rest 0 |
+  | Sandbag lunges (race) | `hr-race-sandbag-lunges` | `loaded_distance` | 1 × 100 m, rest 0 |
+  | Sled push | `hr-sled-push` | `loaded_distance` | 4 × 25 m, rest 90 s |
+  | Sled pull | `hr-sled-pull` | `loaded_distance` | 4 × 25 m, rest 90 s |
+  | Farmer's carry | `hr-farmers-carry` | `loaded_distance` | 3 × 50 m, rest 60 s |
+  | Sandbag lunges | `hr-sandbag-lunges` | `loaded_distance` | 3 × 25 m, rest 60 s |
+  | Rest | `hr-rest` | `rest` | 120 s |
 
-- **A 4-week program, "Hybrid Race · 4 Weeks":** each week has three training days written
-  longhand with its rest days, to the existing packs' rules (every week enumerated, overrides
-  repeated in each week they apply to).
-  - **Day 1, stations:** sled push and sled pull at 4 × 25 m with 90 s rest, the farmer's carry at
-    3 × 50 m with 60 s rest, and sandbag lunges at 3 × 25 m with 60 s rest.
-  - **Day 3, run and stations:** a circuit of a 1 km run then two stations, three rounds.
-  - **Day 5, engine:** ski erg, row and burpee broad jumps as distance cardio, with wall balls.
-  - **Weeks 2 and 3** add a set or a round through `overrides`.
-  - **Week 4** replaces day 5 with the race simulation.
+- **Four workouts:**
+  - **`hr-race-sim`, "Hybrid Race · Simulation":** 16 `exercise` blocks, `hr-run` before each station,
+    in race order: ski erg, race sled push, race sled pull, burpee broad jumps, row, race farmer's
+    carry, race sandbag lunges, wall balls.
+  - **`hr-stations`, "Hybrid Race · Stations":** the four training stations, in race order.
+  - **`hr-run-stations`, "Hybrid Race · Run and Stations":** one circuit, `hr-run-circuit`: `hr-run`,
+    `hr-sled-push`, `hr-farmers-carry`, 3 rounds, 120 s between rounds. Each loaded member gives one
+    set per round.
+  - **`hr-engine`, "Hybrid Race · Engine":** `hr-ski-erg`, `hr-rest`, `hr-row`, `hr-rest`,
+    `hr-burpee-broad-jumps`, `hr-rest`, `hr-wall-balls`.
 
-  The exact days are this plan's starting point, not a training claim: the pack's notes describe
-  only the format, as every pack's do.
+- **A 4-week program, `hr-4-weeks`, "Hybrid Race · 4 Weeks":** days 1 to 7 in order with every rest
+  day longhand, and each override repeated in every week it applies to, to the existing packs' rules.
+  Days 2, 4, 6 and 7 are `rest_day: true` every week.
+
+  | Week | Day 1 | Day 3 | Day 5 |
+  | --- | --- | --- | --- |
+  | 1 | `hr-stations` | `hr-run-stations` | `hr-engine` |
+  | 2 | `hr-stations`, sleds `sets: 5` | `hr-run-stations`, `hr-run-circuit` `rounds: 4` | `hr-engine` |
+  | 3 | `hr-stations`, sleds `sets: 5`, farmer's carry `sets: 4` | `hr-run-stations`, `rounds: 4` | `hr-engine` |
+  | 4 | `hr-stations` | `hr-run-stations` | `hr-race-sim` |
+
+  "Sleds" means `hr-sled-push` and `hr-sled-pull`, each its own override. The weeks were written in
+  this plan, as the pack ticket asked. They're editable starter data, not a training claim, and the
+  notes describe only the format, as every pack's do. Week 1's note says to write each load into its
+  exercise as you go, as the kettlebell pack's does.
+
 - **Equipment** comes from the known list: `sled`, `ski_erg`, `rower`, `kettlebell`, `sandbag`,
   `wall_ball`.
 - **Art:** reuse `farmers-carry`, `burpees`, and `walk` or `easy-cardio` for the run (whichever

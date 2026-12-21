@@ -726,11 +726,11 @@ class RunnerScreenTest : RunnerScreenHarness() {
     )
 
     /**
-     * Each record names its own kind (#475): an exhaustive `when` would still compile with two swapped. A
+     * Each record kind has its badge words (#475): an exhaustive `when` would still compile with two swapped. A
      * loaded run's records share "best yet" (#681 review), since load ranks above rounds and time.
      */
     @Test
-    fun `each record kind has its own badge words`() {
+    fun `each record kind has its badge words`() {
         val labels = mutableMapOf<RecordKind, String>()
         compose.setContent { RecordKind.entries.forEach { labels[it] = recordLabel(it) } }
         compose.waitForIdle()

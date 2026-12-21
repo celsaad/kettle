@@ -1,6 +1,7 @@
 package com.casco.kettle.shell.runner
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -16,6 +17,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -43,8 +48,26 @@ import com.casco.kettle.shell.theme.Spacing
 internal fun StepLayout(
     top: @Composable ColumnScope.() -> Unit,
     middle: @Composable ColumnScope.() -> Unit,
-    controls: @Composable ColumnScope.() -> Unit,
+    bottom: @Composable () -> Unit,
+    controls: @Composable ColumnScope.() -> Unit = {},
     middleGap: Dp = Spacing.two,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxHeight < SHORT_STEP) {
+            ShortStepLayout(top, middle, bottom, controls, middleGap)
+        } else {
+            PinnedStepLayout(top, middle, bottom, controls, middleGap)
+        }
+    }
+}
+
+@Composable
+private fun PinnedStepLayout(
+    top: @Composable ColumnScope.() -> Unit,
+    middle: @Composable ColumnScope.() -> Unit,
+    bottom: @Composable () -> Unit,
+    controls: @Composable ColumnScope.() -> Unit,
+    middleGap: Dp,
 ) {
     Column(Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
@@ -78,9 +101,64 @@ internal fun StepLayout(
                 }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.two), content = controls)
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.two)) {
+            controls()
+            bottom()
+        }
     }
 }
+
+/**
+ * A step with under [SHORT_STEP] of room (#654): a phone in split-screen, a short desktop window. Only
+ * [bottom] stays pinned, and the rest scrolls as one, the controls above the bottom row included. Pinned
+ * with it, the effort track left the top and middle a strip too thin to show the reps step's load and
+ * reps; this way the load shows, and the reps are one scroll down. A fade at the foot says there is more
+ * below, which the strip never did. It goes by the step's own room rather than the window's height: a
+ * 480dp window, not a short one by Android's classes, had the same strip.
+ */
+@Composable
+private fun ShortStepLayout(
+    top: @Composable ColumnScope.() -> Unit,
+    middle: @Composable ColumnScope.() -> Unit,
+    bottom: @Composable () -> Unit,
+    controls: @Composable ColumnScope.() -> Unit,
+    middleGap: Dp,
+) {
+    val scroll = rememberScrollState()
+    val fade = runnerColors.background
+    Column(Modifier.fillMaxSize()) {
+        Column(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .drawWithContent {
+                    drawContent()
+                    if (scroll.canScrollForward) {
+                        val edge = SHORT_FADE.toPx()
+                        drawRect(
+                            Brush.verticalGradient(listOf(Color.Transparent, fade), size.height - edge, size.height),
+                            topLeft = Offset(0f, size.height - edge),
+                        )
+                    }
+                }.verticalScroll(scroll),
+            verticalArrangement = Arrangement.spacedBy(Spacing.two),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.one), content = top)
+            Column(
+                Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(middleGap),
+                content = middle,
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.two), content = controls)
+        }
+        Box(Modifier.padding(top = Spacing.two)) { bottom() }
+    }
+}
+
+/** Below this the pinned controls leave a step's top and middle too little; a phone's step has ~640dp. */
+private val SHORT_STEP = 480.dp
+private val SHORT_FADE = 24.dp
 
 /**
  * A step's header (#409): the label line, its kind and where it sits, then the name in the 26sp title,
@@ -202,8 +280,8 @@ internal fun RestScreen(context: StepContext) {
                 )
             }
         },
-        controls = {
-            if (logged != null) LoggedPanel(logged, context)
+        controls = { if (logged != null) LoggedPanel(logged, context) },
+        bottom = {
             val back = if (logged == null) ({ context.prev() }) else null
             if (context.paused) {
                 BottomRow(pauseAction(context), back, side = skipAction(context))

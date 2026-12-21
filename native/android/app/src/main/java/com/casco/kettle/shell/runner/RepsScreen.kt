@@ -99,6 +99,8 @@ internal fun RepsScreen(
         controls = {
             // No effort in a circuit, as the board draws it (#478): it moves too fast for one per member.
             if (!inCircuit) EffortTrack(context)
+        },
+        bottom = {
             BottomRow(
                 RowAction(
                     stringResource(R.string.session_reps_logSet),

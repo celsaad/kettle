@@ -39,9 +39,7 @@ internal fun HoldScreen(
             )
         },
         middle = { HoldClock(step, context.elapsed, context.paused) },
-        controls = {
-            ClockRow(context, doneAction(context))
-        },
+        bottom = { ClockRow(context, doneAction(context)) },
     )
 }
 

@@ -1,0 +1,70 @@
+package com.casco.kettle.shell.runner
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import com.casco.kettle.domain.Exercise
+import com.casco.kettle.domain.ExerciseConfig
+import com.casco.kettle.domain.RunnerPlan
+import com.casco.kettle.domain.Workout
+import com.casco.kettle.domain.WorkoutBlock
+import com.casco.kettle.domain.buildSteps
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * A step with under 480dp of room: a phone in split-screen, a short desktop window (#654). Pinning the
+ * effort track with the bottom row left the reps step's top and middle a strip too thin to show the load
+ * or the reps, with nothing to say they were there. Only the bottom row stays pinned now.
+ */
+@RunWith(RobolectricTestRunner::class)
+// What a 411×438dp split-screen window leaves once the status and navigation bars take theirs, which
+// Robolectric doesn't draw.
+@Config(qualifiers = "pt-w411dp-h384dp")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class RunnerShortWindowTest : RunnerScreenHarness() {
+    /** The seed's push-ups, whose two-line note is what took the strip. */
+    private val pushUps =
+        Exercise(
+            "push",
+            "Flexão",
+            ExerciseConfig.Reps(3, 8, 15, 60.0, 90.0),
+            notes =
+                "Pare duas reps antes da falha. Faça 15 em todas as séries duas vezes antes de passar a uma " +
+                    "variação mais difícil.",
+        )
+
+    private fun pushPlan(): RunnerPlan.Runnable {
+        val all = exercises + pushUps
+        val workout = Workout("w", "Pernas", listOf(WorkoutBlock.ExerciseBlock(pushUps.id)))
+        return RunnerPlan.Runnable(workout, all, buildSteps(workout, all))
+    }
+
+    @Test
+    fun `the reps step shows its load with Log set still on screen`() {
+        show(running(pushPlan()))
+        button("Aumentar carga").assertIsDisplayed()
+        button("Registrar série").assertIsDisplayed()
+    }
+
+    @Test
+    fun `one scroll reaches the reps, and Log set stays put`() {
+        show(running(pushPlan()))
+        compose.onRoot().performTouchInput { swipeUp(startY = centerY, endY = top) }
+        button("Aumentar Repetições").assertIsDisplayed()
+        button("Registrar série").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a rest keeps its clock with Skip on screen`() {
+        val plan = pushPlan()
+        show(running(plan, started(plan).advanced()))
+        compose.onNodeWithText("Pular descanso").assertIsDisplayed()
+        compose.onNodeWithText("1:30").assertIsDisplayed()
+    }
+}

@@ -20,6 +20,12 @@ here, next to what it describes.
 
 ## Unreleased
 
+Nothing since 0.20.0.
+
+---
+
+## 0.20.0 — versionCode 27, 21 December 2026
+
 ### What changed
 
 - **See what equipment a workout needs**: a workout's preview lists everything its exercises are
@@ -37,6 +43,27 @@ here, next to what it describes.
 - **Clearer names for import and export**: the link under Library's title and the Settings row that
   read "exercises.yaml" now say "Import & export", as does the sheet they open. On the import screen,
   "Choose exercises.yaml" is now "Choose a file".
+
+### Play release notes
+
+Counted at 168 (en-US) and 190 (pt-BR), against a limit of 500. Re-count programmatically
+if you edit them rather than trusting these numbers — over-limit copy is a rejected upload, not a
+truncated one.
+
+Two blocks, as in 0.8.0 onwards: the Play listing does not carry ja-JP.
+
+```
+<en-US>
+What's new
+
+See what equipment a workout needs before you start, and tag your exercises' equipment in the editor. Library search finds exercises by their equipment too.
+</en-US>
+<pt-BR>
+Novidades
+
+Veja de que equipamento um treino precisa antes de começar e marque o equipamento dos seus exercícios no editor. A busca da Biblioteca também encontra exercícios pelo equipamento.
+</pt-BR>
+```
 
 ---
 

@@ -3,8 +3,9 @@
 # Four weeks, two sessions a week, and the timer types the other examples don't
 # use: `hiit` (work/rest intervals), `emom` (every minute on the minute), `amrap`
 # (one time cap, as many rounds as you can), `for_time` (a set number of rounds,
-# as fast as you can) and `cardio` (time and/or distance). Equipment: a kettlebell for the swings and the AMRAP, and a rowing
-# machine for the 2k test. The easy runs are run, bike or row, whatever you have.
+# as fast as you can) and `cardio` (time and/or distance). Equipment: a
+# kettlebell for the swings, the AMRAP and the for time, and a rowing machine for
+# the 2k test. The easy runs are run, bike or row, whatever you have.
 #
 # The timed types have no notion of sets or rounds you log per movement — the
 # round itself lives in `notes`, which Kettle shows on screen while the clock is

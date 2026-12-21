@@ -120,8 +120,13 @@ internal fun FitToSpace(
     content: @Composable () -> Unit,
 ) {
     androidx.compose.ui.layout.Layout(content, modifier) { measurables, constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0, maxWidth = androidx.compose.ui.unit.Constraints.Infinity)
-        val placeable = measurables.single().measure(loose.copy(maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
+        // At the phone's width, not an unbounded one: a row that shares its width among weighted children
+        // collapses to nothing when measured without a bound (the EMOM's "Reps this minute").
+        val natural = minOf(constraints.maxWidth, 360.dp.roundToPx())
+        val placeable =
+            measurables.single().measure(
+                androidx.compose.ui.unit.Constraints(maxWidth = natural, maxHeight = androidx.compose.ui.unit.Constraints.Infinity),
+            )
         val w = constraints.maxWidth
         val h = constraints.maxHeight
         val f = minOf(w.toFloat() / placeable.width, h.toFloat() / placeable.height, cap).coerceAtLeast(1f)

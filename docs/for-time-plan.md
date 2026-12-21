@@ -5,8 +5,8 @@
 > decision here was made on the map
 > [Wayfinder: for-time sessions (fixed work, measure the clock)](https://github.com/celsaad/kettle/issues/644),
 > and each section links the ticket that holds its reasoning. Where this file and a ticket disagree,
-> the ticket is the record and this file is the bug. Building it is one PR, since it changes the
-> format (AGENTS.md, "Changing the YAML format").
+> the ticket is the record and this file is the bug, and the build PR's commit carries the reasoning
+> too. Building it is one PR, since it changes the format (AGENTS.md, "Changing the YAML format").
 
 **For time** means N rounds of the same work, done as fast as possible, with the time it took as the
 score. It is AMRAP inverted: AMRAP fixes the clock and counts the rounds, and for time fixes the
@@ -30,7 +30,7 @@ rounds and measures the clock. The YAML type is `for_time`, and the badge and ru
   its config, so a `for_time` member runs its whole step once per circuit round and logs an entry
   each time, as an AMRAP member does.
 - **Program weeks need nothing new.** `overrides` are partial raw patches to an exercise's config, so
-  `rounds`, `time_cap_sec` and `target_weight_kg` can be overridden as any type's fields can. Load
+  `rounds`, `time_cap_sec` and `target_weight` can be overridden as any type's fields can. Load
   progression (`Progression.kt`) is reps-only and doesn't apply.
 
 ## The format
@@ -45,13 +45,13 @@ type: for_time
 config:
   rounds: 3                # required, integer, >0
   time_cap_sec: 720        # optional, >0 when present
-  target_weight_kg: 43     # optional, kilograms
+  target_weight: 43        # optional, kilograms, ≥0: the key reps uses
 ```
 
 - `rounds` uses the name that `hiit` and `circuit` use.
 - An uncapped for-time counts up until the last round's tap, open-ended like an unconfigured
   `cardio`.
-- **`amrap` gains the same optional `target_weight_kg`.**
+- **`amrap` gains the same optional `target_weight`.**
 
 ### Session entry
 
@@ -61,7 +61,7 @@ config:
   finished: true           # required
   rounds_completed: 3      # required, always
   elapsed_sec: 582         # required
-  weight_kg: 43            # optional, kilograms
+  weight: 43               # optional, kilograms, ≥0: the key a reps set logs
   extra_reps: 14           # optional, and only when finished is false
 ```
 
@@ -71,17 +71,20 @@ config:
 - **The entry stores what happened, never the plan**, like every other entry. It holds no
   `time_cap_sec` or target `rounds`. That is why `finished` is explicit: a library edit from 3
   rounds to 4 mustn't turn old entries unfinished. It is also why there is no true `CAP + n` label,
-  so an unfinished run reads "2 rounds + 14 · 12:00". `rounds_completed` stays even on a finished
+  so an unfinished run reads "2 rounds + 14 · 12:00" **with an unfinished marker**, which is what sets
+  it apart from a finished time wherever it's shown ("last time" included). `rounds_completed` stays even on a finished
   run, so "3 rounds in 9:42" reads without the library.
 - **`elapsed_sec` is the running clock**, with paused time excluded, in whole seconds. That is what
   `elapsedSec` (`RunnerClock.kt`) already returns.
-- **`weight_kg` is the load used**, not the target, since the entry stores what happened.
-- **`amrap`'s entry gains the same optional `weight_kg`.**
+- **`weight` is the load used**, not the target, since the entry stores what happened. Both keys are
+  the ones `reps` already uses (`target_weight` in its config, `weight` on each logged set), with the
+  same range: kilograms, ≥0.
+- **`amrap`'s entry gains the same optional `weight`.**
 
 ### Validity and zero work
 
 - `rounds_completed` must be ≥0, and ≥1 when `finished` is true.
-- `elapsed_sec`, `extra_reps` and `weight_kg` must be ≥0.
+- `elapsed_sec` and `extra_reps` must be ≥0, and `weight` takes the reps set's range (≥0).
 - `extra_reps` is refused alongside `finished: true`.
 - Nothing is checked against the library's `rounds`, since the library may have changed since.
 - **Zero work:** an unfinished entry with 0 rounds and no or zero `extra_reps` is dropped, as
@@ -89,16 +92,10 @@ config:
 
 ### Where the format change lands
 
-All of it goes in the build PR:
-
-- **`:shared`'s schema readers** (`SchemaReader.kt` and the `*Schema.kt` beside it), plus
-  `LibraryYaml.kt` and `SessionYaml.kt`, with `conformance/` cases for both types' new fields and for
-  every refusal above. Regenerate with `./gradlew :shared:jvmTest -PupdateConformance`, then read the
-  golden diff.
-- **`content/library-schema.json`**, held to the importer by `LibrarySchemaFileTest`.
-- **The three mirrors:** `docs/authoring-exercises-yaml.md`, `docs/product-plan.md`'s file-format
-  section and **`site/format.html`**. `FormatMirrorsTest` checks the type tables. The ranges, the
-  "in kilograms", and the prose about finished, unfinished and the cap are checked by eye.
+Everywhere AGENTS.md's "Changing the YAML format" lists, in the build PR, `site/format.html`
+included. Its checks stop at the type tables, so in this change the by-eye part is: the ranges above,
+"in kilograms" on both weights, and the prose about finished, unfinished and the cap. On the entry
+side, `SessionYaml.kt` and `SessionSchema.kt` change too.
 
 ## The runner
 
@@ -137,7 +134,7 @@ counting against the target ("2 of 3"), with Undo taking back the last round.
 ### The load
 
 - **The reps weight stepper sits on the for-time screen and on `AmrapScreen`.** It is seeded from
-  `target_weight_kg`, or from last time's load, as reps seeds from its previous set.
+  `target_weight`, or from last time's load, as reps seeds from its previous set.
 - **It shows only when there is a target or a previous load.** It can be changed until Done (or,
   on AMRAP, until the cap ends the step), and the run logs what it says at that moment.
 - **Kilograms always,** through `Units.kt`, with the `previousWeightKg` drift guard. "Try …" load
@@ -148,7 +145,7 @@ counting against the target ("2 of 3"), with Undo taking back the last round.
 ([#650](https://github.com/celsaad/kettle/issues/650))
 
 - **"Last time" reads the newest finished session's entry as it was:** "last time 9:42 · 9 kg", or
-  "last time 2 rounds + 14". It is the same rule as `previousAmrapRounds`, shown during the race.
+  "last time 2 rounds + 14" with the unfinished marker. It is the same rule as `previousAmrapRounds`, shown during the race.
   AMRAP's becomes "last time 7 · 16 kg".
 - **No live ahead/behind comparison.** That needs per-round splits (see "Not doing").
 
@@ -185,9 +182,10 @@ It uses only what the entry holds, and is keyed by exercise:
    finished time.
 2. Then more `rounds_completed` wins. After a 3 → 4 rounds edit, a 4-round finish beats every
    3-round finish.
-3. Then the **heavier `weight_kg`** wins (a missing load counts as 0), since Rx ranks above scaled.
+3. Then the **heavier `weight`** wins (a missing load counts as 0), since Rx ranks above scaled.
 4. Then, between finished runs, the **lower `elapsed_sec`** wins. Between unfinished runs, more
-   `extra_reps` wins, then the lower `elapsed_sec`.
+   `extra_reps` wins, then the lower `elapsed_sec`. The load ranks ahead of extra reps for unfinished
+   runs too ([#672](https://github.com/celsaad/kettle/issues/672), confirmed in review).
 
 A tie is no record, and a first-ever entry is none either, as today.
 
@@ -195,7 +193,7 @@ A tie is no record, and a first-ever entry is none either, as today.
 
 Today AMRAP's record is rounds only, with `extra_reps` ignored (`Records.kt`). It becomes:
 
-1. the heavier `weight_kg`
+1. the heavier `weight`
 2. more `rounds_completed`
 3. more `extra_reps`
 
@@ -205,7 +203,7 @@ PR.
 
 ### The mechanism
 
-- **A new `RecordKind`** (working name `FastestFinish`) for `for_time`, and AMRAP's `MostRounds`
+- **A new `RecordKind`** (working name `ForTimeScore`, since it also ranks unfinished runs) for `for_time`, and AMRAP's `MostRounds`
   moved onto the same footing. Both are compared through a per-kind `beats(a, b)`, with the
   displayed value kept apart from the comparison.
 - **No encoding the order into one higher-is-better number:** that value is shown as-is in record
@@ -229,17 +227,19 @@ PR.
 
 - **The `for_time` type pill** sits right after AMRAP in `FORM_TYPES`.
 - **Its fields reuse what `ExerciseForm.kt` already has:**
-  - **Rounds:** required, an integer from 1 to `MAX_ROUNDS`, as on HIIT.
-  - **Time cap:** the `TimeCap` field, marked `optional`. Empty means no cap.
-  - **Weight:** the optional `TargetWeightKg` field.
-- **AMRAP's form gains the same optional Weight field**, after Time cap.
+  - **Rounds:** `FieldName.Rounds`, required, an integer from 1 to `MAX_ROUNDS` (`Schema.kt`), as on
+    HIIT.
+  - **Time cap:** `FieldName.TimeCap` (`ConfigKey.TimeCapSec`), marked `optional`. Empty means no cap.
+  - **Weight:** the optional `ConfigKey.TargetWeightKg` field, after Time cap.
+- **AMRAP's form gains the same optional Weight field.**
 - **Validation** is the existing `ConfigField` machinery (`validateConfig`), with no new rules.
 
 ### Display
 
-- **Badge:** "FOR TIME", translated in all three bundles since it isn't an acronym. It stays neutral
+- **Badge:** "FOR TIME", translated in all three bundles since it isn't an acronym, with the Japanese
+  and Portuguese wording checked by hand. It stays neutral
   like AMRAP's, so there is no new colour to contrast-check.
-- **Summary:** "3 rounds · 12:00 cap", or "3 rounds" when uncapped, with the load appended when set.
+- **Summary:** "3 rounds · 12:00 cap", or "3 rounds" when uncapped.
 - **Workout-shape text and the library filter pill:** "For time".
 - **Swap sheet:** "Also For time", after AMRAP's pattern.
 
@@ -262,8 +262,9 @@ AMRAP's row gains the same optional Load field.
 
 ### Entering the time
 
-The hold's `DurationDialog`, given a seconds-step parameter set to **1** for this field so a time like
-9:42 is reachable. The hold keeps its step of 5.
+`DurationDialog` (`shell/form/DurationPicker.kt`), the minutes-and-seconds picker the hold's column
+and the exercise editor's durations already open, given a seconds-step parameter set to **1** for this
+field so a time like 9:42 is reachable. Every other caller keeps the default step of 5.
 
 ### Refusals
 
@@ -285,25 +286,26 @@ The hold's `DurationDialog`, given a seconds-step parameter set to **1** for thi
   - `ShippedSeedTest` and `ShippedLibrariesTest` updated.
 - **`kettlebell-basics` gets a for-time exercise** with its `kb-` prefix, so existing installs can
   import one, since the seed can't reach them. There is no new pack.
-- **`docs/decisions.md`** gains a one-line nuance on its "new shipped content goes in a pack" entry:
-  a type showcase is the seed's job, and new content is still a pack's.
+- **The "new shipped content goes in a pack" rule gains a one-line nuance** in both places it's
+  stated, `docs/decisions.md` and root `AGENTS.md` ("Where things live"): a type showcase is the
+  seed's job, and new content is still a pack's.
 - **Load over distance** ([#664](https://github.com/celsaad/kettle/issues/664)) plans a race pack's
   wall-ball station on this type: one `for_time` exercise with `rounds: 1`, the reps in its name, and
-  a `target_weight_kg` the reader sets for their division.
+  a `target_weight` the reader sets for their division.
 
 ## Strings, accessibility and the glossary
 
-- **Every new user-facing string goes in `en.json`, `pt.json` and `ja.json`:**
-  - the type, badge, filter and swap labels;
-  - the runner's "2 of 3", "Finished?" state, Done and Undo;
-  - the notification's detail lines;
-  - the summary;
-  - the Finished switch and the new refusal.
-- **Counts go through `pluralText`**, with `pt`'s `_zero` beside every `_one` and `ja` carrying only
-  `_other`. Arguments are in sorted placeholder order.
+AGENTS.md's "Accessibility and i18n" rules apply as written. What they mean here:
+
+- **The new strings:** the type, badge, filter and swap labels; the runner's "2 of 3", Done and Undo;
+  the unfinished marker; the notification's detail lines ("Finished · 9:42" included); the summary;
+  the Finished switch and the new refusal. The Japanese and Portuguese wording is checked by hand.
 - **The Finished switch is `toggleable` with `Role.Switch`.** The frozen finish's Done and Undo are
   ordinary buttons at the runner's 48dp `MinTarget`.
-- **Drive the new screens in `pt` in a Robolectric test** to catch hardcoded English.
+- **The frozen finish is announced, not only drawn:** the stopped clock carries a
+  `stateDescription` saying the time is taken and waiting for Done.
+- **Tests driven in `pt`** (`@Config(qualifiers = "pt")`) cover the runner screen, the History
+  editor and `ongoingContent`'s for-time lines.
 - **`GLOSSARY.md` gains *For time*,** pointing at the code that names it: a fixed amount of work, N
   rounds of the same movements, done as fast as possible, scored by the time it took. Avoid "time
   trial" and "RFT".
@@ -314,8 +316,8 @@ The hold's `DurationDialog`, given a seconds-step parameter set to **1** for thi
 
 - **The format:** every config and entry field, every refusal, and zero work, as `conformance/`
   cases.
-- **Records:** each step of both orders, ties, the AMRAP golden shift, and finished-only Progress
-  points restarting on a rounds or load change.
+- **Records,** as `conformance/records.yaml` cases: each step of both orders, ties, the AMRAP golden
+  shift, and finished-only Progress points restarting on a rounds or load change.
 - **The engine:**
   - the last tap freezing;
   - Done logging the tapped time;
@@ -331,13 +333,17 @@ The hold's `DurationDialog`, given a seconds-step parameter set to **1** for thi
 
 ### Device checks
 
-Run with `scripts/session-check.sh` on `Medium_Phone_API_37.0`, since timer reliability is the
-make-or-break issue:
+Timer reliability is the make-or-break issue, so **`scripts/session-check.sh` gains for-time checks**,
+run on `Medium_Phone_API_37.0`. The script drives the runner through the debug receiver and taps
+nothing, so it covers:
 
 - a capped run reaching its cap with the screen off (step-end alert, logged at the cap);
-- process death during the race and during the frozen finish, resuming with the right time;
-- the notification's "Round N done", Done and Undo from the lock screen;
-- the weight stepper in pounds round-tripping without drift.
+- process death during the race and during the frozen finish, resuming with the right time.
+
+Gestures it can't make go on the PR template's manual list, as the template asks:
+
+- the notification's "Round N done", Done and Undo tapped from the lock screen;
+- the weight stepper in pounds, saved without drift.
 
 ## Not doing
 

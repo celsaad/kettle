@@ -1292,7 +1292,17 @@ decision assembled across several commits. Open work belongs in the sections at 
   alert behaviour, which also stops the peek), and no second, silent channel is kept to preserve it:
   that channel would strand the settings users already have for the cues channel.
 
+- ✅ **Phones stay portrait-locked; from 600dp the layout follows the window.** (Decided on the map
+  #656; the plan is `docs/adaptive-layout-plan.md`.) From Android 16, at target SDK 37, the system
+  ignores `screenOrientation`, `resizeableActivity` and aspect-ratio limits on any display at least
+  600dp on its shortest side, with no opt-out left, so a portrait lock there is a request nobody
+  honours. The manifest's `screenOrientation="portrait"` stays for phones, where it still holds, and
+  everything that can be 600dp or wider is laid out for whatever window it gets. Layouts branch on
+  the window's size class, never on "is this a tablet", which is why desktop windowing and iPad
+  windowing need nothing of their own.
 
+  **Rejected, so they aren't re-proposed:** letterboxing (the opt-out is gone), and a landscape phone
+  layout (a phone is held upright at the gym, and the lock still works there).
 
 
 ---

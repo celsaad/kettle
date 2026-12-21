@@ -156,8 +156,8 @@ wanting states and assignees, it wants GitHub issues instead.
 
   - **`for_time` is the real gap** — fixed work, measure the clock. It's exactly `amrap` inverted
     (`amrap` fixes the clock at `timeCapSec` and counts rounds), and nothing today records "3 rounds,
-    how long did that take". Needs its own `SessionEntry` shape (elapsed, plus whether a cap was hit)
-    and a count-up runner screen against a round target.
+    how long did that take". **Planned, not built:** [`docs/for-time-plan.md`](for-time-plan.md)
+    (map #644), which also adds an optional load to `amrap`. Its named follow-on is per-round splits.
   - **Already expressible — don't add a type for these:** Tabata is `hiit` at 20/10×8; E2MOM is `emom`
     with `intervalSec: 120`; an unconfigured `cardio` is already a count-up stopwatch (see the
     `validateConfig` entry); and distance repeats (400m × 6) are a one-member circuit with `rounds` and

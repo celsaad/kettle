@@ -292,6 +292,7 @@ internal val ExerciseType.label: Int
             ExerciseType.Hiit -> R.string.exerciseForm_type_hiit
             ExerciseType.Emom -> R.string.exerciseForm_type_emom
             ExerciseType.Amrap -> R.string.exerciseForm_type_amrap
+            ExerciseType.ForTime -> R.string.exerciseForm_type_forTime
             ExerciseType.Cardio -> R.string.exerciseForm_type_cardio
             ExerciseType.Rest -> R.string.exerciseForm_type_rest
         }

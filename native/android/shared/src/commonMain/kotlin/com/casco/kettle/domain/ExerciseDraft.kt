@@ -22,6 +22,36 @@ data class ExerciseDraft(
     }
 }
 
+/** A reps or hold exercise's values as the form shows them, [weight] already in the reader's unit. */
+private fun setValues(
+    config: ExerciseConfig,
+    weight: String?,
+): Map<ConfigKey, String?> =
+    when (config) {
+        is ExerciseConfig.Reps -> {
+            mapOf(
+                ConfigKey.Sets to config.sets.toString(),
+                ConfigKey.TargetRepsMin to config.targetRepsMin.toString(),
+                ConfigKey.TargetRepsMax to config.targetRepsMax?.toString(),
+                ConfigKey.TargetWeightKg to weight,
+                ConfigKey.RestSec to jsNumber(config.restSec),
+            )
+        }
+
+        is ExerciseConfig.TimedHold -> {
+            mapOf(
+                ConfigKey.Sets to config.sets.toString(),
+                ConfigKey.HoldSecMin to config.holdSecMin?.let(::jsNumber),
+                ConfigKey.HoldSecMax to config.holdSecMax?.let(::jsNumber),
+                ConfigKey.RestSec to jsNumber(config.restSec),
+            )
+        }
+
+        else -> {
+            emptyMap()
+        }
+    }
+
 /** [exercise] as the form shows it: the weight in [system]'s unit, every other number as stored. */
 fun draftOf(
     exercise: Exercise,
@@ -47,26 +77,26 @@ fun draftOf(
             }
 
             is ExerciseConfig.Amrap -> {
-                mapOf(ConfigKey.TimeCapSec to jsNumber(config.timeCapSec))
+                mapOf(
+                    ConfigKey.TimeCapSec to jsNumber(config.timeCapSec),
+                    ConfigKey.TargetWeightKg to weight(config.targetWeightKg),
+                )
+            }
+
+            is ExerciseConfig.ForTime -> {
+                mapOf(
+                    ConfigKey.Rounds to config.rounds.toString(),
+                    ConfigKey.TimeCapSec to config.timeCapSec?.let(::jsNumber),
+                    ConfigKey.TargetWeightKg to weight(config.targetWeightKg),
+                )
             }
 
             is ExerciseConfig.Reps -> {
-                mapOf(
-                    ConfigKey.Sets to config.sets.toString(),
-                    ConfigKey.TargetRepsMin to config.targetRepsMin.toString(),
-                    ConfigKey.TargetRepsMax to config.targetRepsMax?.toString(),
-                    ConfigKey.TargetWeightKg to weight(config.targetWeightKg),
-                    ConfigKey.RestSec to jsNumber(config.restSec),
-                )
+                setValues(config, weight(config.targetWeightKg))
             }
 
             is ExerciseConfig.TimedHold -> {
-                mapOf(
-                    ConfigKey.Sets to config.sets.toString(),
-                    ConfigKey.HoldSecMin to config.holdSecMin?.let(::jsNumber),
-                    ConfigKey.HoldSecMax to config.holdSecMax?.let(::jsNumber),
-                    ConfigKey.RestSec to jsNumber(config.restSec),
-                )
+                setValues(config, null)
             }
 
             is ExerciseConfig.Cardio -> {
@@ -131,7 +161,7 @@ private fun Map<ConfigKey, String>.required(key: ConfigKey) = number(key) ?: 0.0
 
 private fun Map<ConfigKey, String>.count(key: ConfigKey) = required(key).toLong()
 
-/** [values] as [type]'s config, with [weightKg] already converted, since only reps has one. */
+/** [values] as [type]'s config, with [weightKg] already converted, for the types that carry a load. */
 private fun configOf(
     type: ExerciseType,
     values: Map<ConfigKey, String>,
@@ -155,7 +185,11 @@ private fun configOf(
         }
 
         ExerciseType.Amrap -> {
-            ExerciseConfig.Amrap(values.required(ConfigKey.TimeCapSec))
+            ExerciseConfig.Amrap(values.required(ConfigKey.TimeCapSec), weightKg)
+        }
+
+        ExerciseType.ForTime -> {
+            ExerciseConfig.ForTime(values.count(ConfigKey.Rounds), values.number(ConfigKey.TimeCapSec), weightKg)
         }
 
         ExerciseType.Reps -> {
@@ -267,7 +301,7 @@ fun submitExercise(
                     ?: validateEquipment(locked.equipment)?.let(ExerciseProblem::Equipment)
             }
         }
-    val previousWeightKg = (existing?.config as? ExerciseConfig.Reps)?.targetWeightKg
+    val previousWeightKg = existing?.config?.targetWeightKg
     return problem?.let(ExerciseSubmit::Refused)
         ?: ExerciseSubmit.Built(buildExercise(id, locked, system, previousWeightKg))
 }

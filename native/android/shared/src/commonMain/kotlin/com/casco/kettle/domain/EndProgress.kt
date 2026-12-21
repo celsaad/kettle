@@ -70,7 +70,7 @@ private fun progressUnit(step: WorkStep): EndUnit =
             when (step.variant) {
                 IntervalVariant.HIIT -> EndUnit.ROUNDS
                 IntervalVariant.EMOM -> if (step.isMinute) EndUnit.MINUTES else EndUnit.INTERVALS
-                IntervalVariant.AMRAP, IntervalVariant.CARDIO -> EndUnit.ONCE
+                IntervalVariant.AMRAP, IntervalVariant.FOR_TIME, IntervalVariant.CARDIO -> EndUnit.ONCE
             }
         }
 

@@ -16,6 +16,7 @@
     "burpees": "burpees",
     "emom-pushups": "emom-push-ups",
     "amrap-12-bodyweight": "amrap-bodyweight",
+    "for-time-bodyweight": "for-time-bodyweight",
     "easy-cardio": "easy-cardio",
     "ss-sit-to-stand": "sit-to-stand",
     "ss-wall-pushup": "wall-push-ups",
@@ -38,7 +39,8 @@
     "kb-single-leg-deadlift": "single-leg-deadlift",
     "kb-row": "kettlebell-row",
     "kb-halo": "halo",
-    "kb-carry": "rack-carry"
+    "kb-carry": "rack-carry",
+    "kb-for-time": "kettlebell-swing"
   },
   "noArt": ["rest", "ss-rest", "gym-rest", "kb-rest"]
 }

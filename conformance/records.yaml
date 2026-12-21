@@ -15,6 +15,8 @@ x-records-library: &records-library |
     - { id: pullups, name: Pull-ups, type: reps, config: { sets: 3, target_reps_min: 5, rest_sec: 90 } }
     - { id: plank, name: Plank, type: timed_hold, config: { sets: 2, hold_sec_min: 30, rest_sec: 30 } }
     - { id: grinder, name: Grinder, type: amrap, config: { time_cap_sec: 600 } }
+    - { id: fran, name: Fran, type: for_time, config: { rounds: 3, time_cap_sec: 600, target_weight: 43 } }
+    - { id: ladder, name: Ladder, type: for_time, config: { rounds: 5, time_cap_sec: 900 } }
   workouts: []
   programs: []
 cases:
@@ -120,6 +122,39 @@ cases:
       ended_at: "2026-08-01T10:30:00.000Z"
       entries:
         - { exercise: grinder, type: amrap, rounds_completed: 7, extra_reps: 3 }
+  - name: loaded-amrap-carries-its-load
+    why: An AMRAP ranks its load before its rounds (#672), so the best names the load it was done at.
+    op: entryBest
+    session: |
+      version: 1
+      id: s
+      workout: null
+      started_at: "2026-08-01T10:00:00.000Z"
+      ended_at: "2026-08-01T10:30:00.000Z"
+      entries:
+        - { exercise: grinder, type: amrap, rounds_completed: 6, extra_reps: 2, weight: 24 }
+  - name: for-time-competes-on-its-time
+    why: A finished run's value is its time, which is lower-is-better; the load rides along for the words.
+    op: entryBest
+    session: |
+      version: 1
+      id: s
+      workout: null
+      started_at: "2026-08-01T10:00:00.000Z"
+      ended_at: "2026-08-01T10:30:00.000Z"
+      entries:
+        - { exercise: fran, type: for_time, finished: true, rounds_completed: 3, elapsed_sec: 582, weight: 43 }
+  - name: unfinished-for-time-still-competes
+    why: A capped run is a score too, ranked below every finish but against other capped runs (#650).
+    op: entryBest
+    session: |
+      version: 1
+      id: s
+      workout: null
+      started_at: "2026-08-01T10:00:00.000Z"
+      ended_at: "2026-08-01T10:30:00.000Z"
+      entries:
+        - { exercise: fran, type: for_time, finished: false, rounds_completed: 2, elapsed_sec: 600, extra_reps: 14 }
   - name: interval-cardio-and-rest-compete-for-nothing
     why: hiit and emom are bounded by the exercise's config, and cardio needs rules the app doesn't have.
     op: entryBest
@@ -219,6 +254,9 @@ cases:
         - { exercise: burpees, type: hiit, rounds_completed: 5 }
         - { exercise: grinder, type: amrap, rounds_completed: 7, extra_reps: 3 }
         - { exercise: grinder, type: amrap, rounds_completed: 4 }
+        - { exercise: grinder, type: amrap, rounds_completed: 6, weight: 24 }
+        - { exercise: fran, type: for_time, finished: true, rounds_completed: 3, elapsed_sec: 582, weight: 43 }
+        - { exercise: fran, type: for_time, finished: false, rounds_completed: 2, elapsed_sec: 600, extra_reps: 14 }
         - exercise: clean
           type: emom
           minutes: [{ reps: 3 }, {}, { reps: 2 }]
@@ -303,6 +341,33 @@ cases:
           sets: [{ reps: 9, rest_taken_sec: 90 }]
         - { exercise: plank, type: timed_hold, sets: [{ hold_sec: 45, rest_taken_sec: 0 }] }
         - { exercise: grinder, type: amrap, rounds_completed: 6, extra_reps: 2 }
+  - name: for-time-and-loaded-amrap-records-follow-their-order
+    why: >-
+      A for time beats a prior finish on the same rounds and load by a lower time, and a capped run never
+      beats a finish; a loaded AMRAP beats more rounds done with no load (#650, #672).
+    op: sessionRecords
+    library: *records-library
+    prior:
+      - |
+        version: 1
+        id: p1
+        workout: null
+        started_at: "2026-07-01T10:00:00.000Z"
+        ended_at: "2026-07-01T10:30:00.000Z"
+        entries:
+          - { exercise: fran, type: for_time, finished: true, rounds_completed: 3, elapsed_sec: 600, weight: 43 }
+          - { exercise: ladder, type: for_time, finished: true, rounds_completed: 5, elapsed_sec: 880 }
+          - { exercise: grinder, type: amrap, rounds_completed: 9, extra_reps: 0 }
+    session: |
+      version: 1
+      id: s
+      workout: null
+      started_at: "2026-08-01T10:00:00.000Z"
+      ended_at: "2026-08-01T10:30:00.000Z"
+      entries:
+        - { exercise: fran, type: for_time, finished: true, rounds_completed: 3, elapsed_sec: 582, weight: 43 }
+        - { exercise: ladder, type: for_time, finished: false, rounds_completed: 4, elapsed_sec: 900, extra_reps: 20 }
+        - { exercise: grinder, type: amrap, rounds_completed: 6, extra_reps: 2, weight: 24 }
   - name: records-skip-the-session-itself-and-unfinished-ones
     why: >-
       The caller reads the session and the log from one store, so the session is in its own prior; an

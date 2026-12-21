@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -24,12 +27,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.EntryField
+import com.casco.kettle.domain.FLAG_ON
+import com.casco.kettle.domain.SECONDS_STEP
 import com.casco.kettle.domain.SetForm
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.canAddSet
@@ -170,7 +176,9 @@ private fun RowScope.Cell(
     val key = CellKey(context.index, row, field)
     val editing = editor.editingCell == key
     Box(Modifier.weight(1f).padding(start = Spacing.one), contentAlignment = Alignment.CenterEnd) {
-        if (editing && field != EntryField.Hold) {
+        if (field.flag) {
+            FlagSwitch(value == FLAG_ON, name) { editor.setFinished(context.index, row, it) }
+        } else if (editing && !field.picksTime) {
             InlineField(value, name, { editor.setField(context.index, row, field, it) }) { editor.stopEditing(key) }
         } else {
             ShownValue(
@@ -180,9 +188,11 @@ private fun RowScope.Cell(
             ) { editor.startEditing(key) }
         }
     }
-    if (editing && field == EntryField.Hold) {
+    if (editing && field.picksTime) {
         val seconds = value.toDoubleOrNull() ?: 0.0
-        DurationDialog(name, seconds, onDone = {
+        // A for time's logged time steps by the second, so 9:42 is reachable (#653); a hold's by five.
+        val step = if (field == EntryField.Elapsed) 1 else SECONDS_STEP
+        DurationDialog(name, seconds, step, onDone = {
             editor.stopEditing(key)
             if (it != seconds) editor.setField(context.index, row, field, jsNumber(it))
         }, onDismiss = { editor.stopEditing(key) })
@@ -196,9 +206,46 @@ private fun shown(
 ): String =
     when {
         value.isBlank() -> BLANK
-        field == EntryField.Hold -> value.toDoubleOrNull()?.let { formatClock(wholeSeconds(it).toDouble()) } ?: value
+        field.picksTime -> value.toDoubleOrNull()?.let { formatClock(wholeSeconds(it).toDouble()) } ?: value
         else -> value
     }
+
+/** A hold and a for time's time are picked as minutes and seconds, and shown as the clock reads them. */
+private val EntryField.picksTime: Boolean get() = this == EntryField.Hold || this == EntryField.Elapsed
+
+/**
+ * A switch for an on-or-off field, a for time's Finished (#653): the whole cell flips it, and TalkBack hears
+ * a switch named by the field, with its state. Settings' look, on the table's own colours.
+ */
+@Composable
+private fun FlagSwitch(
+    on: Boolean,
+    name: String,
+    onChange: (Boolean) -> Unit,
+) {
+    val colors = KettleTheme.colors
+    Box(
+        Modifier
+            .heightIn(min = 44.dp)
+            .toggleable(value = on, role = Role.Switch, onValueChange = onChange)
+            .semantics { contentDescription = name },
+        contentAlignment = Alignment.CenterEnd,
+    ) {
+        Switch(
+            checked = on,
+            onCheckedChange = null,
+            colors =
+                SwitchDefaults.colors(
+                    checkedThumbColor = colors.background,
+                    checkedTrackColor = colors.text,
+                    checkedBorderColor = colors.text,
+                    uncheckedThumbColor = colors.textSecondary,
+                    uncheckedTrackColor = colors.background,
+                    uncheckedBorderColor = colors.textSecondary,
+                ),
+        )
+    }
+}
 
 /** The value, dotted-underlined, the whole cell its target. Its name says the value, or "none". */
 @Composable

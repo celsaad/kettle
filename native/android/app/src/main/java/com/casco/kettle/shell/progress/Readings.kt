@@ -40,7 +40,14 @@ class Readings(
     fun axis(
         value: Double,
         top: Boolean,
-    ): String = if (top || kind == RecordKind.LongestHold) labelled(value) else jsNumber(value)
+    ): String =
+        if (top || kind == RecordKind.LongestHold ||
+            kind == RecordKind.ForTimeScore
+        ) {
+            labelled(value)
+        } else {
+            jsNumber(value)
+        }
 
     /** A value already in the reader's units, with its unit: what [reading] and the axis's top share. */
     private fun labelled(value: Double): String =
@@ -49,7 +56,7 @@ class Readings(
                 "${jsNumber(value)} ${resources.getString(weightUnit(units))}"
             }
 
-            RecordKind.LongestHold -> {
+            RecordKind.LongestHold, RecordKind.ForTimeScore -> {
                 timeText(value)
             }
 

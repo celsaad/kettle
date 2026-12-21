@@ -76,6 +76,36 @@
           "roundsCompleted": 0
         },
         {
+          "exercise": "thrusters",
+          "type": "amrap",
+          "roundsCompleted": 5,
+          "extraReps": 2,
+          "weightKg": 43
+        },
+        {
+          "exercise": "fran",
+          "type": "for_time",
+          "finished": true,
+          "roundsCompleted": 3,
+          "elapsedSec": 582,
+          "weightKg": 43
+        },
+        {
+          "exercise": "fran",
+          "type": "for_time",
+          "finished": false,
+          "roundsCompleted": 2,
+          "elapsedSec": 600,
+          "extraReps": 14
+        },
+        {
+          "exercise": "ladder",
+          "type": "for_time",
+          "finished": false,
+          "roundsCompleted": 0,
+          "elapsedSec": 0
+        },
+        {
           "exercise": "row",
           "type": "cardio",
           "durationSec": 480,
@@ -323,5 +353,45 @@
       "endedAt": null,
       "entries": []
     }
+  },
+  "for-time-missing-finished": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["entries.0.finished", "workout"]
+  },
+  "for-time-missing-elapsed": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["entries.0.elapsed_sec", "workout"]
+  },
+  "for-time-finished-not-a-boolean": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["entries.0.finished", "workout"]
+  },
+  "for-time-finished-with-no-rounds": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["entries.0.rounds_completed", "workout"]
+  },
+  "for-time-finished-with-extra-reps": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["entries.0.extra_reps", "workout"]
+  },
+  "for-time-negative-elapsed": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["entries.0.elapsed_sec", "workout"]
+  },
+  "for-time-negative-weight": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["entries.0.weight", "workout"]
+  },
+  "amrap-negative-weight": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["entries.0.weight", "workout"]
   }
 }

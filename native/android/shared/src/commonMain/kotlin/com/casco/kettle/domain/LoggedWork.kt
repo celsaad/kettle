@@ -19,7 +19,12 @@ fun entryWithoutZeroWork(entry: SessionEntry): SessionEntry? =
         }
 
         is SessionEntry.Amrap -> {
-            entry.takeIf { it.roundsCompleted != 0L || it.extraReps.orZero() != 0L }
+            entry.takeIf { didRounds(it.roundsCompleted, it.extraReps) }
+        }
+
+        // A finish is work whatever its counts say; a capped run is, as an AMRAP, its rounds or reps.
+        is SessionEntry.ForTime -> {
+            entry.takeIf { it.finished || didRounds(it.roundsCompleted, it.extraReps) }
         }
 
         is SessionEntry.Cardio -> {
@@ -30,6 +35,11 @@ fun entryWithoutZeroWork(entry: SessionEntry): SessionEntry? =
             entry
         }
     }
+
+private fun didRounds(
+    rounds: Long,
+    extraReps: Long?,
+) = rounds != 0L || extraReps.orZero() != 0L
 
 /** [sets] less the zero ones: the same list when none were, and null when none are left. */
 private fun <S> nonZero(

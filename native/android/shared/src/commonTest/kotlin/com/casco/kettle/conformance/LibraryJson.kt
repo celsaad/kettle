@@ -69,7 +69,16 @@ private fun configFields(config: ExerciseConfig): Pair<String, List<Pair<String,
         }
 
         is ExerciseConfig.Amrap -> {
-            "amrap" to listOf("timeCapSec" to config.timeCapSec)
+            "amrap" to listOf("timeCapSec" to config.timeCapSec, "targetWeightKg" to config.targetWeightKg)
+        }
+
+        is ExerciseConfig.ForTime -> {
+            "for_time" to
+                listOf(
+                    "rounds" to config.rounds,
+                    "timeCapSec" to config.timeCapSec,
+                    "targetWeightKg" to config.targetWeightKg,
+                )
         }
 
         is ExerciseConfig.Reps -> {

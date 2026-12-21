@@ -28,6 +28,7 @@ private fun typeLabel(type: ExerciseType): Int =
         ExerciseType.Hiit -> R.string.format_type_hiit
         ExerciseType.Emom -> R.string.format_type_emom
         ExerciseType.Amrap -> R.string.format_type_amrap
+        ExerciseType.ForTime -> R.string.format_type_for_time
         ExerciseType.Reps -> R.string.format_type_reps
         ExerciseType.TimedHold -> R.string.format_type_timed_hold
         ExerciseType.Cardio -> R.string.format_type_cardio

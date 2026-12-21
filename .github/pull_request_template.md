@@ -10,3 +10,7 @@
 - [ ] Music playing in another app keeps playing under a cue, without a pause, by ear
 - [ ] A real call on a phone: no cue plays over it
 - [ ] A long session (30 min or more) on a phone, screen off, survives the OEM's background killer
+- [ ] A for time from the lock screen: "Round N done" counts, the last one holds the time, and the
+      held card's Done logs it and its Undo races on
+- [ ] An AMRAP's or a for time's load stepped in pounds and logged: History shows the same load back,
+      without drift

@@ -76,12 +76,16 @@ val FORM_TYPES: List<ExerciseType> =
         ExerciseType.Hiit,
         ExerciseType.Emom,
         ExerciseType.Amrap,
+        ExerciseType.ForTime,
         ExerciseType.Cardio,
         ExerciseType.Rest,
     )
 
 private val Rest = ConfigField(ConfigKey.RestSec, FieldName.Rest, FieldUnit.Seconds, min = 0.0)
 private val Sets = ConfigField(ConfigKey.Sets, FieldName.Sets, max = MAX_SETS.toDouble(), integer = true)
+
+// 0 is legal, as the schema's `nonnegative()`: "bodyweight, no added load" spelled out.
+private val Load = ConfigField(ConfigKey.TargetWeightKg, FieldName.Weight, FieldUnit.Weight, optional = true, min = 0.0)
 
 /** [type]'s fields, in the order the form shows them. */
 fun configFields(type: ExerciseType): List<ConfigField> =
@@ -108,7 +112,16 @@ fun configFields(type: ExerciseType): List<ConfigField> =
         }
 
         ExerciseType.Amrap -> {
-            listOf(ConfigField(ConfigKey.TimeCapSec, FieldName.TimeCap, FieldUnit.Seconds))
+            listOf(ConfigField(ConfigKey.TimeCapSec, FieldName.TimeCap, FieldUnit.Seconds), Load)
+        }
+
+        ExerciseType.ForTime -> {
+            listOf(
+                ConfigField(ConfigKey.Rounds, FieldName.Rounds, max = MAX_ROUNDS.toDouble(), integer = true),
+                // Blank is no cap: the run counts up until its last round.
+                ConfigField(ConfigKey.TimeCapSec, FieldName.TimeCap, FieldUnit.Seconds, optional = true),
+                Load,
+            )
         }
 
         ExerciseType.Reps -> {
@@ -116,8 +129,7 @@ fun configFields(type: ExerciseType): List<ConfigField> =
                 Sets,
                 ConfigField(ConfigKey.TargetRepsMin, FieldName.TargetReps, integer = true),
                 ConfigField(ConfigKey.TargetRepsMax, FieldName.TargetRepsMax, optional = true, integer = true),
-                // 0 is legal, as the schema's `nonnegative()`: "bodyweight, no added load" spelled out.
-                ConfigField(ConfigKey.TargetWeightKg, FieldName.Weight, FieldUnit.Weight, optional = true, min = 0.0),
+                Load,
                 Rest,
             )
         }

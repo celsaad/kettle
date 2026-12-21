@@ -101,6 +101,7 @@ class AssistantBriefTest {
                 ExerciseType.Hiit to "hiit",
                 ExerciseType.Emom to "emom",
                 ExerciseType.Amrap to "amrap",
+                ExerciseType.ForTime to "for_time",
                 ExerciseType.Reps to "reps",
                 ExerciseType.TimedHold to "timed_hold",
                 ExerciseType.Cardio to "cardio",

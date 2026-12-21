@@ -6,23 +6,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import com.casco.kettle.domain.CircuitPosition
 import com.casco.kettle.domain.Exercise
-import com.casco.kettle.domain.IntervalVariant
 import com.casco.kettle.domain.LoggedUnit
 import com.casco.kettle.domain.PreviousSet
 import com.casco.kettle.domain.RunnerCommand
 import com.casco.kettle.domain.RunnerSnapshot
 import com.casco.kettle.domain.RunnerState
 import com.casco.kettle.domain.RunnerStep
+import com.casco.kettle.domain.SessionEntry
 import com.casco.kettle.domain.StepPreview
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.beatsPersonalBest
 import com.casco.kettle.domain.canAddSet
 import com.casco.kettle.domain.canDropSet
+import com.casco.kettle.domain.carriesLoad
 import com.casco.kettle.domain.elapsedSec
 import com.casco.kettle.domain.lastRoundReps
 import com.casco.kettle.domain.offeredLoadKg
 import com.casco.kettle.domain.openingLoadKg
-import com.casco.kettle.domain.previousAmrapRounds
+import com.casco.kettle.domain.previousIntervalEntry
 import com.casco.kettle.domain.previousSet
 import com.casco.kettle.domain.progressionLoadKg
 import com.casco.kettle.domain.remainingSec
@@ -45,8 +46,11 @@ data class StepReadings(
     val previous: PreviousSet?,
     /** "Try 53.5 lb" (#410): the load double progression suggests, null when there's none worth a tap. */
     val tryKg: Double? = null,
-    /** An AMRAP's rounds the last time it was run, for its pace line (#417); null off one, or with no history. */
-    val lastRounds: Long? = null,
+    /**
+     * An AMRAP's or a for time's entry the last time it was run, for its pace line (#417, #650); null off
+     * one, or with no history.
+     */
+    val lastRun: SessionEntry? = null,
     val beatsBest: Boolean,
     val next: StepPreview?,
     /** A circuit's reps step from round 2: what the member logged last round (#478). */
@@ -175,10 +179,10 @@ internal fun stepContext(
                     snapshot.inputs.weightKg,
                     environment.units,
                 ),
-            lastRounds =
+            lastRun =
                 (snapshot.step as? RunnerStep.Interval)
-                    ?.takeIf { it.variant == IntervalVariant.AMRAP }
-                    ?.let { previousAmrapRounds(prior, it.exerciseId) },
+                    ?.takeIf { it.carriesLoad }
+                    ?.let { previousIntervalEntry(prior, it.exerciseId) },
             beatsBest = beatsPersonalBest(state, prior, now),
             next = upcomingPreview(snapshot.steps, snapshot.stepIndex),
             lastRoundReps = (snapshot.step as? RunnerStep.Reps)?.let { state.lastRoundReps(it) },

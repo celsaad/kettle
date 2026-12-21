@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Runs the native runner's repeatable device checks unattended against com.casco.kettle.dev (#315):
 # leaving the count-in, a stale advance and a superseded card's tap, cue cadence, the step-end
-# alert's gating and content, the sounds preference, notifications denied, process death, and a
-# rest's timing with the screen off, then the finish path. Each check prints PASS or FAIL on its own
+# alert's gating and content, the sounds preference, notifications denied, process death, a for
+# time's cap with the screen off and its time across process death (#649), and a rest's timing with
+# the screen off, then the finish path. Each check prints PASS or FAIL on its own
 # line. The test library it plants is session-check-library.yaml.
 #
 # Needs the .dev APK built (scripts/native-dev.sh, or `gradlew :app:assembleDebug`), and a target
@@ -509,6 +510,69 @@ if [ "$emulator" = 1 ]; then
 else
   skip 'a cue while a call rings: needs an emulator (adb emu gsm call); check it by hand on a phone'
 fi
+
+step "A for time: its cap with the screen off, and its time across process death"
+# "Round N done" goes as the card's tap would, aimed at the step on screen: the receiver has no rounds
+# command of its own, and the card's path is the one a wrist uses.
+round_done() {
+  local now
+  now=$(report)
+  rc tap --es uri "kettle://session-control/$(field "$now" sessionId)/$(field "$now" visit)/rounds/$1"
+}
+state_field() { field "$(state_of "$1")" "$2"; }
+open_session zz-check-for-time-cap && wait_running
+id=$(field "$(report)" sessionId)
+round_done 1 >/dev/null
+rc visible --ez value false >/dev/null
+a shell input keyevent KEYCODE_SLEEP
+# The cap is 8 s. Waited out rather than polled, as the rest's timing below is, so nothing wakes the app.
+sleep 11
+[ "$(state_field "$id" stepIndex)" = 1 ]; check "a for time's cap ends it with the screen off" $?
+capped=$(alert)
+case "$capped" in *"title=Time's up"*'text=Check Reps'*) ok=0 ;; *) ok=1 ;; esac
+check "a capped for time posts \"Time's up\" and the next exercise" $ok "$capped"
+a shell input keyevent KEYCODE_WAKEUP
+a shell wm dismiss-keyguard >/dev/null 2>&1
+rc visible --ez value true >/dev/null
+rc finish >/dev/null
+wait_for 5 is_view Completed || true
+written=$(session_file "$id")
+case "$written" in *'type: for_time'*'finished: false'*'rounds_completed: 1'*'elapsed_sec: 8'*) ok=0 ;; *) ok=1 ;; esac
+check 'it logs an unfinished run at the cap, with the round counted' $ok "$(printf '%s' "$written" | grep -A5 for_time)"
+close_session
+
+open_session zz-check-for-time-race && wait_running
+id=$(field "$(report)" sessionId)
+started=$(state_field "$id" phaseStartedAt)
+round_done 1 >/dev/null
+sleep 2
+kill_app
+sleep 1
+a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+wait_for 20 recovery_asking || true
+tap_text Resume || true
+wait_for 8 is_view Running; check 'killed while racing, Resume carries the race on' $? "$(view)"
+[ "$(state_field "$id" phaseStartedAt)" = "$started" ] && [ "$(state_field "$id" roundsCompleted)" = 1 ]
+check "the race keeps its clock's start and its round" $? "start $(state_field "$id" phaseStartedAt), was $started"
+round_done 2 >/dev/null
+sleep 1
+held=$(state_field "$id" finishedAtSec)
+[ -n "$held" ] && [ "$held" != null ]; check 'the last round holds the clock' $? "finishedAtSec '$held'"
+sleep 3
+kill_app
+sleep 1
+a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+wait_for 20 recovery_asking || true
+tap_text Resume || true
+wait_for 8 is_view Running; check 'killed while held, Resume brings the finish back' $? "$(view)"
+sleep 2
+[ "$(state_field "$id" finishedAtSec)" = "$held" ]; check 'the held time is the same after the kill' $? "$(state_field "$id" finishedAtSec), was $held"
+rc advance >/dev/null
+wait_for 5 is_view Completed || true
+written=$(session_file "$id")
+case "$written" in *'finished: true'*'rounds_completed: 2'*"elapsed_sec: $held"*) ok=0 ;; *) ok=1 ;; esac
+check 'Done logs the held time, not the time Done was pressed' $ok "$(printf '%s' "$written" | grep -A5 for_time)"
+close_session
 
 step "A rest's timing with the screen off, then the finish path"
 open_session zz-check-rest && wait_running

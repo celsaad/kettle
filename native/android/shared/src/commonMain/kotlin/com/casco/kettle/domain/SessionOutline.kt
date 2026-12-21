@@ -85,7 +85,7 @@ internal fun unitOf(step: WorkStep): WorkUnit? =
                     if (step.isMinute) WorkUnit.MINUTE else WorkUnit.INTERVAL
                 }
 
-                IntervalVariant.AMRAP, IntervalVariant.CARDIO -> {
+                IntervalVariant.AMRAP, IntervalVariant.FOR_TIME, IntervalVariant.CARDIO -> {
                     null
                 }
             }

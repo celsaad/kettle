@@ -36,7 +36,8 @@ import com.casco.kettle.shell.theme.Spacing
 
 /**
  * HIIT, EMOM, AMRAP and cardio. A countdown's way out is a quiet "Skip", since its clock ends it; a
- * count-up's is Done, being the only way out. An AMRAP has a screen of its own ([AmrapScreen]).
+ * count-up's is Done, being the only way out. An AMRAP has a screen of its own ([AmrapScreen]), and so
+ * does a for time ([ForTimeScreen]).
  *
  * An EMOM minute's is Done (#417): the reps are in, so the screen turns to rest for what's left of the
  * minute, and then Skip, which logs it. Done only says so on screen ([StepContext.resting]): the minute
@@ -46,8 +47,18 @@ import com.casco.kettle.shell.theme.Spacing
 internal fun IntervalScreen(
     step: RunnerStep.Interval,
     context: StepContext,
+) = when (step.variant) {
+    IntervalVariant.AMRAP -> AmrapScreen(step, context)
+    IntervalVariant.FOR_TIME -> ForTimeScreen(step, context)
+    else -> ClockScreen(step, context)
+}
+
+/** HIIT, EMOM and cardio: the clock is the screen. */
+@Composable
+private fun ClockScreen(
+    step: RunnerStep.Interval,
+    context: StepContext,
 ) {
-    if (step.variant == IntervalVariant.AMRAP) return AmrapScreen(step, context)
     val resources = LocalResources.current
     val emom = step.variant == IntervalVariant.EMOM
     val resting = emom && context.resting
@@ -188,7 +199,7 @@ private fun Resources.thenHint(
 }
 
 private const val SEPARATOR = " · "
-private val ROUND_DIGITS = '0'..'9'
+internal val ROUND_DIGITS = '0'..'9'
 
 /**
  * An AMRAP (#417): "Round N done" is the main action, each tap a round, with Undo taking back the last;
@@ -214,7 +225,9 @@ private fun AmrapScreen(
             PausedLine(context.paused)
             Numeral(formatClock(context.remaining), CLOCK_NUMERAL, color = clockInk(context.paused))
             FillBar(context.spent, fill = barFill(context.paused))
-            PaceLine(rounds, context.readings.lastRounds)
+            val count = pluralText(R.plurals.session_amrap_rounds, R.string.session_amrap_rounds_zero, rounds.toInt())
+            PaceLine(count, lastTimeText(context))
+            IntervalLoad(context)
             if (context.remaining <= LAST_MINUTE_SEC) {
                 Stepper(
                     stringResource(R.string.session_interval_repsIntoRound, "$round"),
@@ -244,14 +257,15 @@ private fun AmrapScreen(
     )
 }
 
-/** "7 rounds · last time 7": the count in the text's own ink, last time only once there is one. */
+/**
+ * "7 rounds · last time 7 · 16 kg": the [count] in the text's own ink, [last] time only once there is
+ * one. A for time's [count] is against its target, "2 of 3 rounds".
+ */
 @Composable
-private fun PaceLine(
-    rounds: Long,
-    lastRounds: Long?,
+internal fun PaceLine(
+    count: String,
+    last: String?,
 ) {
-    val count = pluralText(R.plurals.session_amrap_rounds, R.string.session_amrap_rounds_zero, rounds.toInt())
-    val last = lastRounds?.let { stringResource(R.string.session_amrap_lastTime, "$it") }
     val ink = runnerColors.text
     Text(
         buildAnnotatedString {
@@ -270,7 +284,7 @@ private fun PaceLine(
  * [name] is the pad's title and what each button says it changes.
  */
 @Composable
-private fun Stepper(
+internal fun Stepper(
     name: String,
     value: Long,
     context: StepContext,
@@ -307,10 +321,10 @@ private fun Stepper(
     }
 }
 
-private val CLOCK_NUMERAL = 88.sp
+internal val CLOCK_NUMERAL = 88.sp
 
 /** When an AMRAP offers its extra reps: the cap's last minute. A span of time, not the length [isMinute] checks. */
-private const val LAST_MINUTE_SEC = 60.0
+internal const val LAST_MINUTE_SEC = 60.0
 
 /** The board's 28px stepper value. */
 private val STEPPER_VALUE = 28.sp

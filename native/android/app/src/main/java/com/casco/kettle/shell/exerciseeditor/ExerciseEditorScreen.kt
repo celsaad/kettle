@@ -29,13 +29,13 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.EquipmentAdd
 import com.casco.kettle.domain.Exercise
-import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.ExerciseDraft
 import com.casco.kettle.domain.ExerciseProblem
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.addEquipment
 import com.casco.kettle.domain.draftOf
 import com.casco.kettle.domain.ownEquipment
+import com.casco.kettle.domain.targetWeightKg
 import com.casco.kettle.domain.withDefaults
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.art.ExerciseArt
@@ -240,7 +240,7 @@ private class Editor(
 private fun Editing(editor: Editor) {
     val units = editor.units
     val existing = editor.existing
-    val previousKg = (existing?.config as? ExerciseConfig.Reps)?.targetWeightKg
+    val previousKg = existing?.config?.targetWeightKg
     val context = FieldContext(editor.item.draft, { editor.item.draft = it }, units, previousKg)
     ExerciseSheetFields(context, typeLocked = existing != null)
     EquipmentField(context, editor.equipment, editor.known, editor.ownEquipment(editor.known.keys))

@@ -316,7 +316,8 @@ class OverrideEditingTest {
             listOf(
                 ExerciseConfig.Hiit(30.0, 30.0, 4),
                 ExerciseConfig.Emom(60.0, 10.0, 8),
-                ExerciseConfig.Amrap(720.0),
+                ExerciseConfig.Amrap(720.0, targetWeightKg = 24.0),
+                ExerciseConfig.ForTime(rounds = 3, timeCapSec = 600.0, targetWeightKg = 43.0),
                 ExerciseConfig.Reps(
                     sets = 3,
                     targetRepsMin = 8,

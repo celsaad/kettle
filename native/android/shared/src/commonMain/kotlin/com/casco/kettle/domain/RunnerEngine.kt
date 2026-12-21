@@ -15,6 +15,8 @@ enum class RunnerCue { TICK, EXERCISE_CHANGE, MILESTONE }
  * What's being entered on the step on screen. [weightKg] 0 is bodyweight, logged as an absent weight.
  * [reps] is an EMOM minute's reps too. [rpe] is the set's effort, null until one is picked: it starts
  * empty on every step (#410), since a value carried from the last set would be logged unasked.
+ * [finishedAtSec] is a for time's frozen finish: the elapsed second its last round was tapped, held
+ * until Done logs it or Undo takes the round back (#649).
  */
 data class StepInputs(
     val reps: Long,
@@ -22,6 +24,7 @@ data class StepInputs(
     val rpe: Double?,
     val roundsCompleted: Long,
     val extraReps: Long,
+    val finishedAtSec: Long? = null,
 )
 
 /**
@@ -385,7 +388,7 @@ fun reduceRunner(
             }
 
             is RunnerCommand.InputEdit -> {
-                editInputs(state, command)
+                editInputs(state, command, now)
             }
 
             is RunnerCommand.StepEdit -> {
@@ -508,31 +511,47 @@ private fun goPrev(state: RunnerState): RunnerTransition {
 internal fun editInputs(
     state: RunnerState,
     edit: RunnerCommand.InputEdit,
+    now: Long,
 ): RunnerTransition {
     if (edit.visit != state.snapshot.visit) return unchanged(state)
     val inputs = state.snapshot.inputs
     val edited =
         when (edit) {
-            is RunnerCommand.SetReps -> inputs.copy(reps = max(0, edit.reps))
+            is RunnerCommand.SetReps -> {
+                inputs.copy(reps = max(0, edit.reps))
+            }
 
-            is RunnerCommand.SetWeight -> inputs.copy(weightKg = max(0.0, edit.weightKg))
+            is RunnerCommand.SetWeight -> {
+                inputs.copy(weightKg = max(0.0, edit.weightKg))
+            }
 
-            is RunnerCommand.PickLoad -> inputs.copy(weightKg = max(0.0, edit.weightKg), reps = max(0, edit.reps))
+            is RunnerCommand.PickLoad -> {
+                inputs.copy(weightKg = max(0.0, edit.weightKg), reps = max(0, edit.reps))
+            }
 
-            is RunnerCommand.SetRpe -> inputs.copy(rpe = edit.rpe)
+            is RunnerCommand.SetRpe -> {
+                inputs.copy(rpe = edit.rpe)
+            }
 
             // A round counted, or taken back, spends the reps entered into the one under way (#417's
             // review): kept, they would be logged as reps into the next round as well.
-            is RunnerCommand.SetRounds -> inputs.copy(roundsCompleted = max(0, edit.rounds), extraReps = 0)
+            is RunnerCommand.SetRounds -> {
+                inputs.copy(roundsCompleted = max(0, edit.rounds), extraReps = 0)
+            }
 
-            is RunnerCommand.SetExtraReps -> inputs.copy(extraReps = max(0, edit.extraReps))
+            is RunnerCommand.SetExtraReps -> {
+                inputs.copy(extraReps = max(0, edit.extraReps))
+            }
 
-            is RunnerCommand.RoundDone -> inputs.roundDone(edit.rounds)
+            is RunnerCommand.RoundDone -> {
+                inputs.heldUndone(edit.rounds) ?: inputs.roundDone(edit.rounds)
+            }
         }
-    return if (edited == inputs) {
-        unchanged(state)
-    } else {
-        RunnerTransition(state.copy(snapshot = state.snapshot.copy(inputs = edited)), emptyList())
+    val forTime = (state.snapshot.step as? RunnerStep.Interval)?.takeIf { it.variant == IntervalVariant.FOR_TIME }
+    return when {
+        forTime != null -> forTimeEdited(state, forTime, edited, now)
+        edited == inputs -> unchanged(state)
+        else -> RunnerTransition(state.copy(snapshot = state.snapshot.copy(inputs = edited)), emptyList())
     }
 }
 

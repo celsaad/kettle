@@ -30,3 +30,7 @@ const val MAX_TOTAL_MINUTES = 1440
  */
 const val MAX_EQUIPMENT_ITEMS = 20
 const val MAX_EQUIPMENT_LENGTH = 60
+
+/** `int().positive().max(…)`, for the counts the runner builds a step per unit of. */
+internal fun countUpTo(max: Int): Read<Long> =
+    { value, path -> integer(value, path, Bounds(min = 0.0, minInclusive = false, max = max.toDouble())) }

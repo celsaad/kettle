@@ -137,6 +137,8 @@ private fun alsoLabel(config: ExerciseConfig): Int =
 
         is ExerciseConfig.Amrap -> R.string.session_swap_also_amrap
 
+        is ExerciseConfig.ForTime -> R.string.session_swap_also_forTime
+
         // A rest is never swapped (swapChoices leaves it out); cardio is what's left.
         is ExerciseConfig.Cardio, is ExerciseConfig.Rest -> R.string.session_swap_also_cardio
     }
@@ -148,6 +150,7 @@ private fun typeLabel(config: ExerciseConfig): Int =
         is ExerciseConfig.Hiit -> R.string.exerciseForm_type_hiit
         is ExerciseConfig.Emom -> R.string.exerciseForm_type_emom
         is ExerciseConfig.Amrap -> R.string.exerciseForm_type_amrap
+        is ExerciseConfig.ForTime -> R.string.exerciseForm_type_forTime
         is ExerciseConfig.Cardio -> R.string.exerciseForm_type_cardio
         is ExerciseConfig.Rest -> R.string.exerciseForm_type_rest
     }

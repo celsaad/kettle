@@ -30,6 +30,17 @@ exercises:
     type: amrap
     config:
       time_cap_sec: 5
+  - id: zz-check-for-time-capped
+    name: Check For Time Capped
+    type: for_time
+    config:
+      rounds: 2
+      time_cap_sec: 8
+  - id: zz-check-for-time
+    name: Check For Time
+    type: for_time
+    config:
+      rounds: 2
 workouts:
   - id: zz-check-rest
     name: Check Rest
@@ -45,4 +56,16 @@ workouts:
         exercise: zz-check-hold
       - type: exercise
         exercise: zz-check-amrap
+  - id: zz-check-for-time-cap
+    name: Check For Time Cap
+    blocks:
+      - type: exercise
+        exercise: zz-check-for-time-capped
+      - type: exercise
+        exercise: zz-check-reps
+  - id: zz-check-for-time-race
+    name: Check For Time Race
+    blocks:
+      - type: exercise
+        exercise: zz-check-for-time
 programs: []

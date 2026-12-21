@@ -29,13 +29,16 @@ fun Resources.entryResultText(
         }
 
         is EntryResult.Rounds -> {
-            val rounds = pluralText(R.plurals.format_round, R.string.format_round_zero, result.rounds.toInt())
-            // Truthy, as RN's: no extra reps and 0 extra reps both read as the rounds alone.
-            val extra = result.extraReps?.takeIf { it != 0L }
-            if (extra == null) {
-                rounds
+            withLoad(roundsText(result.rounds, result.extraReps), result.weightKg, units)
+        }
+
+        // "9:42 · 43 kg" finished; "2 rounds + 14 reps · unfinished" capped, the marker last (#650).
+        is EntryResult.ForTime -> {
+            if (result.finished) {
+                withLoad(timeText(result.elapsedSec), result.weightKg, units)
             } else {
-                getString(R.string.format_roundsPlusReps, reps(extra), rounds)
+                withLoad(roundsText(result.rounds, result.extraReps), result.weightKg, units) +
+                    SEPARATOR + getString(R.string.format_unfinished)
             }
         }
 
@@ -89,5 +92,24 @@ private fun Resources.repsText(
         }
     }
 }
+
+/** "7 rounds", or "7 rounds + 3 reps": truthy, as RN's, so no extra reps and 0 both read as the rounds alone. */
+private fun Resources.roundsText(
+    count: Long,
+    extraReps: Long?,
+): String {
+    val rounds = pluralText(R.plurals.format_round, R.string.format_round_zero, count.toInt())
+    val extra = extraReps?.takeIf { it != 0L } ?: return rounds
+    return getString(R.string.format_roundsPlusReps, reps(extra), rounds)
+}
+
+/** [text] with " · 16 kg" after it when a load was carried; a 0 is none, as records count it. */
+private fun Resources.withLoad(
+    text: String,
+    kg: Double?,
+    units: UnitSystem,
+): String = kg?.takeIf { it > 0 }?.let { text + SEPARATOR + weightText(it, units) } ?: text
+
+private const val SEPARATOR = " · "
 
 private fun Resources.reps(count: Long) = pluralText(R.plurals.format_rep, R.string.format_rep_zero, count.toInt())

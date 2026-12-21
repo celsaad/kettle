@@ -109,7 +109,9 @@ internal val WALK = Exercise("walk", "Walk", ExerciseConfig.Cardio())
 internal val GRINDER = Exercise("grinder", "Grinder", ExerciseConfig.Amrap(timeCapSec = 300.0))
 internal val SWINGS =
     Exercise("swings", "KB Swings", ExerciseConfig.Emom(intervalSec = 60.0, totalMinutes = 2.0, targetReps = 10))
-internal val RUNNER_EXERCISES = listOf(PLANK, PULLUPS, BURPEES, ROW, WALK, GRINDER, SWINGS)
+internal val FRAN =
+    Exercise("fran", "Fran", ExerciseConfig.ForTime(rounds = 3, timeCapSec = 600.0, targetWeightKg = 40.0))
+internal val RUNNER_EXERCISES = listOf(PLANK, PULLUPS, BURPEES, ROW, WALK, GRINDER, SWINGS, FRAN)
 
 internal fun workoutOf(vararg exercises: Exercise) =
     Workout("w", "Morning", exercises.map { WorkoutBlock.ExerciseBlock(it.id) })

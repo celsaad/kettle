@@ -33,6 +33,49 @@ fun RunnerState.openingLoadKg(
     }
 }
 
+/** An AMRAP or a for time: the intervals with a load, which a weight stepper sets (#672). */
+val RunnerStep.Interval.carriesLoad: Boolean
+    get() = variant == IntervalVariant.AMRAP || variant == IntervalVariant.FOR_TIME
+
+/**
+ * The load an AMRAP or for time opens on, as a reps set's does: the program week's own load, else last
+ * time's floored at the target. Null off those two, and with neither a target nor a last time.
+ */
+fun RunnerState.openingIntervalLoadKg(
+    step: RunnerStep.Interval,
+    context: RunnerContext = RunnerContext(),
+): Double? =
+    when {
+        !step.carriesLoad -> {
+            null
+        }
+
+        step.exerciseId in context.loadsSetByProgram -> {
+            step.targetWeightKg
+        }
+
+        else -> {
+            listOfNotNull(
+                previousIntervalLoadKg(context.priorSessions, step.exerciseId),
+                step.targetWeightKg,
+            ).maxOrNull()
+        }
+    }
+
+/**
+ * The load [exerciseId]'s AMRAP or for time was last done with: the newest finished session's, none
+ * when that one carried none, rather than an older run's.
+ */
+fun previousIntervalLoadKg(
+    sessions: List<Session>,
+    exerciseId: String,
+): Double? =
+    when (val last = previousIntervalEntry(sessions, exerciseId)) {
+        is SessionEntry.Amrap -> last.weightKg
+        is SessionEntry.ForTime -> last.weightKg
+        else -> null
+    }
+
 /**
  * The reps [step] opens on at [loadKg]: last time's for this set held to the range, or the bottom of
  * the range when there's no last time or the load is heavier than last time's for this set. That reset

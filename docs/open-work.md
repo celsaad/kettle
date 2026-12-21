@@ -150,14 +150,12 @@ wanting states and assignees, it wants GitHub issues instead.
   and contrast rules for exactly that reason, and the moment a colour carries meaning that exemption
   lapses.
 
-- **Are seven exercise types enough?** Checked against the config shapes rather than brainstormed, so
-  the survey doesn't get re-run: one candidate is genuinely a new type, and most of what sounds like one
-  is already expressible.
+- **Are eight exercise types enough?** Checked against the config shapes rather than brainstormed, so
+  the survey doesn't get re-run: the one candidate that was genuinely a new type, `for_time`, has
+  shipped, and most of what sounds like one is already expressible.
 
-  - **`for_time` is the real gap** — fixed work, measure the clock. It's exactly `amrap` inverted
-    (`amrap` fixes the clock at `timeCapSec` and counts rounds), and nothing today records "3 rounds,
-    how long did that take". **Planned, not built:** [`docs/for-time-plan.md`](for-time-plan.md)
-    (map #644), which also adds an optional load to `amrap`. Its named follow-on is per-round splits.
+  - **Per-round splits on `for_time`** are its named follow-on: see "Not doing" in
+    [`docs/for-time-plan.md`](for-time-plan.md).
   - **Already expressible — don't add a type for these:** Tabata is `hiit` at 20/10×8; E2MOM is `emom`
     with `intervalSec: 120`; an unconfigured `cardio` is already a count-up stopwatch (see the
     `validateConfig` entry); and distance repeats (400m × 6) are a one-member circuit with `rounds` and

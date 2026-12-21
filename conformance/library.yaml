@@ -11,6 +11,9 @@ cases:
         - { id: emom-full, name: Clean, type: emom, config: { interval_sec: 60, total_minutes: 10, target_reps: 3 } }
         - { id: emom-bare, name: Snatch, type: emom, config: { interval_sec: 90, total_minutes: 9 } }
         - { id: amrap, name: Grinder, type: amrap, config: { time_cap_sec: 600 } }
+        - { id: amrap-loaded, name: Thrusters, type: amrap, config: { time_cap_sec: 720, target_weight: 43 } }
+        - { id: for-time-full, name: Fran, type: for_time, config: { rounds: 3, time_cap_sec: 600, target_weight: 43 } }
+        - { id: for-time-bare, name: Burpee ladder, type: for_time, config: { rounds: 5 } }
         - id: reps-full
           name: Bench
           type: reps
@@ -351,6 +354,48 @@ cases:
     input: |
       version: 1
       exercises: [{ id: a, name: A, type: amrap, config: {} }]
+      workouts: []
+      programs: []
+
+  - name: for-time-missing-rounds
+    input: |
+      version: 1
+      exercises: [{ id: a, name: A, type: for_time, config: { time_cap_sec: 600 } }]
+      workouts: []
+      programs: []
+
+  - name: for-time-rounds-zero
+    input: |
+      version: 1
+      exercises: [{ id: a, name: A, type: for_time, config: { rounds: 0 } }]
+      workouts: []
+      programs: []
+
+  - name: for-time-rounds-past-ceiling
+    input: |
+      version: 1
+      exercises: [{ id: a, name: A, type: for_time, config: { rounds: 501 } }]
+      workouts: []
+      programs: []
+
+  - name: for-time-cap-zero
+    input: |
+      version: 1
+      exercises: [{ id: a, name: A, type: for_time, config: { rounds: 3, time_cap_sec: 0 } }]
+      workouts: []
+      programs: []
+
+  - name: for-time-negative-weight
+    input: |
+      version: 1
+      exercises: [{ id: a, name: A, type: for_time, config: { rounds: 3, target_weight: -1 } }]
+      workouts: []
+      programs: []
+
+  - name: amrap-negative-weight
+    input: |
+      version: 1
+      exercises: [{ id: a, name: A, type: amrap, config: { time_cap_sec: 600, target_weight: -1 } }]
       workouts: []
       programs: []
 

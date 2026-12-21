@@ -737,6 +737,7 @@ class RunnerScreenTest : RunnerScreenHarness() {
                 RecordKind.MostReps to "Recorde · mais repetições",
                 RecordKind.LongestHold to "Recorde · isometria mais longa",
                 RecordKind.MostRounds to "Recorde · mais rodadas",
+                RecordKind.ForTimeScore to "Recorde · mais rápido",
             ),
             labels.toMap(),
         )

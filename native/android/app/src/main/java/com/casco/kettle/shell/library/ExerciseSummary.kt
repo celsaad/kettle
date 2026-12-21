@@ -7,6 +7,7 @@ import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.jsNumber
 import com.casco.kettle.domain.toDisplayWeight
 import com.casco.kettle.shell.R
+import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.i18n.timeRange
 import com.casco.kettle.shell.i18n.timeText
 import com.casco.kettle.shell.i18n.weightUnit
@@ -42,7 +43,16 @@ fun exerciseSummary(
         }
 
         is ExerciseConfig.Amrap -> {
-            stringResource(R.string.summary_amrap, timeText(config.timeCapSec))
+            stringResource(R.string.summary_amrap, timeText(config.timeCapSec)) +
+                weightSuffix(config.targetWeightKg, units)
+        }
+
+        // "3 rounds · 12:00 cap", or the rounds alone uncapped (#652).
+        is ExerciseConfig.ForTime -> {
+            listOfNotNull(
+                pluralText(R.plurals.format_round, R.string.format_round_zero, config.rounds.toInt()),
+                config.timeCapSec?.let { stringResource(R.string.summary_amrap, timeText(it)) },
+            ).joinToString(" · ") + weightSuffix(config.targetWeightKg, units)
         }
 
         is ExerciseConfig.Cardio -> {

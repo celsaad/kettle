@@ -190,6 +190,49 @@ class ExerciseProgressTest {
         assertEquals(ProgressView(emptyList(), emptyList(), 0), view)
     }
 
+    /** A for time's score is a time (#650): only finished runs chart, at the newest race, and down is better. */
+    @Nested
+    inner class ForTime {
+        private fun fran(
+            elapsedSec: Double,
+            finished: Boolean = true,
+            weightKg: Double? = 43.0,
+        ) = SessionEntry.ForTime("fran", finished, if (finished) 3 else 2, elapsedSec, weightKg)
+
+        @Test
+        fun `charts finished times at the newest load, and calls a falling time a gain`() {
+            val view =
+                progress(
+                    listOf(
+                        session("2026-07-28T10:00:00.000Z", fran(500.0, weightKg = 30.0)),
+                        session("2026-08-04T10:00:00.000Z", fran(600.0)),
+                        session("2026-08-11T10:00:00.000Z", fran(600.0, finished = false)),
+                        session("2026-08-17T10:00:00.000Z", fran(560.0)),
+                        session("2026-08-17T11:00:00.000Z", loaded("squat", 20.0)),
+                    ),
+                )
+            val row = view.movers.first { it.exerciseId == "fran" }
+
+            assertEquals(RecordKind.ForTimeScore, row.kind)
+            assertEquals(listOf(600.0, 560.0), row.points)
+            assertEquals(-40.0, row.delta)
+            assertEquals(40.0, row.gain)
+        }
+
+        @Test
+        fun `ranks a falling time among the gains, ahead of a dip`() {
+            val view =
+                progress(
+                    listOf(
+                        session("2026-08-11T10:00:00.000Z", fran(600.0), loaded("squat", 20.0)),
+                        session("2026-08-17T10:00:00.000Z", fran(540.0), loaded("squat", 15.0)),
+                    ),
+                )
+
+            assertEquals(listOf("fran", "squat"), view.movers.map { it.exerciseId })
+        }
+    }
+
     @Test
     fun `has nothing to say about an empty log`() {
         assertEquals(ProgressView(emptyList(), emptyList(), 0), progress(emptyList()))

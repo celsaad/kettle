@@ -207,13 +207,23 @@ class RunnerRecordsTest {
     }
 
     @Test
-    fun `an AMRAP's last time is the newest finished session's rounds`() {
+    fun `an AMRAP's last time is the newest finished session's entry`() {
         val amrap = { rounds: Long -> SessionEntry.Amrap("grinder", rounds, 3) }
         val unfinished = finishedSession("open", amrap(9)).copy(endedAt = null)
         val prior = listOf(unfinished, finishedSession("last", amrap(7)), finishedSession("older", amrap(5)))
 
-        assertEquals(7L, previousAmrapRounds(prior, "grinder"))
-        assertNull(previousAmrapRounds(prior, "other"))
-        assertNull(previousAmrapRounds(emptyList(), "grinder"))
+        assertEquals(amrap(7), previousIntervalEntry(prior, "grinder"))
+        assertNull(previousIntervalEntry(prior, "other"))
+        assertNull(previousIntervalEntry(emptyList(), "grinder"))
+    }
+
+    @Test
+    fun `a for time's last load is the newest run's, none when it carried none`() {
+        val run = { kg: Double? -> SessionEntry.ForTime("fran", true, 3, 500.0, kg) }
+        val prior = listOf(finishedSession("last", run(null)), finishedSession("older", run(43.0)))
+
+        assertEquals(run(null), previousIntervalEntry(prior, "fran"))
+        assertNull(previousIntervalLoadKg(prior, "fran"))
+        assertEquals(43.0, previousIntervalLoadKg(prior.drop(1), "fran"))
     }
 }

@@ -44,8 +44,20 @@ sealed interface ExerciseConfig {
         val targetReps: Long? = null,
     ) : ExerciseConfig
 
+    /** [targetWeightKg] is the load the work is done with, as `reps` spells it (`target_weight`). */
     data class Amrap(
         val timeCapSec: Double,
+        val targetWeightKg: Double? = null,
+    ) : ExerciseConfig
+
+    /**
+     * For time: [rounds] of the same work as fast as possible, scored by the clock; AMRAP inverted.
+     * Without [timeCapSec] it counts up until the last round. [targetWeightKg] as on [Amrap].
+     */
+    data class ForTime(
+        val rounds: Long,
+        val timeCapSec: Double? = null,
+        val targetWeightKg: Double? = null,
     ) : ExerciseConfig
 
     /** [targetRepsMax] is absent for a fixed target, and set for a double-progression range. */
@@ -77,6 +89,16 @@ sealed interface ExerciseConfig {
         val durationSec: Double,
     ) : ExerciseConfig
 }
+
+/** The load a config names, in kilograms: a reps exercise's, an AMRAP's or a for time's (#672); null for the rest. */
+val ExerciseConfig.targetWeightKg: Double?
+    get() =
+        when (this) {
+            is ExerciseConfig.Reps -> targetWeightKg
+            is ExerciseConfig.Amrap -> targetWeightKg
+            is ExerciseConfig.ForTime -> targetWeightKg
+            else -> null
+        }
 
 /** A block's or member's own `config:`. Present but empty is not the same value as absent. */
 data class BlockConfigOverride(

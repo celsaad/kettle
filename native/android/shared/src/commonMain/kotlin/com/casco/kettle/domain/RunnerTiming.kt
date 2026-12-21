@@ -70,15 +70,28 @@ private fun seededInputs(
     context: RunnerContext,
 ): StepInputs {
     val inputs = state.snapshot.inputs
-    val loadKg = (step as? RunnerStep.Reps)?.let { state.openingLoadKg(it, context) }
+    val loadKg =
+        when (step) {
+            is RunnerStep.Reps -> state.openingLoadKg(step, context)
+            is RunnerStep.Interval -> state.openingIntervalLoadKg(step, context)
+            else -> null
+        }
     val reps =
         when (step) {
             is RunnerStep.Reps -> openingReps(step, loadKg, context)
             is RunnerStep.Interval -> step.targetReps ?: 0
             else -> 0
         }
-    val weightKg = if (step is RunnerStep.Reps) loadKg ?: 0.0 else inputs.weightKg
-    return inputs.copy(reps = reps, weightKg = weightKg, rpe = null, roundsCompleted = 0, extraReps = 0)
+    val carriesLoad = step is RunnerStep.Reps || (step is RunnerStep.Interval && step.carriesLoad)
+    val weightKg = if (carriesLoad) loadKg ?: 0.0 else inputs.weightKg
+    return inputs.copy(
+        reps = reps,
+        weightKg = weightKg,
+        rpe = null,
+        roundsCompleted = 0,
+        extraReps = 0,
+        finishedAtSec = null,
+    )
 }
 
 /** What the clock says about the step on screen at one reading, short of its end. */
@@ -194,7 +207,7 @@ private fun reading(
             // Only HIIT work marks its midpoint: its rests already tick, and EMOM and AMRAP are either
             // too short for a midpoint to mean anything or better served by their own cues.
             val halfway = if (step.variant == IntervalVariant.HIIT) step.targetSec / 2 else null
-            if (step.countUp) QUIET else countdown(endSec, elapsed, halfway)
+            if (step.endsBy(endSec)) countdown(endSec, elapsed, halfway) else QUIET
         }
 
         is RunnerStep.Reps -> {

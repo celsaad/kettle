@@ -49,6 +49,7 @@ import com.casco.kettle.domain.sessionEditing
 import com.casco.kettle.domain.sessionEntryResult
 import com.casco.kettle.domain.sessionStartDay
 import com.casco.kettle.domain.wholeSeconds
+import com.casco.kettle.domain.withFinished
 import com.casco.kettle.domain.workoutNameFor
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.EditorWrites
@@ -251,6 +252,18 @@ internal class Editor(
             drafts.changing(draft) { forms ->
                 val edited = forms[row].copy(values = forms[row].values + (field to text))
                 forms.mapIndexed { i, form -> if (i == row) edited else form }
+            }
+    }
+
+    /** A for time's Finished switch (#653): switching it on clears the extra reps it hides. */
+    fun setFinished(
+        draft: Int,
+        row: Int,
+        on: Boolean,
+    ) {
+        drafts =
+            drafts.changing(draft) { forms ->
+                forms.mapIndexed { i, form -> if (i == row) form.withFinished(on) else form }
             }
     }
 

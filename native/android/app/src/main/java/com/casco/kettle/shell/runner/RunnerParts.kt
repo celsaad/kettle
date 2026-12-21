@@ -54,6 +54,7 @@ internal fun recordLabel(kind: RecordKind): String =
             RecordKind.MostReps -> R.string.session_complete_recordMostReps
             RecordKind.LongestHold -> R.string.session_complete_recordLongestHold
             RecordKind.MostRounds -> R.string.session_complete_recordMostRounds
+            RecordKind.ForTimeScore -> R.string.session_complete_recordForTime
         },
     )
 

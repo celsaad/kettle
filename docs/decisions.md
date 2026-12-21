@@ -730,6 +730,11 @@ decision assembled across several commits. Open work belongs in the sections at 
   until M6),
   so every exercise added to it enlarges what a recovery hands back.
 
+  **One exception, which is a type showcase.** The seed holds one exercise of each type (one `amrap`,
+  one `emom`, one `cardio`), so a new user sees every type the app runs. A new type therefore adds its
+  showcase to the seed, and also a pack exercise, so that existing installs can import one. `for_time`
+  was the first (map #644): the seed's `for-time-bodyweight` and `kettlebell-basics`' `kb-for-time`.
+
   So `content/packs/` holds curated libraries the app ships **without seeding**, listed on
   the import screen and merged in on a tap. `packs.json`'s order is display order and nothing else:
   unlike the seed's first program, no pack is anybody's default, since a pack only exists once

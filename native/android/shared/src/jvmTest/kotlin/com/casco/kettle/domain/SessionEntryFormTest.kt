@@ -30,11 +30,12 @@ class SessionEntryFormTest {
     @Nested
     inner class EntryFields {
         @Test
-        fun `has fields for the five types the editor rewrites`() {
+        fun `has fields for the six types the editor rewrites`() {
             assertNotNull(entryFields(repsEntry))
             assertNotNull(entryFields(holdEntry))
             assertNotNull(entryFields(SessionEntry.Hiit("burpees", 4)))
             assertNotNull(entryFields(SessionEntry.Amrap("cindy", 12, 3)))
+            assertNotNull(entryFields(SessionEntry.ForTime("fran", true, 3, 582.0)))
             assertNotNull(entryFields(SessionEntry.Cardio("row", durationSec = 1200.0)))
         }
 
@@ -335,6 +336,77 @@ class SessionEntryFormTest {
                 assertEquals(bench, buildEntry(bench, entryToSetForms(bench, system), system), system.name)
             }
         }
+    }
+
+    /** A for time's editor (#653): a Finished switch that decides whether extra reps exist at all. */
+    @Nested
+    inner class ForTime {
+        private val finished = SessionEntry.ForTime("fran", true, 3, 582.0, weightKg = 60.0)
+        private val capped = SessionEntry.ForTime("fran", false, 2, 600.0, extraReps = 14)
+
+        @Test
+        fun `shows extra reps only while the run is unfinished`() {
+            val form = entryToSetForms(capped, UnitSystem.METRIC)[0]
+
+            assertTrue(EntryField.ExtraReps in visibleFields(capped, form))
+            assertFalse(EntryField.ExtraReps in visibleFields(capped, form.withFinished(true)))
+        }
+
+        @Test
+        fun `switching Finished on clears the extra reps it hides`() {
+            val forms = listOf(entryToSetForms(capped, UnitSystem.METRIC)[0].withFinished(true).withRounds("3"))
+
+            assertEquals(
+                SessionEntry.ForTime("fran", true, 3, 600.0),
+                buildEntry(capped, forms, UnitSystem.METRIC),
+            )
+        }
+
+        @Test
+        fun `refuses a finished run with no rounds, and accepts an unfinished one`() {
+            val zero = listOf(entryToSetForms(finished, UnitSystem.METRIC)[0].withRounds("0"))
+
+            assertEquals(EntryProblem.FinishedNeedsARound, validateEntryForm(finished, zero))
+            assertNull(validateEntryForm(finished, listOf(zero[0].withFinished(false))))
+        }
+
+        @Test
+        fun `requires the time`() {
+            val forms =
+                (0 to entryToSetForms(finished, UnitSystem.METRIC)).let { (_, f) ->
+                    listOf(f[0].copy(values = f[0].values + (EntryField.Elapsed to "")))
+                }
+
+            assertEquals(EntryProblem.Required(EntryField.Elapsed), validateEntryForm(finished, forms))
+        }
+
+        @Test
+        fun `round-trips finished and unfinished runs and a loaded AMRAP, in either unit`() {
+            val thrusters = SessionEntry.Amrap("thrusters", 6, 2, weightKg = 43.0)
+            for (system in UnitSystem.entries) {
+                for (entry in listOf(finished, capped, thrusters)) {
+                    assertEquals(
+                        entry,
+                        buildEntry(entry, entryToSetForms(entry, system), system),
+                        "$entry ${system.name}",
+                    )
+                }
+            }
+        }
+
+        @Test
+        fun `drops an unfinished run left with no work`() {
+            val forms =
+                listOf(
+                    entryToSetForms(capped, UnitSystem.METRIC)[0].let {
+                        it.copy(values = it.values + (EntryField.Rounds to "0") + (EntryField.ExtraReps to ""))
+                    },
+                )
+
+            assertNull(buildEntry(capped, forms, UnitSystem.METRIC))
+        }
+
+        private fun SetForm.withRounds(rounds: String) = copy(values = values + (EntryField.Rounds to rounds))
     }
 
     /** A zero means "not done": dropped on save, as the runner never writes one. */

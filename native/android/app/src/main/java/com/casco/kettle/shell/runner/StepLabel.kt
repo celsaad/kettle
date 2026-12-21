@@ -12,7 +12,8 @@ import com.casco.kettle.shell.R
 /**
  * The header's label line (#409): the step's kind and where it sits, "Reps · set 1 of 4". Inside a
  * circuit it is the circuit's round instead, which is the count a member's own sets give way to there.
- * An AMRAP's is the round under way, which only its [inputs] know (#417).
+ * An AMRAP's is the round under way, which only its [inputs] know (#417); a for time's counts it against
+ * the target, or says the run is finished once the last round has stopped the clock (#649).
  */
 fun Resources.stepLabel(
     step: RunnerStep,
@@ -25,22 +26,34 @@ fun Resources.stepLabel(
         is RunnerStep.Reps -> getString(R.string.session_header_reps, "${step.setIndex}", "${step.setTotal}")
         is RunnerStep.Hold -> getString(R.string.session_header_hold, "${step.setIndex}", "${step.setTotal}")
         is RunnerStep.Rest -> getString(R.string.session_header_rest)
-        is RunnerStep.Interval -> intervalLabel(step, inputs.roundsCompleted + 1)
+        is RunnerStep.Interval -> intervalLabel(step, inputs)
     }
 }
 
 private fun Resources.intervalLabel(
     step: RunnerStep.Interval,
-    amrapRound: Long,
+    inputs: StepInputs,
 ): String {
     val index = "${step.setIndex}"
     val total = "${step.setTotal}"
+    val round = inputs.roundsCompleted + 1
     return when (step.variant) {
         IntervalVariant.HIIT -> getString(R.string.session_header_work, index, total)
         IntervalVariant.EMOM -> getString(emomLabel(step), index, total)
-        IntervalVariant.AMRAP -> getString(R.string.session_header_amrap, "$amrapRound")
+        IntervalVariant.AMRAP -> getString(R.string.session_header_amrap, "$round")
+        IntervalVariant.FOR_TIME -> forTimeLabel(step, inputs, round)
         IntervalVariant.CARDIO -> getString(R.string.session_header_cardio)
     }
+}
+
+private fun Resources.forTimeLabel(
+    step: RunnerStep.Interval,
+    inputs: StepInputs,
+    round: Long,
+): String {
+    if (inputs.finishedAtSec != null) return getString(R.string.session_header_forTimeFinished)
+    val target = step.targetRounds ?: 1
+    return getString(R.string.session_header_forTime, "${minOf(round, target)}", "$target")
 }
 
 /** "Minute" only where an interval is one; a 40-second EMOM counts intervals. */

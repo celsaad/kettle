@@ -56,6 +56,32 @@
       "oneRepMaxKg": null
     }
   ],
+  "loaded-amrap-carries-its-load": [
+    {
+      "kind": "mostRounds",
+      "value": 6,
+      "reps": 0,
+      "oneRepMaxKg": null,
+      "weightKg": 24
+    }
+  ],
+  "for-time-competes-on-its-time": [
+    {
+      "kind": "forTimeScore",
+      "value": 582,
+      "reps": 0,
+      "oneRepMaxKg": null,
+      "weightKg": 43
+    }
+  ],
+  "unfinished-for-time-still-competes": [
+    {
+      "kind": "forTimeScore",
+      "value": 600,
+      "reps": 0,
+      "oneRepMaxKg": null
+    }
+  ],
   "interval-cardio-and-rest-compete-for-nothing": [null, null, null, null],
   "key-plain": "[\"rdl\",\"heaviestSet\"]",
   "key-escapes-a-quote": "[\"say \\\"ah\\\", then rest\",\"mostReps\"]",
@@ -89,6 +115,25 @@
     {
       "kind": "rounds",
       "rounds": 4
+    },
+    {
+      "kind": "rounds",
+      "rounds": 6,
+      "weightKg": 24
+    },
+    {
+      "kind": "forTime",
+      "finished": true,
+      "rounds": 3,
+      "elapsedSec": 582,
+      "weightKg": 43
+    },
+    {
+      "kind": "forTime",
+      "finished": false,
+      "rounds": 2,
+      "elapsedSec": 600,
+      "extraReps": 14
     },
     {
       "kind": "intervals",
@@ -141,6 +186,24 @@
       "exerciseId": "grinder",
       "exerciseName": "Grinder",
       "rounds": 6
+    }
+  ],
+  "for-time-and-loaded-amrap-records-follow-their-order": [
+    {
+      "kind": "forTimeScore",
+      "exerciseId": "fran",
+      "exerciseName": "Fran",
+      "finished": true,
+      "rounds": 3,
+      "elapsedSec": 582,
+      "weightKg": 43
+    },
+    {
+      "kind": "mostRounds",
+      "exerciseId": "grinder",
+      "exerciseName": "Grinder",
+      "rounds": 6,
+      "weightKg": 24
     }
   ],
   "records-skip-the-session-itself-and-unfinished-ones": [

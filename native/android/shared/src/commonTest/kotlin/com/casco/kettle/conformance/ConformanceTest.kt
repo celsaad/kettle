@@ -557,7 +557,8 @@ private fun preferencesJson(preferences: Preferences): Map<String, Any?> =
 
 private fun entryBestJson(best: EntryBest?): Map<String, Any?>? =
     best?.let {
-        mapOf("kind" to it.kind.json, "value" to it.value, "reps" to it.reps, "oneRepMaxKg" to it.oneRepMaxKg)
+        mapOf("kind" to it.kind.json, "value" to it.value, "reps" to it.reps, "oneRepMaxKg" to it.oneRepMaxKg) +
+            listOfNotNull(it.weightKg?.let { kg -> "weightKg" to kg })
     }
 
 /** As RN's `SessionRecord`: the kind, who, and the kind's own fields. */
@@ -579,7 +580,17 @@ private fun sessionRecordJson(record: SessionRecord): Map<String, Any?> {
             }
 
             is SessionRecord.MostRounds -> {
-                mapOf("rounds" to record.rounds)
+                listOfNotNull("rounds" to record.rounds, record.weightKg?.let { "weightKg" to it }).toMap()
+            }
+
+            is SessionRecord.ForTimeScore -> {
+                listOfNotNull(
+                    "finished" to record.finished,
+                    "rounds" to record.rounds,
+                    "elapsedSec" to record.elapsedSec,
+                    record.extraReps?.let { "extraReps" to it },
+                    record.weightKg?.let { "weightKg" to it },
+                ).toMap()
             }
         }
 }
@@ -601,6 +612,18 @@ private fun entryResultJson(result: EntryResult): Map<String, Any> {
                     "kind" to "rounds",
                     "rounds" to result.rounds,
                     "extraReps" to result.extraReps,
+                    "weightKg" to result.weightKg,
+                )
+            }
+
+            is EntryResult.ForTime -> {
+                mapOf(
+                    "kind" to "forTime",
+                    "finished" to result.finished,
+                    "rounds" to result.rounds,
+                    "elapsedSec" to result.elapsedSec,
+                    "extraReps" to result.extraReps,
+                    "weightKg" to result.weightKg,
                 )
             }
 
@@ -648,6 +671,30 @@ private fun sessionJson(session: Session): Map<String, Any?> =
         "entries" to session.entries.map(::entryJson),
     )
 
+/** An AMRAP's or a for time's fields, its optionals left out when absent. */
+private fun scoredEntryJson(entry: SessionEntry): Map<String, Any> =
+    buildMap {
+        when (entry) {
+            is SessionEntry.Amrap -> {
+                put("type", "amrap")
+                put("roundsCompleted", entry.roundsCompleted)
+                entry.extraReps?.let { put("extraReps", it) }
+                entry.weightKg?.let { put("weightKg", it) }
+            }
+
+            is SessionEntry.ForTime -> {
+                put("type", "for_time")
+                put("finished", entry.finished)
+                put("roundsCompleted", entry.roundsCompleted)
+                put("elapsedSec", entry.elapsedSec)
+                entry.weightKg?.let { put("weightKg", it) }
+                entry.extraReps?.let { put("extraReps", it) }
+            }
+
+            else -> {}
+        }
+    }
+
 private fun entryJson(entry: SessionEntry): Map<String, Any?> =
     buildMap {
         put("exercise", entry.exercise)
@@ -687,10 +734,8 @@ private fun entryJson(entry: SessionEntry): Map<String, Any?> =
                 put("minutes", entry.minutes.map { minute -> buildMap { minute.reps?.let { put("reps", it) } } })
             }
 
-            is SessionEntry.Amrap -> {
-                put("type", "amrap")
-                put("roundsCompleted", entry.roundsCompleted)
-                entry.extraReps?.let { put("extraReps", it) }
+            is SessionEntry.Amrap, is SessionEntry.ForTime -> {
+                putAll(scoredEntryJson(entry))
             }
 
             is SessionEntry.Cardio -> {

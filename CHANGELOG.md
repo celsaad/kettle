@@ -20,7 +20,16 @@ here, next to what it describes.
 
 ## Unreleased
 
-Nothing since 0.20.0.
+### What changed
+
+- **For time, a new exercise type**: a set number of rounds done as fast as you can, scored by the
+  time it took. Tap each round as you finish it; the last tap stops the clock, and Done logs the time.
+  An optional cap ends the run unfinished, with the rounds you reached. Your best times show as
+  records and on Progress. The starter library has a "3 Rounds For Time" workout, and Kettlebell
+  Basics gains a for-time workout you can import.
+- **AMRAPs can carry a load**: an AMRAP or a for-time exercise can have a target weight, which the
+  runner shows and lets you change, and History lets you edit. An AMRAP record now counts a heavier
+  load first, then more rounds, then more extra reps.
 
 ---
 

@@ -80,13 +80,14 @@ marked *optional* is required.
 |---|---|---|
 | `hiit` | `work_sec` (>0), `rest_sec` (≥0), `rounds` (int 1–500) | work/rest interval repeated `rounds` times |
 | `emom` | `interval_sec` (>0), `total_minutes` (>0, ≤1440), `target_reps` (int >0, *optional*) | every-minute-on-the-minute |
-| `amrap` | `time_cap_sec` (>0) | as-many-rounds-as-possible within the cap |
+| `amrap` | `time_cap_sec` (>0), `target_weight` (≥0, *optional*, kg) | as-many-rounds-as-possible within the cap; `target_weight` is the load the rounds are done with, when they carry one |
+| `for_time` | `rounds` (int 1–500), `time_cap_sec` (>0, *optional*), `target_weight` (≥0, *optional*, kg) | `rounds` rounds of the same work done as fast as possible and scored by the time taken; the cap, when given, ends the run unfinished |
 | `reps` | `sets` (int 1–500), `target_reps_min` (int >0), `target_reps_max` (int >0, *optional*, ≥ `target_reps_min`), `target_weight` (≥0, *optional*, kg), `rest_sec` (≥0) | e.g. bench press; give only `target_reps_min` for a fixed target, or add `target_reps_max` for a range like "5 to 10 reps" |
 | `timed_hold` | `sets` (int 1–500), `hold_sec_min` (>0, *optional*), `hold_sec_max` (>0, *optional*, ≥ `hold_sec_min`, needs `hold_sec_min`), `rest_sec` (≥0) | e.g. L-sit, plank; same fixed-vs-range shape as `reps`, and the hold **ends itself** at the top of the range — omit both targets for a max-effort hold that counts up until you tap Done |
 | `cardio` | `duration_sec` (>0, *optional*), `distance_meters` (>0, *optional*) | give either, both, or neither — an empty `config: {}` is valid and runs as a plain count-up stopwatch |
 | `rest` | `duration_sec` (≥0) | a standalone rest block between exercises — see below |
 
-All 7 types run step-by-step in the session screen — there's no longer any limitation on which
+All 8 types run step-by-step in the session screen — there's no longer any limitation on which
 types are runnable end-to-end.
 
 The upper bounds on `sets`, `rounds` and `total_minutes` are not authoring taste. The session runner
@@ -605,7 +606,7 @@ Either way, review the new/updated summary and confirm with **Import N items**.
 
 If something's malformed, the import screen shows the validation error inline (from
 `parseLibraryYaml`) rather than silently failing — e.g. a missing required field, an unknown
-`exercise` reference in a block, or a `type` that isn't one of the seven above. The error names the
+`exercise` reference in a block, or a `type` that isn't one of the eight above. The error names the
 offending ids, and a **Copy error** button beside it puts the whole refusal on the clipboard — so if
 an assistant wrote the YAML, the fix is to paste that refusal back to it rather than to hunt through
 the file by hand.

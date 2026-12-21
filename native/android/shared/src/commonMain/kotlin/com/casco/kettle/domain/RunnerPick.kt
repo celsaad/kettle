@@ -10,7 +10,7 @@ internal fun pickLoad(
 ): RunnerTransition {
     val aimed = pick.visit == state.snapshot.visit
     if (!aimed || state.snapshot.step !is RunnerStep.Reps) return unchanged(state)
-    val edited = editInputs(state, pick)
+    val edited = editInputs(state, pick, now = state.snapshot.updatedAt)
     return edited.copy(state = edited.state.copy(pickedLoadKg = edited.state.snapshot.inputs.weightKg))
 }
 

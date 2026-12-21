@@ -355,6 +355,53 @@ class SessionEditorScreenTest {
         assert(bar() != first) { "the second removal reused the first's bar" }
     }
 
+    // a for time's run (#653)
+
+    private val isSwitch = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
+
+    @Test
+    fun `switching Finished on hides the extra reps and saves a finished run without them`() {
+        val files = Files(aSession(listOf(SessionEntry.ForTime("fran", false, 2, 600.0, extraReps = 14))))
+        show(files)
+        cell("fran · Reps extras").assertExists()
+
+        compose.onNode(hasContentDescription("fran · Concluído") and isSwitch).performScrollTo().performClick()
+        cell("fran · Reps extras").assertDoesNotExist()
+        type("fran · Rodadas", "3")
+        press("Salvar")
+
+        assertEquals(listOf(SessionEntry.ForTime("fran", true, 3, 600.0)), files.written.single().entries)
+    }
+
+    @Test
+    fun `refuses a finished run with no rounds, and says why`() {
+        val files = Files(aSession(listOf(SessionEntry.ForTime("fran", true, 3, 582.0))))
+        show(files)
+
+        type("fran · Rodadas", "0")
+        press("Salvar")
+
+        compose.onNodeWithText("fran: Uma execução concluída precisa de pelo menos 1 rodada.").assertExists()
+        assertEquals(emptyList<Session>(), files.written)
+    }
+
+    @Test
+    fun `picks a run's time to the second`() {
+        val files = Files(aSession(listOf(SessionEntry.ForTime("fran", true, 3, 582.0))))
+        show(files)
+
+        setHold("fran · Tempo", minutes = 0, seconds = 1)
+        press("Salvar")
+
+        assertEquals(
+            SessionEntry.ForTime("fran", true, 3, 583.0),
+            files.written
+                .single()
+                .entries
+                .single(),
+        )
+    }
+
     // A one-result table has no set to say, so two HIIT tables' "Rounds, 8" were the same to TalkBack.
     @Test
     fun `names a one-result cell by its exercise`() {

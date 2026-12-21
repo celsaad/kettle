@@ -77,7 +77,8 @@ mistake here that cannot be fixed for anyone who has already installed it.
   language (`:shared`'s `LibraryTranslation.kt`), and `packs.json` for the pack order. `:app`'s
   `ShippedLibrariesTest`, `ShippedSeedTest` and `ContentPacksTest` hold what the content says, in
   every language. **New shipped content goes in a pack, not in the seed** — the seed can only ever
-  reach a fresh install. A new pack is a directory, a `packs.json` entry, its import-screen row
+  reach a fresh install. The one exception is a new exercise type's showcase: the seed holds one of
+  each type so a new user sees them all, and the type ships a pack exercise too, for existing installs. A new pack is a directory, a `packs.json` entry, its import-screen row
   (`import.packs.<id>.name`/`.detail` in all three bundles), and a line in `StarterPacks.kt`'s
   `packStrings`; `ContentPacksTest` fails when the first three disagree, `:app` won't compile
   without the row, and `ImportScreenTest` fails without the line. See the decision log for the four

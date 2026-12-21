@@ -19,7 +19,10 @@ data class ExerciseProgress(
     val lastTrainedAt: Instant,
     val bestEver: Boolean,
     val sessions: List<ProgressSession>,
-)
+) {
+    /** [delta] in the direction that is better: a for time's falling time is a gain (#650). */
+    val gain: Double get() = if (kind.lowerIsBetter) -delta else delta
+}
 
 /**
  * [at] is when the session started. An [Instant] rather than the file's string, where RN keeps the
@@ -75,8 +78,11 @@ fun exerciseProgress(
     // floor, so the note the screen shows is about rows that would otherwise have been there.
     val trends =
         walk.windowed.mapNotNull { (exerciseId, points) ->
-            val kind = points.last().kind
-            points.filter { it.kind == kind }.takeIf { it.size >= 2 }?.let { exerciseId to it }
+            val last = points.last()
+            points
+                .filter { it.kind == last.kind && sameRace(it, last) }
+                .takeIf { it.size >= 2 }
+                ?.let { exerciseId to it }
         }
     val (fixed, measured) = trends.partition { (exerciseId) -> exerciseId in fixedHolds }
     val rows = measured.map { (exerciseId, points) -> row(exerciseId, points, walk.records, windowStart) }
@@ -84,7 +90,7 @@ fun exerciseProgress(
     val byRecency =
         compareByDescending<ExerciseProgress> { it.lastTrainedAt }.thenBy { it.exerciseId }
     val gainsFirst =
-        compareBy<ExerciseProgress> { it.delta <= 0 }
+        compareBy<ExerciseProgress> { it.gain <= 0 }
             .thenByDescending { abs(it.delta) / maxOf(it.points.first(), 1.0) }
             .then(byRecency)
     return ProgressView(
@@ -115,17 +121,18 @@ private fun walkLog(
         for (entry in session.entries) {
             val best = entryBest(entry) ?: continue
             val key = recordKey(entry.exercise, best.kind)
-            if ((inSession[key]?.value ?: Double.NEGATIVE_INFINITY) < best.value) {
-                inSession[key] = Point(entry.exercise, startedAt, best.kind, best.value, newBest = false)
+            val held = inSession[key]?.best
+            if (held == null || best beats held) {
+                inSession[key] = Point(entry.exercise, startedAt, best.kind, best.value, best, newBest = false)
             }
         }
         for ((key, point) in inSession) {
             val record = records[key]
-            val newBest = record != null && point.value > record.best
-            if (record == null || newBest) records[key] = Record(point.value, raisedAt = startedAt.takeIf { newBest })
-            if (startedAt >=
-                windowStart
-            ) {
+            val newBest = record != null && point.best beats record.best
+            if (record == null || newBest) records[key] = Record(point.best, raisedAt = startedAt.takeIf { newBest })
+            // A for time's line is its finished times (#650): an unfinished run counts for its record only.
+            val charted = point.best.forTime?.finished != false
+            if (startedAt >= windowStart && charted) {
                 windowed.getOrPut(point.exercise) { mutableListOf() } += point.copy(newBest = newBest)
             }
         }
@@ -149,7 +156,8 @@ private fun row(
         latest = latest,
         delta = latest - values.first(),
         lastTrainedAt = points.last().at,
-        bestEver = latest == record.best && record.raisedAt != null && record.raisedAt >= windowStart,
+        bestEver =
+            points.last().best.rank == record.best.rank && record.raisedAt != null && record.raisedAt >= windowStart,
         sessions = points.map { ProgressSession(it.at, it.value, it.newBest) },
     )
 }
@@ -176,12 +184,28 @@ private data class Point(
     val at: Instant,
     val kind: RecordKind,
     val value: Double,
+    val best: EntryBest,
     val newBest: Boolean,
 )
 
+/**
+ * Whether two points are times over the same race: a for time's line holds only the newest rounds and
+ * load, since a time over 4 rounds or a heavier bar isn't a slower 3-round time (#650). Every other kind
+ * charts one number throughout.
+ */
+private fun sameRace(
+    point: Point,
+    last: Point,
+): Boolean {
+    val run = point.best.forTime
+    val latest = last.best.forTime
+    return run == null || latest == null ||
+        (run.roundsCompleted == latest.roundsCompleted && run.weightKg == latest.weightKg)
+}
+
 /** The best so far for one exercise and kind, and when it was last raised by beating an earlier one. */
 private data class Record(
-    val best: Double,
+    val best: EntryBest,
     val raisedAt: Instant?,
 )
 

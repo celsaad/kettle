@@ -59,3 +59,7 @@
   work done as fast as possible and scored by the clock, plus an optional load on `for_time` and
   `amrap` alike (AMRAP's record order changing with it). Decided on the map #644, whose tickets hold
   the reasoning. Names per-round splits as its follow-on.
+- `docs/adaptive-layout-plan.md` — **planned, not built.** Kettle in every window size: a rail from
+  600dp, Progress side by side, Library list and detail from 840dp, a runner whose number fits the
+  window and whose controls don't grow, and state kept across every resize. Decided on the map #656,
+  whose tickets hold the reasoning. Names keyboard and mouse as cut, and hands iPad to M8.

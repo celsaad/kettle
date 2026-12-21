@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE, throwaway: never merged. Wayfinder: load over distance, ticket #675. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PROTOTYPE · Loaded distance in the runner</title>
+<style>
+  :root { --accent: #c2410c; --ink: #1c1917; --muted: #78716c; --line: #e7e5e4; --bg: #fafaf9; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 28px 0 10px; }
+  p.lede { color: var(--muted); margin: 0 0 8px; max-width: 70ch; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .screen { text-align: center; padding: 20px 12px; }
+  .screen .label { color: var(--muted); font-size: 13px; }
+  .screen .name { font-size: 20px; font-weight: 600; margin: 2px 0 10px; }
+  .screen .clock { font-size: 52px; font-variant-numeric: tabular-nums; font-weight: 300; letter-spacing: -.02em; }
+  .screen .sub { color: var(--muted); margin-top: 4px; min-height: 22px; }
+  .load { display: inline-flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 18px; }
+  .best { color: var(--accent); font-weight: 600; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+  dt { color: var(--muted); } dd { margin: 0; font-variant-numeric: tabular-nums; }
+  pre { background: #f5f5f4; border-radius: 8px; padding: 12px; font-size: 13px; margin: 8px 0 0; white-space: pre-wrap; }
+  button { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 8px 12px; cursor: pointer; min-height: 40px; }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity: .4; cursor: default; border-color: var(--line); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+  .toggles label { display: block; margin: 4px 0; }
+  .changed { background: #fff7ed; border-radius: 4px; }
+  .msg { margin-top: 10px; padding: 8px 10px; border-left: 3px solid var(--accent); background: #fff7ed; min-height: 20px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tabs button.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  ol.steps { padding-left: 20px; } ol.steps li { margin: 6px 0; }
+  ol.steps li.done button { opacity: .45; }
+  ol.steps li.next button { border-color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Loaded distance in the runner (prototype)</h1>
+  <p class="lede"><strong>The question:</strong> how should the runner run a <em>loaded distance</em> set, such as a sled push of 4 × 50 m with 90 s rest and a target load of 152 kg? Two things are hard to judge on paper, so each has a switch:</p>
+  <p class="lede">1. <strong>When does a set's clock start?</strong> Either when the step opens, the way a hold starts today, or when you tap <em>Go</em>. That matters for loading plates, and for the walk from a run to the sled in a race simulation.<br>
+  2. <strong>What happens to a set that End or Skip interrupts?</strong> Either it's left out of the log, or it's logged with the time so far, the way cardio is. The runner can't measure distance, so a set logged early would read "50 m" in however long it actually ran.</p>
+  <p class="lede">Time doesn't pass on its own here: use the <em>+5 s</em> and <em>+30 s</em> buttons to move it forward.</p>
+
+  <div class="grid">
+    <div>
+      <h2>Phone screen</h2>
+      <div class="panel screen" id="screen"></div>
+      <div class="msg" id="msg"></div>
+    </div>
+    <div>
+      <h2>What the runner knows</h2>
+      <div class="panel"><dl id="state"></dl></div>
+      <h2>What gets logged</h2>
+      <div class="panel"><pre id="log"></pre></div>
+    </div>
+  </div>
+
+  <h2>Rules to compare</h2>
+  <div class="panel toggles">
+    <label><input type="radio" name="start" value="open" checked> The clock starts <strong>when the set opens</strong> (like a hold)</label>
+    <label><input type="radio" name="start" value="go"> The clock starts <strong>on a Go tap</strong>, with a "Ready" screen before it</label>
+    <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
+    <label><input type="radio" name="cut" value="drop" checked> An interrupted set is <strong>left out of the log</strong></label>
+    <label><input type="radio" name="cut" value="keep"> An interrupted set is <strong>logged with the time so far</strong> (like cardio)</label>
+    <p style="color:var(--muted);margin:8px 0 0">Changing a rule starts the exercise over.</p>
+  </div>
+
+  <h2>Free play</h2>
+  <div class="panel">
+    <div class="row">
+      <button data-a="tick5">+5 s</button><button data-a="tick30">+30 s</button>
+      <button data-a="go">Go</button><button data-a="done" class="primary">Done</button>
+      <button data-a="loadDown">− 2.5 kg</button><button data-a="loadUp">+ 2.5 kg</button>
+    </div>
+    <div class="row">
+      <button data-a="pause">Pause</button><button data-a="resume">Resume</button>
+      <button data-a="skip">Skip (Next)</button><button data-a="end">End session</button>
+      <button data-a="reset">Start over</button>
+    </div>
+  </div>
+
+  <h2>Walkthroughs</h2>
+  <div class="panel">
+    <div class="tabs" id="tabs"></div>
+    <p id="scenarioText"></p>
+    <ol class="steps" id="steps"></ol>
+  </div>
+</main>
+
+<script>
+/* ---------- The portable part: a pure reducer, no DOM. ---------- */
+const LoadedDistance = (() => {
+  const STEP_KG = 2.5;
+
+  function init(rules, plan, history) {
+    return {
+      rules,                       // { start: 'open' | 'go', cut: 'drop' | 'keep' }
+      plan,                        // { name, distance, sets, restSec, targetKg }
+      history,                     // { last: {kg, sec, distance} | null, best: {distance, kg, sec} | null }
+      setIndex: 1,
+      phase: rules.start === 'go' ? 'ready' : 'work', // ready | work | rest | finished
+      clock: 0,                    // work: seconds counted up; rest: seconds into the rest
+      paused: false,
+      loadKg: plan.targetKg ?? (history.last ? history.last.kg : 0),
+      sets: [],                    // logged sets: { weight, duration_sec, rest_taken_sec, best }
+      ended: false,
+      message: rules.start === 'go'
+        ? 'Set 1 is ready. Load the sled, then tap Go: the clock hasn\u2019t started.'
+        : 'Set 1 opened and its clock is already running.',
+    };
+  }
+
+  // Ranking from #669: more distance, then heavier, then faster. A missing load counts as 0.
+  function beats(a, b) {
+    if (!b) return false; // a first-ever entry is no record
+    if (a.distance !== b.distance) return a.distance > b.distance;
+    if ((a.kg || 0) !== (b.kg || 0)) return (a.kg || 0) > (b.kg || 0);
+    return a.sec < b.sec;
+  }
+
+  function bestSoFar(s) {
+    let best = s.history.best;
+    for (const set of s.sets) {
+      const c = { distance: s.plan.distance, kg: set.weight, sec: set.duration_sec };
+      if (!best || beats(c, best)) best = c;
+    }
+    return best;
+  }
+
+  function openNextSet(s, restTaken) {
+    const sets = s.sets.slice();
+    if (sets.length && restTaken != null) sets[sets.length - 1] = { ...sets[sets.length - 1], rest_taken_sec: restTaken };
+    if (s.setIndex >= s.plan.sets) return { ...s, sets, phase: 'finished', clock: 0, message: 'All sets done: the exercise is finished.' };
+    const next = s.setIndex + 1;
+    const ready = s.rules.start === 'go';
+    return {
+      ...s, sets, setIndex: next, phase: ready ? 'ready' : 'work', clock: 0,
+      message: ready ? `Set ${next} is ready. Tap Go when you start pushing.` : `Set ${next} opened and its clock is already running.`,
+    };
+  }
+
+  function reduce(s, a) {
+    if (s.ended || s.phase === 'finished') {
+      return a.type === 'reset' ? init(s.rules, s.plan, s.history) : { ...s, message: 'This exercise is over. Start over to try again.' };
+    }
+    switch (a.type) {
+      case 'tick': {
+        if (s.paused) return { ...s, message: 'Paused: no time passes.' };
+        if (s.phase === 'ready') return { ...s, message: `${a.sec} s passed on the Ready screen. None of it counts toward the set.` };
+        if (s.phase === 'work') return { ...s, clock: s.clock + a.sec, message: `The set's clock moved on ${a.sec} s.` };
+        if (s.phase === 'rest') {
+          const t = s.clock + a.sec;
+          if (t >= s.plan.restSec) return openNextSet({ ...s, clock: t }, s.plan.restSec);
+          return { ...s, clock: t, message: `Rest: ${s.plan.restSec - t} s left. You can change the load for the next set now.` };
+        }
+        return s;
+      }
+      case 'go':
+        if (s.phase !== 'ready') return { ...s, message: 'Go only applies on the Ready screen.' };
+        return { ...s, phase: 'work', clock: 0, message: `Go: set ${s.setIndex}'s clock starts at 0:00.` };
+      case 'done': {
+        if (s.phase !== 'work') return { ...s, message: 'Done only ends a set that is running.' };
+        if (s.clock === 0) return { ...s, message: 'A set at 0:00 is dropped, as cardio\u2019s is: move the time on first.' };
+        const before = bestSoFar(s);
+        const isBest = beats({ distance: s.plan.distance, kg: s.loadKg, sec: s.clock }, before);
+        const set = { weight: s.loadKg || null, duration_sec: s.clock, rest_taken_sec: 0, best: isBest };
+        const logged = { ...s, sets: [...s.sets, set], paused: false };
+        if (s.setIndex >= s.plan.sets || s.plan.restSec === 0) {
+          const after = openNextSet(logged, 0);
+          return { ...after, message: (isBest ? 'New best. ' : '') + after.message };
+        }
+        return { ...logged, phase: 'rest', clock: 0,
+          message: (isBest ? 'New best. ' : '') + `Set ${s.setIndex} logged at ${fmt(set.duration_sec)}. Rest starts.` };
+      }
+      case 'load': {
+        if (s.phase === 'work' && s.rules.start === 'go') {
+          // Allowed, matching the for-time stepper (changeable until Done), but it's worth seeing.
+        }
+        const kg = Math.max(0, Math.round((s.loadKg + a.delta) / STEP_KG) * STEP_KG);
+        return { ...s, loadKg: kg, message: kg === 0 ? 'Load at 0: this set will log no weight.' : `Load set to ${kg} kg; the next Done logs this.` };
+      }
+      case 'pause':
+        return s.paused ? s : { ...s, paused: true, message: 'Paused. Paused time isn\u2019t counted.' };
+      case 'resume':
+        return s.paused ? { ...s, paused: false, message: 'Resumed.' } : s;
+      case 'skip': {
+        if (s.phase === 'rest') return openNextSet(s, s.clock);
+        const kept = interrupted(s);
+        const after = openNextSet({ ...s, sets: kept.sets }, null);
+        return { ...after, message: kept.note + ' ' + after.message };
+      }
+      case 'end': {
+        const kept = s.phase === 'work' || s.phase === 'ready' ? interrupted(s) : { sets: s.sets, note: '' };
+        return { ...s, sets: kept.sets, ended: true, message: (kept.note + ' Session ended.').trim() };
+      }
+      case 'reset':
+        return init(s.rules, s.plan, s.history);
+      default:
+        return s;
+    }
+  }
+
+  function interrupted(s) {
+    if (s.phase === 'ready') return { sets: s.sets, note: 'Set left before Go: nothing to log.' };
+    if (s.phase !== 'work' || s.clock === 0) return { sets: s.sets, note: 'Set left at 0:00: dropped.' };
+    if (s.rules.cut === 'drop') return { sets: s.sets, note: `The interrupted set (${fmt(s.clock)}) was left out of the log.` };
+    const set = { weight: s.loadKg || null, duration_sec: s.clock, rest_taken_sec: 0,
+      best: beats({ distance: s.plan.distance, kg: s.loadKg, sec: s.clock }, bestSoFar(s)) };
+    return { sets: [...s.sets, set], note: `The interrupted set was logged as ${s.plan.distance} m in ${fmt(s.clock)}` + (set.best ? ', and it counts as a new best.' : '.') };
+  }
+
+  function fmt(sec) { const m = Math.floor(sec / 60), r = sec % 60; return `${m}:${String(r).padStart(2, '0')}`; }
+
+  function entry(s) {
+    if (!s.sets.length) return null; // zero work drops, as every type does
+    return { exercise: 'hr-sled-push', type: 'loaded_distance', distance_meters: s.plan.distance,
+      sets: s.sets.map(({ weight, duration_sec, rest_taken_sec }) => ({ ...(weight ? { weight } : {}), duration_sec, rest_taken_sec })) };
+  }
+
+  return { init, reduce, entry, beats, fmt };
+})();
+
+/* ---------- The throwaway page. ---------- */
+const PLAN = { name: 'Sled push', distance: 50, sets: 4, restSec: 90, targetKg: 152 };
+const HISTORY = { last: { kg: 152, sec: 41, distance: 50 }, best: { distance: 50, kg: 152, sec: 39 } };
+const rules = () => ({ start: document.querySelector('[name=start]:checked').value, cut: document.querySelector('[name=cut]:checked').value });
+let state = LoadedDistance.init(rules(), PLAN, HISTORY);
+let prev = state;
+const f = LoadedDistance.fmt;
+
+const ACTIONS = {
+  tick5: { type: 'tick', sec: 5 }, tick30: { type: 'tick', sec: 30 }, go: { type: 'go' }, done: { type: 'done' },
+  loadUp: { type: 'load', delta: 2.5 }, loadDown: { type: 'load', delta: -2.5 }, pause: { type: 'pause' },
+  resume: { type: 'resume' }, skip: { type: 'skip' }, end: { type: 'end' }, reset: { type: 'reset' },
+};
+const LABELS = { tick5: '+5 s', tick30: '+30 s', go: 'Go', done: 'Done', loadUp: '+ 2.5 kg', loadDown: '− 2.5 kg', pause: 'Pause', resume: 'Resume', skip: 'Skip (Next)', end: 'End session', reset: 'Start over' };
+
+function dispatch(key) { prev = state; state = LoadedDistance.reduce(state, ACTIONS[key]); render(); }
+
+function render() {
+  const s = state, p = s.plan;
+  const lastLine = s.history.last ? `last time ${s.history.last.kg} kg · ${f(s.history.last.sec)}` : '';
+  let html;
+  if (s.ended || s.phase === 'finished') {
+    html = `<div class="label">${p.name}</div><div class="name">${s.ended ? 'Session ended' : 'Exercise finished'}</div><div class="sub">${s.sets.length} set(s) logged</div>`;
+  } else if (s.phase === 'rest') {
+    html = `<div class="label">Rest · next: set ${s.setIndex + 1} of ${p.sets}</div><div class="name">${p.name}</div>
+      <div class="clock">${f(p.restSec - s.clock)}</div><div class="sub">counting down</div>
+      <div class="load">Next set's load <strong>${s.loadKg ? s.loadKg + ' kg' : 'no load'}</strong></div>`;
+  } else {
+    const ready = s.phase === 'ready';
+    html = `<div class="label">Set ${s.setIndex} of ${p.sets} · ${p.distance} m</div><div class="name">${p.name}</div>
+      <div class="clock">${ready ? 'Ready' : f(s.clock)}</div>
+      <div class="sub">${ready ? 'tap Go to start the clock' : (s.paused ? 'paused' : 'counting up · tap Done at the line')}</div>
+      <div class="load">Load <strong>${s.loadKg ? s.loadKg + ' kg' : 'no load'}</strong></div>
+      <div class="sub">${lastLine}</div>`;
+  }
+  document.getElementById('screen').innerHTML = html;
+  document.getElementById('msg').textContent = s.message;
+
+  const rows = [
+    ['Rules', `${s.rules.start === 'go' ? 'clock starts on Go' : 'clock starts when the set opens'}; interrupted set ${s.rules.cut === 'drop' ? 'left out' : 'logged'}`, false],
+    ['Plan', `${p.sets} × ${p.distance} m, ${p.restSec} s rest, target ${p.targetKg} kg`, false],
+    ['On screen now', s.ended ? 'session ended' : ({ ready: 'Ready (clock not started)', work: 'set running', rest: 'rest', finished: 'finished' })[s.phase], s.phase !== prev.phase || s.ended !== prev.ended],
+    ['Set', `${s.setIndex} of ${p.sets}`, s.setIndex !== prev.setIndex],
+    ['Clock', s.phase === 'rest' ? `${f(s.clock)} into the rest` : f(s.clock), s.clock !== prev.clock],
+    ['Paused', s.paused ? 'yes' : 'no', s.paused !== prev.paused],
+    ['Load on the stepper', s.loadKg ? `${s.loadKg} kg` : 'no load', s.loadKg !== prev.loadKg],
+    ['Sets logged', s.sets.map((x, i) => `${i + 1}: ${x.weight ? x.weight + ' kg' : 'no load'} in ${f(x.duration_sec)}${x.best ? ' ★ best' : ''}`).join(' · ') || 'none', s.sets !== prev.sets],
+    ['Best before today', `${s.history.best.distance} m · ${s.history.best.kg} kg · ${f(s.history.best.sec)}`, false],
+  ];
+  document.getElementById('state').innerHTML = rows.map(([k, v, c]) => `<dt>${k}</dt><dd class="${c ? 'changed' : ''}">${v}</dd>`).join('');
+
+  const e = LoadedDistance.entry(s);
+  document.getElementById('log').textContent = e ? toYaml(e) : '(nothing yet: an entry with no sets isn\u2019t written)';
+  renderSteps();
+}
+
+function toYaml(e) {
+  let y = `- exercise: ${e.exercise}\n  type: ${e.type}\n  distance_meters: ${e.distance_meters}\n  sets:\n`;
+  for (const s of e.sets) {
+    const keys = Object.entries(s);
+    y += keys.map(([k, v], i) => `${i ? '      ' : '    - '}${k}: ${v}`).join('\n') + '\n';
+  }
+  return y;
+}
+
+/* ---------- Walkthroughs ---------- */
+const SCENARIOS = [
+  { name: 'Happy path', rules: { start: 'open', cut: 'drop' },
+    text: 'Four sets with the clock starting when each set opens. During the first rest you go up to 155 kg, and set 2 beats the old best (152 kg in 0:39) on load. Watch which sets get the best mark: heavier wins first, then faster.',
+    steps: ['tick30', 'tick5', 'tick5', 'done', 'loadUp', 'tick30', 'tick30', 'tick30', 'tick30', 'tick5', 'tick5', 'done', 'tick30', 'tick30', 'tick30', 'tick30', 'tick5', 'done', 'skip', 'tick30', 'tick5', 'tick5', 'done'] },
+  { name: 'Loading plates on the clock', rules: { start: 'open', cut: 'drop' },
+    text: 'The rest ends while you\u2019re still loading the sled. With the clock starting when the set opens, those 20 seconds count toward the push. Now switch the rule to "on a Go tap" and run it again: the same 20 seconds land on the Ready screen instead.',
+    steps: ['tick30', 'tick5', 'done', 'loadUp', 'loadUp', 'tick30', 'tick30', 'tick30', 'tick5', 'tick5', 'tick5', 'tick5', 'tick30', 'done'] },
+  { name: 'Same, with a Go tap', rules: { start: 'go', cut: 'drop' },
+    text: 'The same plate-loading delay, but each set waits on a Ready screen until you tap Go. The extra tap costs one press per set. Note what that means in a race simulation: the walk from the run to the sled isn\u2019t counted anywhere.',
+    steps: ['tick30', 'go', 'tick30', 'tick5', 'done', 'loadUp', 'loadUp', 'tick30', 'tick30', 'tick30', 'tick5', 'tick5', 'tick5', 'tick5', 'go', 'tick30', 'tick5', 'done'] },
+  { name: 'End mid-set: a false best', rules: { start: 'open', cut: 'keep' },
+    text: 'You get 10 seconds into a set and end the session (the sled jammed, or you\u2019re out of time). With "logged with the time so far", that becomes "50 m in 0:10": a new best that never happened. Then try the same walkthrough with the rule switched to "left out of the log".',
+    steps: ['tick5', 'tick5', 'end'] },
+  { name: 'Skip a set, then finish', rules: { start: 'open', cut: 'drop' },
+    text: 'Set 1 goes normally. Halfway through set 2 you tap Skip because the lane is blocked. Set 2 is left out, set 3 opens, and the entry has three sets with no gap in their numbering.',
+    steps: ['tick30', 'tick5', 'tick5', 'done', 'tick30', 'tick30', 'tick30', 'tick30', 'tick5', 'skip', 'tick30', 'tick30', 'tick30', 'tick30', 'tick30', 'tick30', 'tick5', 'tick5', 'done'] },
+  { name: 'Pause', rules: { start: 'open', cut: 'drop' },
+    text: 'You pause mid-set. The 30 seconds that pass while paused aren\u2019t counted: the set logs 0:20, not 0:50.',
+    steps: ['tick5', 'tick5', 'pause', 'tick30', 'resume', 'tick5', 'tick5', 'done'] },
+];
+let scenario = 0, stepAt = 0;
+
+function setRules(r) {
+  document.querySelector(`[name=start][value=${r.start}]`).checked = true;
+  document.querySelector(`[name=cut][value=${r.cut}]`).checked = true;
+}
+function startScenario(i) {
+  scenario = i; stepAt = 0; setRules(SCENARIOS[i].rules);
+  prev = state = LoadedDistance.init(rules(), PLAN, HISTORY);
+  document.querySelectorAll('#tabs button').forEach((b, j) => b.classList.toggle('on', j === i));
+  document.getElementById('scenarioText').textContent = SCENARIOS[i].text;
+  render();
+}
+function renderSteps() {
+  const ol = document.getElementById('steps'); const sc = SCENARIOS[scenario];
+  ol.innerHTML = sc.steps.map((k, i) => `<li class="${i < stepAt ? 'done' : i === stepAt ? 'next' : ''}"><button ${i !== stepAt ? 'disabled' : ''} data-step="${i}">${LABELS[k]}</button></li>`).join('');
+}
+document.getElementById('tabs').innerHTML = SCENARIOS.map((s, i) => `<button data-tab="${i}">${s.name}</button>`).join('');
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('button'); if (!t) return;
+  if (t.dataset.a) dispatch(t.dataset.a);
+  else if (t.dataset.tab) startScenario(+t.dataset.tab);
+  else if (t.dataset.step) { dispatch(SCENARIOS[scenario].steps[stepAt]); stepAt++; renderSteps(); }
+});
+document.querySelectorAll('[name=start],[name=cut]').forEach((r) => r.addEventListener('change', () => { prev = state = LoadedDistance.init(rules(), PLAN, HISTORY); stepAt = 0; render(); }));
+startScenario(0);
+</script>
+</body>
+</html>

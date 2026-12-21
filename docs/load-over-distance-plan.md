@@ -19,7 +19,7 @@ wrongly on a sled), and avoid "distance" on its own (that's what cardio measures
 
 ([#667](https://github.com/celsaad/kettle/issues/667), [#665](https://github.com/celsaad/kettle/issues/665))
 
-- **A new exercise type, the eighth.** Apps that log carries and sleds properly give them their own
+- **A new exercise type.** Apps that log carries and sleds properly give them their own
   narrow type, weight plus distance per set, and none puts a weight on cardio or a distance on reps
   ([#665](https://github.com/celsaad/kettle/issues/665)'s findings, on the never-merged
   `research/carry-and-sled-modeling` branch).
@@ -48,7 +48,7 @@ wrongly on a sled), and avoid "distance" on its own (that's what cardio measures
     sets: 4                  # required, integer 1–500, reps' cap
     rest_sec: 90             # required, ≥0
     target_weight: 152       # optional, kilograms, ≥0: the key reps uses
-  notes: The load includes the sled.
+  notes: Sled included.
 ```
 
 A race station is `sets: 1, rest_sec: 0`.
@@ -61,7 +61,7 @@ A race station is `sets: 1, rest_sec: 0`.
   distance_meters: 50        # required: copied from the plan at the start, corrected in History
   sets:
     - weight: 152            # optional, kilograms, ≥0: the key a reps set logs
-      duration_sec: 41       # required: the count-up clock, pauses excluded, whole seconds
+      duration_sec: 41       # required: the count-up clock, pauses excluded
       rest_taken_sec: 90
 ```
 
@@ -75,10 +75,13 @@ A race station is `sets: 1, rest_sec: 0`.
 
 ### Validity and zero work
 
-- A set at 0 s is dropped, as cardio's is. An entry with no sets isn't written, and neither is one
-  with a distance of 0. That's the zero-work rule every type has (`entryWithoutZeroWork`).
-- The schema refuses a missing or zero `distance_meters`, `sets` or `duration_sec`, and a negative
-  `weight`, `target_weight`, `rest_sec` or `rest_taken_sec`.
+- **The library's schema** refuses a missing or zero `distance_meters` or `sets`, and a negative
+  `target_weight` or `rest_sec`, as the ranges above say.
+- **The log's schema** requires `distance_meters` and each set's `duration_sec`, and refuses a negative
+  value anywhere. A zero is read, not refused: it's zero work.
+- **Zero work:** a set at 0 s is dropped, as cardio's is. An entry with no sets isn't written, and
+  neither is one with a distance of 0. That's the zero-work rule every type has
+  (`entryWithoutZeroWork`). The runner logs whole seconds, as `elapsedSec` returns them.
 
 ### What a load means
 
@@ -194,9 +197,13 @@ equals sets it, as `repsBest` does. A tie is no record, and a first-ever entry i
 
 The decision log keeps `cardio` out of records because the same distance over different routes isn't
 the same comparison. A loaded-distance exercise is one lane by convention: another sled or gym is a
-second exercise ([#668](https://github.com/celsaad/kettle/issues/668)). The build PR amends the log's
-"Four entry types compete, three deliberately don't" entry to name `for_time` and `loaded_distance`,
-and keeps cardio's reason.
+second exercise ([#668](https://github.com/celsaad/kettle/issues/668)). The build PR amends **two**
+decision-log entries, and keeps cardio's reason in both:
+- **"`entryBest` is the single definition of 'doing more'"**: it lists what competes and on what, so
+  it gains loaded distance on distance, then load, then time. It also names `repsAt` as the receipt's
+  one local addition, and "The receipt" below adds a second: the time at a load that held.
+- **"Four entry types compete, three deliberately don't"**: it gains `for_time` and
+  `loaded_distance`.
 
 ### The Progress trend
 
@@ -204,8 +211,7 @@ and keeps cardio's reason.
   Time stays off it: plotting time at the newest load would restart the line on every load change,
   and loads change often here.
 - **An exercise that never carries a load plots time instead** (down is good, "−0:03"), mirroring
-  `repsBest`'s fallback to reps. As soon as any entry in the window carries a load, the line is the
-  load.
+  `repsBest`'s fallback to reps. As soon as any entry carries a load, the line is the load.
 
 ### The receipt
 
@@ -221,10 +227,11 @@ and keeps cardio's reason.
 
 - **The `loaded_distance` type pill** sits after Hold in `FORM_TYPES`, among the set-based types.
 - **Its fields reuse what `ExerciseForm.kt` already has,** in order:
-  - **Sets:** the shared `Sets` field.
+  - **Sets:** the shared `Sets` field, an integer from 1 to `MAX_SETS`.
   - **Distance:** `FieldName.Distance` (`ConfigKey.DistanceMeters`, `FieldUnit.Metres`), required
     here, > 0, decimals allowed.
-  - **Weight:** the optional `ConfigKey.TargetWeightKg` field, in the reader's unit, stored in kg.
+  - **Weight:** the optional `ConfigKey.TargetWeightKg` field, ≥ 0, in the reader's unit, stored in
+    kg through `Units.kt`, with the `previousWeightKg` drift guard.
   - **Rest:** the shared `Rest` field.
 - **Validation** is the existing `ConfigField` machinery (`validateConfig`), with no new rules.
 
@@ -272,25 +279,30 @@ and keeps cardio's reason.
 
 The decision log's type-showcase exception applies: a new type adds one exercise to the seed, so a
 new user sees every type.
-- **`farmers-walk`, "Farmer's Walk":** dumbbells, `loaded_distance`, 3 × 20 m, 60 s rest, no load,
-  notes "per hand".
+- **`farmers-walk`, "Farmer's Walk":** `equipment: [dumbbell]`, `loaded_distance`, 3 × 20 m, 60 s rest,
+  no load, notes "per hand". The seed keeps notes to the progression model, and a convention note
+  has precedent there: the split squat's "Reps are per side." says what the stored number counts, as
+  "per hand" does.
 - It reuses `farmers-carry.svg` (via `content/art.json`) and gets its accessible description, `pt`
   and `ja` strings in the seed's tables, and `ShippedSeedTest`/`ShippedLibrariesTest` updates.
 - **The seed's timed Farmer's Carry stays a `timed_hold`.** Timed carries are a legitimate way to
   train.
+- **The rule's pack half,** a pack exercise for existing installs, is the Hybrid Race pack's own
+  loaded-distance exercises below. No existing pack changes.
 
 ### The Hybrid Race pack
 
 - **Name:** "Hybrid Race", pack id `hybrid-race`, id prefix `hr-`. **No "HYROX" or "SkiErg"
-  anywhere in app text,** whether names, notes or the import row. The race's name is a trademark,
-  and `store/README.md` already keeps other brands out of shipped copy. Exercises take generic names
-  ("Ski erg", "Sled push").
-- **No loads, so no division.** There's no `target_weight` anywhere, per the pack rule ("loads are
-  the user's to set") and the decision log's "the app authors format, never training intent". One
-  pack serves every tier, and the user fills in their own (season 26/27's three tiers are in
-  [#666](https://github.com/celsaad/kettle/issues/666)'s findings).
-- **Notes state only the load convention:** the farmer's carry "per hand", the sleds "the load
-  includes the sled". The pack is the convention's worked example.
+  anywhere in app text,** whether names, notes or the import row. The race's name is a trademark.
+  `store/README.md` keeps competitor names out of the Play listing for the same risk, and the pack's
+  row is shipped text just like the listing. Exercises take generic names ("Ski erg", "Sled push").
+- **No loads, so no division.** There's no `target_weight` anywhere. Shipped content leaves loads to
+  the user: the seed's header says "loads are the user's to set", and no existing pack seeds one. The
+  race's divisions differ only by load (season 26/27's three tiers are in
+  [#666](https://github.com/celsaad/kettle/issues/666)'s findings), so leaving the loads out lets one
+  pack serve every tier. The user fills in their own.
+- **Notes state only the load convention:** the farmer's carry "per hand", the sleds "sled included".
+  The pack is the convention's worked example.
 - **A race simulation workout:** 16 `exercise` blocks, a 1 km run then a station, in race order:
 
   | Station | Type | Config |
@@ -319,7 +331,8 @@ new user sees every type.
   only the format, as every pack's do.
 - **Equipment** comes from the known list: `sled`, `ski_erg`, `rower`, `kettlebell`, `sandbag`,
   `wall_ball`.
-- **Art:** reuse `farmers-carry`, `burpees` and `walk` (the run) through `content/art.json`. Six new
+- **Art:** reuse `farmers-carry`, `burpees`, and `walk` or `easy-cardio` for the run (whichever
+  reads as running; the build picks), through `content/art.json`. Six new
   drawings, within `content/art/README.md`'s SVG subset: sled push, sled pull, sandbag lunge, wall
   ball, row, ski erg.
 - **The pack rules, as written:** a `packs.json` entry (last); the import row
@@ -347,9 +360,8 @@ AGENTS.md's "Accessibility and i18n" rules apply as written. What they mean here
   `MinTarget`. The load control on the rest screen announces that it sets the next set.
 - **Tests driven in `pt`** (`@Config(qualifiers = "pt")`) cover the set screen, the rest screen's
   load, the History editor and `ongoingContent`'s loaded-distance lines.
-- **`GLOSSARY.md` gains *Loaded distance*,** pointing at the code that names it: a set distance
-  covered under a load, scored by the time it took. Avoid "carry" for the type, and "distance" on its
-  own.
+- **`GLOSSARY.md` gains *Loaded distance*,** pointing at the code that names it, with the definition
+  and the words to avoid from this plan's opening.
 
 ## Testing
 
@@ -384,6 +396,8 @@ checks**, run on `Medium_Phone_API_37.0`. The script drives the runner through t
 taps nothing, so it covers:
 
 - a set counting up with the screen off and logging the right time on Done;
+- the ongoing notification's set line and load during a set, read from `dumpsys notification` as the
+  script already reads the step-end alert;
 - process death mid-set and mid-rest, resuming with the right time and the load still set.
 
 Gestures it can't make go on the PR template's manual list, as the template asks:

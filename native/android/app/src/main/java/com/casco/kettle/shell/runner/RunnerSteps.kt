@@ -49,6 +49,43 @@ internal fun StepLayout(
     middleGap: Dp = Spacing.two,
     timed: Boolean = false,
 ) {
+    // PROTOTYPE (#661): E fits the number to its region; controls stay 1x.
+    if (ProtoRunner.wide && ProtoRunner.variant == "E") {
+        val middleColumn: @Composable () -> Unit = {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(middleGap, Alignment.CenterVertically),
+                content = middle,
+            )
+        }
+        val controlColumn: @Composable (Modifier) -> Unit = { modifier ->
+            Column(modifier.widthIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(Spacing.two), content = controls)
+        }
+        if (!timed && ProtoRunner.widthDp >= 840) {
+            androidx.compose.foundation.layout.Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(Spacing.four)) {
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    Column(
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.one),
+                        content = top,
+                    )
+                    controlColumn(Modifier.fillMaxWidth())
+                }
+                FitToSpace(Modifier.weight(1.3f).fillMaxHeight().padding(vertical = Spacing.three)) { middleColumn() }
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                Column(
+                    Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.one),
+                    content = top,
+                )
+                FitToSpace(Modifier.weight(1f).fillMaxWidth().padding(vertical = Spacing.three)) { middleColumn() }
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { controlColumn(Modifier.fillMaxWidth()) }
+            }
+        }
+        return
+    }
     // PROTOTYPE (#661): D fills the window: a timed step centres its clock, reps split as C, all scaled.
     if (ProtoRunner.split && ProtoRunner.variant == "D") {
         Scaled(1.25f) {

@@ -8,6 +8,8 @@ package com.casco.kettle.shell.runner
 //   C: big number: the step and the controls left; the counter or clock alone on the right, scaled up
 //   D: fill the window: reps as C with everything ~1.25x and the counter ~2.5x; hold, interval and rest
 //      unsplit, the clock centred as large as the height allows
+//   E: fit to space, after the timer-app and workout-app research (#679, #680): the number sized to fit
+//      its region (capped), controls at 1x; timed steps one centred clock; reps split only from 840dp
 
 import android.content.pm.ApplicationInfo
 import androidx.compose.foundation.background
@@ -39,8 +41,8 @@ import androidx.compose.ui.unit.sp
 
 object ProtoRunner {
     val variants =
-        listOf("A" to "One column, scaled up", "B" to "Two columns", "C" to "Big number", "D" to "Fill the window")
-    var variant by mutableStateOf("D")
+        listOf("A" to "One column, scaled up", "B" to "Two columns", "C" to "Big number", "D" to "Fill the window", "E" to "Fit to space")
+    var variant by mutableStateOf("E")
     var wide by mutableStateOf(false)
     var widthDp by mutableStateOf(0)
     var heightDp by mutableStateOf(0)
@@ -105,4 +107,29 @@ private fun Arrow(
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) { Text(glyph, color = Color.Black, fontSize = 22.sp) }
+}
+
+/**
+ * Draws [content] at its natural size, then scales it up (never down past 1x, at most [cap]) to fill the
+ * room it was given, centred. Touches follow the layer's transform.
+ */
+@Composable
+internal fun FitToSpace(
+    modifier: Modifier = Modifier,
+    cap: Float = 3.2f,
+    content: @Composable () -> Unit,
+) {
+    androidx.compose.ui.layout.Layout(content, modifier) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0, maxWidth = androidx.compose.ui.unit.Constraints.Infinity)
+        val placeable = measurables.single().measure(loose.copy(maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
+        val w = constraints.maxWidth
+        val h = constraints.maxHeight
+        val f = minOf(w.toFloat() / placeable.width, h.toFloat() / placeable.height, cap).coerceAtLeast(1f)
+        layout(w, h) {
+            placeable.placeWithLayer((w - placeable.width) / 2, (h - placeable.height) / 2) {
+                scaleX = f
+                scaleY = f
+            }
+        }
+    }
 }

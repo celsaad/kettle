@@ -52,6 +52,7 @@ internal fun IntervalScreen(
     val emom = step.variant == IntervalVariant.EMOM
     val resting = emom && context.resting
     StepLayout(
+        timed = true,
         top = {
             val label = resources.stepLabel(step, context.snapshot.inputs)
             StepHeader(
@@ -206,6 +207,7 @@ private fun AmrapScreen(
     val rounds = inputs.roundsCompleted
     val round = rounds + 1
     StepLayout(
+        timed = true,
         top = {
             StepHeader(resources.stepLabel(step, inputs), step.exerciseName, resources.circuitSpoken(step))
             StepNotes(step.notes)

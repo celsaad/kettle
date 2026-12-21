@@ -18,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.Library
@@ -115,9 +116,30 @@ fun RunnerScreen(
         // can run under them (#474), each sheet keeping its own content clear of them.
         Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
             CompositionLocalProvider(LocalRunnerPalette provides field.palette) {
-                Box(Modifier.widthIn(max = MaxContentWidth).fillMaxSize().padding(horizontal = Spacing.three)) {
-                    RunnerBody(entry, environment, now, actions) { view ->
-                        Frame(view, stepContext(view, environment, now, controlsFor(view)), open.open)
+                // PROTOTYPE (#661): the three wide layouts; compact windows draw as before.
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    val wide = maxWidth >= 600.dp
+                    val w = maxWidth.value.toInt()
+                    val h = maxHeight.value.toInt()
+                    androidx.compose.runtime.SideEffect {
+                        ProtoRunner.wide = wide
+                        ProtoRunner.widthDp = w
+                        ProtoRunner.heightDp = h
+                    }
+                    val body: @Composable () -> Unit = {
+                        RunnerBody(entry, environment, now, actions) { view ->
+                            Frame(view, stepContext(view, environment, now, controlsFor(view)), open.open)
+                        }
+                    }
+                    when {
+                        wide && ProtoRunner.variant == "A" ->
+                            Scaled(scaleFor(h)) {
+                                Box(Modifier.widthIn(max = MaxContentWidth).fillMaxSize().padding(horizontal = Spacing.three)) { body() }
+                            }
+                        ProtoRunner.split ->
+                            Box(Modifier.widthIn(max = 1040.dp).fillMaxSize().padding(horizontal = Spacing.four)) { body() }
+                        else ->
+                            Box(Modifier.widthIn(max = MaxContentWidth).fillMaxSize().padding(horizontal = Spacing.three)) { body() }
                     }
                 }
             }
@@ -129,6 +151,7 @@ fun RunnerScreen(
                 Overlays(stepContext(running, environment, now, controlsFor(running)), running, open.open, pad, close)
             }
         }
+        if (ProtoRunner.wide) ProtoRunnerSwitcher(Modifier.align(Alignment.TopCenter))
     }
 }
 

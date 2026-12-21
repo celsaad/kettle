@@ -25,6 +25,7 @@ internal fun HoldScreen(
     val resources = LocalResources.current
     val readings = context.readings
     StepLayout(
+        timed = true,
         top = {
             StepHeader(
                 resources.stepLabel(step, context.snapshot.inputs),

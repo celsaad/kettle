@@ -1,10 +1,12 @@
 package com.casco.kettle.shell.runner
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -45,7 +47,98 @@ internal fun StepLayout(
     middle: @Composable ColumnScope.() -> Unit,
     controls: @Composable ColumnScope.() -> Unit,
     middleGap: Dp = Spacing.two,
+    timed: Boolean = false,
 ) {
+    // PROTOTYPE (#661): D fills the window: a timed step centres its clock, reps split as C, all scaled.
+    if (ProtoRunner.split && ProtoRunner.variant == "D") {
+        Scaled(1.25f) {
+            if (timed) {
+                Column(Modifier.fillMaxSize()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.one), content = top)
+                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Scaled(2.2f) {
+                            Column(
+                                Modifier.widthIn(max = 260.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(middleGap, Alignment.CenterVertically),
+                                content = middle,
+                            )
+                        }
+                    }
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Column(
+                            Modifier.widthIn(max = 520.dp),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.two),
+                            content = controls,
+                        )
+                    }
+                }
+            } else {
+                androidx.compose.foundation.layout.Row(
+                    Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.four),
+                ) {
+                    Column(Modifier.weight(1f).fillMaxHeight()) {
+                        Column(
+                            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.one),
+                            content = top,
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(Spacing.two), content = controls)
+                    }
+                    Box(Modifier.weight(1.1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                        Scaled(2.0f) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(middleGap, Alignment.CenterVertically),
+                                content = middle,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
+    // PROTOTYPE (#661): B and C split the step across two columns in a wide window.
+    if (ProtoRunner.split) {
+        val topColumn: @Composable (Modifier) -> Unit = { modifier ->
+            Column(
+                modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Spacing.one),
+                content = top,
+            )
+        }
+        val middleColumn: @Composable (Modifier) -> Unit = { modifier ->
+            Column(
+                modifier,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(middleGap, Alignment.CenterVertically),
+                content = middle,
+            )
+        }
+        androidx.compose.foundation.layout.Row(
+            Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.four),
+        ) {
+            if (ProtoRunner.variant == "B") {
+                topColumn(Modifier.weight(1f).fillMaxHeight())
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    middleColumn(Modifier.weight(1f).fillMaxWidth())
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.two), content = controls)
+                }
+            } else {
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    topColumn(Modifier.weight(1f).fillMaxWidth())
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.two), content = controls)
+                }
+                Box(Modifier.weight(1.2f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    Scaled(1.6f) { middleColumn(Modifier) }
+                }
+            }
+        }
+        return
+    }
     Column(Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             Layout(
@@ -180,6 +273,7 @@ internal fun RestScreen(context: StepContext) {
     val logged = context.logged
     val skip = stringResource(R.string.session_rest_skip)
     StepLayout(
+        timed = true,
         top = { context.snapshot.step?.let { RestHeader(it, context) } },
         middle = {
             // The clock alone (#477): −15s and +30s move it in place, and an "of 1:30" under it said it twice.

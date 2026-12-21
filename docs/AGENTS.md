@@ -59,6 +59,10 @@
   work done as fast as possible and scored by the clock, plus an optional load on `for_time` and
   `amrap` alike (AMRAP's record order changing with it). Decided on the map #644, whose tickets hold
   the reasoning. Names per-round splits as its follow-on.
+- `docs/load-over-distance-plan.md` — **planned, not built.** The `loaded_distance` exercise type: a
+  set distance covered under a load (sled push and pull, carries, lunges), its time logged per set,
+  plus a load convention for every load key and the "Hybrid Race" pack. Decided on the map #664,
+  whose tickets hold the reasoning. Names a race result view and load progression as its follow-ons.
 - `docs/adaptive-layout-plan.md` — **planned, not built.** Kettle in every window size: a rail from
   600dp, Progress side by side, Library list and detail from 840dp, a runner whose number fits the
   window and whose controls don't grow, and state kept across every resize. Decided on the map #656,

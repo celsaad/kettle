@@ -151,13 +151,13 @@ check the smallest window on the iPadOS 26 and 27 simulators.
 
 1. [Runner: in a short window the reps step hides Load and Reps](https://github.com/celsaad/kettle/issues/654)
    (P1) — the runner's short-window rule on its own, ahead of the rest.
-2. Foundations (P1) — the size group at the shell, the rail, pushed screens beside it, saveable
+2. [Adaptive layouts: size groups at the shell, and a rail from 600dp](https://github.com/celsaad/kettle/issues/683) (P1) — the size group at the shell, the rail, pushed screens beside it, saveable
    Library scroll.
-3. The runner fits its space (P1) — every rule under "The runner", the end-sheet cap included.
-4. Progress side by side (P2).
-5. Library list and detail at 840dp (P2) — everything under "A window that changes size".
-6. Layout checks on a device (P2) — the screenshot script and `route-check.sh`'s sizes.
-7. Tablet store listing (P2).
+3. [The runner fits its space in wide and landscape windows](https://github.com/celsaad/kettle/issues/684) (P1) — every rule under "The runner", the end-sheet cap included.
+4. [Progress shows Overview and Sessions side by side from 600dp](https://github.com/celsaad/kettle/issues/685) (P2).
+5. [Library list and detail from 840dp](https://github.com/celsaad/kettle/issues/686) (P2) — everything under "A window that changes size".
+6. [Layout checks on a device at every size group](https://github.com/celsaad/kettle/issues/687) (P2) — the screenshot script and `route-check.sh`'s sizes.
+7. [Tablet screenshots and copy for the Play listing](https://github.com/celsaad/kettle/issues/688) (P2).
 
 ## Not doing
 

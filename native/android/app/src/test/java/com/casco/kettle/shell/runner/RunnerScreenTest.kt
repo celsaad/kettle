@@ -725,7 +725,10 @@ class RunnerScreenTest : RunnerScreenHarness() {
         listOf(SessionEntry.Reps("squat", listOf(RepsSetLog(5, kg, restTakenSec = 90.0)))),
     )
 
-    /** Each record names its own kind (#475): an exhaustive `when` would still compile with two swapped. */
+    /**
+     * Each record names its own kind (#475): an exhaustive `when` would still compile with two swapped. A
+     * loaded run's records share "best yet" (#681 review), since load ranks above rounds and time.
+     */
     @Test
     fun `each record kind has its own badge words`() {
         val labels = mutableMapOf<RecordKind, String>()
@@ -736,8 +739,8 @@ class RunnerScreenTest : RunnerScreenHarness() {
                 RecordKind.HeaviestSet to "Recorde · maior carga",
                 RecordKind.MostReps to "Recorde · mais repetições",
                 RecordKind.LongestHold to "Recorde · isometria mais longa",
-                RecordKind.MostRounds to "Recorde · mais rodadas",
-                RecordKind.ForTimeScore to "Recorde · mais rápido",
+                RecordKind.MostRounds to "Recorde · melhor até hoje",
+                RecordKind.ForTimeScore to "Recorde · melhor até hoje",
             ),
             labels.toMap(),
         )

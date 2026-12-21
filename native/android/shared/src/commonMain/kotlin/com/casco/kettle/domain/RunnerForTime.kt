@@ -1,5 +1,6 @@
 package com.casco.kettle.domain
 
+import kotlin.math.max
 import kotlin.math.min
 
 // A for time's finish in the engine (#649): the last round holds the clock, and taking it back thaws it.
@@ -36,7 +37,15 @@ internal fun forTimeEdited(
             }
         }
     if (inputs == snapshot.inputs) return unchanged(state)
-    val endSec = if (inputs.finishedAtSec != null) 0.0 else stepEndSec(step)
+    // Thawed past the cap, the run ends now rather than back at the cap, so what follows isn't backdated
+    // (the logged time is held to the cap all the same).
+    val cap = stepEndSec(step)
+    val endSec =
+        when {
+            inputs.finishedAtSec != null -> 0.0
+            step.endsBy(cap) -> max(cap, elapsedSec(snapshot.clock, now).toDouble())
+            else -> cap
+        }
     val clock = snapshot.clock.copy(stepEndSec = endSec)
     return RunnerTransition(state.copy(snapshot = snapshot.copy(inputs = inputs, clock = clock)), emptyList())
 }

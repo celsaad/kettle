@@ -1,7 +1,7 @@
 # Kettle — Product Plan
 
 > **The product model, largely built.** This is what Kettle *is* — the data model, the file formats,
-> the eight exercise types and why each behaves as it does — and it stays useful because the model
+> the exercise types and why each behaves as it does — and it stays useful because the model
 > outlived the build. The roadmap (§11) and open questions (§12) are settled and marked; the live
 > backlog is [`open-work.md`](open-work.md), and §13 is the honest current gap list.
 >

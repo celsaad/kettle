@@ -1,5 +1,9 @@
 package com.casco.kettle.domain
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -92,6 +96,26 @@ class RunnerForTimeTest {
             assertEquals(0, runner.index)
             runner.advance()
             assertEquals(590.0, runner.entry<SessionEntry.ForTime>("fran")?.elapsedSec)
+        }
+
+        /**
+         * Undone past the cap (#681 review): the run ends at the cap as it would have, and the step after
+         * starts now, not back at the cap, which logged a rest nobody took and backdated what followed.
+         */
+        @Test
+        fun `a finish taken back after the cap has passed ends the run now, not at the cap`() {
+            val runner = runner("fran", "rest", "pullups")
+            runner.tick(540)
+            runner.rounds(3)
+            runner.away(180)
+            runner.rounds(2)
+            runner.tick(1)
+
+            assertEquals(1, runner.index)
+            assertEquals(
+                SessionEntry.ForTime("fran", false, 2, 600.0, 40.0),
+                runner.entry<SessionEntry.ForTime>("fran"),
+            )
         }
 
         @Test
@@ -210,5 +234,33 @@ class RunnerForTimeTest {
 
         assertEquals(snapshot, read)
         assertEquals(90L, read.inputs.finishedAtSec)
+    }
+
+    /** A session open across the upgrade (#681 review): 0.20.0's state file has none of the new keys. */
+    @Test
+    fun `a state file written before for time still reads`() {
+        val runner = runner("grinder")
+        runner.rounds(2)
+        val snapshot = runner.snapshot
+        val old = withoutKeys(encodeRunnerSnapshot(snapshot), setOf("finishedAtSec", "targetRounds", "targetWeightKg"))
+        val read = decodeRunnerSnapshot(old)
+
+        assertTrue(read is SnapshotRead.Read, "$read")
+        assertEquals(snapshot, (read as SnapshotRead.Read).snapshot)
+    }
+
+    private fun withoutKeys(
+        json: String,
+        keys: Set<String>,
+    ): String {
+        fun strip(element: JsonElement): JsonElement =
+            when (element) {
+                is JsonObject -> JsonObject(element.filterKeys { it !in keys }.mapValues { strip(it.value) })
+                is JsonArray -> JsonArray(element.map(::strip))
+                else -> element
+            }
+        val stripped = strip(Json.parseToJsonElement(json))
+        assertTrue(stripped.toString().length < json.length, "nothing was stripped")
+        return stripped.toString()
     }
 }

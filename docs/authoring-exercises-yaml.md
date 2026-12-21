@@ -606,7 +606,7 @@ Either way, review the new/updated summary and confirm with **Import N items**.
 
 If something's malformed, the import screen shows the validation error inline (from
 `parseLibraryYaml`) rather than silently failing — e.g. a missing required field, an unknown
-`exercise` reference in a block, or a `type` that isn't one of the eight above. The error names the
+`exercise` reference in a block, or a `type` that isn't one of the types above. The error names the
 offending ids, and a **Copy error** button beside it puts the whole refusal on the clipboard — so if
 an assistant wrote the YAML, the fix is to paste that refusal back to it rather than to hunt through
 the file by hand.

@@ -51,10 +51,14 @@ internal fun recordLabel(kind: RecordKind): String =
     stringResource(
         when (kind) {
             RecordKind.HeaviestSet -> R.string.session_complete_recordHeaviest
+
             RecordKind.MostReps -> R.string.session_complete_recordMostReps
+
             RecordKind.LongestHold -> R.string.session_complete_recordLongestHold
-            RecordKind.MostRounds -> R.string.session_complete_recordMostRounds
-            RecordKind.ForTimeScore -> R.string.session_complete_recordForTime
+
+            // Not "most rounds" or "fastest": load ranks first, so a heavier run can take the record with
+            // fewer rounds or a slower time (#681 review).
+            RecordKind.MostRounds, RecordKind.ForTimeScore -> R.string.session_complete_recordBest
         },
     )
 

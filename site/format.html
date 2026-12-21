@@ -6,7 +6,7 @@
     <title>The Kettle library format — YAML reference</title>
     <meta
       name="description"
-      content="Public reference for the Kettle YAML library format: the file shape, the eight exercise types and their config fields, and the merge-by-id import rule. Paste it into an AI assistant to generate a valid program." />
+      content="Public reference for the Kettle YAML library format: the file shape, every exercise type and its config fields, and the merge-by-id import rule. Paste it into an AI assistant to generate a valid program." />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href="https://celsaad.github.io/kettle/format.html" />
@@ -15,7 +15,7 @@
     <meta property="og:title" content="The Kettle library format" />
     <meta
       property="og:description"
-      content="Full YAML reference: the file shape, the eight exercise types and their config fields, circuits, programs and the merge-by-id import rule." />
+      content="Full YAML reference: the file shape, every exercise type and its config fields, circuits, programs and the merge-by-id import rule." />
     <meta property="og:url" content="https://celsaad.github.io/kettle/format.html" />
     <!-- og:image intentionally absent until a 1200x630 card exists; a broken preview image is worse than a text-only card. -->
     <meta name="twitter:card" content="summary" />
@@ -170,7 +170,7 @@
                       <td><code>type</code></td>
                       <td>enum</td>
                       <td>yes</td>
-                      <td>One of the eight types below. Selects the runner and the valid <code>config</code> fields.</td>
+                      <td>One of the types below. Selects the runner and the valid <code>config</code> fields.</td>
                     </tr>
                     <tr>
                       <td><code>config</code></td>
@@ -258,8 +258,8 @@
             <section>
               <h2 id="types">Exercise types</h2>
               <p>
-                There are eight types. Each is a shape of block with its own <code class="inl">config</code> fields. Fields
-                marked optional may be omitted.
+                Each type is a shape of block with its own <code class="inl">config</code> fields. Fields marked optional may
+                be omitted.
               </p>
 
               <div class="callout">
@@ -1059,7 +1059,7 @@
                 <p>
                   “Here is the Kettle library format: <em>[paste this page]</em>. Write a valid
                   <code class="inl">version: 1</code> library for a 4-week push/pull/legs program, dumbbells only, sessions
-                  around 40 minutes. Use the eight exercise types where they fit. Output YAML only.”
+                  around 40 minutes. Use the exercise types where they fit. Output YAML only.”
                 </p>
               </div>
               <p>

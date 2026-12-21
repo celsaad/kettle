@@ -27,6 +27,9 @@ wanting states and assignees, it wants GitHub issues instead.
 
 ## Planned work
 
+- **Name for time in the Play listing.** `store/README.md`'s full description lists the types in all
+  three languages, and leaves out `for_time` (#681); the site's index already names it. It goes out
+  with the next listing upload, held to Play's limits by `StoreCopyTest`.
 - **Lean into AI-generated workouts — the format is already the feature.** A hand-editable YAML
   library that merges by `id` is exactly what an assistant is good at emitting, and the pipeline it
   would land in already exists and is already safe: `:shared`'s schema readers validate on import,
@@ -150,7 +153,7 @@ wanting states and assignees, it wants GitHub issues instead.
   and contrast rules for exactly that reason, and the moment a colour carries meaning that exemption
   lapses.
 
-- **Are eight exercise types enough?** Checked against the config shapes rather than brainstormed, so
+- **Are the exercise types enough?** Checked against the config shapes rather than brainstormed, so
   the survey doesn't get re-run: the one candidate that was genuinely a new type, `for_time`, has
   shipped, and most of what sounds like one is already expressible.
 

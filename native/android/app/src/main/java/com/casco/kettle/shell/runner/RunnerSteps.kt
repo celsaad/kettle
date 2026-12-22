@@ -1,7 +1,6 @@
 package com.casco.kettle.shell.runner
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -15,6 +14,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -37,12 +40,23 @@ import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 
 /**
- * Top, middle and the controls down the screen: the middle centred in the room the top leaves, and the
- * two scrolling together once they can't fit, so the controls are always on screen. At 200% text on a
- * short phone a paused EMOM's line, clock, hint and stepper pushed Back and Done off the bottom (#477),
- * and at 320×480dp the reps screen's top alone outgrew the room and squeezed Back to nothing (#521). The
- * top block is RN's 4dp rhythm, the name and last time's row taking a step more; [middleGap] is the reps
- * screen's wider one. The controls sit 8dp apart, as RN's Done under Pause.
+ * Top, middle and the controls down the screen, [bottom] last: the middle centred in the room left, and
+ * everything above the pinned rows scrolling together once it can't fit, with a fade at the foot while
+ * there is more below. At 200% text on a short phone a paused EMOM's line, clock, hint and stepper pushed
+ * Back and Done off the bottom (#477), and at 320×480dp the reps screen's top alone outgrew the room and
+ * squeezed Back to nothing (#521).
+ *
+ * With [SHORT_STEP] of room or more, [controls] are pinned with [bottom]. With less, a phone in
+ * split-screen or a short desktop window (#654), only [bottom] is pinned and [controls] scroll at the
+ * foot of the rest: pinned, the effort track left the top and middle a strip too thin to show the reps
+ * step's load and reps, and nothing said they were there. The cut-off is the step's own room, not the
+ * window's height class: a 480dp window, not short by Android's classes, had the same strip.
+ *
+ * The slots are movable, so a step whose room crosses the cut-off (a window dragged, the keyboard up)
+ * keeps what they remember, a load row a tap revealed included; only where they sit changes.
+ *
+ * The top block is RN's 4dp rhythm, the name and last time's row taking a step more; [middleGap] is the
+ * reps screen's wider one. The controls sit 8dp apart, as RN's Done under Pause.
  */
 @Composable
 internal fun StepLayout(
@@ -52,113 +66,102 @@ internal fun StepLayout(
     controls: @Composable ColumnScope.() -> Unit = {},
     middleGap: Dp = Spacing.two,
 ) {
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (maxHeight < SHORT_STEP) {
-            ShortStepLayout(top, middle, bottom, controls, middleGap)
-        } else {
-            PinnedStepLayout(top, middle, bottom, controls, middleGap)
-        }
-    }
-}
-
-@Composable
-private fun PinnedStepLayout(
-    top: @Composable ColumnScope.() -> Unit,
-    middle: @Composable ColumnScope.() -> Unit,
-    bottom: @Composable () -> Unit,
-    controls: @Composable ColumnScope.() -> Unit,
-    middleGap: Dp,
-) {
-    Column(Modifier.fillMaxSize()) {
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            Layout(
-                contents =
-                    listOf(
-                        { Column(verticalArrangement = Arrangement.spacedBy(Spacing.one), content = top) },
-                        {
-                            Column(
-                                Modifier.fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(middleGap, Alignment.CenterVertically),
-                                content = middle,
-                            )
-                        },
-                    ),
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .heightIn(min = maxHeight),
-            ) { (topSlot, middleSlot), constraints ->
-                // The scroll leaves the height unbounded; the room is the minimum heightIn gives it.
-                val free = constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
-                val head = topSlot.single().measure(free.copy(minWidth = 0))
-                val rest = (constraints.minHeight - head.height).coerceAtLeast(0)
-                val body = middleSlot.single().measure(free.copy(minHeight = rest))
-                layout(constraints.maxWidth, maxOf(constraints.minHeight, head.height + body.height)) {
-                    head.place(0, 0)
-                    body.place(0, head.height)
-                }
+    val topNow by rememberUpdatedState(top)
+    val middleNow by rememberUpdatedState(middle)
+    val controlsNow by rememberUpdatedState(controls)
+    val bottomNow by rememberUpdatedState(bottom)
+    val gap by rememberUpdatedState(middleGap)
+    val topSlot =
+        remember { movableContentOf { Column(verticalArrangement = Arrangement.spacedBy(Spacing.one)) { topNow() } } }
+    val middleSlot =
+        remember {
+            movableContentOf {
+                Column(
+                    Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(gap, Alignment.CenterVertically),
+                ) { middleNow() }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.two)) {
-            controls()
-            bottom()
+    val controlsSlot =
+        remember {
+            movableContentOf {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(Spacing.two),
+                ) { controlsNow() }
+            }
+        }
+    val bottomSlot = remember { movableContentOf { bottomNow() } }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val short = maxHeight < SHORT_STEP
+        Column(Modifier.fillMaxSize()) {
+            ScrollingSlots(Modifier.weight(1f).fillMaxWidth(), topSlot, middleSlot, controlsSlot.takeIf { short })
+            Column(Modifier.padding(top = if (short) Spacing.two else 0.dp), Arrangement.spacedBy(Spacing.two)) {
+                if (!short) controlsSlot()
+                bottomSlot()
+            }
         }
     }
 }
 
 /**
- * A step with under [SHORT_STEP] of room (#654): a phone in split-screen, a short desktop window. Only
- * [bottom] stays pinned, and the rest scrolls as one, the controls above the bottom row included. Pinned
- * with it, the effort track left the top and middle a strip too thin to show the reps step's load and
- * reps; this way the load shows, and the reps are one scroll down. A fade at the foot says there is more
- * below, which the strip never did. It goes by the step's own room rather than the window's height: a
- * 480dp window, not a short one by Android's classes, had the same strip.
+ * [top], then [middle] centred in what's left, then [foot] if given at the bottom: as tall as the room
+ * when they fit, and scrolling as one when they don't.
  */
 @Composable
-private fun ShortStepLayout(
-    top: @Composable ColumnScope.() -> Unit,
-    middle: @Composable ColumnScope.() -> Unit,
-    bottom: @Composable () -> Unit,
-    controls: @Composable ColumnScope.() -> Unit,
-    middleGap: Dp,
+private fun ScrollingSlots(
+    modifier: Modifier,
+    top: @Composable () -> Unit,
+    middle: @Composable () -> Unit,
+    foot: (@Composable () -> Unit)?,
 ) {
     val scroll = rememberScrollState()
     val fade = runnerColors.background
-    Column(Modifier.fillMaxSize()) {
-        Column(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .drawWithContent {
-                    drawContent()
-                    if (scroll.canScrollForward) {
-                        val edge = SHORT_FADE.toPx()
-                        drawRect(
-                            Brush.verticalGradient(listOf(Color.Transparent, fade), size.height - edge, size.height),
-                            topLeft = Offset(0f, size.height - edge),
-                        )
-                    }
-                }.verticalScroll(scroll),
-            verticalArrangement = Arrangement.spacedBy(Spacing.two),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.one), content = top)
-            Column(
-                Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(middleGap),
-                content = middle,
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.two), content = controls)
+    BoxWithConstraints(modifier) {
+        Layout(
+            contents = listOfNotNull(top, middle, foot),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .drawWithContent {
+                        drawContent()
+                        if (scroll.canScrollForward) {
+                            val edge = FADE.toPx()
+                            drawRect(
+                                Brush.verticalGradient(
+                                    listOf(Color.Transparent, fade),
+                                    size.height - edge,
+                                    size.height,
+                                ),
+                                topLeft = Offset(0f, size.height - edge),
+                            )
+                        }
+                    }.verticalScroll(scroll)
+                    .heightIn(min = maxHeight),
+        ) { slots, constraints ->
+            // The scroll leaves the height unbounded; the room is the minimum heightIn gives it.
+            val free = constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
+            val head = slots[0].single().measure(free.copy(minWidth = 0))
+            val tail = slots.getOrNull(2)?.single()?.measure(free)
+            val tailRoom = tail?.height?.takeIf { it > 0 }?.let { it + Spacing.two.roundToPx() } ?: 0
+            val rest = (constraints.minHeight - head.height - tailRoom).coerceAtLeast(0)
+            val body = slots[1].single().measure(free.copy(minHeight = rest))
+            val height = maxOf(constraints.minHeight, head.height + body.height + tailRoom)
+            layout(constraints.maxWidth, height) {
+                head.place(0, 0)
+                body.place(0, head.height)
+                tail?.place(0, height - tail.height)
+            }
         }
-        Box(Modifier.padding(top = Spacing.two)) { bottom() }
     }
 }
 
-/** Below this the pinned controls leave a step's top and middle too little; a phone's step has ~640dp. */
+/**
+ * Android's compact height cut-off, measured on the step's own room: below it the pinned controls leave the
+ * top and middle too little.
+ */
 private val SHORT_STEP = 480.dp
-private val SHORT_FADE = 24.dp
+private val FADE = 24.dp
 
 /**
  * A step's header (#409): the label line, its kind and where it sits, then the name in the 26sp title,

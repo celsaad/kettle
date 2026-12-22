@@ -1,6 +1,7 @@
 package com.casco.kettle.shell.runner
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
@@ -53,11 +54,33 @@ class RunnerShortWindowTest : RunnerScreenHarness() {
     }
 
     @Test
-    fun `one scroll reaches the reps, and Log set stays put`() {
+    fun `the effort track scrolls with the step, and only Log set stays pinned`() {
         show(running(pushPlan()))
+        // Pinned, it was what took the room: below the fold now, under the reps.
+        compose.onNodeWithText("Esforço · opcional").assertIsNotDisplayed()
         compose.onRoot().performTouchInput { swipeUp(startY = centerY, endY = top) }
         button("Aumentar Repetições").assertIsDisplayed()
+        compose.onRoot().performTouchInput { swipeUp(startY = centerY, endY = top) }
+        compose.onNodeWithText("Esforço · opcional").assertIsDisplayed()
         button("Registrar série").assertIsDisplayed()
+    }
+
+    // Guards, not regressions: these held before #654 too, and are here so moving each step's bottom row
+    // into its own slot can't lose one.
+
+    @Test
+    fun `a hold keeps Pause and Done on screen`() {
+        show(running(plan(block(plank))))
+        compose.onNodeWithText("Prancha").assertIsDisplayed()
+        button("Pausar").assertIsDisplayed()
+        button("Concluir").assertIsDisplayed()
+    }
+
+    @Test
+    fun `an EMOM keeps Pause on screen`() {
+        show(running(plan(block(everyMinute))))
+        compose.onNodeWithText("Swing").assertIsDisplayed()
+        button("Pausar").assertIsDisplayed()
     }
 
     @Test

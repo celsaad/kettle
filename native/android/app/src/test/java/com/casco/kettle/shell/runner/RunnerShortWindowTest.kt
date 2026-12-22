@@ -65,6 +65,20 @@ class RunnerShortWindowTest : RunnerScreenHarness() {
         button("Registrar série").assertIsDisplayed()
     }
 
+    /**
+     * The ticket's short desktop window, ~1067×293dp in freeform on a tablet: less room than any phone
+     * case, so even the load is a scroll away, but Log set stays on screen and the scroll gets there.
+     */
+    @Test
+    @Config(qualifiers = "pt-w1067dp-h260dp")
+    fun `a short desktop window keeps Log set, and the load is a scroll away`() {
+        show(running(pushPlan()))
+        button("Registrar série").assertIsDisplayed()
+        compose.onRoot().performTouchInput { swipeUp(startY = centerY, endY = top) }
+        button("Aumentar carga").assertIsDisplayed()
+        button("Registrar série").assertIsDisplayed()
+    }
+
     // Guards, not regressions: these held before #654 too, and are here so moving each step's bottom row
     // into its own slot can't lose one.
 

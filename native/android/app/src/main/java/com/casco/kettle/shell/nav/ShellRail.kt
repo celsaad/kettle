@@ -14,7 +14,9 @@ import androidx.compose.ui.platform.LocalDensity
 
 /**
  * The rail, live beside pushed screens (#659), which a tap on it closes ([Navigator.select]). A sheet
- * anywhere in the stack, even under a pushed screen, holds its scrim over it, as does the runner.
+ * anywhere in the stack, even under a pushed screen, holds its scrim over it, as does the runner: "Open it"
+ * on an editor pushes a detail page over the editor's sheet, and a live rail there would offer a tap that
+ * closes the editor. Not [TabLayer]'s rule, which a pushed screen alone covers.
  */
 @Composable
 internal fun ShellRail(

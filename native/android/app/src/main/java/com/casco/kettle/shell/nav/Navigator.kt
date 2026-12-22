@@ -70,12 +70,15 @@ class Navigator(
 
     /**
      * A tap on the bar or the rail. Over pushed screens, which only the rail can be tapped over (the bar is
-     * covered), it closes them and shows [tab] as it was left, the tab they were pushed from included (#659).
+     * covered), it closes them and shows [tab] as it was left, the tab they were pushed from included (#659):
+     * the tab's own screen, with the section or filter it had, as a tab's root is everywhere else. Through
+     * [arrive], so a stack holding unsaved changes asks first; the rail is inert under every editor today,
+     * but the draft shouldn't rest on that alone.
      */
     fun select(tab: Tab) {
         when {
             runnerShown -> Unit
-            entries.isNotEmpty() -> navigate(tabRoute(tab))
+            entries.isNotEmpty() -> arrive(tabRoute(tab))
             tab == this.tab -> onReselect(tab)
             else -> go(MoveKind.Navigate, tab = tab)
         }

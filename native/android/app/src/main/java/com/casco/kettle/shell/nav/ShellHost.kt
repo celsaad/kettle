@@ -8,13 +8,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -150,10 +154,21 @@ private fun TabLayer(
     content: @Composable (Route) -> Unit,
 ) {
     // The bar stays under what covers the tab, as it was under the sheet's scrim when that was a picture.
+    // Any stacked screen covers the tab, a pushed one included; the rail's rule differs there ([ShellRail]).
     val covered = navigator.sheets.isNotEmpty() || navigator.runnerShown
     Inert(covered) {
         CompositionLocalProvider(LocalReachable provides !covered) {
-            Column(Modifier.fillMaxSize()) {
+            // The tab screens pad only the status bar: the bar under them took the navigation bar's inset,
+            // so beside the rail the column takes it, or a tablet's taskbar would sit over their foot.
+            val foot =
+                if (bar) {
+                    Modifier
+                } else {
+                    Modifier.windowInsetsPadding(
+                        WindowInsets.navigationBars.only(WindowInsetsSides.Bottom),
+                    )
+                }
+            Column(Modifier.fillMaxSize().then(foot)) {
                 Box(Modifier.weight(1f)) { Destinations(navigator, content) }
                 if (bar) TabBar(navigator.tab, navigator::select)
             }

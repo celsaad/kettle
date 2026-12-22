@@ -6,10 +6,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -20,6 +25,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailDefaults
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Text
@@ -169,7 +175,13 @@ internal fun TabRail(
             unselectedTextColor = colors.textSecondary,
         )
     Row(modifier.background(colors.background)) {
-        NavigationRail(containerColor = colors.background) {
+        // Material's insets plus the cutout at the start: a phone on its side is wide enough for the rail,
+        // and its camera can sit on that edge.
+        NavigationRail(
+            containerColor = colors.background,
+            windowInsets =
+                NavigationRailDefaults.windowInsets.union(WindowInsets.displayCutout.only(WindowInsetsSides.Start)),
+        ) {
             for (tab in Tab.entries) {
                 val selected = tab == current
                 val name = stringResource(tab.label)

@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
@@ -122,24 +123,40 @@ class ShellRailTest {
 
         // Out of TalkBack's reach, and a tap where the tab is drawn lands on nothing.
         tab("Progress").assertDoesNotExist()
-        compose.onRoot().performTouchInput {
-            click(
-                Offset(
-                    ((railTab.left + railTab.right) / 2).toPx(),
-                    (
-                        (
-                            railTab.top +
-                                railTab.bottom
-                        ) /
-                            2
-                    ).toPx(),
-                ),
-            )
-        }
+        tapAt(railTab)
         compose.waitForIdle()
 
         assertEquals(Tab.Today, navigator.tab)
         assertEquals(Route(Destination.Support), navigator.sheet)
+    }
+
+    /** A tap at the middle of [bounds], whatever is drawn there. */
+    private fun tapAt(bounds: DpRect) {
+        val x = (bounds.left + bounds.right) / 2
+        val y = (bounds.top + bounds.bottom) / 2
+        compose.onRoot().performTouchInput { click(Offset(x.toPx(), y.toPx())) }
+    }
+
+    /**
+     * "Open it" on an editor's taken name pushes the detail over the editor's sheet. A live rail there would
+     * close the editor, its draft with it, in one tap; so the sheet under the pushed screen keeps it inert,
+     * and the pushed screen still sits beside it.
+     */
+    @Test
+    fun `a pushed screen over an editor's sheet leaves the rail covered, and sits beside it`() {
+        show()
+        val railTab = tab("Progress").getUnclippedBoundsInRoot()
+        go { push(Route(Destination.ExerciseEditor, mapOf("id" to "kb-swing"))) }
+        go { push(Route(Destination.ExerciseDetail, mapOf("id" to "kb-swing"))) }
+
+        tab("Progress").assertDoesNotExist()
+        tapAt(railTab)
+        compose.waitForIdle()
+        assertEquals(Tab.Today, navigator.tab)
+        assertEquals(2, navigator.entries.size)
+
+        val pushed = compose.onNodeWithText("Screen ExerciseDetail kb-swing").getUnclippedBoundsInRoot()
+        assertTrue(pushed.left >= railTab.right)
     }
 
     @Test

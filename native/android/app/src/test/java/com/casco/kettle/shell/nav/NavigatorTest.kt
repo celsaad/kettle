@@ -79,6 +79,19 @@ class NavigatorTest {
         assertEquals(emptyList<Tab>(), reselected)
     }
 
+    @Test
+    fun `a tab tap that would close unsaved changes asks first`() {
+        navigator.push(editor("pushups"))
+        navigator.push(Route(Destination.ExerciseDetail, mapOf("id" to "pushups")))
+        navigator.watchUnsaved(navigator.entries.first().id) { Unsaved("Pushups") }
+
+        navigator.select(Tab.Progress)
+
+        assertEquals(HeldArrival(Route(Destination.Progress), "Pushups"), navigator.confirming)
+        assertEquals(Tab.Today, navigator.tab)
+        assertEquals(2, navigator.entries.size)
+    }
+
     /** #489: pushed screens and sheets share one stack; its top says which place shows. */
     @Test
     fun `pushed screens and sheets stack together, and back walks down them one at a time`() {

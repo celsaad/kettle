@@ -18,7 +18,7 @@ package com.casco.kettle.domain
  */
 fun canAddSet(snapshot: RunnerSnapshot): Boolean {
     val step = snapshot.step
-    return (step is RunnerStep.Reps || step is RunnerStep.Hold) && step.circuit == null
+    return step != null && step.isSet() && step.circuit == null
 }
 
 /**
@@ -37,6 +37,7 @@ private fun loggedSets(
     when (val entry = state.memberEntry(memberKey)) {
         is SessionEntry.Reps -> entry.sets.size
         is SessionEntry.TimedHold -> entry.sets.size
+        is SessionEntry.LoadedDistance -> entry.sets.size
         else -> 0
     }
 
@@ -149,7 +150,7 @@ private fun dropped(
 ): List<RunnerStep>? {
     val steps = state.snapshot.steps
     val shorter = dropLastSetForMember(steps, memberKey)
-    val lastSet = steps.indexOfLast { it.memberKey == memberKey && (it is RunnerStep.Reps || it is RunnerStep.Hold) }
+    val lastSet = steps.indexOfLast { it.memberKey == memberKey && it.isSet() }
     val removedFrom = lastSet - (steps.size - shorter.size - 1)
     val aboveFloor = setStepsForMember(steps, memberKey) > loggedSets(state, memberKey) + 1
     return shorter.takeIf { it !== steps && aboveFloor && removedFrom > state.snapshot.stepIndex }

@@ -14,3 +14,7 @@
       held card's Done logs it and its Undo races on
 - [ ] An AMRAP's or a for time's load stepped in pounds and logged: History shows the same load back,
       without drift
+- [ ] A loaded distance's set card Done tapped from the lock screen logs the set and starts the rest
+- [ ] A loaded distance's "Next set's load" stepped in pounds on the rest screen and logged: History
+      shows the same load back, without drift
+- [ ] The Hybrid Race pack's race simulation run end to end

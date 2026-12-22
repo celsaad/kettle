@@ -71,7 +71,7 @@ sealed interface UpcomingItem {
  */
 internal fun unitOf(step: WorkStep): WorkUnit? =
     when (step) {
-        is RunnerStep.Reps, is RunnerStep.Hold -> {
+        is RunnerStep.Reps, is RunnerStep.Hold, is RunnerStep.LoadedDistance -> {
             WorkUnit.SET
         }
 

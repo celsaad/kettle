@@ -5,6 +5,7 @@ import com.casco.kettle.domain.IntervalVariant
 import com.casco.kettle.domain.RunnerStep
 import com.casco.kettle.domain.StepInputs
 import com.casco.kettle.domain.isMinute
+import com.casco.kettle.domain.jsNumber
 import com.casco.kettle.shell.R
 
 // The step header's label line (#409), and what a reader hears for it inside a circuit.
@@ -23,10 +24,26 @@ fun Resources.stepLabel(
     val circuit = step.circuit?.takeIf { step !is RunnerStep.Rest }
     if (circuit != null) return getString(R.string.session_header_circuit, "${circuit.round}", "${circuit.rounds}")
     return when (step) {
-        is RunnerStep.Reps -> getString(R.string.session_header_reps, "${step.setIndex}", "${step.setTotal}")
-        is RunnerStep.Hold -> getString(R.string.session_header_hold, "${step.setIndex}", "${step.setTotal}")
-        is RunnerStep.Rest -> getString(R.string.session_header_rest)
-        is RunnerStep.Interval -> intervalLabel(step, inputs)
+        is RunnerStep.Reps -> {
+            getString(R.string.session_header_reps, "${step.setIndex}", "${step.setTotal}")
+        }
+
+        is RunnerStep.Hold -> {
+            getString(R.string.session_header_hold, "${step.setIndex}", "${step.setTotal}")
+        }
+
+        is RunnerStep.LoadedDistance -> {
+            val distance = getString(R.string.format_metres, jsNumber(step.distanceMeters))
+            getString(R.string.session_header_loadedDistance, distance, "${step.setIndex}", "${step.setTotal}")
+        }
+
+        is RunnerStep.Rest -> {
+            getString(R.string.session_header_rest)
+        }
+
+        is RunnerStep.Interval -> {
+            intervalLabel(step, inputs)
+        }
     }
 }
 

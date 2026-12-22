@@ -59,6 +59,10 @@
       "name": "ファーマーズキャリー",
       "notes": "重量を増やす前に、まず時間を伸ばします。"
     },
+    "farmers-walk": {
+      "name": "ファーマーズウォーク",
+      "notes": "片手あたりの重量です。"
+    },
     "burpees": {
       "name": "バーピー"
     },
@@ -87,7 +91,8 @@
     "db-full-body-b": "ダンベル全身 B",
     "mixed-conditioning": "ミックスコンディショニング",
     "emom-10": "EMOM 10",
-    "for-time-3": "3ラウンド フォータイム"
+    "for-time-3": "3ラウンド フォータイム",
+    "farmers-walk-3": "ファーマーズウォーク 3 × 20 m"
   },
   "programs": {
     "foundations": {

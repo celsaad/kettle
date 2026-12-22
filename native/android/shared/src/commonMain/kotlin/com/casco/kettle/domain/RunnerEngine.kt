@@ -483,14 +483,16 @@ private fun complete(
 
 /**
  * Commits the step on screen, read from the state rather than from what any caller last saw, then
- * ends. Not [aimed] means that step began after the Finish was asked, so it ends uncommitted.
+ * ends. Not [aimed] means that step began after the Finish was asked, so it ends uncommitted. A
+ * loaded-distance set in progress ends uncommitted too: its distance is the plan's, so a set cut short
+ * would log the whole distance in part of the time, a false best (#675).
  */
 private fun finish(
     state: RunnerState,
     aimed: Boolean,
     now: Long,
 ): RunnerTransition {
-    val current = state.snapshot.step?.takeIf { aimed }
+    val current = state.snapshot.step?.takeIf { aimed && it !is RunnerStep.LoadedDistance }
     val committed = current?.let { commitStep(state, it, now).state } ?: state
     return complete(committed, listOfNotNull(current?.let { adopted(state, it) }), now)
 }

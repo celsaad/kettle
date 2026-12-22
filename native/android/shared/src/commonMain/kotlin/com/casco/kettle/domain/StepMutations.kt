@@ -19,7 +19,8 @@ private fun setStepIndices(
     memberKey: String,
 ): List<Int> = steps.indices.filter { steps[it].memberKey == memberKey && steps[it].isSet() }
 
-private fun RunnerStep.isSet(): Boolean = this is RunnerStep.Reps || this is RunnerStep.Hold
+internal fun RunnerStep.isSet(): Boolean =
+    this is RunnerStep.Reps || this is RunnerStep.Hold || this is RunnerStep.LoadedDistance
 
 /** How many sets of [memberKey] the list holds. */
 fun setStepsForMember(
@@ -41,6 +42,7 @@ private fun renumber(
             setIndex == null -> step
             step is RunnerStep.Reps -> step.copy(setIndex = setIndex, setTotal = total)
             step is RunnerStep.Hold -> step.copy(setIndex = setIndex, setTotal = total)
+            step is RunnerStep.LoadedDistance -> step.copy(setIndex = setIndex, setTotal = total)
             else -> step
         }
     }

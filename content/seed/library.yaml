@@ -9,7 +9,7 @@
 # string for. :app's ShippedLibrariesTest fails the ones that don't.
 #
 # Curated starter content, not a format demo: two four-week programs a new user can press start on
-# without building anything first, plus two standalone workouts so every exercise type has a
+# without building anything first, plus standalone workouts so every exercise type has a
 # live example. Three authoring constraints it has to respect, none of them local to this file:
 #
 # - `foundations` must stay first. `activeProgram` (state/selectors/next-up.ts) falls back to
@@ -24,7 +24,7 @@
 #   weeks resolve sparsely (a gap is skipped, not filled), and overrides don't carry forward.
 #
 # `notes` describe the progression model and nothing else (no form cues, no injury or diet advice),
-# so the app keeps explaining its own data rather than prescribing training. No `target_weight_kg` is
+# so the app keeps explaining its own data rather than prescribing training. No `target_weight` is
 # seeded: loads are the user's to set.
 version: 1
 exercises:
@@ -162,6 +162,15 @@ exercises:
       hold_sec_max: 45
       rest_sec: 60
     notes: Add time before adding weight.
+  - id: farmers-walk
+    name: Farmer's Walk
+    type: loaded_distance
+    equipment: [dumbbell]
+    config:
+      distance_meters: 20
+      sets: 3
+      rest_sec: 60
+    notes: The weight is per hand.
   # Standalone conditioning: the types the two programs don't otherwise cover.
   - id: burpees
     name: Burpees
@@ -308,6 +317,11 @@ workouts:
     blocks:
       - type: exercise
         exercise: for-time-bodyweight
+  - id: farmers-walk-3
+    name: 3 × 20 m Farmer's Walk
+    blocks:
+      - type: exercise
+        exercise: farmers-walk
 programs:
   - id: foundations
     name: Foundations · 4 Weeks · No Equipment

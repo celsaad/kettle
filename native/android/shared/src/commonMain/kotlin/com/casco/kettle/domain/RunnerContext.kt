@@ -33,6 +33,40 @@ fun RunnerState.openingLoadKg(
     }
 }
 
+/**
+ * The load a loaded-distance set opens on, first match wins: the load on screen when it follows this
+ * member's own set or rest, which is the last set's carried, or what the rest screen's "Next set's load"
+ * changed it to; the member's last set today; the program week's own load; last time's best set's load
+ * floored at the target; the target. Null with none of them, which is no load.
+ */
+fun RunnerState.openingLoadedDistanceLoadKg(
+    step: RunnerStep.LoadedDistance,
+    context: RunnerContext = RunnerContext(),
+): Double? {
+    val logged = (memberEntry(step.memberKey) as? SessionEntry.LoadedDistance)?.sets.orEmpty()
+    val before = snapshot.steps.getOrNull(snapshot.stepIndex - 1)
+    val carried = snapshot.inputs.weightKg.takeIf { logged.isNotEmpty() && before?.memberKey == step.memberKey }
+    val today = logged.lastOrNull()?.weightKg
+    return when {
+        carried != null -> {
+            carried.takeIf { it > 0.0 }
+        }
+
+        today != null -> {
+            today
+        }
+
+        step.exerciseId in context.loadsSetByProgram -> {
+            step.targetWeightKg
+        }
+
+        else -> {
+            val last = previousLoadedDistance(context.priorSessions, step.exerciseId)?.weightKg
+            listOfNotNull(last, step.targetWeightKg).maxOrNull()
+        }
+    }
+}
+
 /** An AMRAP or a for time: the intervals with a load, which a weight stepper sets (#672). */
 val RunnerStep.Interval.carriesLoad: Boolean
     get() = variant == IntervalVariant.AMRAP || variant == IntervalVariant.FOR_TIME

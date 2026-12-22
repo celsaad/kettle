@@ -7,7 +7,7 @@ package com.casco.kettle.domain
 /** How Prev would take back a commit of [step]; null for a rest between sets, which only overwrote a field. */
 internal fun undoKind(step: RunnerStep): UndoKind? =
     when (step) {
-        is RunnerStep.Hold, is RunnerStep.Reps -> UndoKind.MEMBER
+        is RunnerStep.Hold, is RunnerStep.Reps, is RunnerStep.LoadedDistance -> UndoKind.MEMBER
         is RunnerStep.Interval -> if (step.variant.growsAnEntry) UndoKind.MEMBER else UndoKind.ONE_SHOT
         is RunnerStep.Rest -> UndoKind.ONE_SHOT.takeIf { step.standalone }
     }
@@ -45,6 +45,10 @@ private fun withoutLastUnit(entry: SessionEntry): SessionEntry? =
         }
 
         is SessionEntry.TimedHold -> {
+            entry.copy(sets = entry.sets.dropLast(1)).takeIf { it.sets.isNotEmpty() }
+        }
+
+        is SessionEntry.LoadedDistance -> {
             entry.copy(sets = entry.sets.dropLast(1)).takeIf { it.sets.isNotEmpty() }
         }
 
@@ -151,6 +155,13 @@ private fun loggedUnit(
         is SessionEntry.TimedHold -> {
             entry.sets.lastOrNull()?.let {
                 LoggedUnit.Set(entry.sets.size, PreviousSet.Hold(it.holdSec), circuitExercise)
+            }
+        }
+
+        is SessionEntry.LoadedDistance -> {
+            entry.sets.lastOrNull()?.let {
+                val set = PreviousSet.LoadedDistance(it.weightKg, it.durationSec, entry.distanceMeters)
+                LoggedUnit.Set(entry.sets.size, set, circuitExercise)
             }
         }
 

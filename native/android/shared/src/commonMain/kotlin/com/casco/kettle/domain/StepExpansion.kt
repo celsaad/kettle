@@ -53,6 +53,10 @@ internal fun expandExercise(
                 repsSteps(origin, config, clamp, visit)
             }
 
+            is ExerciseConfig.LoadedDistance -> {
+                loadedDistanceSteps(origin, config, clamp, visit)
+            }
+
             is ExerciseConfig.Hiit -> {
                 hiitSteps(origin, config, clamp)
             }
@@ -124,6 +128,28 @@ private fun holdSteps(
             holdTargetSec = config.holdSecMin,
             holdTargetMaxSec = config.holdSecMax,
             holdEndSec = holdEndSec,
+            setIndex = index,
+            setTotal = total,
+            notes = origin.exercise.notes,
+        )
+    }
+}
+
+private fun loadedDistanceSteps(
+    origin: Origin,
+    config: ExerciseConfig.LoadedDistance,
+    clamp: Clamp,
+    visit: CircuitVisit?,
+): List<RunnerStep> {
+    val count = if (visit != null) 1 else clamp.bounded(config.sets)
+    return sets(origin, count, config.restSec, visit) { index, total ->
+        RunnerStep.LoadedDistance(
+            origin.blockIndex,
+            origin.memberKey,
+            origin.exercise.id,
+            origin.exercise.name,
+            distanceMeters = config.distanceMeters,
+            targetWeightKg = config.targetWeightKg,
             setIndex = index,
             setTotal = total,
             notes = origin.exercise.notes,

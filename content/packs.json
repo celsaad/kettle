@@ -10,5 +10,9 @@
   {
     "id": "kettlebell-basics",
     "idPrefix": "kb-"
+  },
+  {
+    "id": "hybrid-race",
+    "idPrefix": "hr-"
   }
 ]

@@ -75,6 +75,16 @@ internal fun ExerciseConfig.toRaw(): Pair<String, Map<String, Any?>> =
                 )
         }
 
+        is ExerciseConfig.LoadedDistance -> {
+            ExerciseType.LoadedDistance.yamlName to
+                optionals(
+                    "distance_meters" to distanceMeters,
+                    "sets" to sets,
+                    "rest_sec" to restSec,
+                    "target_weight" to targetWeightKg,
+                )
+        }
+
         is ExerciseConfig.Cardio -> {
             ExerciseType.Cardio.yamlName to
                 optionals("duration_sec" to durationSec, "distance_meters" to distanceMeters)

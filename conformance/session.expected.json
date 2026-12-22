@@ -106,6 +106,28 @@
           "elapsedSec": 0
         },
         {
+          "exercise": "sled-push",
+          "type": "loaded_distance",
+          "distanceMeters": 12.5,
+          "sets": [
+            {
+              "weightKg": 152,
+              "durationSec": 41,
+              "restTakenSec": 90
+            },
+            {
+              "durationSec": 0,
+              "restTakenSec": 0
+            }
+          ]
+        },
+        {
+          "exercise": "carry",
+          "type": "loaded_distance",
+          "distanceMeters": 0,
+          "sets": []
+        },
+        {
           "exercise": "row",
           "type": "cardio",
           "durationSec": 480,
@@ -393,5 +415,30 @@
     "ok": false,
     "kind": "schemaMismatch",
     "paths": ["entries.0.weight", "workout"]
+  },
+  "loaded-distance-missing-distance": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["entries.0.distance_meters", "workout"]
+  },
+  "loaded-distance-negative-distance": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["entries.0.distance_meters", "workout"]
+  },
+  "loaded-distance-missing-duration": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["entries.0.sets.0.duration_sec", "workout"]
+  },
+  "loaded-distance-negative-duration": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["entries.0.sets.0.duration_sec", "workout"]
+  },
+  "loaded-distance-negative-weight": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["entries.0.sets.0.weight", "workout"]
   }
 }

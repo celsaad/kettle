@@ -35,6 +35,7 @@ import com.casco.kettle.domain.SessionEntry
 import com.casco.kettle.domain.WorkStep
 import com.casco.kettle.domain.canDropSet
 import com.casco.kettle.domain.holdTarget
+import com.casco.kettle.domain.jsNumber
 import com.casco.kettle.domain.repsTarget
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.pluralText
@@ -305,6 +306,13 @@ private fun Resources.loggedText(
         is PreviousSet.Hold -> {
             timeText(set.holdSec)
         }
+
+        is PreviousSet.LoadedDistance -> {
+            listOfNotNull(
+                timeText(set.durationSec),
+                set.weightKg?.takeIf { it > 0 }?.let { weightText(it, context.units) },
+            ).joinToString(" · ")
+        }
     }
 
 /** A set still to do: its load and rep range for reps ("48.5 lb · 8–12"), its target for a hold. */
@@ -312,7 +320,17 @@ private fun Resources.plannedText(
     step: WorkStep,
     context: StepContext,
 ): String =
-    if (step is RunnerStep.Reps) {
+    if (step is RunnerStep.LoadedDistance) {
+        val kg =
+            context.snapshot.inputs.weightKg
+                .takeIf { it > 0 }
+        listOfNotNull(
+            getString(R.string.format_metres, jsNumber(step.distanceMeters)),
+            kg?.let {
+                weightText(it, context.units)
+            },
+        ).joinToString(" · ")
+    } else if (step is RunnerStep.Reps) {
         val kg =
             context.snapshot.inputs.weightKg
                 .takeIf { it > 0 }

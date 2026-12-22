@@ -27,6 +27,15 @@ time it took. A run that reaches its cap first is unfinished, scored by the roun
 YAML type is `for_time`; `:shared`'s `ExerciseConfig.ForTime` and `SessionEntry.ForTime` name it.
 _Avoid_: time trial, RFT
 
+## Loaded distance
+
+A set distance covered under a load, set after set: sled push and pull, carries, walking lunges. The
+time each set took is logged, never prescribed. Bodyweight distance work, such as burpee broad jumps,
+stays cardio. The YAML type is `loaded_distance`; `:shared`'s `ExerciseConfig.LoadedDistance`,
+`SessionEntry.LoadedDistance` and `RunnerStep.LoadedDistance` name it, and the badge and library
+filter read "Loaded".
+_Avoid_: carry (it reads wrongly on a sled), distance on its own (that is what cardio measures)
+
 ## Known equipment
 
 An item of equipment from Kettle's own vocabulary, which every reader sees in their own language. Any

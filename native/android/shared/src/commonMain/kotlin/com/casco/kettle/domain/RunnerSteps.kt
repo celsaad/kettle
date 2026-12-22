@@ -66,6 +66,24 @@ sealed interface RunnerStep {
         override val circuit: CircuitPosition? = null,
     ) : WorkStep
 
+    /**
+     * A loaded-distance set: it counts up from the moment it opens, as a max-effort hold does, and Done
+     * logs its time with the load on screen. It has no end of its own. End leaves it out of the log, since
+     * the runner can't measure distance and a partial set would log the whole distance in part of the time.
+     */
+    data class LoadedDistance(
+        override val blockIndex: Int,
+        override val memberKey: String,
+        override val exerciseId: String,
+        override val exerciseName: String,
+        val distanceMeters: Double,
+        val targetWeightKg: Double?,
+        override val setIndex: Long,
+        override val setTotal: Long,
+        override val notes: String?,
+        override val circuit: CircuitPosition? = null,
+    ) : WorkStep
+
     data class Reps(
         override val blockIndex: Int,
         override val memberKey: String,
@@ -155,6 +173,7 @@ private fun RunnerStep.withCircuit(position: CircuitPosition): RunnerStep =
     when (this) {
         is RunnerStep.Hold -> copy(circuit = position)
         is RunnerStep.Reps -> copy(circuit = position)
+        is RunnerStep.LoadedDistance -> copy(circuit = position)
         is RunnerStep.Interval -> copy(circuit = position)
         is RunnerStep.Rest -> copy(circuit = position)
     }

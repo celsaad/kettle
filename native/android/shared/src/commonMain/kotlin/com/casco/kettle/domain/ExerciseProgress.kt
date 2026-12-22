@@ -19,9 +19,11 @@ data class ExerciseProgress(
     val lastTrainedAt: Instant,
     val bestEver: Boolean,
     val sessions: List<ProgressSession>,
+    /** A loaded distance never logged with a load charts its time instead (#669), where down is good. */
+    val timeLine: Boolean = false,
 ) {
     /** [delta] in the direction that is better: a for time's falling time is a gain (#650). */
-    val gain: Double get() = if (kind.lowerIsBetter) -delta else delta
+    val gain: Double get() = if (kind.lowerIsBetter || timeLine) -delta else delta
 }
 
 /**
@@ -79,8 +81,7 @@ fun exerciseProgress(
     val trends =
         walk.windowed.mapNotNull { (exerciseId, points) ->
             val last = points.last()
-            points
-                .filter { it.kind == last.kind && sameRace(it, last) }
+            linePoints(points, last)
                 .takeIf { it.size >= 2 }
                 ?.let { exerciseId to it }
         }
@@ -159,7 +160,31 @@ private fun row(
         bestEver =
             points.last().best.rank == record.best.rank && record.raisedAt != null && record.raisedAt >= windowStart,
         sessions = points.map { ProgressSession(it.at, it.value, it.newBest) },
+        timeLine =
+            points
+                .last()
+                .best.loadedDistance
+                ?.loaded == false,
     )
+}
+
+/**
+ * The points one line charts: those of the kind the latest competed on, over the same race. A loaded
+ * distance's line holds the newest distance only, and is its load as soon as any entry there carried
+ * one, its time otherwise (#669). A point's value is already the load or the time to match.
+ */
+private fun linePoints(
+    points: List<Point>,
+    last: Point,
+): List<Point> {
+    val same = points.filter { it.kind == last.kind && sameRace(it, last) }
+    val distance = last.best.loadedDistance?.distanceMeters ?: return same
+    val atDistance = same.filter { it.best.loadedDistance?.distanceMeters == distance }
+    return if (atDistance.any { it.best.loadedDistance?.loaded == true }) {
+        atDistance.filter { it.best.loadedDistance?.loaded == true }
+    } else {
+        atDistance
+    }
 }
 
 /**

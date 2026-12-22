@@ -58,6 +58,7 @@ Type is the heart of the model. Each type carries its own **config** (the plan) 
 | `for_time` | rounds, optional time cap, optional target weight | finished or not, rounds completed, elapsed time, optional weight, extra reps when unfinished |
 | `reps` | sets, target rep range (min, optional max), target weight, rest sec | per-set: actual reps, weight, RPE, rest taken |
 | `timed_hold` | sets, target hold range (optional min, optional max), rest sec | per-set: actual hold duration, rest taken |
+| `loaded_distance` | distance, sets, rest sec, optional target weight | the entry's distance, then per-set: elapsed time, optional weight, rest taken |
 | `cardio` | duration or distance | duration and/or distance |
 | `rest` | duration sec | actual rest taken |
 

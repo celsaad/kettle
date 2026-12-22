@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" fill="none">
+  <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8,84 H112"/>
+    <!-- The tower, its top arm and its foot: tall and thin, so it can't be taken for a wall. -->
+    <path d="M100,84 V14"/>
+    <path d="M100,14 H92"/>
+    <path d="M92,84 H108"/>
+    <!-- Hinged over the pull, hands driven down past the knees, the cord taut from the top. -->
+    <circle cx="80" cy="32" r="7.5"/>
+    <path d="M74,38 L56,52"/>
+    <path d="M73,40 L78,64"/>
+    <path d="M92,16 L78,64"/>
+    <path d="M56,52 L64,68"/>
+    <path d="M64,68 L60,82"/>
+    <path d="M56,52 L48,82"/>
+  </g>
+</svg>

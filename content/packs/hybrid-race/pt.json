@@ -1,0 +1,79 @@
+{
+  "days": {
+    "Day 1": "Dia 1",
+    "Day 2": "Dia 2",
+    "Day 3": "Dia 3",
+    "Day 4": "Dia 4",
+    "Day 5": "Dia 5",
+    "Day 6": "Dia 6",
+    "Day 7": "Dia 7"
+  },
+  "exercises": {
+    "hr-rest": {
+      "name": "Descanso"
+    },
+    "hr-run": {
+      "name": "Corrida"
+    },
+    "hr-ski-erg": {
+      "name": "Ergômetro de Esqui"
+    },
+    "hr-row": {
+      "name": "Remo"
+    },
+    "hr-burpee-broad-jumps": {
+      "name": "Burpees com Salto à Frente"
+    },
+    "hr-wall-balls": {
+      "name": "Wall Balls × 100"
+    },
+    "hr-race-sled-push": {
+      "name": "Empurrar Trenó (Prova)",
+      "notes": "O peso é o total do trenó, com o trenó incluído."
+    },
+    "hr-race-sled-pull": {
+      "name": "Puxar Trenó (Prova)",
+      "notes": "O peso é o total do trenó, com o trenó incluído."
+    },
+    "hr-race-farmers-carry": {
+      "name": "Caminhada do Fazendeiro (Prova)",
+      "notes": "O peso é por mão."
+    },
+    "hr-race-sandbag-lunges": {
+      "name": "Avanço com Saco de Areia (Prova)"
+    },
+    "hr-sled-push": {
+      "name": "Empurrar Trenó",
+      "notes": "O peso é o total do trenó, com o trenó incluído."
+    },
+    "hr-sled-pull": {
+      "name": "Puxar Trenó",
+      "notes": "O peso é o total do trenó, com o trenó incluído."
+    },
+    "hr-farmers-carry": {
+      "name": "Caminhada do Fazendeiro",
+      "notes": "O peso é por mão."
+    },
+    "hr-sandbag-lunges": {
+      "name": "Avanço com Saco de Areia"
+    }
+  },
+  "workouts": {
+    "hr-race-sim": "Prova Híbrida · Simulação",
+    "hr-stations": "Prova Híbrida · Estações",
+    "hr-run-stations": "Prova Híbrida · Corrida e Estações",
+    "hr-engine": "Prova Híbrida · Condicionamento"
+  },
+  "programs": {
+    "hr-4-weeks": {
+      "name": "Prova Híbrida · 4 Semanas",
+      "weekNotes": {
+        "1|Day 1": "Semana de referência. O pacote não define cargas: registre cada uma no seu exercício conforme avança.",
+        "2|Day 1": "Uma quinta série nos dois trenós, e uma quarta rodada no circuito de corrida.",
+        "3|Day 1": "Como a semana 2, mais uma quarta série de caminhada do fazendeiro.",
+        "4|Day 1": "De volta ao volume da semana 1, terminando com a simulação completa da prova.",
+        "4|Day 5": "A prova inteira: 1 km de corrida antes de cada uma das oito estações. Concluí-la volta para a semana 1."
+      }
+    }
+  }
+}

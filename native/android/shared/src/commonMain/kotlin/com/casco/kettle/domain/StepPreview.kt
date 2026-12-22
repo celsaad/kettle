@@ -62,6 +62,14 @@ sealed interface StepPreview {
         val target: RepsTarget,
     ) : StepPreview
 
+    data class LoadedDistance(
+        override val label: String,
+        override val exerciseId: String,
+        val setIndex: Long,
+        val setTotal: Long,
+        val distanceMeters: Double,
+    ) : StepPreview
+
     data class Interval(
         override val label: String,
         override val exerciseId: String,
@@ -95,6 +103,16 @@ fun previewFor(step: RunnerStep?): StepPreview? =
 
         is RunnerStep.Reps -> {
             StepPreview.Reps(step.exerciseName, step.exerciseId, step.setIndex, step.setTotal, repsTarget(step))
+        }
+
+        is RunnerStep.LoadedDistance -> {
+            StepPreview.LoadedDistance(
+                step.exerciseName,
+                step.exerciseId,
+                step.setIndex,
+                step.setTotal,
+                step.distanceMeters,
+            )
         }
 
         is RunnerStep.Interval -> {

@@ -54,17 +54,7 @@ private fun SessionEntry.toRaw(): Map<String, Any?> =
 
             is SessionEntry.Reps -> {
                 put("type", ExerciseType.Reps.yamlName)
-                put(
-                    "sets",
-                    entry.sets.map { set ->
-                        buildMap {
-                            put("reps", set.reps)
-                            putIfPresent("weight", set.weightKg)
-                            putIfPresent("rpe", set.rpe)
-                            put("rest_taken_sec", set.restTakenSec)
-                        }
-                    },
-                )
+                put("sets", entry.sets.map { it.toRaw() })
             }
 
             is SessionEntry.Rest -> {
@@ -98,6 +88,12 @@ private fun SessionEntry.toRaw(): Map<String, Any?> =
                 putIfPresent("extra_reps", entry.extraReps)
             }
 
+            is SessionEntry.LoadedDistance -> {
+                put("type", ExerciseType.LoadedDistance.yamlName)
+                put("distance_meters", entry.distanceMeters)
+                put("sets", entry.sets.map { it.toRaw() })
+            }
+
             is SessionEntry.Cardio -> {
                 put("type", ExerciseType.Cardio.yamlName)
                 putIfPresent("duration_sec", entry.durationSec)
@@ -107,6 +103,21 @@ private fun SessionEntry.toRaw(): Map<String, Any?> =
     }
 
 /** An optional field: absent is left out, because `key: null` would read back as a refusal. */
+private fun RepsSetLog.toRaw(): Map<String, Any?> =
+    buildMap {
+        put("reps", reps)
+        putIfPresent("weight", weightKg)
+        putIfPresent("rpe", rpe)
+        put("rest_taken_sec", restTakenSec)
+    }
+
+private fun LoadedDistanceSetLog.toRaw(): Map<String, Any?> =
+    buildMap {
+        putIfPresent("weight", weightKg)
+        put("duration_sec", durationSec)
+        put("rest_taken_sec", restTakenSec)
+    }
+
 private fun MutableMap<String, Any?>.putIfPresent(
     key: String,
     value: Any?,

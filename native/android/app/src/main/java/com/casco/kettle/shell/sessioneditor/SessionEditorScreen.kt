@@ -255,6 +255,18 @@ internal class Editor(
             }
     }
 
+    /** A value [draft] holds once, above its rows: a loaded distance's distance (#677). */
+    fun setEntryField(
+        draft: Int,
+        field: EntryField,
+        text: String,
+    ) {
+        drafts =
+            drafts.mapIndexed { i, entry ->
+                if (i == draft) entry.copy(entryValues = entry.entryValues + (field to text)) else entry
+            }
+    }
+
     /** A for time's Finished switch (#653): switching it on clears the extra reps it hides. */
     fun setFinished(
         draft: Int,

@@ -31,6 +31,7 @@ private fun typeLabel(type: ExerciseType): Int =
         ExerciseType.ForTime -> R.string.format_type_for_time
         ExerciseType.Reps -> R.string.format_type_reps
         ExerciseType.TimedHold -> R.string.format_type_timed_hold
+        ExerciseType.LoadedDistance -> R.string.format_type_loaded_distance
         ExerciseType.Cardio -> R.string.format_type_cardio
         ExerciseType.Rest -> R.string.format_type_rest
     }

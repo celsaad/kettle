@@ -14,6 +14,7 @@ enum class RecordKind(
     LongestHold("longestHold"),
     MostRounds("mostRounds"),
     ForTimeScore("forTimeScore"),
+    LoadedDistance("loadedDistance"),
 }
 
 /** A for time's score is a time when finished, so down is the better direction for its trend (#650). */
@@ -24,8 +25,10 @@ val RecordKind.lowerIsBetter: Boolean get() = this == RecordKind.ForTimeScore
  * [rank] is what competes, compared in order, higher winning ([beats]), which for most kinds is [value]
  * alone. An AMRAP ranks its load, then rounds, then extra reps; a for time a finish over none, then rounds,
  * then load, then the faster time, or the extra reps and the earlier stop when unfinished (#650, #672).
+ * A loaded distance ranks the distance, then the best set's load, then its faster time (#669), and shows
+ * that set's load, or its time when it carried none.
  * Kept apart from [value] so the order never leaks into a number on screen. [weightKg] is an AMRAP's or
- * for time's load, and [forTime] the run itself, for the record's own words.
+ * for time's load, [forTime] the run itself, and [loadedDistance] the best set, for the record's own words.
  */
 data class EntryBest(
     val kind: RecordKind,
@@ -35,7 +38,17 @@ data class EntryBest(
     val rank: List<Double> = listOf(value),
     val weightKg: Double? = null,
     val forTime: SessionEntry.ForTime? = null,
+    val loadedDistance: LoadedDistanceBest? = null,
 )
+
+/** A loaded-distance entry's best set: its heaviest, the fastest of those, at the entry's distance. */
+data class LoadedDistanceBest(
+    val distanceMeters: Double,
+    val weightKg: Double?,
+    val durationSec: Double,
+) {
+    val loaded: Boolean get() = (weightKg ?: 0.0) > 0
+}
 
 /** Strictly better, so a tie is no record. */
 infix fun EntryBest.beats(other: EntryBest): Boolean {
@@ -78,10 +91,32 @@ fun entryBest(entry: SessionEntry): EntryBest? =
             EntryBest(RecordKind.ForTimeScore, entry.elapsedSec, 0, null, rank, entry.weightKg, entry)
         }
 
+        is SessionEntry.LoadedDistance -> {
+            loadedDistanceBest(entry)
+        }
+
         is SessionEntry.Hiit, is SessionEntry.Emom, is SessionEntry.Cardio, is SessionEntry.Rest -> {
             null
         }
     }
+
+/**
+ * The heaviest set, the fastest of those breaking the tie, and the first of equals keeps it, as
+ * [repsBest]'s does. A missing load counts as 0 in the rank, so one ranking covers loaded and unloaded
+ * sets alike (#669).
+ */
+private fun loadedDistanceBest(entry: SessionEntry.LoadedDistance): EntryBest? {
+    fun load(set: LoadedDistanceSetLog) = set.weightKg ?: 0.0
+    val best =
+        entry.sets.reduceOrNull { held, set ->
+            val better = load(set) > load(held) || (load(set) == load(held) && set.durationSec < held.durationSec)
+            if (better) set else held
+        } ?: return null
+    val score = LoadedDistanceBest(entry.distanceMeters, best.weightKg, best.durationSec)
+    val rank = listOf(entry.distanceMeters, load(best), -best.durationSec)
+    val value = if (score.loaded) load(best) else best.durationSec
+    return EntryBest(RecordKind.LoadedDistance, value, 0, null, rank, best.weightKg, loadedDistance = score)
+}
 
 /** Split on whether a load was logged at all, not on its size: any load competes on load, not reps. */
 private fun repsBest(sets: List<RepsSetLog>): EntryBest? {
@@ -188,6 +223,17 @@ sealed interface SessionRecord {
     ) : SessionRecord {
         override val kind get() = RecordKind.ForTimeScore
     }
+
+    /** A loaded distance's best set: [weightKg] when it carried a load, and its [durationSec] either way. */
+    data class LoadedDistance(
+        override val exerciseId: String,
+        override val exerciseName: String,
+        val distanceMeters: Double,
+        val weightKg: Double?,
+        val durationSec: Double,
+    ) : SessionRecord {
+        override val kind get() = RecordKind.LoadedDistance
+    }
 }
 
 /**
@@ -258,6 +304,11 @@ private fun recordOf(
                 run.extraReps,
                 run.weightKg,
             )
+        }
+
+        RecordKind.LoadedDistance -> {
+            val set = requireNotNull(best.loadedDistance)
+            SessionRecord.LoadedDistance(id, name, set.distanceMeters, set.weightKg, set.durationSec)
         }
     }
 

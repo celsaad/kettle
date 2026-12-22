@@ -84,10 +84,11 @@ marked *optional* is required.
 | `for_time` | `rounds` (int 1–500), `time_cap_sec` (>0, *optional*), `target_weight` (≥0, *optional*, kg) | `rounds` rounds of the same work done as fast as possible and scored by the time taken; the cap, when given, ends the run unfinished |
 | `reps` | `sets` (int 1–500), `target_reps_min` (int >0), `target_reps_max` (int >0, *optional*, ≥ `target_reps_min`), `target_weight` (≥0, *optional*, kg), `rest_sec` (≥0) | e.g. bench press; give only `target_reps_min` for a fixed target, or add `target_reps_max` for a range like "5 to 10 reps" |
 | `timed_hold` | `sets` (int 1–500), `hold_sec_min` (>0, *optional*), `hold_sec_max` (>0, *optional*, ≥ `hold_sec_min`, needs `hold_sec_min`), `rest_sec` (≥0) | e.g. L-sit, plank; same fixed-vs-range shape as `reps`, and the hold **ends itself** at the top of the range — omit both targets for a max-effort hold that counts up until you tap Done |
+| `loaded_distance` | `distance_meters` (>0, decimals allowed), `sets` (int 1–500), `rest_sec` (≥0), `target_weight` (≥0, *optional*, kg) | a set distance covered under a load, set after set: sled push and pull, carries, walking lunges. The time each set took is logged, never prescribed — there's no target time and no cap. A race station is `sets: 1`, `rest_sec: 0` |
 | `cardio` | `duration_sec` (>0, *optional*), `distance_meters` (>0, *optional*) | give either, both, or neither — an empty `config: {}` is valid and runs as a plain count-up stopwatch |
 | `rest` | `duration_sec` (≥0) | a standalone rest block between exercises — see below |
 
-All 8 types run step-by-step in the session screen — there's no longer any limitation on which
+All 9 types run step-by-step in the session screen — there's no longer any limitation on which
 types are runnable end-to-end.
 
 The upper bounds on `sets`, `rounds` and `total_minutes` are not authoring taste. The session runner
@@ -100,6 +101,31 @@ hours; if you're anywhere near the ceiling, what you want is several workouts. A
 derives `total_minutes × 60 ÷ interval_sec` intervals, so the pair has to come to **at most 500**.
 `total_minutes: 60` with `interval_sec: 1` is 3600 intervals and is refused, even though neither
 number looks unusual on its own.
+
+### What a load means
+
+Every weight in the file — `target_weight` on `reps`, `for_time`, `amrap` and `loaded_distance` — is
+in kilograms, and it is **your number for that exercise**: nothing in the app compares one
+exercise's load with another's, so it only has to mean the same thing every time you log it. A
+convention keeps that true:
+
+- **A pair of implements is the weight of one.** A farmer's carry with 2 × 24 kg stores `24`, as you
+  pick it up and as a race rulebook writes it.
+- **A sled is its total, sled included,** when you know the sled's weight; otherwise the plates
+  alone, consistently.
+- **Say which in the exercise's name or notes** ("The weight is per hand.").
+
+The limit: a different sled or gym mixes two meanings into one exercise's history. The way out is a
+second exercise.
+
+### How a `loaded_distance` set runs
+
+Each set counts up from the moment it opens and logs its time when you tap **Done**, with the load
+the screen shows; the rest is where you set the next set's load. The session log keeps one
+`distance_meters` per entry, copied from the config when the session starts — the runner can't
+measure distance, so a set cut short is corrected in History, and a set ended early with **End** is
+left out rather than logged as the full distance. Its records rank more distance first, then the
+heavier load, then the faster time.
 
 ### How a `timed_hold` ends
 
@@ -180,7 +206,7 @@ workouts:
   member's own `rest_sec` is inserted between visits (only the circuit's own rest fields apply
   between members/rounds). So `pushups` with `sets: 3` used as a circuit member still runs once per
   round, not 3 times per round — a 3-round circuit does 3 total pushup visits, not 9. This means
-  every exercise type is fair game as a circuit member (a `reps`/`timed_hold` member just does one
+  every exercise type is fair game as a circuit member (a `reps`/`timed_hold`/`loaded_distance` member just does one
   set worth of work per visit; `hiit`/`emom`/`amrap`/`cardio` members run their own full internal
   timing once per visit, since those types don't have a "sets" concept to ignore).
 - `id` on a circuit block is optional — set it only if you want a program week's `overrides` to be

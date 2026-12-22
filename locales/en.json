@@ -161,6 +161,7 @@
     "filterHiit": "HIIT",
     "filterReps": "Reps",
     "filterHold": "Hold",
+    "filterLoaded": "Loaded",
     "newExercise": "New exercise",
     "searchPlaceholder_one": "Search {{count}} exercise",
     "searchPlaceholder_other": "Search {{count}} exercises",
@@ -175,11 +176,13 @@
     "targetReps": "{{sets}} × {{reps}}{{weight}}",
     "targetHold": "{{sets}} × {{hold}}",
     "targetHoldOpen": "{{sets}} × max hold",
+    "targetLoadedDistance": "{{sets}} × {{distance}}{{weight}}",
     "badge": {
       "hold": "Hold",
       "reps": "Reps",
       "cardio": "Cardio",
       "forTime": "For time",
+      "loaded": "Loaded",
       "rest": "Rest"
     },
     "withEquipment": "{{summary}} · {{equipment}}"
@@ -284,6 +287,7 @@
         "emom": "Also EMOM",
         "amrap": "Also AMRAP",
         "forTime": "Also For time",
+        "loadedDistance": "Also Loaded distance",
         "cardio": "Also cardio"
       },
       "otherTypes": "Other types",
@@ -345,6 +349,8 @@
       "againstLastTime": "Against last time",
       "firstTime": "First time",
       "same": "Same",
+      "faster": "{{time}} faster",
+      "slower": "{{time}} slower",
       "nextIn": "Next in {{program}}: {{next}}",
       "rest": "Rest",
       "backedUp": "Backed up · {{path}}",
@@ -424,6 +430,7 @@
       "hold": "{{name}}, set {{index}} of {{total}}, hold {{target}} seconds",
       "holdOpen": "{{name}}, set {{index}} of {{total}}, hold as long as you can",
       "reps": "{{name}}, set {{index}} of {{total}}, target {{target}} reps",
+      "loadedDistance": "{{name}}, set {{index}} of {{total}}, {{distance}}",
       "interval": "{{name}}, {{index}} of {{total}}, {{seconds}} seconds",
       "rest": "Rest, {{seconds}} seconds"
     },
@@ -443,9 +450,11 @@
       "setLoaded": "set {{index}} · {{reps}} × {{weight}}",
       "setBodyweight": "set {{index}} · {{reps}}",
       "setHold": "set {{index}} · {{seconds}}",
+      "setLoadedDistance": "set {{index}} · {{time}} · {{weight}}",
       "roundLoaded": "{{name}} · round {{index}} · {{reps}} × {{weight}}",
       "roundBodyweight": "{{name}} · round {{index}} · {{reps}}",
       "roundHold": "{{name}} · round {{index}} · {{seconds}}",
+      "roundLoadedDistance": "{{name}} · round {{index}} · {{time}} · {{weight}}",
       "round": "round {{index}}",
       "minute": "minute {{index}}",
       "rest": "rest"
@@ -453,6 +462,7 @@
     "header": {
       "reps": "Reps · set {{index}} of {{total}}",
       "hold": "Hold · set {{index}} of {{total}}",
+      "loadedDistance": "Loaded · set {{index}} of {{total}} · {{distance}}",
       "work": "Work · round {{index}} of {{total}}",
       "emomMinute": "EMOM · minute {{index}} of {{total}}",
       "emomInterval": "EMOM · interval {{index}} of {{total}}",
@@ -499,6 +509,9 @@
       "finished": "Finished · {{time}}",
       "stopped": "Time stopped at {{time}}, waiting for Done",
       "lastTime": "last time {{result}}"
+    },
+    "loadedDistance": {
+      "nextLoad": "Next set's load"
     },
     "end": {
       "title": "End the session early?",
@@ -658,6 +671,10 @@
       "kettlebell-basics": {
         "name": "Kettlebell Basics",
         "detail": "One bell — swings, goblet squats, cleans and carries, over four weeks."
+      },
+      "hybrid-race": {
+        "name": "Hybrid Race",
+        "detail": "Sled push and pull, carries, lunges, wall balls and 1 km runs — station training and a full race simulation, over four weeks."
       }
     },
     "reviewPaste": "Review paste",
@@ -751,6 +768,7 @@
     "type": {
       "reps": "Reps",
       "hold": "Hold",
+      "loadedDistance": "Loaded distance",
       "hiit": "HIIT",
       "emom": "EMOM",
       "amrap": "AMRAP",
@@ -847,6 +865,7 @@
     "db-romanian-deadlift": "Romanian deadlift: legs long, hips pushed back, the dumbbell lowered down the shin.",
     "db-overhead-press": "Overhead press: standing, dumbbells pressed straight overhead.",
     "farmers-carry": "Farmer's carry: walking with a dumbbell held at each side.",
+    "farmers-walk": "Farmer's walk: walking with a dumbbell held at each side.",
     "burpees": "Burpee: down to the floor, then a jump with the arms overhead.",
     "emom-pushups": "Push-ups on a timer: a stopwatch above a push-up.",
     "amrap-12-bodyweight": "Rounds repeated against a clock: a looping arrow around a squatting figure.",
@@ -874,7 +893,20 @@
     "kb-row": "Kettlebell row: bent over, elbow up and back, the bell hanging below.",
     "kb-halo": "Halo: a kettlebell travelling in a circle around the head.",
     "kb-carry": "Rack carry: walking with a kettlebell held at the chest.",
-    "kb-for-time": "Kettlebell swing: hinged at the hips with the bell out in front at chest height."
+    "kb-for-time": "Kettlebell swing: hinged at the hips with the bell out in front at chest height.",
+    "hr-run": "Run: a running figure beside a heart.",
+    "hr-ski-erg": "Ski erg: bent at the hips, both handles pulled down from overhead.",
+    "hr-row": "Row: seated on a rowing machine, legs pushed long, handle drawn to the ribs.",
+    "hr-burpee-broad-jumps": "Burpee broad jump: down to the floor, then a jump forward with the arms overhead.",
+    "hr-wall-balls": "Wall ball: standing below a wall, the ball thrown up toward a target.",
+    "hr-race-sled-push": "Sled push: leaning low into the sled's upright poles, arms straight.",
+    "hr-race-sled-pull": "Sled pull: leaning away from the sled, a rope drawn in hand over hand.",
+    "hr-race-farmers-carry": "Farmer's carry: walking with a weight held at each side.",
+    "hr-race-sandbag-lunges": "Sandbag lunge: a sandbag across the shoulders, the rear knee dropped toward the floor.",
+    "hr-sled-push": "Sled push: leaning low into the sled's upright poles, arms straight.",
+    "hr-sled-pull": "Sled pull: leaning away from the sled, a rope drawn in hand over hand.",
+    "hr-farmers-carry": "Farmer's carry: walking with a weight held at each side.",
+    "hr-sandbag-lunges": "Sandbag lunge: a sandbag across the shoulders, the rear knee dropped toward the floor."
   },
   "exerciseEditor": {
     "newTitle": "New exercise",
@@ -1062,6 +1094,7 @@
       "for_time": "for time",
       "reps": "reps",
       "timed_hold": "hold",
+      "loaded_distance": "loaded distance",
       "cardio": "cardio",
       "rest": "rest"
     },
@@ -1087,13 +1120,15 @@
     "repsList": "{{list}} reps",
     "loadedReps": "{{weight}} · {{list}}",
     "loadedSet": "{{reps}} × {{weight}}",
+    "timeAtLoad": "{{time}} at {{weight}}",
     "roundsPlusReps": "{{rounds}} + {{reps}}",
     "intervalsWithReps": "{{intervals}} · {{reps}}",
     "adHocSession": "Ad-hoc session",
     "previous": {
       "loaded": "Last time · {{weight}} × {{reps}}",
       "bodyweight": "Last time · {{reps}}",
-      "hold": "Last time · {{seconds}}"
+      "hold": "Last time · {{seconds}}",
+      "loadedDistance": "Last time · {{weight}} · {{time}}"
     },
     "oneRepMax": "Est. 1RM {{weight}}",
     "unfinished": "unfinished"
@@ -1104,6 +1139,7 @@
     "repsWeight": " · {{weight}} {{unit}}",
     "hold": "{{sets}} × {{hold}} · rest {{rest}}",
     "holdOpen": "{{sets}} × max hold · rest {{rest}}",
+    "loadedDistance": "{{sets}} × {{distance}}{{weight}} · rest {{rest}}",
     "emom": "{{interval}} interval · {{minutes}} min",
     "amrap": "{{cap}} cap",
     "cardioDistance": "{{n}} m"
@@ -1148,6 +1184,7 @@
     "progress": "Progress",
     "window": "{{count}} weeks",
     "windowHeaviest": "Heaviest set · {{count}} weeks",
+    "windowLoad": "Heaviest load · {{count}} weeks",
     "windowMostReps": "Most reps · {{count}} weeks",
     "windowLongestHold": "Longest hold · {{count}} weeks",
     "windowMostRounds": "Most rounds · {{count}} weeks",

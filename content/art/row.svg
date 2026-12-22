@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" fill="none">
+  <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8,84 H112"/>
+    <!-- The rail on two feet, the footplate and the flywheel's housing: the machine in four parts. -->
+    <path d="M14,74 H100"/>
+    <path d="M18,74 V84"/>
+    <path d="M96,74 V84"/>
+    <path d="M84,62 V74"/>
+    <path d="M100,52 H112 V74 H100 Z"/>
+    <!-- The finish: legs long, leaning back a little, the handle drawn into the ribs. -->
+    <circle cx="30" cy="38" r="7.5"/>
+    <path d="M33,45 L40,70"/>
+    <path d="M40,70 L62,64"/>
+    <path d="M62,64 L84,68"/>
+    <path d="M35,49 L28,58"/>
+    <path d="M28,58 L46,56"/>
+    <path d="M46,56 L100,60"/>
+  </g>
+</svg>

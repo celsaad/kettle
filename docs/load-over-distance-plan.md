@@ -1,6 +1,6 @@
 # Load over distance — plan
 
-> **Planned, not built (map #664).** A new exercise type, `loaded_distance`, for a distance covered
+> **Built; kept for its rationale and its device checks (map #664).** A new exercise type, `loaded_distance`, for a distance covered
 > under a load: sled push and pull, carries and walking lunges. It comes with a load convention for
 > every load key, and a race-training pack, "Hybrid Race", that uses it. Every decision here was made
 > on the map

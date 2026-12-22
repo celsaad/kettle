@@ -8,7 +8,9 @@ package com.casco.kettle.domain
  * less last time's, in stored units (kilograms for a weight), and null where there is nothing to compare
  * on: interval work, a last time on a different measure, or [firstTime]. [repsChange] is the heaviest
  * set's reps less last time's where the weight held: the commonest way a loaded lift moves, which a
- * weight-only [change] would call no change.
+ * weight-only [change] would call no change. [timeChange] is a loaded distance's best set's time less
+ * last time's, in seconds, where the load held, so negative is faster (#669); its [change] is the load's,
+ * and only between two loaded sets. Neither is set across two distances, which aren't one comparison.
  */
 data class ExerciseAgainstLast(
     val exerciseId: String,
@@ -18,6 +20,7 @@ data class ExerciseAgainstLast(
     val change: Double?,
     val firstTime: Boolean,
     val repsChange: Long? = null,
+    val timeChange: Double? = null,
 )
 
 /**
@@ -43,14 +46,7 @@ fun againstLastTime(
         .filter { it !is SessionEntry.Rest }
         .groupBy { it.exercise }
         .map { (exerciseId, entries) ->
-            val best =
-                entries
-                    .mapNotNull { entry ->
-                        entryBest(entry)?.let { entry to it }
-                    }.let { bests ->
-                        val kind = preferredKind(bests)
-                        bests.filter { it.second.kind == kind }
-                    }.maxWithOrNull(byBest)
+            val best = todayBest(entries)
             val last = before.firstOrNull { other -> other.entries.any { it.exercise == exerciseId } }
             val lastBest =
                 best?.let { (_, today) ->
@@ -59,18 +55,24 @@ fun againstLastTime(
                         ?.filter { it.exercise == exerciseId }
                         ?.mapNotNull(::entryBest)
                         ?.filter { it.kind == today.kind }
-                        ?.maxWithOrNull(compareBy<EntryBest> { it.value }.thenBy { it.reps })
+                        ?.maxWithOrNull(compareBy<EntryBest> { it.value }.thenBy { it.reps }.byRankFor(today.kind))
                 }
             val lastEntries = last?.entries?.filter { it.exercise == exerciseId }.orEmpty()
             val held =
                 best != null && lastBest != null && best.second.kind == RecordKind.HeaviestSet &&
                     best.second.value == lastBest.value
+            val loadedDistance = loadedDistanceChange(best?.second?.loadedDistance, lastBest?.loadedDistance)
             ExerciseAgainstLast(
                 exerciseId = exerciseId,
                 exerciseName = exerciseName(exercises, exerciseId),
                 result = sessionEntryResult(best?.first ?: entries.first()),
                 kind = best?.second?.kind,
-                change = lastBest?.let { best.second.value - it.value },
+                change =
+                    if (best?.second?.kind == RecordKind.LoadedDistance) {
+                        loadedDistance?.first
+                    } else {
+                        lastBest?.let { best.second.value - it.value }
+                    },
                 firstTime = last == null,
                 repsChange =
                     if (held) {
@@ -81,9 +83,59 @@ fun againstLastTime(
                     } else {
                         null
                     },
+                timeChange = loadedDistance?.second,
             )
         }
 }
+
+/** Today's best of [entries] for the exercise, on the kind it's measured by, with its entry. */
+private fun todayBest(entries: List<SessionEntry>): Pair<SessionEntry, EntryBest>? =
+    entries
+        .mapNotNull { entry ->
+            entryBest(entry)?.let { entry to it }
+        }.let { bests ->
+            val kind = preferredKind(bests)
+            bests.filter { it.second.kind == kind }
+        }.let { bests ->
+            bests.maxWithOrNull(byBest.byRankFor(bests.firstOrNull()?.second?.kind) { it.second })
+        }
+
+/**
+ * A loaded distance's load change and time change against last time's best set: the load only between
+ * two loaded sets, the time only where the load held, a missing load holding against a missing one.
+ * Null across two distances.
+ */
+private fun loadedDistanceChange(
+    today: LoadedDistanceBest?,
+    last: LoadedDistanceBest?,
+): Pair<Double?, Double?>? {
+    if (today == null || last == null || today.distanceMeters != last.distanceMeters) return null
+    val load = if (today.loaded && last.loaded) (today.weightKg ?: 0.0) - (last.weightKg ?: 0.0) else null
+    val held = (today.weightKg ?: 0.0) == (last.weightKg ?: 0.0)
+    return load to (today.durationSec - last.durationSec).takeIf { held }
+}
+
+/**
+ * This order, or for a loaded distance [entryBest]'s own ranking, since its value is a load or a time
+ * and so can't rank one entry against another on its own.
+ */
+private fun <T> Comparator<T>.byRankFor(
+    kind: RecordKind?,
+    best: (T) -> EntryBest,
+): Comparator<T> =
+    if (kind == RecordKind.LoadedDistance) {
+        Comparator { a, b ->
+            when {
+                best(a) beats best(b) -> 1
+                best(b) beats best(a) -> -1
+                else -> 0
+            }
+        }
+    } else {
+        this
+    }
+
+private fun Comparator<EntryBest>.byRankFor(kind: RecordKind?): Comparator<EntryBest> = byRankFor(kind) { it }
 
 /**
  * The most reps any set at [weightKg] put up across [entries]: a 5, 5, 8 top-set day against 5, 5, 7

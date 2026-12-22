@@ -43,7 +43,7 @@ fun stepEndAlert(
             }
 
             // Never ends by itself; named for completeness.
-            is RunnerStep.Reps -> {
+            is RunnerStep.Reps, is RunnerStep.LoadedDistance -> {
                 StepEndTitle.INTERVAL
             }
         }

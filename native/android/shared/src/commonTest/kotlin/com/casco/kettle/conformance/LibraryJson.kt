@@ -81,6 +81,16 @@ private fun configFields(config: ExerciseConfig): Pair<String, List<Pair<String,
                 )
         }
 
+        is ExerciseConfig.LoadedDistance -> {
+            "loaded_distance" to
+                listOf(
+                    "distanceMeters" to config.distanceMeters,
+                    "sets" to config.sets,
+                    "restSec" to config.restSec,
+                    "targetWeightKg" to config.targetWeightKg,
+                )
+        }
+
         is ExerciseConfig.Reps -> {
             "reps" to
                 listOf(

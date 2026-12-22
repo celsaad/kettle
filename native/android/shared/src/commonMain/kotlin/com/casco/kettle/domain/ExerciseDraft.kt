@@ -22,7 +22,7 @@ data class ExerciseDraft(
     }
 }
 
-/** A reps or hold exercise's values as the form shows them, [weight] already in the reader's unit. */
+/** A reps, hold or loaded distance exercise's values as the form shows them, [weight] already in the reader's unit. */
 private fun setValues(
     config: ExerciseConfig,
     weight: String?,
@@ -43,6 +43,15 @@ private fun setValues(
                 ConfigKey.Sets to config.sets.toString(),
                 ConfigKey.HoldSecMin to config.holdSecMin?.let(::jsNumber),
                 ConfigKey.HoldSecMax to config.holdSecMax?.let(::jsNumber),
+                ConfigKey.RestSec to jsNumber(config.restSec),
+            )
+        }
+
+        is ExerciseConfig.LoadedDistance -> {
+            mapOf(
+                ConfigKey.Sets to config.sets.toString(),
+                ConfigKey.DistanceMeters to jsNumber(config.distanceMeters),
+                ConfigKey.TargetWeightKg to weight,
                 ConfigKey.RestSec to jsNumber(config.restSec),
             )
         }
@@ -97,6 +106,10 @@ fun draftOf(
 
             is ExerciseConfig.TimedHold -> {
                 setValues(config, null)
+            }
+
+            is ExerciseConfig.LoadedDistance -> {
+                setValues(config, weight(config.targetWeightKg))
             }
 
             is ExerciseConfig.Cardio -> {
@@ -212,6 +225,15 @@ private fun configOf(
                 holdSecMin = values.number(ConfigKey.HoldSecMin),
                 holdSecMax = values.number(ConfigKey.HoldSecMax),
                 restSec = values.required(ConfigKey.RestSec),
+            )
+        }
+
+        ExerciseType.LoadedDistance -> {
+            ExerciseConfig.LoadedDistance(
+                distanceMeters = values.required(ConfigKey.DistanceMeters),
+                sets = values.count(ConfigKey.Sets),
+                restSec = values.required(ConfigKey.RestSec),
+                targetWeightKg = weightKg,
             )
         }
 

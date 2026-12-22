@@ -343,7 +343,7 @@ private fun ProgressRow(
     openProgress: (exerciseId: String) -> Unit,
 ) {
     val colors = KettleTheme.colors
-    val readings = Readings(LocalResources.current, row.kind, units)
+    val readings = Readings(LocalResources.current, row.kind, units, row.timeLine)
     val bestEver = stringResource(R.string.analytics_bestEver).takeIf { row.bestEver }
     // What a double-tap does, where the row's contents only say what it is.
     val openLabel = stringResource(R.string.analytics_openProgress)

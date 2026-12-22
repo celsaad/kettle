@@ -47,6 +47,8 @@ icu4j = "78.3"
 [libraries]
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
+# The window size classes the shell reads (#683): managed by the Compose BOM, like material3.
+compose-material3-adaptive = { module = "androidx.compose.material3.adaptive:adaptive" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-foundation = { module = "androidx.compose.foundation:foundation" }
 compose-animation = { module = "androidx.compose.animation:animation" }

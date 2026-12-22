@@ -30,6 +30,9 @@ here, next to what it describes.
 - **AMRAPs can carry a load**: an AMRAP or a for-time exercise can have a target weight, which the
   runner shows and lets you change, and History lets you edit. An AMRAP record now counts a heavier
   load first, then more rounds, then more extra reps.
+- **Tabs down the side on wider screens**: on a tablet, an unfolded foldable or a wide window, Today,
+  Library and Progress sit in a rail at the left instead of a bar at the bottom. Settings and the
+  exercise and program pages open beside it, and tapping a tab closes them.
 
 ---
 

@@ -68,11 +68,17 @@ class Navigator(
     /** Where the shell is: which of the tabs, the sheet and the runner shows. */
     val place: Place get() = placeOf(entries, runner)
 
-    /** A tap on the bar. */
+    /**
+     * A tap on the bar or the rail. Over pushed screens, which only the rail can be tapped over (the bar is
+     * covered), it closes them and shows [tab] as it was left, the tab they were pushed from included (#659).
+     */
     fun select(tab: Tab) {
-        if (runnerShown) return
-        if (tab == this.tab) return onReselect(tab)
-        go(MoveKind.Navigate, tab = tab)
+        when {
+            runnerShown -> Unit
+            entries.isNotEmpty() -> navigate(tabRoute(tab))
+            tab == this.tab -> onReselect(tab)
+            else -> go(MoveKind.Navigate, tab = tab)
+        }
     }
 
     /** Opens [route] over what shows: a sheet or a pushed screen stacks, and a tab's route goes to that tab. */

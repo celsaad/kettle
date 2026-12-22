@@ -52,6 +52,33 @@ class NavigatorTest {
         assertTrue(navigator.barShown)
     }
 
+    /** The rail, which a pushed screen leaves showing (#683): a tap there closes the pushed screens. */
+    @Test
+    fun `a tap on another tab over pushed screens closes them and goes there`() {
+        navigator.push(settings)
+        navigator.push(Route(Destination.ProgramDetail))
+
+        navigator.select(Tab.Progress)
+
+        assertEquals(Tab.Progress, navigator.tab)
+        assertEquals(Place.Tab, navigator.place)
+        assertTrue(navigator.barShown)
+        assertEquals(emptyList<Tab>(), reselected)
+    }
+
+    @Test
+    fun `a tap on the current tab over pushed screens closes them to it as it was left, not a reselect`() {
+        val filtered = Route(Destination.Library, mapOf("type" to "amrap"))
+        navigator.navigate(filtered)
+        navigator.push(Route(Destination.ExerciseDetail, mapOf("id" to "pushups")))
+
+        navigator.select(Tab.Library)
+
+        assertEquals(Place.Tab, navigator.place)
+        assertEquals(filtered, navigator.tabRoute(Tab.Library))
+        assertEquals(emptyList<Tab>(), reselected)
+    }
+
     /** #489: pushed screens and sheets share one stack; its top says which place shows. */
     @Test
     fun `pushed screens and sheets stack together, and back walks down them one at a time`() {

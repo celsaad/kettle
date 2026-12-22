@@ -53,7 +53,9 @@ import com.casco.kettle.shell.theme.Spacing
  * window's height class: a 480dp window, not short by Android's classes, had the same strip.
  *
  * The slots are movable, so a step whose room crosses the cut-off (a window dragged, the keyboard up)
- * keeps what they remember, a load row a tap revealed included; only where they sit changes.
+ * keeps what top, middle and bottom remember, a load row a tap revealed included. [controls] don't on the
+ * way back from short: they move out of the scroll's own subcomposition, which doesn't carry state across.
+ * Nothing there remembers anything today (the effort track, a logged panel); keep it that way, or hoist it.
  *
  * The top block is RN's 4dp rhythm, the name and last time's row taking a step more; [middleGap] is the
  * reps screen's wider one. The controls sit 8dp apart, as RN's Done under Pause.

@@ -3,6 +3,7 @@ package com.casco.kettle.shell.runner
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -161,6 +162,45 @@ class RunnerFitTest : RunnerScreenHarness() {
             compose.onNodeWithText("Búlgaro").assertIsDisplayed()
             compose.onNodeWithText("12").assertIsDisplayed()
             button("Aumentar carga").assertIsDisplayed()
+        }
+    }
+
+    /**
+     * Just past the short cut-off at 200% text the counter can't fit even at 1x: the step scrolls, as a phone's
+     * does, rather than draw it over the load above and the effort below.
+     */
+    @Test
+    @Config(qualifiers = "pt-w700dp-h600dp")
+    fun `a middle that can't fit at 1x scrolls rather than overlap`() {
+        fontScale = 2f
+        show(running(plan(block(squat))))
+
+        val counter = compose.onNode(hasContentDescription("Reps concluídas", substring = true)).drawn()
+        assertTrue("the load is above the counter", bounds("Aumentar carga").bottom <= counter.top)
+        // Unclipped: scrolled below the room, its drawn bounds are empty.
+        val effort = compose.onNodeWithText("Esforço · opcional").getUnclippedBoundsInRoot()
+        assertTrue("the effort is below it", effort.top >= counter.bottom)
+    }
+
+    /** The top's controls are capped as the rest are: a load's − and + don't sit a window apart. */
+    @Test
+    @Config(qualifiers = "pt-w700dp-h900dp")
+    fun `the top's load is at most 520dp across`() {
+        show(running(plan(block(squat))))
+        assertTrue(bounds("Aumentar carga").right - bounds("Diminuir carga").left <= 520.dp)
+    }
+
+    /** A timed step across both width classes keeps its clock and what's under it. */
+    @Test
+    fun `a resize mid-rest keeps the clock and its controls`() {
+        val rested = plan(block(squat))
+        width = 400.dp
+        show(running(rested, started(rested).advanced()))
+        for (next in listOf(1000.dp, 700.dp, 400.dp)) {
+            width = next
+            compose.waitForIdle()
+            compose.onNodeWithText("1:30").assertIsDisplayed()
+            button("−15s").assertIsDisplayed()
         }
     }
 }

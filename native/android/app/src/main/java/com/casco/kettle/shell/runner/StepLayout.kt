@@ -30,6 +30,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.window.core.layout.WindowSizeClass
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
 
@@ -152,9 +153,12 @@ private fun PhoneStep(
 }
 
 /**
- * A window 600dp wide or more, stacked (#684): the top, its height capped and scrolling past it, the middle
- * fitted to the room left ([FitToSpace]), and the controls and the bottom row at 1x, centred and at most
- * [CONTROLS_MAX_WIDTH] wide. Every step but a wide window's reps, so a timed step is one centred clock.
+ * A window 600dp wide or more, stacked (#684): the top, the middle fitted to the room left ([FitToSpace]), and
+ * what's under it, the controls and the bottom row at 1x, centred. The top and everything at 1x are at most
+ * [CONTROLS_MAX_WIDTH] wide, so a load's − and + don't sit a tablet apart. Every step but a wide window's reps,
+ * so a timed step is one centred clock. Above the bottom row it scrolls, with the phone's fade, once even a 1x
+ * middle can't fit: a window just past [SHORT_STEP] at 200% text otherwise drew the counter over the effort
+ * track, the overlap #477 fixed on phones.
  */
 @Composable
 private fun FittedStep(
@@ -165,9 +169,13 @@ private fun FittedStep(
     bottom: @Composable () -> Unit,
 ) {
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().heightIn(max = TOP_MAX_HEIGHT).verticalScroll(rememberScrollState())) { top() }
-        FitToSpace(Modifier.weight(1f).fillMaxWidth().padding(vertical = Spacing.three)) { middle() }
-        Stacked(Modifier.widthIn(max = CONTROLS_MAX_WIDTH).fillMaxWidth(), listOf(under, controls, bottom))
+        ScrollingSlots(
+            Modifier.weight(1f).fillMaxWidth(),
+            top = { Box(Modifier.widthIn(max = CONTROLS_MAX_WIDTH)) { top() } },
+            middle = { FitToSpace(Modifier.fillMaxWidth().padding(vertical = Spacing.three)) { middle() } },
+            foot = { AtControlsWidth { Stacked(Modifier.fillMaxWidth(), listOf(under, controls)) } },
+        )
+        Box(Modifier.padding(top = Spacing.two).widthIn(max = CONTROLS_MAX_WIDTH).fillMaxWidth()) { bottom() }
     }
 }
 
@@ -184,20 +192,35 @@ private fun SplitStep(
     bottom: @Composable () -> Unit,
 ) {
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(Spacing.four)) {
-        Column(Modifier.weight(1f).fillMaxHeight().widthIn(max = CONTROLS_MAX_WIDTH)) {
+        // Not filling its share, or the share's exact width would override the cap.
+        Column(
+            Modifier
+                .weight(1f, fill = false)
+                .widthIn(max = CONTROLS_MAX_WIDTH)
+                .fillMaxWidth()
+                .fillMaxHeight(),
+        ) {
             Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) { top() }
             Column(Modifier.padding(top = Spacing.two), verticalArrangement = Arrangement.spacedBy(Spacing.two)) {
                 controls()
                 bottom()
             }
         }
-        Column(
+        ScrollingSlots(
             Modifier.weight(SPLIT_COUNTER_WEIGHT).fillMaxHeight(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            FitToSpace(Modifier.weight(1f).fillMaxWidth().padding(vertical = Spacing.three)) { middle() }
-            Box(Modifier.widthIn(max = CONTROLS_MAX_WIDTH).fillMaxWidth()) { under() }
-        }
+            // ScrollingSlots measures one node per slot, so an empty top is still a box.
+            top = { Box(Modifier) },
+            middle = { FitToSpace(Modifier.fillMaxWidth().padding(vertical = Spacing.three)) { middle() } },
+            foot = { AtControlsWidth(under) },
+        )
+    }
+}
+
+/** [content] centred, at most [CONTROLS_MAX_WIDTH] wide. */
+@Composable
+private fun AtControlsWidth(content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.widthIn(max = CONTROLS_MAX_WIDTH).fillMaxWidth()) { content() }
     }
 }
 
@@ -243,13 +266,16 @@ internal fun FitToSpace(
         val natural = minOf(constraints.maxWidth, PHONE_WIDTH.roundToPx())
         val placeable = measurables.single().measure(Constraints(maxWidth = natural))
         val width = constraints.maxWidth
-        val height = constraints.maxHeight
+        // In a scroll the height is unbounded and the room is the least it's given; a number taller than that
+        // at 1x takes its own height, and the scroll takes the rest.
+        val room = if (constraints.hasBoundedHeight) constraints.maxHeight else constraints.minHeight
         val scale =
             if (placeable.width == 0 || placeable.height == 0) {
                 1f
             } else {
-                minOf(width.toFloat() / placeable.width, height.toFloat() / placeable.height, FIT_CAP).coerceAtLeast(1f)
+                minOf(width.toFloat() / placeable.width, room.toFloat() / placeable.height, FIT_CAP).coerceAtLeast(1f)
             }
+        val height = maxOf(room, placeable.height)
         layout(width, height) {
             placeable.placeWithLayer((width - placeable.width) / 2, (height - placeable.height) / 2) {
                 scaleX = scale
@@ -303,9 +329,9 @@ private fun ScrollingSlots(
             val body = slots[1].single().measure(free.copy(minHeight = rest))
             val height = maxOf(constraints.minHeight, head.height + body.height + tailRoom)
             layout(constraints.maxWidth, height) {
-                head.place(0, 0)
-                body.place(0, head.height)
-                tail?.place(0, height - tail.height)
+                head.placeRelative(0, 0)
+                body.placeRelative(0, head.height)
+                tail?.placeRelative(0, height - tail.height)
             }
         }
     }
@@ -320,9 +346,6 @@ private val FADE = 24.dp
 
 /** Controls stay at 1x however wide the window (#684), and no wider than this: a 1000dp Log set reads as a banner. */
 private val CONTROLS_MAX_WIDTH = 520.dp
-
-/** The top's cap above a fitted middle, past which it scrolls: the counter's room is what's left. */
-private val TOP_MAX_HEIGHT = 260.dp
 
 /** The width a step's middle is measured at before it's fitted: a phone's, so it keeps a phone's proportions. */
 private val PHONE_WIDTH = 360.dp
@@ -339,8 +362,8 @@ internal enum class RunnerFit { Compact, Medium, Wide }
 /** Under 600dp, 600–840dp, and 840dp and up: Android's width classes, measured on the runner's own room. */
 internal fun runnerFitOf(width: Dp) =
     when {
-        width >= 840.dp -> RunnerFit.Wide
-        width >= 600.dp -> RunnerFit.Medium
+        width.value >= WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND -> RunnerFit.Wide
+        width.value >= WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND -> RunnerFit.Medium
         else -> RunnerFit.Compact
     }
 

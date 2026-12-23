@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.casco.kettle.shell.R
+import com.casco.kettle.shell.nav.SheetMaxWidth
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.RunnerPalette
 import com.casco.kettle.shell.theme.Spacing
@@ -110,7 +111,7 @@ internal fun OverlaySheet(
                     .align(Alignment.BottomCenter)
                     // Capped and centred as the shell's sheets are (#684): in a tablet's landscape window,
                     // full width put End early's buttons a metre apart.
-                    .widthIn(max = SHEET_MAX_WIDTH)
+                    .widthIn(max = SheetMaxWidth)
                     .fillMaxWidth()
                     .offset { IntOffset(0, drag.floatValue.roundToInt()) }
                     .clip(SheetShape)
@@ -355,6 +356,3 @@ private val PAD_NUMERAL = 44.sp
 /** RN's pad value sets 50 on 44. */
 private const val PAD_LEADING = 50f / 44f
 private val PAD_UNIT = 18.sp
-
-/** The shell's sheet cap, so a runner sheet and a library sheet are one width on a tablet. */
-private val SHEET_MAX_WIDTH = 640.dp

@@ -112,10 +112,12 @@ jobs:
   # Whether a PR reaches what the ios job builds: `:shared`, the files its simulator test reads in place
   # (the corpus, the shipped content, the site's examples) and the build around it. Decided on Linux, so a
   # PR that reaches none of it never waits for a Mac: `xcode-27` runs one job at a time, and a job queued
-  # 15 minutes is cancelled unrun, which starved PRs whenever two runs overlapped (#691, #692). A skipped
-  # job passes a required check. Every push to master runs it in full.
+  # 15 minutes is cancelled unrun, which starved PRs whenever two runs overlapped (#691). A skipped job
+  # passes a required check, so anything short of a clear "no" runs it. Every push to master runs it in
+  # full, which also catches what this can't see: the other projects' build scripts are configured on the
+  # Mac too, and an edit that fails there only would show first on master.
   #
-  # Until M8 only: once the iOS app is built, :app's and :ui's changes reach iOS too. M8's first PR
+  # Until M8 only: once the iOS app is built, :app's and :ui's changes reach iOS too. M8's first PR (#589)
   # deletes this job and the ios job's `needs` and `if` (docs/native-migration-plan.md, M8).
   ios-changes:
     runs-on: ubuntu-latest
@@ -134,7 +136,13 @@ jobs:
             echo "reached=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" -q '.[].filename')
+          # A rename's old path too: moving a file out of shared/'s iOS sources reaches the iOS build.
+          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" -q '.[] | .filename, (.previous_filename // empty)')
+          # The API lists at most 3000 files, and a longer PR may hide one that matters.
+          if [ "$(wc -l <<< "$files")" -ge 3000 ]; then
+            echo "reached=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           ios='^(native/android/shared/|native/android/gradle/|native/android/(gradle\.properties|settings\.gradle\.kts|build\.gradle\.kts|gradlew)$|conformance/|content/|site/examples/|\.github/workflows/ci\.yml$)'
           if grep -qE "$ios" <<< "$files"; then reached=true; else reached=false; fi
           echo "reached=$reached" >> "$GITHUB_OUTPUT"
@@ -147,7 +155,8 @@ jobs:
   # stays in the log (no `nowarn`), and an Xcode 27 failure moves this job to Xcode 26.4.1 on `macos-26`.
   ios:
     needs: ios-changes
-    if: needs.ios-changes.outputs.reached == 'true'
+    # Runs unless ios-changes said no: one that failed or gave nothing runs it, since a skip passes.
+    if: ${{ !cancelled() && (needs.ios-changes.result != 'success' || needs.ios-changes.outputs.reached != 'false') }}
     runs-on: xcode-27
     # A cold run takes about 5 minutes; a hung simulator boot shouldn't hold a macOS runner for long.
     timeout-minutes: 20
@@ -187,6 +196,7 @@ jobs:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ steps.kotlin.outputs.version }}-xcode-27.2
 
+      # A task here beyond :shared means widening ios-changes' paths, or deleting that job.
       - name: Compile the iOS klibs and run the corpus on the simulator
         run: ./gradlew :shared:compileKotlinIosArm64 :shared:compileKotlinIosSimulatorArm64 :shared:iosSimulatorArm64Test
 

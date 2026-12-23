@@ -1,26 +1,44 @@
 package com.casco.kettle.shell.progress
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.shell.nav.LocalNavigator
+import com.casco.kettle.shell.nav.LocalWindowGroup
 import com.casco.kettle.shell.nav.Navigator
 import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.Section
 import com.casco.kettle.shell.nav.Tab
+import com.casco.kettle.shell.nav.WidthGroup
+import com.casco.kettle.shell.nav.WindowGroup
 import com.casco.kettle.shell.nav.tabRoute
 import com.casco.kettle.shell.theme.KettleTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,12 +56,13 @@ class ProgressTabTest {
     val compose = createComposeRule()
 
     private val navigator = Navigator()
+    private var group by mutableStateOf(WindowGroup.Phone)
 
-    private fun show() =
+    private fun show(screen: @Composable (Section) -> Unit = { Text("screen ${it.name}") }) =
         compose.setContent {
             KettleTheme(darkTheme = false) {
-                CompositionLocalProvider(LocalNavigator provides navigator) {
-                    ProgressTab(navigator.tabRoute(Tab.Progress)) { Text("screen ${it.name}") }
+                CompositionLocalProvider(LocalNavigator provides navigator, LocalWindowGroup provides group) {
+                    ProgressTab(navigator.tabRoute(Tab.Progress), screen)
                 }
             }
         }
@@ -69,5 +88,57 @@ class ProgressTabTest {
         tab("Sessões").performClick()
 
         assertEquals(Route.of(Section.SESSIONS), navigator.tabRoute(Tab.Progress))
+    }
+
+    /** From 600dp both sections fit (#685): side by side, each under its heading, and no tabs. */
+    @Test
+    fun `from 600dp both sections show side by side, without tabs`() {
+        group = WindowGroup(WidthGroup.Medium, short = false)
+        navigator.select(Tab.Progress)
+        show()
+
+        compose.onNodeWithText("screen OVERVIEW").assertExists()
+        compose.onNodeWithText("screen SESSIONS").assertExists()
+        compose.onNodeWithText("Visão geral").assert(isHeading())
+        compose.onNodeWithText("Sessões").assert(isHeading())
+        compose.onAllNodes(isSelectable()).assertCountEquals(0)
+        val overview = compose.onNodeWithText("screen OVERVIEW").getUnclippedBoundsInRoot()
+        val sessions = compose.onNodeWithText("screen SESSIONS").getUnclippedBoundsInRoot()
+        assertTrue("Sessions is beside Overview", sessions.left >= overview.right)
+    }
+
+    /** A link to Sessions still lands on it, and narrowed, the tabs come back on it. */
+    @Test
+    fun `a link to a section keeps it as the route, and narrowing shows its tab`() {
+        group = WindowGroup(WidthGroup.Wide, short = false)
+        navigator.navigate(Route.of(Section.SESSIONS))
+        show()
+        assertEquals(Route.of(Section.SESSIONS), navigator.tabRoute(Tab.Progress))
+
+        group = WindowGroup.Phone
+        compose.waitForIdle()
+        tab("Sessões").assertIsSelected()
+        compose.onNodeWithText("screen SESSIONS").assertExists()
+        compose.onNodeWithText("screen OVERVIEW").assertDoesNotExist()
+    }
+
+    /** The section on screen keeps its scroll when the window crosses 600dp, either way. */
+    @Test
+    fun `a crossing keeps the section's scroll`() {
+        group = WindowGroup(WidthGroup.Medium, short = false)
+        navigator.select(Tab.Progress)
+        show { section ->
+            LazyColumn(Modifier.testTag("list ${section.name}")) {
+                items(60) { Text("${section.name} row $it", Modifier.height(40.dp)) }
+            }
+        }
+        compose.onNodeWithTag("list OVERVIEW").performScrollToIndex(40)
+        compose.onNodeWithText("OVERVIEW row 40").assertIsDisplayed()
+
+        for (next in listOf(WindowGroup.Phone, WindowGroup(WidthGroup.Wide, short = false))) {
+            group = next
+            compose.waitForIdle()
+            compose.onNodeWithText("OVERVIEW row 40").assertIsDisplayed()
+        }
     }
 }

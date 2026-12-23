@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.shell.nav.LocalNavigator
 import com.casco.kettle.shell.nav.LocalWindowGroup
@@ -50,18 +52,24 @@ import org.robolectric.annotation.Config
  * screens. In `pt`, so a hardcoded English label would show (AGENTS.md).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "pt")
+@Config(qualifiers = "pt-w1000dp-h800dp")
 class ProgressTabTest {
     @get:Rule
     val compose = createComposeRule()
 
     private val navigator = Navigator()
     private var group by mutableStateOf(WindowGroup.Phone)
+    private var fontScale by mutableStateOf(1f)
 
     private fun show(screen: @Composable (Section) -> Unit = { Text("screen ${it.name}") }) =
         compose.setContent {
             KettleTheme(darkTheme = false) {
-                CompositionLocalProvider(LocalNavigator provides navigator, LocalWindowGroup provides group) {
+                val density = Density(LocalDensity.current.density, fontScale)
+                CompositionLocalProvider(
+                    LocalNavigator provides navigator,
+                    LocalWindowGroup provides group,
+                    LocalDensity provides density,
+                ) {
                     ProgressTab(navigator.tabRoute(Tab.Progress), screen)
                 }
             }
@@ -163,5 +171,21 @@ class ProgressTabTest {
         group = WindowGroup(WidthGroup.Medium, short = false)
         compose.waitForIdle()
         compose.onNodeWithText("SESSIONS row 40").assertIsDisplayed()
+    }
+
+    /**
+     * Side by side only when each section has room for its text: at 700dp with 200% text a column would get
+     * under 320dp × 2, so the tabs stay, as they do on a phone.
+     */
+    @Test
+    @Config(qualifiers = "pt-w700dp-h900dp")
+    fun `with large text a medium window keeps the tabs`() {
+        group = WindowGroup(WidthGroup.Medium, short = false)
+        fontScale = 2f
+        navigator.select(Tab.Progress)
+        show()
+
+        tab("Visão geral").assertIsSelected()
+        compose.onNodeWithText("screen SESSIONS").assertDoesNotExist()
     }
 }

@@ -2,6 +2,7 @@ package com.casco.kettle.shell.nav
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,9 +19,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.casco.kettle.shell.list.UnderlineTabs
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
@@ -33,7 +36,9 @@ import com.casco.kettle.shell.theme.Spacing
  * route (#411), so a link or a saved back stack lands on it, and a tab is a navigate like any other.
  *
  * With [sideBySide], from 600dp wide (#685) the sections sit in a row instead, each under its own heading
- * and at most [MaxContentWidth] wide, and the underline tabs go: they were there only for want of room. The
+ * and at most [MaxContentWidth] wide, and the underline tabs go: they were there only for want of room. Only
+ * when each section gets [MIN_SECTION_WIDTH] times the text scale, though: beside the rail at 600dp each
+ * had about 250dp, and at 200% text a week's dates wrapped a letter to a line. The
  * route still names a section, so a link lands and the tabs come back on it when the window narrows. Each
  * section's screen is movable, so the one on screen keeps its scroll across the change, and keeps what it
  * saves under its own key while it's off screen, so the other one, scrolled or searched side by side, is as
@@ -62,17 +67,32 @@ internal fun SectionedTabFrame(
                 }
             }
         }
-    val wide = sideBySide && LocalWindowGroup.current.width != WidthGroup.Compact
+    val medium = sideBySide && LocalWindowGroup.current.width != WidthGroup.Compact
     val navigator = LocalNavigator.current
-    Column(Modifier.fillMaxSize().statusBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+    BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding()) {
+        val room =
+            (minOf(maxWidth, MaxContentWidth * sections.size) - Spacing.four * (sections.size - 1)) / sections.size
+        val wide = medium && room >= MIN_SECTION_WIDTH * LocalDensity.current.fontScale
+        Frame(section, sections, wide, header, screens, onTab = { navigator.navigate(Route.of(it)) })
+    }
+}
+
+@Composable
+private fun Frame(
+    section: Section,
+    sections: List<Section>,
+    wide: Boolean,
+    header: @Composable () -> Unit,
+    screens: Map<Section, @Composable () -> Unit>,
+    onTab: (Section) -> Unit,
+) {
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         val columns = if (wide) sections.size else 1
         val width = Modifier.widthIn(max = MaxContentWidth * columns + Spacing.four * (columns - 1)).fillMaxWidth()
         Column(width.padding(start = Spacing.three, end = Spacing.three, top = Spacing.two)) {
             header()
             if (!wide) {
-                UnderlineTabs(sections.map { it to stringResource(it.label) }, section) {
-                    navigator.navigate(Route.of(it))
-                }
+                UnderlineTabs(sections.map { it to stringResource(it.label) }, section, onTab)
             }
         }
         if (wide) {
@@ -96,3 +116,6 @@ internal fun SectionedTabFrame(
         }
     }
 }
+
+/** The least a section gets beside another, at 1x text: the narrowest phone's width, which every screen holds. */
+private val MIN_SECTION_WIDTH = 320.dp

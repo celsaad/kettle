@@ -596,6 +596,12 @@ CI job compiles the klibs and runs the conformance corpus on the simulator. Its 
 (`readTextOrNull`, `listFileNames`) is the production file layer's first slice; the rest of that layer,
 replacing `java.io.File`/`java.time`, is M8's.
 
+**Reinstate the iOS job on every PR when M8 starts.** Until then a PR that reaches nothing the job
+builds (`:shared`, the corpus, the shipped content, the site's examples, the build files) skips it, so
+app-only PRs don't queue for the one-at-a-time `xcode-27` runner (`ios-changes` in `ci.yml`). Once
+the iOS app exists, `:app`'s and `:ui`'s changes reach iOS too, so M8's first PR deletes that job and
+the `ios` job's `needs` and `if`.
+
 **Phase 1, Android groundwork**, gated only on Xcode:
 - First, two spikes. Does Robolectric's `@Config(qualifiers = "pt")` still pick Portuguese from CMP's
   `Res`, and does its plural lookup pick Portuguese zero? A failed `pt` spike blocks the resource

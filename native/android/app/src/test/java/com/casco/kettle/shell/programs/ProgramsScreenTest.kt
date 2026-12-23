@@ -3,9 +3,11 @@ package com.casco.kettle.shell.programs
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -27,6 +29,7 @@ import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.Tab
+import com.casco.kettle.shell.programdetail.PROGRAM_ID_PARAM
 import com.casco.kettle.shell.theme.KettleTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -57,14 +60,26 @@ class ProgramsScreenTest {
     private val opened = mutableListOf<Route>()
     private val reselects = MutableSharedFlow<Tab>(extraBufferCapacity = 1)
 
-    private fun show(files: Files = Files(base, peak)) {
+    private fun show(
+        files: Files = Files(base, peak),
+        shown: Route? = null,
+    ) {
         val latest =
             LatestFiles(files, CoroutineScope(Dispatchers.Unconfined), io = Dispatchers.Unconfined).apply { reread() }
         compose.setContent {
             KettleTheme(darkTheme = false) {
-                ProgramsScreen(latest, reselects, open = { opened += it }, clock = clock)
+                ProgramsScreen(latest, reselects, open = { opened += it }, clock = clock, shown = shown)
             }
         }
+    }
+
+    /** Beside Library's pane from 840dp (#686), the row whose detail it shows says so, and only that row. */
+    @Test
+    fun `the row the pane shows is selected, and no other says anything`() {
+        show(shown = Route(Destination.ProgramDetail, mapOf(PROGRAM_ID_PARAM to peak.id)))
+
+        row(peak.name).assertIsSelected()
+        row(base.name).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))
     }
 
     private fun row(name: String) = compose.onNode(hasText(name, substring = true) and isButton)

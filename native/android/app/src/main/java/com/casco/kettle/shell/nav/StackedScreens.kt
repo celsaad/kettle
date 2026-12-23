@@ -18,12 +18,20 @@ import androidx.compose.ui.graphics.graphicsLayer
 
 /**
  * Which layer draws each stacked screen at one moment (#569): the pushed screens under the sheet's frame
- * and over it, the sheet in the frame, and the rest, [covered], composed out of sight.
+ * and over it, the sheet in the frame, the top of [pane] in Library's pane ([paneTop], #686), and the rest,
+ * [covered], composed out of sight. What the pane takes is no pushed screen, and nor is one leaving it
+ * ([left]), which empties the pane rather than sliding off over the list.
  */
 internal class StackLayers(
     entries: List<StackEntry>,
     playing: Motion?,
+    /** Library's pane and what it takes of [entries], or null where there is no pane. */
+    val pane: List<StackEntry>? = null,
+    left: PaneMemory? = null,
 ) {
+    private val inPane = pane.orEmpty()
+    val paneTop = inPane.lastOrNull()
+
     val shown = shownBy(entries)
 
     /**
@@ -33,7 +41,12 @@ internal class StackLayers(
     private val under = sheetUnderPushed(entries)
     val framed = shown.sheet ?: under
 
-    private val pushed = listOfNotNull(shown.beneath, shown.pushed, playing?.leavingPushed)
+    private val pushed =
+        listOfNotNull(
+            shown.beneath,
+            shown.pushed,
+            playing?.leavingPushed?.takeIf { left == null || it !in left },
+        ).filter { it !in inPane }
 
     /**
      * Over the frame, only what is above the sheet in it: the pushed screen on top of a sheet a link
@@ -52,7 +65,7 @@ internal class StackLayers(
     val pushedOverFrame = pushed.filter { it in overFrame }
 
     /** Every stacked screen some layer draws, those leaving included. */
-    val drawn = pushed + listOfNotNull(framed, playing?.leavingSheet)
+    val drawn = pushed + listOfNotNull(framed, playing?.leavingSheet, paneTop)
 
     /** The stacked screens no layer draws. */
     val covered = entries.filter { it !in drawn }

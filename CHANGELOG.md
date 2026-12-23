@@ -49,6 +49,9 @@ here, next to what it describes.
   the reps step puts the exercise, its load and Log set beside a large counter.
 - **Progress side by side on wider screens**: on a tablet or an unfolded foldable, when there's room
   for both, Progress shows Overview and Sessions next to each other instead of behind tabs.
+- **Library's list and pages side by side on wide screens**: on a tablet in landscape or a wide window,
+  an exercise or a program opens next to Library's list, which stays where you left it, search and
+  all. Tap another row to switch; back closes the page.
 
 ---
 

@@ -96,14 +96,12 @@ internal fun Shell(
 
     val playing = motion.playing
     val runner = navigator.runnerShown
-    val layers = StackLayers(navigator.entries, playing)
+    val group = currentWindowGroup()
+    val layers = stackLayersOf(navigator, playing, group, screens)
     val shown = layers.shown
-    // Ids are never reused, so a screen in neither list now is gone for good.
-    SideEffect { screens.keepOnly((navigator.entries + layers.drawn).mapTo(HashSet()) { it.id }) }
     val pushedLayer: @Composable (StackEntry) -> Unit = { entry ->
         PushedLayer(entry, shown, playing, interactiveTop = shown.sheet == null && !runner, motion, endward, screens)
     }
-    val group = currentWindowGroup()
     var railWidth by remember { mutableIntStateOf(0) }
     CompositionLocalProvider(LocalWindowGroup provides group) {
         Box(Modifier.fillMaxSize()) {
@@ -114,7 +112,7 @@ internal fun Shell(
                 Box(Modifier.weight(1f).fillMaxHeight().onSizeChanged { size = it }) {
                     Covered(layers.covered, screens)
                     SplashExit(LocalLatestFiles.current, LocalSplashExit.current)
-                    TabLayer(navigator, bar = !group.rail, content)
+                    TabAndPane(navigator, layers, screens, content)
                     for (entry in layers.pushedUnderFrame) pushedLayer(entry)
                 }
             }
@@ -146,16 +144,20 @@ internal fun Shell(
     }
 }
 
-/** The tab's screen with the bar under it, if [bar]; both out of reach while a sheet or the runner covers them. */
+/**
+ * The tab's screen with the bar under it, if [bar]; both out of reach while a sheet or the runner covers
+ * them. What [pane] takes sits beside the tab rather than over it, so it leaves the tab in reach.
+ */
 @Composable
-private fun TabLayer(
+internal fun TabLayer(
     navigator: Navigator,
     bar: Boolean,
+    pane: List<StackEntry>,
     content: @Composable (Route) -> Unit,
 ) {
     // The bar stays under what covers the tab, as it was under the sheet's scrim when that was a picture.
     // Any stacked screen covers the tab, a pushed one included; the rail's rule differs there ([ShellRail]).
-    val covered = navigator.sheets.isNotEmpty() || navigator.runnerShown
+    val covered = navigator.entries.any { it !in pane } || navigator.runnerShown
     Inert(covered) {
         CompositionLocalProvider(LocalReachable provides !covered) {
             // The tab screens pad only the status bar: the bar under them took the navigation bar's inset,

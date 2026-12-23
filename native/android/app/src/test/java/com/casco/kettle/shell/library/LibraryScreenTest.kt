@@ -1,5 +1,8 @@
 package com.casco.kettle.shell.library
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -61,7 +64,14 @@ class LibraryScreenTest {
     private val opened = mutableListOf<Route>()
     private val reselects = MutableSharedFlow<Tab>(extraBufferCapacity = 1)
 
-    private fun show(files: Files = Files(pullUps, dips, plank, breather)) {
+    /** The route Library's pane shows (#686): state, so a test can open the pane over a laid-out list. */
+    private var paneShows by mutableStateOf<Route?>(null)
+
+    private fun show(
+        files: Files = Files(pullUps, dips, plank, breather),
+        shown: Route? = null,
+    ) {
+        paneShows = shown
         val latest =
             LatestFiles(files, CoroutineScope(Dispatchers.Unconfined), io = Dispatchers.Unconfined).apply { reread() }
         compose.setContent {
@@ -70,6 +80,7 @@ class LibraryScreenTest {
                     latest,
                     reselects,
                     open = { opened += it },
+                    shown = paneShows,
                 )
             }
         }
@@ -326,6 +337,66 @@ class LibraryScreenTest {
         row("Exercise 30").assertIsDisplayed()
         compose.onNode(hasSetTextAction()).assertDoesNotExist()
     }
+
+    /** Beside Library's pane from 840dp (#686), the row whose detail it shows says so, and only that row. */
+    @Test
+    fun `the row the pane shows is selected, and no other says anything`() {
+        show(shown = Route(Destination.ExerciseDetail, mapOf("id" to dips.id)))
+
+        row("Dips").assertIsSelected()
+        row("Pull-ups").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))
+    }
+
+    /** Widening with a detail open: the pane appears, and the list scrolls to the row it shows. */
+    @Test
+    fun `the row the pane shows is scrolled into view`() {
+        show(Files(*manyMoves(), plank), shown = Route(Destination.ExerciseDetail, mapOf("id" to plank.id)))
+
+        row("Plank").assertIsDisplayed().assertIsSelected()
+    }
+
+    /** Widening over a list already laid out at its top: the pane appears, and the list goes to its row. */
+    @Test
+    fun `the row is scrolled into view when the pane appears over the list`() {
+        show(Files(*manyMoves(), plank))
+        row("Plank").assertDoesNotExist()
+
+        paneShows = Route(Destination.ExerciseDetail, mapOf("id" to plank.id))
+
+        row("Plank").assertIsDisplayed().assertIsSelected()
+    }
+
+    /**
+     * A search or a filter moves the open row in the list, and the list stays where the reader is typing:
+     * keyed on where the row sat, each keystroke scrolled the field away to it.
+     */
+    @Test
+    fun `filtering with the open row off screen leaves the search and the filter in view`() {
+        // Every other move a hold, so filtering on holds moves Plank up the list but leaves it off screen.
+        val moves =
+            (1..30).map {
+                val config = if (it % 2 == 0) plank.config else ExerciseConfig.Reps(3, 8, restSec = 60.0)
+                Exercise("move-$it", "Move number $it", config)
+            }
+        show(Files(*moves.toTypedArray(), plank), shown = Route(Destination.ExerciseDetail, mapOf("id" to plank.id)))
+        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(0)
+
+        choose("Isometria")
+
+        compose.onNode(hasSetTextAction()).assertIsDisplayed()
+        row("Plank").assertDoesNotExist()
+    }
+
+    /** Thirty exercises before the one a test opens, so that one starts off screen. */
+    private fun manyMoves() =
+        (1..30)
+            .map {
+                Exercise(
+                    "move-$it",
+                    "Move number $it",
+                    ExerciseConfig.Reps(3, 8, restSec = 60.0),
+                )
+            }.toTypedArray()
 
     private fun typeFilter() =
         compose.onNode(isButton and SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription))

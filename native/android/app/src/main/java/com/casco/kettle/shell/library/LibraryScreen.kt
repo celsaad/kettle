@@ -61,9 +61,12 @@ import com.casco.kettle.shell.list.ListHeaderRule
 import com.casco.kettle.shell.list.ListRow
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.list.NoResults
+import com.casco.kettle.shell.list.ScrollsIntoView
 import com.casco.kettle.shell.list.SearchBar
 import com.casco.kettle.shell.list.fieldFill
+import com.casco.kettle.shell.list.selectedRow
 import com.casco.kettle.shell.nav.Destination
+import com.casco.kettle.shell.nav.LocalDetailPane
 import com.casco.kettle.shell.nav.LocalNavigator
 import com.casco.kettle.shell.nav.LocalTabReselects
 import com.casco.kettle.shell.nav.Route
@@ -80,13 +83,18 @@ import kotlin.reflect.KClass
 
 /** What the Library tab draws in its Exercises section. */
 @Composable
-fun LibraryRoute() = LibraryScreen(LocalLatestFiles.current, LocalTabReselects.current, LocalNavigator.current::push)
+fun LibraryRoute() {
+    val pane = LocalDetailPane.current
+    val navigator = LocalNavigator.current
+    LibraryScreen(LocalLatestFiles.current, LocalTabReselects.current, pane?.open ?: navigator::push, pane?.shown)
+}
 
 /**
  * The library's exercises as rows (#234), under Library's tabs (#413), which hold its title and New
  * exercise: a search, the Type filter beside it, and rows that name each one's type before its target
  * and its equipment after it. The search finds names first, then equipment as the row shows it (#394).
- * [open] is a push, a parameter so a test hears each one.
+ * [open] is a push, a parameter so a test hears each one; beside Library's pane it opens into the pane,
+ * and [shown] is the route the pane shows, whose row is drawn selected (#686).
  *
  * [reselected] carries taps on the tab already showing; one on Library scrolls back to the top.
  */
@@ -95,6 +103,7 @@ fun LibraryScreen(
     files: LatestFiles,
     reselected: Flow<Tab>,
     open: (Route) -> Unit,
+    shown: Route? = null,
 ) {
     val listState = rememberLazyListState()
     ScrollsToTopOnReselect(Tab.Library, reselected, listState)
@@ -117,6 +126,10 @@ fun LibraryScreen(
             rankByNameThen(kept, query, { it.name }) { equipment[it.id].orEmpty() }
         }
 
+    val openId = shown?.takeIf { it.destination == Destination.ExerciseDetail }?.params?.get(EXERCISE_PARAM)
+    // After the header, which is item 0.
+    ScrollsIntoView(listState, openId) { visible.indexOfFirst { it.item.id == openId }.takeIf { it >= 0 }?.plus(1) }
+
     Box(Modifier.fillMaxSize().statusBarsPadding(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             Modifier.widthIn(max = MaxContentWidth).fillMaxWidth(),
@@ -129,35 +142,21 @@ fun LibraryScreen(
                     bottom = Spacing.four,
                 ),
         ) {
-            item(key = "header") {
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.two)) {
-                    // What the filter left rather than the whole library: with Reps chosen and nothing
-                    // typed, the placeholder describes that subset, and the honest count is its own.
-                    SearchBar(
-                        query,
-                        { query = it },
-                        pluralText(
-                            R.plurals.library_searchPlaceholder,
-                            R.string.library_searchPlaceholder_zero,
-                            visible.size,
-                        ),
-                        Modifier.weight(1f),
-                    )
-                    TypeFilter(filter) { filter = it }
-                }
-                ListHeaderRule()
-            }
+            item(key = "header") { SearchAndFilter(query, { query = it }, visible.size, filter) { filter = it } }
             itemsIndexed(visible, key = { _, ranked -> ranked.item.id }) { index, ranked ->
                 val exercise = ranked.item
                 if (index > 0) ListRowSeparator()
-                ExerciseRow(exercise, units, equipment[exercise.id].orEmpty(), Found(query, ranked.by)) {
-                    open(
-                        Route(
-                            Destination.ExerciseDetail,
-                            mapOf(EXERCISE_PARAM to exercise.id),
-                        ),
-                    )
-                }
+                ExerciseRow(
+                    exercise,
+                    units,
+                    equipment[exercise.id].orEmpty(),
+                    Found(query, ranked.by),
+                    Modifier
+                        .selectedRow(exercise.id == openId, KettleTheme.colors.backgroundSelected)
+                        .clickable(role = Role.Button) {
+                            open(Route(Destination.ExerciseDetail, mapOf(EXERCISE_PARAM to exercise.id)))
+                        },
+                )
             }
             // No first-run card, unlike Programs: a library with no exercises is reachable only by deleting
             // every seeded one, and RN never had one. A search or a filter that empties the list does say
@@ -165,6 +164,31 @@ fun LibraryScreen(
             if (all.isNotEmpty() && visible.isEmpty()) item(key = "no-results") { NoResults(query) }
         }
     }
+}
+
+/**
+ * The search, the Type filter beside it, and the rule that starts the list. The placeholder counts [found],
+ * what the filter left rather than the whole library: with Reps chosen and nothing typed, it describes
+ * that subset, and the honest count is its own.
+ */
+@Composable
+private fun SearchAndFilter(
+    query: String,
+    onQuery: (String) -> Unit,
+    found: Int,
+    filter: Int,
+    onFilter: (Int) -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.two)) {
+        SearchBar(
+            query,
+            onQuery,
+            pluralText(R.plurals.library_searchPlaceholder, R.string.library_searchPlaceholder_zero, found),
+            Modifier.weight(1f),
+        )
+        TypeFilter(filter, onFilter)
+    }
+    ListHeaderRule()
 }
 
 /** A type chip: its label and the config class it keeps, null for All. */
@@ -289,7 +313,8 @@ private class Found(
  * so tagged and untagged rows stand the same height; the whole line still reaches TalkBack and Exercise
  * detail lists it whole. A row with no equipment is as it was. [found] marks what the search matched: an
  * underline in the name, or the matched words in ink on the line, so a row found only by its equipment
- * shows why it's there.
+ * shows why it's there. [modifier] makes it the button that opens the exercise, drawn selected while
+ * Library's pane shows it (#686).
  */
 @Composable
 private fun ExerciseRow(
@@ -297,7 +322,7 @@ private fun ExerciseRow(
     units: UnitSystem,
     equipment: String,
     found: Found,
-    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = KettleTheme.colors
     val type = typeLabel(exercise.config)
@@ -305,7 +330,7 @@ private fun ExerciseRow(
     // Placeholders are numbered alphabetically: summary, then type; equipment, then summary.
     val typed = type?.let { stringResource(R.string.library_typedSummary, summary, stringResource(it)) } ?: summary
     val line = if (equipment.isEmpty()) typed else stringResource(R.string.library_withEquipment, equipment, typed)
-    Box(Modifier.clickable(role = Role.Button, onClick = onClick)) {
+    Box(modifier) {
         ListRow {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(

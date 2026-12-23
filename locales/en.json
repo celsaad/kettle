@@ -185,7 +185,9 @@
       "loaded": "Loaded",
       "rest": "Rest"
     },
-    "withEquipment": "{{summary}} · {{equipment}}"
+    "withEquipment": "{{summary}} · {{equipment}}",
+    "paneEmpty": "Choose an exercise to see it here.",
+    "paneEmptyPrograms": "Choose a program to see it here."
   },
   "programGuide": {
     "title": "Writing a program by hand",

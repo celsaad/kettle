@@ -283,7 +283,7 @@ private fun Scrim(motion: ShellMotion) {
 }
 
 /**
- * The sheet (#155, #179): its top at the status bar plus [TOP_GAP], capped at [MAX_WIDTH] and centred,
+ * The sheet (#155, #179): its top at the status bar plus [TOP_GAP], capped at [SheetMaxWidth] and centred,
  * the top corners rounded, with the grabber and × over its strip. A sheet over a sheet replaces it inside
  * the one frame, the [leaving] screen live until it has gone. Growing into the runner and back, it's laid
  * out full frame, square, with no chrome.
@@ -307,7 +307,16 @@ private fun SheetFrame(
     SideEffect { motion.frame = frame }
     val radius = with(density) { RADIUS.toPx() }
     val flingAt = with(density) { ShellMotion.FLING_DP_PER_S.dp.toPx() }
-    val place = if (full) Modifier.fillMaxSize() else Modifier.padding(top = gap).widthIn(max = MAX_WIDTH).fillMaxSize()
+    val place =
+        if (full) {
+            Modifier.fillMaxSize()
+        } else {
+            Modifier
+                .padding(
+                    top = gap,
+                ).widthIn(max = SheetMaxWidth)
+                .fillMaxSize()
+        }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Box(
             place
@@ -423,7 +432,9 @@ private fun GraphicsLayerScope.draw(look: Look) {
 }
 
 private val TOP_GAP = 12.dp
-private val MAX_WIDTH = 640.dp
+
+/** The widest a sheet gets, centred on a wider screen; the runner's own sheets take it too. */
+internal val SheetMaxWidth = 640.dp
 private val RADIUS = 16.dp
 
 /** Material's scrim: black at 32%. Decorative, with nothing set on it, so no contrast pairing. */

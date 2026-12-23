@@ -66,6 +66,8 @@ internal fun RepsScreen(
     val readings = context.readings
     val inCircuit = step.circuit != null
     StepLayout(
+        // From 840dp the exercise, its load and Log set go left of the counter (#684).
+        split = true,
         top = {
             val resources = LocalResources.current
             StepHeader(

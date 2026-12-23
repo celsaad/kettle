@@ -3,6 +3,7 @@ package com.casco.kettle.shell.runner
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -18,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.Library
@@ -113,9 +115,14 @@ fun RunnerScreen(
     Box(Modifier.fillMaxSize().background(field.palette.background)) {
         // The body inside the system bars; the sheets below are not, so a sheet's colour and its backdrop
         // can run under them (#474), each sheet keeping its own content clear of them.
-        Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
-            CompositionLocalProvider(LocalRunnerPalette provides field.palette) {
-                Box(Modifier.widthIn(max = MaxContentWidth).fillMaxSize().padding(horizontal = Spacing.three)) {
+        BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+            // The step fits its window from 600dp (#684); the screens before and after a session keep a
+            // phone's column, as the shell's do.
+            val fit = runnerFitOf(maxWidth)
+            val stepping = (entry as? RunnerEntry.Attach)?.view is RunnerView.Running
+            val column = if (stepping && fit != RunnerFit.Compact) RUNNER_WIDE_WIDTH else MaxContentWidth
+            CompositionLocalProvider(LocalRunnerPalette provides field.palette, LocalRunnerFit provides fit) {
+                Box(Modifier.widthIn(max = column).fillMaxSize().padding(horizontal = Spacing.three)) {
                     RunnerBody(entry, environment, now, actions) { view ->
                         Frame(view, stepContext(view, environment, now, controlsFor(view)), open.open)
                     }
@@ -242,3 +249,10 @@ private fun RunnerOverlays.withoutDeadSwap(view: RunnerView.Running): RunnerOver
 
 /** Every exercise but the built-in rest: what an ad-hoc session can add. */
 private fun addCandidates(exercises: List<Exercise>) = exercises.filter { it.config !is ExerciseConfig.Rest }
+
+/**
+ * A running step's column in a window 600dp wide or more (#684): wide enough for the reps step's two
+ * columns, and no wider, so a 13-inch tablet's step doesn't spread its header and its controls to the
+ * window's edges.
+ */
+private val RUNNER_WIDE_WIDTH = 1040.dp

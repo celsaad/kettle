@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -61,6 +62,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.casco.kettle.shell.R
+import com.casco.kettle.shell.nav.SheetMaxWidth
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.RunnerPalette
 import com.casco.kettle.shell.theme.Spacing
@@ -107,6 +109,9 @@ internal fun OverlaySheet(
             Column(
                 Modifier
                     .align(Alignment.BottomCenter)
+                    // Capped and centred as the shell's sheets are (#684): in a tablet's landscape window,
+                    // full width put End early's buttons a metre apart.
+                    .widthIn(max = SheetMaxWidth)
                     .fillMaxWidth()
                     .offset { IntOffset(0, drag.floatValue.roundToInt()) }
                     .clip(SheetShape)

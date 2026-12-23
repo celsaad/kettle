@@ -92,6 +92,8 @@ private fun ClockScreen(
                     ),
                 )
             }
+        },
+        under = {
             if (emom) {
                 Stepper(
                     stringResource(R.string.session_interval_repsThisMinute),
@@ -227,6 +229,8 @@ private fun AmrapScreen(
             FillBar(context.spent, fill = barFill(context.paused))
             val count = pluralText(R.plurals.session_amrap_rounds, R.string.session_amrap_rounds_zero, rounds.toInt())
             PaceLine(count, lastTimeText(context))
+        },
+        under = {
             IntervalLoad(context)
             if (context.remaining <= LAST_MINUTE_SEC) {
                 Stepper(

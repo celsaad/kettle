@@ -126,6 +126,9 @@ internal fun RestScreen(context: StepContext) {
             // Paused, it says so and dims, as every paused clock does (#521); a rest has no bar to dim.
             PausedLine(context.paused)
             Numeral(formatClock(context.remaining), REST_NUMERAL, color = clockInk(context.paused))
+        },
+        // Under the clock and at 1x wherever it grows (#684): these set the number rather than show it.
+        under = {
             Row(Modifier.padding(top = Spacing.two), horizontalArrangement = Arrangement.spacedBy(Spacing.two)) {
                 val width = Modifier.widthIn(min = REST_BUTTON_MIN_WIDTH)
                 OutlineButton(

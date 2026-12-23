@@ -87,6 +87,26 @@ class RunnerFitTest : RunnerScreenHarness() {
         assertEquals(pausePhone.value, pauseWide.value, 1f)
     }
 
+    /** What sets the number sits under it unscaled: the rest's −15s, the EMOM's reps stepper. */
+    @Test
+    fun `the controls under a growing clock stay at 1x`() {
+        val rested = plan(block(squat))
+        show(running(rested, started(rested).advanced()))
+        val cutWide = bounds("−15s").height
+        val clockWide = textBounds("1:30").height
+        show(running(plan(block(everyMinute))))
+        val stepperWide = textBounds("Reps neste minuto").height
+
+        width = 400.dp
+        show(running(rested, started(rested).advanced()))
+        compose.waitForIdle()
+        assertTrue("the clock grew", clockWide >= textBounds("1:30").height * 1.5f)
+        assertEquals(bounds("−15s").height.value, cutWide.value, 1f)
+        show(running(plan(block(everyMinute))))
+        compose.waitForIdle()
+        assertEquals(textBounds("Reps neste minuto").height.value, stepperWide.value, 1f)
+    }
+
     @Test
     fun `controls are at most 520dp wide`() {
         show(running(plan(block(squat))))

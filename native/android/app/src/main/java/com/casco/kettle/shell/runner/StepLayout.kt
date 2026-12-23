@@ -48,7 +48,9 @@ import com.casco.kettle.shell.theme.Spacing
  *
  * In a window 600dp wide or more ([LocalRunnerFit]) with room past the cut-off, the middle is fitted to
  * the room instead ([FittedStep]), and a [split] step from 840dp puts it right of everything else
- * ([SplitStep]); only the reps step splits. The controls stay at 1x in both (#684).
+ * ([SplitStep]); only the reps step splits. The controls stay at 1x in both (#684), and so does [under]:
+ * the controls that read with the number (a rest's −15s and +30s, a reps stepper, a load), which a phone
+ * draws in the middle's column right under it and a wider window under the fitted region.
  *
  * The slots are movable, so a step whose room crosses the cut-off or a width class (a window dragged, the
  * keyboard up) keeps what top, middle and bottom remember, a load row a tap revealed included. [controls] don't on the
@@ -58,16 +60,19 @@ import com.casco.kettle.shell.theme.Spacing
  * The top block is RN's 4dp rhythm, the name and last time's row taking a step more. The controls sit 8dp
  * apart, as RN's Done under Pause.
  */
+@Suppress("LongParameterList") // Five slots each placed apart, and the split: a holder only renames them.
 @Composable
 internal fun StepLayout(
     top: @Composable ColumnScope.() -> Unit,
     middle: @Composable ColumnScope.() -> Unit,
     bottom: @Composable () -> Unit,
     controls: @Composable ColumnScope.() -> Unit = {},
+    under: @Composable ColumnScope.() -> Unit = {},
     split: Boolean = false,
 ) {
     val topNow by rememberUpdatedState(top)
     val middleNow by rememberUpdatedState(middle)
+    val underNow by rememberUpdatedState(under)
     val controlsNow by rememberUpdatedState(controls)
     val bottomNow by rememberUpdatedState(bottom)
     val topSlot =
@@ -80,6 +85,16 @@ internal fun StepLayout(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(Spacing.two, Alignment.CenterVertically),
                 ) { middleNow() }
+            }
+        }
+    val underSlot =
+        remember {
+            movableContentOf {
+                Column(
+                    Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Spacing.two),
+                ) { underNow() }
             }
         }
     val controlsSlot =
@@ -96,11 +111,19 @@ internal fun StepLayout(
         val short = maxHeight < SHORT_STEP
         when {
             // A short window keeps #654's rule at any width: the room is the height's, and there's none to fit.
-            fit == RunnerFit.Compact || short -> PhoneStep(topSlot, middleSlot, controlsSlot, bottomSlot, short)
+            fit == RunnerFit.Compact || short -> {
+                // One column, so a phone's middle reads as it always has: the number, then what sets it.
+                val middleAndUnder = @Composable { Stacked(Modifier.fillMaxWidth(), listOf(middleSlot, underSlot)) }
+                PhoneStep(topSlot, middleAndUnder, controlsSlot, bottomSlot, short)
+            }
 
-            split && fit == RunnerFit.Wide -> SplitStep(topSlot, middleSlot, controlsSlot, bottomSlot)
+            split && fit == RunnerFit.Wide -> {
+                SplitStep(topSlot, middleSlot, underSlot, controlsSlot, bottomSlot)
+            }
 
-            else -> FittedStep(topSlot, middleSlot, controlsSlot, bottomSlot)
+            else -> {
+                FittedStep(topSlot, middleSlot, underSlot, controlsSlot, bottomSlot)
+            }
         }
     }
 }
@@ -137,16 +160,14 @@ private fun PhoneStep(
 private fun FittedStep(
     top: @Composable () -> Unit,
     middle: @Composable () -> Unit,
+    under: @Composable () -> Unit,
     controls: @Composable () -> Unit,
     bottom: @Composable () -> Unit,
 ) {
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().heightIn(max = TOP_MAX_HEIGHT).verticalScroll(rememberScrollState())) { top() }
         FitToSpace(Modifier.weight(1f).fillMaxWidth().padding(vertical = Spacing.three)) { middle() }
-        Column(Modifier.widthIn(max = CONTROLS_MAX_WIDTH).fillMaxWidth(), Arrangement.spacedBy(Spacing.two)) {
-            controls()
-            bottom()
-        }
+        Stacked(Modifier.widthIn(max = CONTROLS_MAX_WIDTH).fillMaxWidth(), listOf(under, controls, bottom))
     }
 }
 
@@ -158,6 +179,7 @@ private fun FittedStep(
 private fun SplitStep(
     top: @Composable () -> Unit,
     middle: @Composable () -> Unit,
+    under: @Composable () -> Unit,
     controls: @Composable () -> Unit,
     bottom: @Composable () -> Unit,
 ) {
@@ -169,7 +191,39 @@ private fun SplitStep(
                 bottom()
             }
         }
-        FitToSpace(Modifier.weight(SPLIT_COUNTER_WEIGHT).fillMaxHeight().padding(vertical = Spacing.three)) { middle() }
+        Column(
+            Modifier.weight(SPLIT_COUNTER_WEIGHT).fillMaxHeight(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            FitToSpace(Modifier.weight(1f).fillMaxWidth().padding(vertical = Spacing.three)) { middle() }
+            Box(Modifier.widthIn(max = CONTROLS_MAX_WIDTH).fillMaxWidth()) { under() }
+        }
+    }
+}
+
+/**
+ * [contents] down a column, [Spacing.two] apart and centred both ways in the room they're given, with no gap
+ * for one that draws nothing: a step with nothing under its number would otherwise sit 4dp off centre.
+ */
+@Composable
+private fun Stacked(
+    modifier: Modifier,
+    contents: List<@Composable () -> Unit>,
+) {
+    Layout(contents, modifier) { slots, constraints ->
+        val free = constraints.copy(minWidth = 0, minHeight = 0)
+        val placed = slots.flatten().map { it.measure(free) }.filter { it.height > 0 }
+        val gap = Spacing.two.roundToPx()
+        val tall = placed.sumOf { it.height } + gap * (placed.size - 1).coerceAtLeast(0)
+        val width = maxOf(constraints.minWidth, placed.maxOfOrNull { it.width } ?: 0)
+        val height = maxOf(constraints.minHeight, tall)
+        layout(width, height) {
+            var y = (height - tall) / 2
+            placed.forEach {
+                it.place((width - it.width) / 2, y)
+                y += it.height + gap
+            }
+        }
     }
 }
 

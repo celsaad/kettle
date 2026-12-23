@@ -62,7 +62,8 @@ whose full-window surface costs our tab labels and insets for a rule that is one
 - **Progress** shows Overview and Sessions side by side from 600dp; the underline tabs go. Only when each
   section gets 320dp × the text scale (#697): beside the rail at 600dp a column was 250dp, and broke at 200% text.
 - **Library** is list and detail from 840dp: Exercise detail and Program detail draw in a pane beside
-  the list. In medium windows it stays one column, details pushed beside the rail.
+  the list. In medium windows it stays one column, details pushed beside the rail. Workouts has no
+  pane (#686): its rows open the preview sheet, so an empty pane there would promise what no row does.
 - **Today** stays one column, the workout preview a sheet.
 - **`MaxContentWidth` stays 480dp**, as a column's width and as the cap on a screen's content in a
   pane.

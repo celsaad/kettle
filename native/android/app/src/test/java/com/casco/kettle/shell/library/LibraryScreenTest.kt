@@ -61,7 +61,10 @@ class LibraryScreenTest {
     private val opened = mutableListOf<Route>()
     private val reselects = MutableSharedFlow<Tab>(extraBufferCapacity = 1)
 
-    private fun show(files: Files = Files(pullUps, dips, plank, breather)) {
+    private fun show(
+        files: Files = Files(pullUps, dips, plank, breather),
+        shown: Route? = null,
+    ) {
         val latest =
             LatestFiles(files, CoroutineScope(Dispatchers.Unconfined), io = Dispatchers.Unconfined).apply { reread() }
         compose.setContent {
@@ -70,6 +73,7 @@ class LibraryScreenTest {
                     latest,
                     reselects,
                     open = { opened += it },
+                    shown = shown,
                 )
             }
         }
@@ -325,6 +329,24 @@ class LibraryScreenTest {
 
         row("Exercise 30").assertIsDisplayed()
         compose.onNode(hasSetTextAction()).assertDoesNotExist()
+    }
+
+    /** Beside Library's pane from 840dp (#686), the row whose detail it shows says so, and only that row. */
+    @Test
+    fun `the row the pane shows is selected, and no other says anything`() {
+        show(shown = Route(Destination.ExerciseDetail, mapOf("id" to dips.id)))
+
+        row("Dips").assertIsSelected()
+        row("Pull-ups").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))
+    }
+
+    /** Widening with a detail open: the pane appears, and the list scrolls to the row it shows. */
+    @Test
+    fun `the row the pane shows is scrolled into view`() {
+        val many = (1..30).map { Exercise("move-$it", "Move number $it", ExerciseConfig.Reps(3, 8, restSec = 60.0)) }
+        show(Files(*many.toTypedArray(), plank), shown = Route(Destination.ExerciseDetail, mapOf("id" to plank.id)))
+
+        row("Plank").assertIsDisplayed().assertIsSelected()
     }
 
     private fun typeFilter() =

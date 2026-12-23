@@ -195,7 +195,9 @@
       "loaded": "Com carga",
       "rest": "Descanso"
     },
-    "withEquipment": "{{summary}} · {{equipment}}"
+    "withEquipment": "{{summary}} · {{equipment}}",
+    "paneEmpty": "Escolha um exercício para vê-lo aqui.",
+    "paneEmptyPrograms": "Escolha um programa para vê-lo aqui."
   },
   "programGuide": {
     "title": "Escrevendo um programa à mão",

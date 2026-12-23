@@ -9,9 +9,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.Spacing
@@ -58,3 +67,38 @@ fun ListRowSeparator(modifier: Modifier = Modifier) =
 /** The hairline that ends a list's header and starts the list, carrying the gap above it. */
 @Composable
 fun ListHeaderRule() = ListRowSeparator(Modifier.padding(top = Spacing.three))
+
+/**
+ * The row whose detail Library's pane shows (#686), drawn and announced as selected: [fill], which is
+ * `backgroundSelected`, behind it, run out under the list's side padding ([inset]) so the row's words
+ * keep their column, and `selected` for TalkBack. Only that row says so, since "not selected" on every
+ * other would be noise. Drawn rather than padded, so nothing moves as the selection does. Its words are
+ * measured on that fill in `theme-notes.md`: the fill is the search field's.
+ */
+fun Modifier.selectedRow(
+    selected: Boolean,
+    fill: Color,
+    inset: Dp = Spacing.three,
+): Modifier =
+    if (!selected) {
+        this
+    } else {
+        semantics { this.selected = true }.drawBehind {
+            val out = inset.toPx()
+            drawRect(fill, Offset(-out, 0f), Size(size.width + 2 * out, size.height))
+        }
+    }
+
+/**
+ * Scrolls [listState] to the item at [index] when it isn't on screen: the open row, as the pane appears
+ * beside the list and draws it selected (#686). Null for none.
+ */
+@Composable
+fun ScrollsIntoView(
+    listState: LazyListState,
+    index: Int?,
+) = LaunchedEffect(listState, index) {
+    if (index != null && listState.layoutInfo.visibleItemsInfo.none { it.index == index }) {
+        listState.animateScrollToItem(index)
+    }
+}

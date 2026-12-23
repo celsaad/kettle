@@ -175,7 +175,9 @@
       "loaded": "負荷付き",
       "rest": "休憩"
     },
-    "withEquipment": "{{summary}} · {{equipment}}"
+    "withEquipment": "{{summary}} · {{equipment}}",
+    "paneEmpty": "エクササイズを選ぶと、ここに表示されます。",
+    "paneEmptyPrograms": "プログラムを選ぶと、ここに表示されます。"
   },
   "programGuide": {
     "title": "プログラムを手で書く",

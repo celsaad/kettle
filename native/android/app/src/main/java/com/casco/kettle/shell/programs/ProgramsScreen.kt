@@ -40,7 +40,10 @@ import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.library.rememberProgramPlaces
 import com.casco.kettle.shell.list.ListRow
 import com.casco.kettle.shell.list.ListRowSeparator
+import com.casco.kettle.shell.list.ScrollsIntoView
+import com.casco.kettle.shell.list.selectedRow
 import com.casco.kettle.shell.nav.Destination
+import com.casco.kettle.shell.nav.LocalDetailPane
 import com.casco.kettle.shell.nav.LocalNavigator
 import com.casco.kettle.shell.nav.LocalTabReselects
 import com.casco.kettle.shell.nav.Route
@@ -57,13 +60,23 @@ import kotlin.time.Clock
 
 /** What the Library tab draws in its Programs section (#411). */
 @Composable
-fun ProgramsRoute() = ProgramsScreen(LocalLatestFiles.current, LocalTabReselects.current, LocalNavigator.current::push)
+fun ProgramsRoute() {
+    val pane = LocalDetailPane.current
+    val navigator = LocalNavigator.current
+    ProgramsScreen(
+        LocalLatestFiles.current,
+        LocalTabReselects.current,
+        pane?.open ?: navigator::push,
+        shown = pane?.shown,
+    )
+}
 
 /**
  * Programs (#232), the library's programs as rows, under Library's tabs (#413), which hold its title
  * and New program: the rows, and the program guide as a link under them. The program Today runs leads
  * the list and reads "Active, week 3"; the rest keep the file's order (#488). [open] pushes a route,
- * a parameter so a test hears each one opened.
+ * a parameter so a test hears each one opened; beside Library's pane it opens a program into the pane,
+ * and [shown] is the route the pane shows, whose row is drawn selected (#686).
  *
  * [reselected] carries taps on the tab already showing; one on Programs scrolls back to the top.
  */
@@ -73,6 +86,7 @@ fun ProgramsScreen(
     reselected: Flow<Tab>,
     open: (Route) -> Unit,
     clock: Clock = Clock.System,
+    shown: Route? = null,
 ) {
     val library = files.library
     val position = rememberProgramPlaces(files, clock)?.today
@@ -90,6 +104,8 @@ fun ProgramsScreen(
     // between the tabs and the rows, the tabs' own line heads the list, so it takes no header rule of
     // its own either.
     val openGuide = { open(Route(Destination.ProgramGuide)) }
+    val openId = shown?.takeIf { it.destination == Destination.ProgramDetail }?.params?.get(PROGRAM_ID_PARAM)
+    ScrollsIntoView(listState, ordered.indexOfFirst { it.id == openId }.takeIf { it >= 0 })
 
     Box(Modifier.fillMaxSize().statusBarsPadding(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
@@ -106,7 +122,7 @@ fun ProgramsScreen(
             itemsIndexed(ordered, key = { _, program -> program.id }) { index, program ->
                 if (index > 0) ListRowSeparator()
                 val week = position?.takeIf { it.program.id == program.id }?.weekNumber
-                ProgramRow(program, week) {
+                ProgramRow(program, week, selected = program.id == openId) {
                     open(Route(Destination.ProgramDetail, mapOf(PROGRAM_ID_PARAM to program.id)))
                 }
             }
@@ -143,6 +159,7 @@ private fun GuideLink(onClick: () -> Unit) {
 private fun ProgramRow(
     program: Program,
     activeWeek: Long?,
+    selected: Boolean,
     onClick: () -> Unit,
 ) {
     val colors = KettleTheme.colors
@@ -159,7 +176,7 @@ private fun ProgramRow(
         }
     val line = sessions?.let { stringResource(R.string.programs_rowDetail, LEAD_MARK, it) } ?: LEAD_MARK
     val at = line.indexOf(LEAD_MARK)
-    Box(Modifier.clickable(role = Role.Button, onClick = onClick)) {
+    Box(Modifier.selectedRow(selected, colors.backgroundSelected).clickable(role = Role.Button, onClick = onClick)) {
         ListRow {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(program.name, style = KettleType.rowTitle, color = colors.text)

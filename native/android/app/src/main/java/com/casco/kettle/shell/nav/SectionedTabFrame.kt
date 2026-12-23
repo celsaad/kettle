@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -34,7 +35,9 @@ import com.casco.kettle.shell.theme.Spacing
  * With [sideBySide], from 600dp wide (#685) the sections sit in a row instead, each under its own heading
  * and at most [MaxContentWidth] wide, and the underline tabs go: they were there only for want of room. The
  * route still names a section, so a link lands and the tabs come back on it when the window narrows. Each
- * section's screen is movable, so the one on screen keeps its scroll across the change.
+ * section's screen is movable, so the one on screen keeps its scroll across the change, and keeps what it
+ * saves under its own key while it's off screen, so the other one, scrolled or searched side by side, is as
+ * it was when the window widens again or its tab is chosen.
  *
  * The status bar's inset is taken here, once: the screens each take it too, and a parent's padding
  * leaves none for them, so they sit right under the tabs rather than a bar's height below them.
@@ -48,7 +51,17 @@ internal fun SectionedTabFrame(
 ) {
     val sections = Section.of(section.tab)
     val contentNow by rememberUpdatedState(content)
-    val screens = remember(sections) { sections.associateWith { movableContentOf { contentNow(it) } } }
+    val keep by rememberUpdatedState(sideBySide)
+    val saved = rememberSaveableStateHolder()
+    val screens =
+        remember(sections) {
+            sections.associateWith {
+                movableContentOf {
+                    // Only side by side: narrow, Library's tabs have always opened a section afresh.
+                    if (keep) saved.SaveableStateProvider(it.name) { contentNow(it) } else contentNow(it)
+                }
+            }
+        }
     val wide = sideBySide && LocalWindowGroup.current.width != WidthGroup.Compact
     val navigator = LocalNavigator.current
     Column(Modifier.fillMaxSize().statusBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {

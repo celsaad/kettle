@@ -113,10 +113,10 @@ class ProgressTabTest {
         group = WindowGroup(WidthGroup.Wide, short = false)
         navigator.navigate(Route.of(Section.SESSIONS))
         show()
-        assertEquals(Route.of(Section.SESSIONS), navigator.tabRoute(Tab.Progress))
 
         group = WindowGroup.Phone
         compose.waitForIdle()
+        assertEquals(Route.of(Section.SESSIONS).path, navigator.saved().first())
         tab("Sessões").assertIsSelected()
         compose.onNodeWithText("screen SESSIONS").assertExists()
         compose.onNodeWithText("screen OVERVIEW").assertDoesNotExist()
@@ -140,5 +140,28 @@ class ProgressTabTest {
             compose.waitForIdle()
             compose.onNodeWithText("OVERVIEW row 40").assertIsDisplayed()
         }
+    }
+
+    /**
+     * The section the route doesn't name keeps its scroll too: scrolled side by side, narrowed off screen,
+     * then widened again, it's where it was.
+     */
+    @Test
+    fun `narrowing and widening keeps the other section's scroll`() {
+        group = WindowGroup(WidthGroup.Medium, short = false)
+        navigator.select(Tab.Progress)
+        show { section ->
+            LazyColumn(Modifier.testTag("list ${section.name}")) {
+                items(60) { Text("${section.name} row $it", Modifier.height(40.dp)) }
+            }
+        }
+        compose.onNodeWithTag("list SESSIONS").performScrollToIndex(40)
+
+        group = WindowGroup.Phone
+        compose.waitForIdle()
+        compose.onNodeWithText("SESSIONS row 40").assertDoesNotExist()
+        group = WindowGroup(WidthGroup.Medium, short = false)
+        compose.waitForIdle()
+        compose.onNodeWithText("SESSIONS row 40").assertIsDisplayed()
     }
 }

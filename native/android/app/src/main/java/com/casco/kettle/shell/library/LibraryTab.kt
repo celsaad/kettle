@@ -52,7 +52,7 @@ internal fun LibraryTab(route: Route) {
             )
         },
     ) {
-        when (section) {
+        when (it) {
             Section.WORKOUTS -> WorkoutsRoute()
             Section.PROGRAMS -> ProgramsRoute()
             else -> LibraryRoute()

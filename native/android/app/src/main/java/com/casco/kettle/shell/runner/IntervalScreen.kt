@@ -101,7 +101,7 @@ private fun ClockScreen(
                 )
             }
         },
-        controls = {
+        bottom = {
             val exit =
                 when {
                     step.countUp -> doneAction(context)
@@ -243,6 +243,8 @@ private fun AmrapScreen(
                     context.setRounds(rounds - 1)
                 }
             }
+        },
+        bottom = {
             // Sized for two digits as well (#566): "Round 10 done" outgrew "Round 9 done", and near the
             // row's fit the tap that reached it restacked the row under the finger. Each digit doubled
             // covers every two-digit round; a hundred rounds is past any AMRAP worth sizing for.

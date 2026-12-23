@@ -64,22 +64,33 @@ internal fun ForTimeScreen(
             }
         },
         controls = {
-            if (held != null) {
-                val undo = RowAction(stringResource(R.string.session_undo), null, { context.setRounds(target - 1) })
-                BottomRow(doneAction(context), back = { context.prev() }, side = undo)
-            } else {
-                if (rounds > 0) {
-                    LoggedPanel(stringResource(R.string.session_logged_round, "$rounds")) {
-                        context.setRounds(rounds - 1)
-                    }
+            if (held == null && rounds > 0) {
+                LoggedPanel(stringResource(R.string.session_logged_round, "$rounds")) {
+                    context.setRounds(rounds - 1)
                 }
-                // AMRAP's, sized for two digits and keeping the round in the main slot while paused (#566, #521).
-                val round = rounds + 1
-                val twoDigits = ROUND_DIGITS.map { stringResource(R.string.session_amrap_roundDone, "$it$it") }
-                val label = stringResource(R.string.session_amrap_roundDone, "$round")
-                val roundDone = RowAction(label, null, { context.setRounds(round) }, listOf(label) + twoDigits)
-                BottomRow(roundDone, back = { context.prev() }, side = pauseAction(context))
             }
         },
+        bottom = { ForTimeRow(context, held != null, rounds, target) },
     )
+}
+
+/** Held, Done logs the time and Undo races on; racing, "Round N done" with Pause to the side. */
+@Composable
+private fun ForTimeRow(
+    context: StepContext,
+    held: Boolean,
+    rounds: Long,
+    target: Long,
+) {
+    if (held) {
+        val undo = RowAction(stringResource(R.string.session_undo), null, { context.setRounds(target - 1) })
+        BottomRow(doneAction(context), back = { context.prev() }, side = undo)
+    } else {
+        // AMRAP's, sized for two digits and keeping the round in the main slot while paused (#566, #521).
+        val round = rounds + 1
+        val twoDigits = ROUND_DIGITS.map { stringResource(R.string.session_amrap_roundDone, "$it$it") }
+        val label = stringResource(R.string.session_amrap_roundDone, "$round")
+        val roundDone = RowAction(label, null, { context.setRounds(round) }, listOf(label) + twoDigits)
+        BottomRow(roundDone, back = { context.prev() }, side = pauseAction(context))
+    }
 }

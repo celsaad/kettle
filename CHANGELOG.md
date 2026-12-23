@@ -41,6 +41,9 @@ here, next to what it describes.
   lunges, wall balls and 1 km runs — station workouts, a run-and-stations circuit, an engine day, a
   full race simulation and a four-week program. It ships no loads, so it fits every division: you
   write in your own.
+- **Tabs down the side on wider screens**: on a tablet, an unfolded foldable or a wide window, Today,
+  Library and Progress sit in a rail at the side instead of a bar at the bottom. Settings and the
+  exercise and program pages open beside it, and tapping a tab closes them.
 - **The workout screen fills a tablet**: on a tablet, an unfolded foldable or a wide window, the clock
   and the rep counter grow to fit the screen while the buttons stay their usual size, and from 840dp
   the reps step puts the exercise, its load and Log set beside a large counter.

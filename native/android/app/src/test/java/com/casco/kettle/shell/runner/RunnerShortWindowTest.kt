@@ -91,6 +91,24 @@ class RunnerShortWindowTest : RunnerScreenHarness() {
     }
 
     @Test
+    fun `a loaded-distance set keeps Pause and Done on screen, and its load a scroll away`() {
+        val sled =
+            Exercise(
+                "sled",
+                "Trenó",
+                ExerciseConfig.LoadedDistance(50.0, sets = 3, restSec = 90.0, targetWeightKg = 140.0),
+            )
+        val all = exercises + sled
+        val workout = Workout("w", "Pernas", listOf(block(sled)))
+        show(running(RunnerPlan.Runnable(workout, all, buildSteps(workout, all))))
+        button("Pausar").assertIsDisplayed()
+        button("Concluir").assertIsDisplayed()
+        compose.onRoot().performTouchInput { swipeUp(startY = centerY, endY = top) }
+        button("Aumentar carga").assertIsDisplayed()
+        button("Concluir").assertIsDisplayed()
+    }
+
+    @Test
     fun `an EMOM keeps Pause on screen`() {
         show(running(plan(block(everyMinute))))
         compose.onNodeWithText("Swing").assertIsDisplayed()

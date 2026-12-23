@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -298,6 +299,32 @@ class LibraryScreenTest {
         reselects.tryEmit(Tab.Library)
         compose.waitForIdle()
         compose.onNode(hasSetTextAction()).assertIsDisplayed()
+    }
+
+    /**
+     * Where the list was scrolled survives the activity being recreated, and so process death (#683): the
+     * list-and-detail layout swaps Library's pane in and out as the window resizes.
+     */
+    @Test
+    fun `the list keeps its scroll through a recreate`() {
+        val many = (1..30).map { Exercise("e$it", "Exercise $it", ExerciseConfig.Amrap(600.0)) }
+        val latest =
+            LatestFiles(
+                Files(*many.toTypedArray()),
+                CoroutineScope(Dispatchers.Unconfined),
+                io = Dispatchers.Unconfined,
+            ).apply { reread() }
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent {
+            KettleTheme(darkTheme = false) { LibraryScreen(latest, reselects, open = {}) }
+        }
+        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(many.size)
+        row("Exercise 30").assertIsDisplayed()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        row("Exercise 30").assertIsDisplayed()
+        compose.onNode(hasSetTextAction()).assertDoesNotExist()
     }
 
     private fun typeFilter() =

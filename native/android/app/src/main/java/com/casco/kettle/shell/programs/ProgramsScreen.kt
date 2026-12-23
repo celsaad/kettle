@@ -105,7 +105,7 @@ fun ProgramsScreen(
     // its own either.
     val openGuide = { open(Route(Destination.ProgramGuide)) }
     val openId = shown?.takeIf { it.destination == Destination.ProgramDetail }?.params?.get(PROGRAM_ID_PARAM)
-    ScrollsIntoView(listState, ordered.indexOfFirst { it.id == openId }.takeIf { it >= 0 })
+    ScrollsIntoView(listState, openId) { ordered.indexOfFirst { it.id == openId }.takeIf { it >= 0 } }
 
     Box(Modifier.fillMaxSize().statusBarsPadding(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(

@@ -128,7 +128,7 @@ fun LibraryScreen(
 
     val openId = shown?.takeIf { it.destination == Destination.ExerciseDetail }?.params?.get(EXERCISE_PARAM)
     // After the header, which is item 0.
-    ScrollsIntoView(listState, visible.indexOfFirst { it.item.id == openId }.takeIf { it >= 0 }?.plus(1))
+    ScrollsIntoView(listState, openId) { visible.indexOfFirst { it.item.id == openId }.takeIf { it >= 0 }?.plus(1) }
 
     Box(Modifier.fillMaxSize().statusBarsPadding(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(

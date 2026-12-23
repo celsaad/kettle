@@ -43,7 +43,7 @@ internal fun Navigator.paneEntries(): List<StackEntry> =
 /**
  * The pane in [group], with the entries it takes, or null where there is none: from 840dp, over Library's
  * Exercises or Programs. Workouts' rows open a sheet, so an empty pane there would promise what no row
- * does; it shows only to hold a detail already open, which a link can leave there.
+ * does; it shows only to hold a detail already open, which a link navigated to over Workouts opens.
  */
 internal fun Navigator.paneIn(group: WindowGroup): List<StackEntry>? {
     if (group.width != WidthGroup.Wide || tab != Tab.Library) return null
@@ -126,16 +126,16 @@ internal fun DetailPaneColumn(
             contentAlignment = Alignment.TopCenter,
         ) {
             if (top == null) {
+                val prompt =
+                    if (section ==
+                        Section.PROGRAMS
+                    ) {
+                        R.string.library_paneEmptyPrograms
+                    } else {
+                        R.string.library_paneEmpty
+                    }
                 Text(
-                    stringResource(
-                        if (section ==
-                            Section.PROGRAMS
-                        ) {
-                            R.string.library_paneEmptyPrograms
-                        } else {
-                            R.string.library_paneEmpty
-                        },
-                    ),
+                    stringResource(prompt),
                     Modifier.align(Alignment.Center).padding(horizontal = Spacing.four),
                     style = KettleType.small,
                     color = colors.textSecondary,

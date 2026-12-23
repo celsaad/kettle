@@ -146,7 +146,7 @@ internal fun Shell(
 
 /**
  * The tab's screen with the bar under it, if [bar]; both out of reach while a sheet or the runner covers
- * them. What [pane] takes sits beside the tab rather than over it, so leaves it in reach.
+ * them. What [pane] takes sits beside the tab rather than over it, so it leaves the tab in reach.
  */
 @Composable
 internal fun TabLayer(

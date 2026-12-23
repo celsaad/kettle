@@ -260,6 +260,38 @@ class ShellPaneTest {
         compose.onNodeWithText("Row swing shown").assertIsDisplayed()
     }
 
+    /** Narrowed with a detail open, then widened: the pushed detail moves into the pane, as it was. */
+    @Test
+    fun `widening moves a detail pushed over the list into the pane`() {
+        windowWidth = 700.dp
+        show()
+        compose.onNodeWithText("Typed ").performClick()
+        compose.onNodeWithText("Row swing").performClick()
+        detail("swing").performClick()
+        compose.onNodeWithText("Screen Library").assertDoesNotExist()
+
+        windowWidth = 1000.dp
+        compose.waitForIdle()
+
+        val list = compose.onNodeWithText("Screen Library").assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue(detail("swing", taps = 1).assertIsDisplayed().getUnclippedBoundsInRoot().left > list.right)
+        compose.onNodeWithText("Typed a").assertIsDisplayed()
+        assertEquals(listOf(exercise("swing")), navigator.sheets)
+    }
+
+    /** 840dp is Android's expanded width, where the pane starts. */
+    @Test
+    @Config(qualifiers = "w840dp-h800dp")
+    fun `the pane starts at 840dp`() {
+        windowWidth = 840.dp
+        show()
+
+        compose.onNodeWithText("Row swing").performClick()
+
+        compose.onNodeWithText("Screen Library").assertIsDisplayed()
+        detail("swing").assertIsDisplayed()
+    }
+
     @Test
     @Config(qualifiers = "pt-w1000dp-h800dp")
     fun `the empty pane is translated`() {

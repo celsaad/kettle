@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -20,10 +23,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.Spacing
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 
 // A list of peers is rows, not cards. These used to be cards: a filled surface with a border and a
 // radius, one per item. A card is for one privileged object, and twenty-six bordered boxes down a
@@ -70,35 +74,40 @@ fun ListHeaderRule() = ListRowSeparator(Modifier.padding(top = Spacing.three))
 
 /**
  * The row whose detail Library's pane shows (#686), drawn and announced as selected: [fill], which is
- * `backgroundSelected`, behind it, run out under the list's side padding ([inset]) so the row's words
- * keep their column, and `selected` for TalkBack. Only that row says so, since "not selected" on every
- * other would be noise. Drawn rather than padded, so nothing moves as the selection does. Its words are
- * measured on that fill in `theme-notes.md`: the fill is the search field's.
+ * `backgroundSelected`, behind it, run out under the list's side padding so the row's words keep their
+ * column, and `selected` for TalkBack. Only that row says so, since "not selected" on every other would
+ * be noise. Drawn rather than padded, so nothing moves as the selection does. The fill is the search
+ * field's: `theme-notes.md` measures `textSecondary` on it, and `text` is darker still.
  */
 fun Modifier.selectedRow(
     selected: Boolean,
     fill: Color,
-    inset: Dp = Spacing.three,
 ): Modifier =
     if (!selected) {
         this
     } else {
         semantics { this.selected = true }.drawBehind {
-            val out = inset.toPx()
+            val out = Spacing.three.toPx()
             drawRect(fill, Offset(-out, 0f), Size(size.width + 2 * out, size.height))
         }
     }
 
 /**
- * Scrolls [listState] to the item at [index] when it isn't on screen: the open row, as the pane appears
- * beside the list and draws it selected (#686). Null for none.
+ * Scrolls [listState] to the open row (#686), the item [indexOf] finds, when it isn't on screen: once
+ * per row opened, [shown], as the pane appears beside the list or a row opens into it. Keyed on the row
+ * and not on where it sits, so a search or a filter that moves it doesn't pull the list away from the
+ * field being typed in. Waits for the row to be in the list, which a fresh composition may not be yet.
  */
 @Composable
 fun ScrollsIntoView(
     listState: LazyListState,
-    index: Int?,
-) = LaunchedEffect(listState, index) {
-    if (index != null && listState.layoutInfo.visibleItemsInfo.none { it.index == index }) {
-        listState.animateScrollToItem(index)
+    shown: String?,
+    indexOf: () -> Int?,
+) {
+    val latest by rememberUpdatedState(indexOf)
+    LaunchedEffect(listState, shown) {
+        if (shown == null) return@LaunchedEffect
+        val index = snapshotFlow { latest() }.filterNotNull().first()
+        if (listState.layoutInfo.visibleItemsInfo.none { it.index == index }) listState.animateScrollToItem(index)
     }
 }

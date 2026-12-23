@@ -41,7 +41,7 @@ import com.casco.kettle.shell.theme.Spacing
  * Back and Done off the bottom (#477), and at 320×480dp the reps screen's top alone outgrew the room and
  * squeezed Back to nothing (#521).
  *
- * With [SHORT_STEP] of room or more, [controls] are pinned with [bottom]. With less, a phone in
+ * On a phone with [SHORT_STEP] of room or more, [controls] are pinned with [bottom]. With less, a phone in
  * split-screen or a short desktop window (#654), only [bottom] is pinned and [controls] scroll at the
  * foot of the rest: pinned, the effort track left the top and middle a strip too thin to show the reps
  * step's load and reps, and nothing said they were there. The cut-off is the step's own room, not the
@@ -53,10 +53,13 @@ import com.casco.kettle.shell.theme.Spacing
  * the controls that read with the number (a rest's −15s and +30s, a reps stepper, a load), which a phone
  * draws in the middle's column right under it and a wider window under the fitted region.
  *
+ * In the fitted layout [under] and [controls] scroll with the rest, at its foot, and only [bottom] is pinned.
+ *
  * The slots are movable, so a step whose room crosses the cut-off or a width class (a window dragged, the
- * keyboard up) keeps what top, middle and bottom remember, a load row a tap revealed included. [controls] don't on the
- * way back from short: they move out of the scroll's own subcomposition, which doesn't carry state across.
- * Nothing there remembers anything today (the effort track, a logged panel); keep it that way, or hoist it.
+ * keyboard up, a foldable opened) keeps what top, middle, under and bottom remember: a load row a tap revealed,
+ * an interval's load kept on screen at 0. [controls] don't, crossing short or 600dp: they move in or out of a
+ * scroll's own subcomposition, which doesn't carry state across. Nothing there remembers anything today (the
+ * effort track, a logged panel); keep it that way, or hoist it.
  *
  * The top block is RN's 4dp rhythm, the name and last time's row taking a step more. The controls sit 8dp
  * apart, as RN's Done under Pause.
@@ -171,7 +174,7 @@ private fun FittedStep(
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         ScrollingSlots(
             Modifier.weight(1f).fillMaxWidth(),
-            top = { Box(Modifier.widthIn(max = CONTROLS_MAX_WIDTH)) { top() } },
+            top = { AtControlsWidth(top) },
             middle = { FitToSpace(Modifier.fillMaxWidth().padding(vertical = Spacing.three)) { middle() } },
             foot = { AtControlsWidth { Stacked(Modifier.fillMaxWidth(), listOf(under, controls)) } },
         )

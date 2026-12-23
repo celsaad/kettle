@@ -203,4 +203,31 @@ class RunnerFitTest : RunnerScreenHarness() {
             button("−15s").assertIsDisplayed()
         }
     }
+
+    /** The capped top and what's under it share one column: a load's − lines up with Back. */
+    @Test
+    @Config(qualifiers = "pt-w700dp-h900dp")
+    fun `the top lines up with the controls below it`() {
+        show(running(plan(block(squat))))
+        assertEquals(bounds("Voltar").left.value, bounds("Diminuir carga").left.value, 1f)
+    }
+
+    /**
+     * What `under` remembers survives a resize: an AMRAP opened with a load keeps its load control at 0, which
+     * a recreated slot would drop, deciding afresh from the 0.
+     */
+    @Test
+    fun `a resize keeps an interval's load on screen at 0`() {
+        val loaded = plan(block(grinder))
+        val opened = started(loaded).withWeight(20.0)
+        width = 400.dp
+        show(running(loaded, opened))
+        show(running(loaded, opened.withWeight(0.0)))
+        button("Aumentar carga").assertIsDisplayed()
+        for (next in listOf(1000.dp, 700.dp, 400.dp)) {
+            width = next
+            compose.waitForIdle()
+            button("Aumentar carga").assertIsDisplayed()
+        }
+    }
 }

@@ -292,6 +292,53 @@
               },
               "type": {
                 "type": "string",
+                "const": "loaded_distance"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "distance_meters": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "sets": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 500
+                  },
+                  "rest_sec": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "target_weight": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": ["distance_meters", "sets", "rest_sec"]
+              },
+              "notes": {
+                "type": "string"
+              },
+              "equipment": {
+                "$ref": "#/$defs/equipment"
+              }
+            },
+            "required": ["id", "name", "type", "config"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string",
                 "const": "cardio"
               },
               "config": {

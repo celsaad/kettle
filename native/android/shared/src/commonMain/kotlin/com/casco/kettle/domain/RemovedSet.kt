@@ -29,9 +29,9 @@ fun List<EntryDraft>.restoring(removed: RemovedSet): List<EntryDraft> =
         forms.toMutableList().apply { add(removed.row.coerceAtMost(size), removed.form) }
     }
 
-/** Whether the entry logs sets, numbered: reps and holds do; the other types log one result. */
+/** Whether the entry logs sets, numbered: reps, holds and loaded distances do; the others log one result. */
 val EntryDraft.logsSets: Boolean
-    get() = entry is SessionEntry.Reps || entry is SessionEntry.TimedHold
+    get() = entry is SessionEntry.Reps || entry is SessionEntry.TimedHold || entry is SessionEntry.LoadedDistance
 
 /** Whether draft [entry] takes another set: one that logs sets and has one to copy. */
 val EntryDraft.canAddSet: Boolean

@@ -16,16 +16,7 @@ internal fun stepJson(step: RunnerStep): Map<String, Any?> {
     val (kind, fields) =
         when (step) {
             is RunnerStep.Hold -> {
-                "hold" to
-                    buildMap {
-                        put("exerciseName", step.exerciseName)
-                        putPresent("holdTargetSec", step.holdTargetSec)
-                        putPresent("holdTargetMaxSec", step.holdTargetMaxSec)
-                        putPresent("holdEndSec", step.holdEndSec)
-                        put("setIndex", step.setIndex)
-                        put("setTotal", step.setTotal)
-                        putPresent("notes", step.notes)
-                    }
+                "hold" to holdJson(step)
             }
 
             is RunnerStep.Reps -> {
@@ -39,6 +30,10 @@ internal fun stepJson(step: RunnerStep): Map<String, Any?> {
                         put("setTotal", step.setTotal)
                         putPresent("notes", step.notes)
                     }
+            }
+
+            is RunnerStep.LoadedDistance -> {
+                "loadedDistance" to loadedDistanceJson(step)
             }
 
             is RunnerStep.Interval -> {
@@ -73,6 +68,27 @@ internal fun stepJson(step: RunnerStep): Map<String, Any?> {
         putPresent("circuit", step.circuit?.let(::circuitJson))
     }
 }
+
+private fun holdJson(step: RunnerStep.Hold): Map<String, Any?> =
+    buildMap {
+        put("exerciseName", step.exerciseName)
+        putPresent("holdTargetSec", step.holdTargetSec)
+        putPresent("holdTargetMaxSec", step.holdTargetMaxSec)
+        putPresent("holdEndSec", step.holdEndSec)
+        put("setIndex", step.setIndex)
+        put("setTotal", step.setTotal)
+        putPresent("notes", step.notes)
+    }
+
+private fun loadedDistanceJson(step: RunnerStep.LoadedDistance): Map<String, Any?> =
+    buildMap {
+        put("exerciseName", step.exerciseName)
+        put("distanceMeters", step.distanceMeters)
+        putPresent("targetWeightKg", step.targetWeightKg)
+        put("setIndex", step.setIndex)
+        put("setTotal", step.setTotal)
+        putPresent("notes", step.notes)
+    }
 
 private fun circuitJson(position: CircuitPosition): Map<String, Any> =
     mapOf(

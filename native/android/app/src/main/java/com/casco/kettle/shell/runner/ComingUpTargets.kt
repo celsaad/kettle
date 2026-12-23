@@ -6,6 +6,7 @@ import com.casco.kettle.domain.SessionEntry
 import com.casco.kettle.domain.TimelineStop
 import com.casco.kettle.domain.WorkStep
 import com.casco.kettle.domain.holdTarget
+import com.casco.kettle.domain.jsNumber
 import com.casco.kettle.domain.lastRoundReps
 import com.casco.kettle.domain.repsTarget
 import com.casco.kettle.shell.R
@@ -71,6 +72,10 @@ private fun Resources.nowTarget(step: WorkStep): String =
                 ?: getString(R.string.session_comingUp_nowHoldOpen)
         }
 
+        is RunnerStep.LoadedDistance -> {
+            getString(R.string.format_metres, jsNumber(step.distanceMeters))
+        }
+
         is RunnerStep.Interval -> {
             intervalLine(step, rounds = false)
         }
@@ -91,6 +96,10 @@ internal fun Resources.aheadTarget(step: WorkStep): String =
         is RunnerStep.Hold -> {
             holdTarget(step)?.let { getString(R.string.session_comingUp_hold, holdTargetText(it)) }
                 ?: getString(R.string.session_comingUp_holdOpen)
+        }
+
+        is RunnerStep.LoadedDistance -> {
+            getString(R.string.format_metres, jsNumber(step.distanceMeters))
         }
 
         is RunnerStep.Interval -> {

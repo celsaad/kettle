@@ -70,6 +70,16 @@ fun Resources.announcement(
                 )
         }
 
+        is RunnerStep.LoadedDistance -> {
+            getString(
+                R.string.session_announce_loadedDistance,
+                getString(R.string.format_metres, jsNumber(step.distanceMeters)),
+                "${step.setIndex}",
+                step.exerciseName,
+                "${step.setTotal}",
+            )
+        }
+
         is RunnerStep.Reps -> {
             getString(
                 R.string.session_announce_reps,
@@ -105,6 +115,10 @@ fun Resources.upcomingTarget(step: WorkStep): String =
         is RunnerStep.Hold -> {
             holdTarget(step)?.let { getString(R.string.session_upcoming_targetHold, holdTargetText(it)) }
                 ?: getString(R.string.session_upcoming_targetHoldOpen)
+        }
+
+        is RunnerStep.LoadedDistance -> {
+            getString(R.string.format_metres, jsNumber(step.distanceMeters))
         }
 
         is RunnerStep.Interval -> {

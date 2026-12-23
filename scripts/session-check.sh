@@ -2,8 +2,9 @@
 # Runs the native runner's repeatable device checks unattended against com.casco.kettle.dev (#315):
 # leaving the count-in, a stale advance and a superseded card's tap, cue cadence, the step-end
 # alert's gating and content, the sounds preference, notifications denied, process death, a for
-# time's cap with the screen off and its time across process death (#649), and a rest's timing with
-# the screen off, then the finish path. Each check prints PASS or FAIL on its own
+# time's cap with the screen off and its time across process death (#649), a loaded distance's set
+# counting up with the screen off, its card and process death mid-set and mid-rest, and a rest's
+# timing with the screen off, then the finish path. Each check prints PASS or FAIL on its own
 # line. The test library it plants is session-check-library.yaml.
 #
 # Needs the .dev APK built (scripts/native-dev.sh, or `gradlew :app:assembleDebug`), and a target
@@ -572,6 +573,57 @@ wait_for 5 is_view Completed || true
 written=$(session_file "$id")
 case "$written" in *'finished: true'*'rounds_completed: 2'*"elapsed_sec: $held"*) ok=0 ;; *) ok=1 ;; esac
 check 'Done logs the held time, not the time Done was pressed' $ok "$(printf '%s' "$written" | grep -A5 for_time)"
+close_session
+
+step "A loaded distance: a set counting up with the screen off, its card, and process death"
+open_session zz-check-loaded-distance && wait_running
+id=$(field "$(report)" sessionId)
+card=$(live_notifications | grep 'title=Check Loaded')
+case "$card" in *'text=Set 1 of 2 · 40 kg'*) ok=0 ;; *) ok=1 ;; esac
+check "the set's card reads its position and the load" $ok "$card"
+set_start=$(state_field "$id" phaseStartedAt)
+rc visible --ez value false >/dev/null
+a shell input keyevent KEYCODE_SLEEP
+# Waited out, not polled, so nothing wakes the app: the set counts up from its open on the wall clock.
+sleep 5
+a shell input keyevent KEYCODE_WAKEUP
+a shell wm dismiss-keyguard >/dev/null 2>&1
+rc visible --ez value true >/dev/null
+rc advance >/dev/null
+wait_for 3 at_step 1; check "Done ends the set and starts the rest" $?
+rest_start=$(state_field "$id" phaseStartedAt)
+first=$(( (rest_start - set_start + 500) / 1000 ))
+[ "$first" -ge 5 ] && [ "$first" -le 9 ]; check 'the set counted the time the screen was off' $? "${first} s"
+kill_app
+sleep 1
+a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+wait_for 20 recovery_asking || true
+tap_text Resume || true
+wait_for 8 is_view Running; check 'killed mid-rest, Resume carries the loaded distance on' $? "$(view)"
+[ "$(step_index)" = 1 ] && [ "$(state_field "$id" phaseStartedAt)" = "$rest_start" ]
+check 'the rest keeps its start across the kill' $? "on step $(step_index), start $(state_field "$id" phaseStartedAt), was $rest_start"
+# The rest is 120 s so it outlasts the kill and the relaunch, which can take half a minute on a busy AVD; advanced past here, into set 2, which is
+# killed in turn.
+rc advance >/dev/null
+wait_for 5 at_step 2 || true
+set2_start=$(state_field "$id" phaseStartedAt)
+sleep 2
+kill_app
+sleep 1
+a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+wait_for 20 recovery_asking || true
+tap_text Resume || true
+wait_for 8 is_view Running; check 'killed mid-set, Resume carries the set on' $? "$(view)"
+[ "$(state_field "$id" phaseStartedAt)" = "$set2_start" ]; check 'the set keeps its clock across the kill' $?
+weight=$(state_field "$id" weightKg)
+[ "${weight%.0}" = 40 ]; check 'the load is still set after the kill' $? "weightKg '$weight'"
+rc advance >/dev/null
+wait_for 5 is_view Completed || true
+written=$(session_file "$id")
+case "$written" in *'type: loaded_distance'*'distance_meters: 10'*'weight: 40'*'weight: 40'*) ok=0 ;; *) ok=1 ;; esac
+check 'it logs the distance, and both sets with their load' $ok "$(printf '%s' "$written" | grep -A12 loaded_distance)"
+logged=$(printf '%s\n' "$written" | sed -n 's/.*duration_sec: \([0-9]*\).*/\1/p' | head -1)
+[ -n "$logged" ] && [ "$logged" -ge 5 ] && [ "$logged" -le 9 ]; check 'the first set logs the time it ran, screen off included' $? "duration_sec '$logged'"
 close_session
 
 step "A rest's timing with the screen off, then the finish path"

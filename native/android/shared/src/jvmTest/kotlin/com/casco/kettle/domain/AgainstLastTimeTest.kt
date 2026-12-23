@@ -15,6 +15,50 @@ class AgainstLastTimeTest {
         vararg log: Session,
     ) = againstLastTime(today, listOf(today) + log, listOf(squat))
 
+    private fun sled(
+        id: String,
+        day: String,
+        kg: Double?,
+        sec: Double,
+        distance: Double = 50.0,
+    ) = session(id, day, SessionEntry.LoadedDistance("sled", distance, listOf(LoadedDistanceSetLog(sec, kg, 0.0))))
+
+    /** "152 kg, 3 s faster" (#669): the time at a load that held, the load's change otherwise. */
+    @Test
+    fun `a loaded distance compares its time where the load held, and its load where it didn't`() {
+        val held = compare(sled("today", "2026-08-15", 152.0, 41.0), sled("last", "2026-08-08", 152.0, 44.0)).single()
+        assertEquals(0.0, held.change)
+        assertEquals(-3.0, held.timeChange)
+
+        val heavier =
+            compare(
+                sled("today", "2026-08-15", 160.0, 50.0),
+                sled("last", "2026-08-08", 152.0, 44.0),
+            ).single()
+        assertEquals(8.0, heavier.change)
+        assertNull(heavier.timeChange)
+    }
+
+    @Test
+    fun `a loaded distance compares nothing across two distances`() {
+        val row =
+            compare(
+                sled("today", "2026-08-15", 152.0, 41.0),
+                sled("last", "2026-08-08", 152.0, 30.0, distance = 40.0),
+            ).single()
+
+        assertNull(row.change)
+        assertNull(row.timeChange)
+    }
+
+    @Test
+    fun `an unloaded loaded distance compares its time`() {
+        val row = compare(sled("today", "2026-08-15", null, 27.0), sled("last", "2026-08-08", null, 30.0)).single()
+
+        assertNull(row.change)
+        assertEquals(-3.0, row.timeChange)
+    }
+
     @Test
     fun `compares with the newest earlier session that had the exercise`() {
         val rows =

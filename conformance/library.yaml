@@ -24,6 +24,13 @@ cases:
         - { id: hold-range, name: L-Sit, type: timed_hold, config: { sets: 4, hold_sec_min: 15, hold_sec_max: 25, rest_sec: 60 } }
         - { id: hold-min, name: Plank, type: timed_hold, config: { sets: 2, hold_sec_min: 45, rest_sec: 30 } }
         - { id: hold-open, name: Dead hang, type: timed_hold, config: { sets: 1, rest_sec: 0 } }
+        - id: loaded-full
+          name: Sled push
+          type: loaded_distance
+          notes: Sled included.
+          equipment: [sled]
+          config: { distance_meters: 12.5, sets: 4, rest_sec: 90, target_weight: 152 }
+        - { id: loaded-bare, name: Farmer's walk, type: loaded_distance, config: { distance_meters: 200, sets: 1, rest_sec: 0 } }
         - { id: cardio-both, name: Row, type: cardio, config: { duration_sec: 480, distance_meters: 2000 } }
         - { id: cardio-bare, name: Walk, type: cardio, config: {} }
         - { id: rest, name: Rest, type: rest, config: { duration_sec: 90 } }
@@ -389,6 +396,62 @@ cases:
     input: |
       version: 1
       exercises: [{ id: a, name: A, type: for_time, config: { rounds: 3, target_weight: -1 } }]
+      workouts: []
+      programs: []
+
+  - name: loaded-distance-missing-distance
+    input: |
+      version: 1
+      exercises: [{ id: a, name: A, type: loaded_distance, config: { sets: 4, rest_sec: 90 } }]
+      workouts: []
+      programs: []
+
+  - name: loaded-distance-distance-zero
+    input: |
+      version: 1
+      exercises: [{ id: a, name: A, type: loaded_distance, config: { distance_meters: 0, sets: 4, rest_sec: 90 } }]
+      workouts: []
+      programs: []
+
+  - name: loaded-distance-missing-sets
+    input: |
+      version: 1
+      exercises: [{ id: a, name: A, type: loaded_distance, config: { distance_meters: 50, rest_sec: 90 } }]
+      workouts: []
+      programs: []
+
+  - name: loaded-distance-sets-zero
+    input: |
+      version: 1
+      exercises: [{ id: a, name: A, type: loaded_distance, config: { distance_meters: 50, sets: 0, rest_sec: 90 } }]
+      workouts: []
+      programs: []
+
+  - name: loaded-distance-sets-past-ceiling
+    input: |
+      version: 1
+      exercises: [{ id: a, name: A, type: loaded_distance, config: { distance_meters: 50, sets: 501, rest_sec: 90 } }]
+      workouts: []
+      programs: []
+
+  - name: loaded-distance-missing-rest
+    input: |
+      version: 1
+      exercises: [{ id: a, name: A, type: loaded_distance, config: { distance_meters: 50, sets: 4 } }]
+      workouts: []
+      programs: []
+
+  - name: loaded-distance-negative-rest
+    input: |
+      version: 1
+      exercises: [{ id: a, name: A, type: loaded_distance, config: { distance_meters: 50, sets: 4, rest_sec: -1 } }]
+      workouts: []
+      programs: []
+
+  - name: loaded-distance-negative-weight
+    input: |
+      version: 1
+      exercises: [{ id: a, name: A, type: loaded_distance, config: { distance_meters: 50, sets: 4, rest_sec: 90, target_weight: -1 } }]
       workouts: []
       programs: []
 

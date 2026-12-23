@@ -58,6 +58,7 @@ private val entryReaders: Map<String, SchemaReader.(Fields, String?) -> SessionE
         ExerciseType.Emom.yamlName to SchemaReader::emom,
         ExerciseType.Amrap.yamlName to SchemaReader::amrap,
         ExerciseType.ForTime.yamlName to SchemaReader::forTime,
+        ExerciseType.LoadedDistance.yamlName to SchemaReader::loadedDistanceLog,
         ExerciseType.Cardio.yamlName to SchemaReader::cardio,
     )
 

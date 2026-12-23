@@ -82,9 +82,10 @@ fun ExerciseDraft.typing(
 }
 
 /**
- * A new exercise's starting target, per type (#456): 3 × 8–12 with a 1:30 rest, a 0:30 hold, a HIIT
- * of 0:30 on and off for 8 rounds. A name-only Save writes something a person would train, not the
- * least each field takes. No weight: there's no load that suits everyone.
+ * A new exercise's starting target, per type (#456): 3 × 8–12 with a 1:30 rest, a 0:30 hold, 3 × 20 m
+ * of loaded distance with a 1:00 rest, a HIIT of 0:30 on and off for 8 rounds. A name-only Save writes
+ * something a person would train, not the least each field takes. No weight: there's no load that suits
+ * everyone.
  */
 private val DEFAULTS: Map<ExerciseType, Map<ConfigKey, String>> =
     mapOf(
@@ -96,6 +97,8 @@ private val DEFAULTS: Map<ExerciseType, Map<ConfigKey, String>> =
                 ConfigKey.RestSec to "90",
             ),
         ExerciseType.TimedHold to mapOf(ConfigKey.Sets to "3", ConfigKey.HoldSecMin to "30", ConfigKey.RestSec to "60"),
+        ExerciseType.LoadedDistance to
+            mapOf(ConfigKey.Sets to "3", ConfigKey.DistanceMeters to "20", ConfigKey.RestSec to "60"),
         ExerciseType.Hiit to mapOf(ConfigKey.WorkSec to "30", ConfigKey.RestSec to "30", ConfigKey.Rounds to "8"),
         ExerciseType.Emom to mapOf(ConfigKey.IntervalSec to "60", ConfigKey.TotalMinutes to "10"),
         ExerciseType.Amrap to mapOf(ConfigKey.TimeCapSec to "600"),

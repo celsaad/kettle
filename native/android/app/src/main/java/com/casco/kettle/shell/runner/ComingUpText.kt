@@ -31,6 +31,10 @@ internal fun Resources.doneDetail(
             withCount(stop, entry.sets.size, holdValues(entry.sets.map { it.holdSec }))
         }
 
+        is SessionEntry.LoadedDistance -> {
+            withCount(stop, entry.sets.size, holdValues(entry.sets.map { it.durationSec }))
+        }
+
         is SessionEntry.Amrap -> {
             pluralText(
                 R.plurals.session_amrap_rounds,

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" fill="none">
+  <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8,84 H112"/>
+    <!-- The bag across the shoulders, seen end-on as a rounded block behind the neck. Not a circle:
+         two circles of a size, one of them the head, read as two heads. -->
+    <path d="M48,30 H64 Q68,30 68,34 V36 Q68,40 64,40 H48 Q44,40 44,36 V34 Q44,30 48,30 Z"/>
+    <circle cx="62" cy="21" r="7.5"/>
+    <path d="M58,40 L58,56"/>
+    <!-- Front thigh level and the back knee just off the floor: the bottom of the lunge. -->
+    <path d="M58,56 L76,58"/>
+    <path d="M76,58 L76,82"/>
+    <path d="M58,56 L46,78"/>
+    <path d="M46,78 L30,80"/>
+  </g>
+</svg>

@@ -19,9 +19,11 @@ data class ExerciseProgress(
     val lastTrainedAt: Instant,
     val bestEver: Boolean,
     val sessions: List<ProgressSession>,
+    /** A loaded distance never logged with a load charts its time instead (#669), where down is good. */
+    val timeLine: Boolean = false,
 ) {
     /** [delta] in the direction that is better: a for time's falling time is a gain (#650). */
-    val gain: Double get() = if (kind.lowerIsBetter) -delta else delta
+    val gain: Double get() = if (kind.lowerIsBetter || timeLine) -delta else delta
 }
 
 /**
@@ -79,13 +81,22 @@ fun exerciseProgress(
     val trends =
         walk.windowed.mapNotNull { (exerciseId, points) ->
             val last = points.last()
-            points
-                .filter { it.kind == last.kind && sameRace(it, last) }
+            linePoints(points, last)
                 .takeIf { it.size >= 2 }
                 ?.let { exerciseId to it }
         }
     val (fixed, measured) = trends.partition { (exerciseId) -> exerciseId in fixedHolds }
-    val rows = measured.map { (exerciseId, points) -> row(exerciseId, points, walk.records, windowStart) }
+    val rows =
+        measured.map { (exerciseId, points) ->
+            // Trained when last logged, not when last charted: a loaded distance's line can leave out its
+            // newest session, an unloaded one among loaded (#693 review).
+            val trainedAt =
+                walk.windowed
+                    .getValue(exerciseId)
+                    .last()
+                    .at
+            row(exerciseId, points, walk.records, windowStart, trainedAt)
+        }
 
     val byRecency =
         compareByDescending<ExerciseProgress> { it.lastTrainedAt }.thenBy { it.exerciseId }
@@ -145,6 +156,7 @@ private fun row(
     points: List<Point>,
     records: Map<String, Record>,
     windowStart: Instant,
+    lastTrainedAt: Instant,
 ): ExerciseProgress {
     val values = points.map { it.value }
     val latest = values.last()
@@ -155,11 +167,40 @@ private fun row(
         points = values,
         latest = latest,
         delta = latest - values.first(),
-        lastTrainedAt = points.last().at,
+        lastTrainedAt = lastTrainedAt,
         bestEver =
             points.last().best.rank == record.best.rank && record.raisedAt != null && record.raisedAt >= windowStart,
         sessions = points.map { ProgressSession(it.at, it.value, it.newBest) },
+        timeLine =
+            points
+                .last()
+                .best.loadedDistance
+                ?.loaded == false,
     )
+}
+
+/**
+ * The points one line charts: those of the kind the latest competed on, over the same race. A loaded
+ * distance's line holds the newest distance only, and is its load as soon as any entry there carried
+ * one, its time otherwise (#669). A point's value is already the load or the time to match.
+ *
+ * "Any entry" is read at the newest distance, since a change of distance restarts the line: loads from
+ * an earlier distance don't turn this one's time line into a load line. Once the line is the load, an
+ * unloaded session at that distance has no load to plot and is left off it, though it still counts as
+ * trained.
+ */
+private fun linePoints(
+    points: List<Point>,
+    last: Point,
+): List<Point> {
+    val same = points.filter { it.kind == last.kind && sameRace(it, last) }
+    val distance = last.best.loadedDistance?.distanceMeters ?: return same
+    val atDistance = same.filter { it.best.loadedDistance?.distanceMeters == distance }
+    return if (atDistance.any { it.best.loadedDistance?.loaded == true }) {
+        atDistance.filter { it.best.loadedDistance?.loaded == true }
+    } else {
+        atDistance
+    }
 }
 
 /**

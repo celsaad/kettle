@@ -1,6 +1,7 @@
 package com.casco.kettle.shell.runner
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -200,6 +201,11 @@ internal fun RestScreen(context: StepContext) {
                     width,
                     look = ButtonLook.Compact,
                 )
+            }
+            if (context.readings.nextSetLoad) {
+                Box(Modifier.padding(top = Spacing.three)) {
+                    LoadControl(context, heading = stringResource(R.string.session_loadedDistance_nextLoad))
+                }
             }
         },
         controls = {

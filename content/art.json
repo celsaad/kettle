@@ -13,6 +13,7 @@
     "db-romanian-deadlift": "romanian-deadlift",
     "db-overhead-press": "dumbbell-overhead-press",
     "farmers-carry": "farmers-carry",
+    "farmers-walk": "farmers-carry",
     "burpees": "burpees",
     "emom-pushups": "emom-push-ups",
     "amrap-12-bodyweight": "amrap-bodyweight",
@@ -40,7 +41,20 @@
     "kb-row": "kettlebell-row",
     "kb-halo": "halo",
     "kb-carry": "rack-carry",
-    "kb-for-time": "kettlebell-swing"
+    "kb-for-time": "kettlebell-swing",
+    "hr-run": "easy-cardio",
+    "hr-ski-erg": "ski-erg",
+    "hr-row": "row",
+    "hr-burpee-broad-jumps": "burpees",
+    "hr-wall-balls": "wall-ball",
+    "hr-race-sled-push": "sled-push",
+    "hr-race-sled-pull": "sled-pull",
+    "hr-race-farmers-carry": "farmers-carry",
+    "hr-race-sandbag-lunges": "sandbag-lunge",
+    "hr-sled-push": "sled-push",
+    "hr-sled-pull": "sled-pull",
+    "hr-farmers-carry": "farmers-carry",
+    "hr-sandbag-lunges": "sandbag-lunge"
   },
-  "noArt": ["rest", "ss-rest", "gym-rest", "kb-rest"]
+  "noArt": ["rest", "ss-rest", "gym-rest", "kb-rest", "hr-rest"]
 }

@@ -77,17 +77,21 @@ decision assembled across several commits. Open work belongs in the sections at 
   exactly that, and the same applies to any preference dropped in future.
 
 - ✅ **`entryBest` is the single definition of "doing more".** It decides which entry types compete
-  for a record and on what — a loaded exercise on load, a bodyweight one on reps, a hold on seconds —
+  for a record and on what — a loaded exercise on load, a bodyweight one on reps, a hold on seconds, a
+  loaded distance on distance, then load, then time —
   for the completion screen's records and its "Against last time" (`againstLastTime`), the runner's
   live best-marker, Sessions' PR badge, and the Stats screen's per-exercise trend. It is exported for
   those rather than restated, because parts of the app disagreeing about whether a session was an
-  improvement is a bug no test would catch. One local addition, on the receipt only: at a weight that
-  held, "Against last time" also compares the most reps at that weight (`repsAt`), which `entryBest`'s
-  one number can't say and its goldens hold as is.
+  improvement is a bug no test would catch. Two local additions, on the receipt only: at a weight that
+  held, "Against last time" also compares the most reps at that weight (`repsAt`), and for a loaded
+  distance the time at that weight ("152 kg, 3 s faster", `timeChange`). Neither is something
+  `entryBest`'s ranking can say, and its goldens hold as is.
 
   **Its omissions are inherited, not re-decided.** `hiit` rounds and `emom` minutes are bounded by the
   exercise's own config, so a rise there reports that the *workout* was edited; `cardio` has real
-  records, but comparing distance across two routes needs rules the app doesn't have. That is why the
+  records, but comparing distance across two routes needs rules the app doesn't have. A
+  `loaded_distance` exercise does compete, because it is one lane by convention: another sled or gym is
+  a second exercise (map #664). That is why the
   Stats screen covers strength work and holds and says so, rather than appearing to cover everything.
 
   **The Stats trend drops one more thing, and deliberately not through `entryBest`:** a `timed_hold`
@@ -821,8 +825,9 @@ decision assembled across several commits. Open work belongs in the sections at 
     alternative — celebrating the first entry — was rejected because it makes every exercise in a new
     user's first week a PR, and a badge that fires on everything is read as decoration by session
     three. The cost is real and accepted: the genuine first-ever lift of something is silent.
-  - **Four entry types compete, three deliberately don't.** `reps` (on load, or on reps when the sets
-    carry no `weightKg` at all), `timed_hold` and `amrap`. `hiit` rounds and `emom` minutes are both
+  - **Five entry types compete, three deliberately don't.** `reps` (on load, or on reps when the sets
+    carry no `weightKg` at all), `timed_hold`, `amrap`, `for_time` and `loaded_distance` (on distance,
+    then load, then time: one lane by convention, so the route problem below doesn't arise). `hiit` rounds and `emom` minutes are both
     bounded by the exercise's own config, so "more than last time" there reports that the user edited
     the workout — a record that fires when you change a number is worse than none. `cardio` genuinely
     has records and is out only until distance and duration have comparability rules of their own

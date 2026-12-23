@@ -1,0 +1,322 @@
+# Hybrid Race. Training for a race of eight stations with a 1 km run before each, built on
+# `loaded_distance` for the sleds, the carry and the lunges. No loads are seeded: a race's divisions
+# differ only by load, so leaving them out lets one pack serve every tier, and loads are the user's to
+# set. The notes state only what a stored load means, which makes the pack the load convention's
+# worked example. No race or machine brand is named anywhere: the race's name is a trademark.
+#
+# Each loaded station is two exercises, one for the race and one for training. Records rank distance
+# first and a workout block can't change an exercise's config, so a race sled push (1 x 50 m) and a
+# training one (4 x 25 m) in one exercise would mix two distances in one history. The cardio stations
+# and the wall balls are shared, since their configs are the same in both.
+#
+# Weeks are three training days and four rest days, written days 1 through 7 in order with every
+# rest day longhand, because weeks run in the order they are written. Each override is repeated in
+# every week it applies to, because overrides don't carry forward.
+version: 1
+exercises:
+  - id: hr-rest
+    name: Rest
+    type: rest
+    config:
+      duration_sec: 120
+  - id: hr-run
+    name: Run
+    type: cardio
+    config:
+      distance_meters: 1000
+  - id: hr-ski-erg
+    name: Ski Erg
+    type: cardio
+    equipment: [ski_erg]
+    config:
+      distance_meters: 1000
+  - id: hr-row
+    name: Row
+    type: cardio
+    equipment: [rower]
+    config:
+      distance_meters: 1000
+  - id: hr-burpee-broad-jumps
+    name: Burpee Broad Jumps
+    type: cardio
+    config:
+      distance_meters: 80
+  - id: hr-wall-balls
+    name: Wall Balls × 100
+    type: for_time
+    equipment: [wall_ball]
+    config:
+      rounds: 1
+  - id: hr-race-sled-push
+    name: Sled Push (Race)
+    type: loaded_distance
+    equipment: [sled]
+    config:
+      distance_meters: 50
+      sets: 1
+      rest_sec: 0
+    notes: The weight is the sled's total, sled included.
+  - id: hr-race-sled-pull
+    name: Sled Pull (Race)
+    type: loaded_distance
+    equipment: [sled]
+    config:
+      distance_meters: 50
+      sets: 1
+      rest_sec: 0
+    notes: The weight is the sled's total, sled included.
+  - id: hr-race-farmers-carry
+    name: Farmer's Carry (Race)
+    type: loaded_distance
+    equipment: [kettlebell]
+    config:
+      distance_meters: 200
+      sets: 1
+      rest_sec: 0
+    notes: The weight is per hand.
+  - id: hr-race-sandbag-lunges
+    name: Sandbag Lunges (Race)
+    type: loaded_distance
+    equipment: [sandbag]
+    config:
+      distance_meters: 100
+      sets: 1
+      rest_sec: 0
+  - id: hr-sled-push
+    name: Sled Push
+    type: loaded_distance
+    equipment: [sled]
+    config:
+      distance_meters: 25
+      sets: 4
+      rest_sec: 90
+    notes: The weight is the sled's total, sled included.
+  - id: hr-sled-pull
+    name: Sled Pull
+    type: loaded_distance
+    equipment: [sled]
+    config:
+      distance_meters: 25
+      sets: 4
+      rest_sec: 90
+    notes: The weight is the sled's total, sled included.
+  - id: hr-farmers-carry
+    name: Farmer's Carry
+    type: loaded_distance
+    equipment: [kettlebell]
+    config:
+      distance_meters: 50
+      sets: 3
+      rest_sec: 60
+    notes: The weight is per hand.
+  - id: hr-sandbag-lunges
+    name: Sandbag Lunges
+    type: loaded_distance
+    equipment: [sandbag]
+    config:
+      distance_meters: 25
+      sets: 3
+      rest_sec: 60
+workouts:
+  - id: hr-race-sim
+    name: Hybrid Race · Simulation
+    blocks:
+      - type: exercise
+        exercise: hr-run
+      - type: exercise
+        exercise: hr-ski-erg
+      - type: exercise
+        exercise: hr-run
+      - type: exercise
+        exercise: hr-race-sled-push
+      - type: exercise
+        exercise: hr-run
+      - type: exercise
+        exercise: hr-race-sled-pull
+      - type: exercise
+        exercise: hr-run
+      - type: exercise
+        exercise: hr-burpee-broad-jumps
+      - type: exercise
+        exercise: hr-run
+      - type: exercise
+        exercise: hr-row
+      - type: exercise
+        exercise: hr-run
+      - type: exercise
+        exercise: hr-race-farmers-carry
+      - type: exercise
+        exercise: hr-run
+      - type: exercise
+        exercise: hr-race-sandbag-lunges
+      - type: exercise
+        exercise: hr-run
+      - type: exercise
+        exercise: hr-wall-balls
+  - id: hr-stations
+    name: Hybrid Race · Stations
+    blocks:
+      - type: exercise
+        exercise: hr-sled-push
+      - type: exercise
+        exercise: hr-rest
+      - type: exercise
+        exercise: hr-sled-pull
+      - type: exercise
+        exercise: hr-rest
+      - type: exercise
+        exercise: hr-farmers-carry
+      - type: exercise
+        exercise: hr-rest
+      - type: exercise
+        exercise: hr-sandbag-lunges
+  - id: hr-run-stations
+    name: Hybrid Race · Run and Stations
+    blocks:
+      - type: circuit
+        id: hr-run-circuit
+        rounds: 3
+        rest_between_rounds_sec: 120
+        exercises:
+          - exercise: hr-run
+          - exercise: hr-sled-push
+          - exercise: hr-farmers-carry
+  - id: hr-engine
+    name: Hybrid Race · Engine
+    blocks:
+      - type: exercise
+        exercise: hr-ski-erg
+      - type: exercise
+        exercise: hr-rest
+      - type: exercise
+        exercise: hr-row
+      - type: exercise
+        exercise: hr-rest
+      - type: exercise
+        exercise: hr-burpee-broad-jumps
+      - type: exercise
+        exercise: hr-rest
+      - type: exercise
+        exercise: hr-wall-balls
+programs:
+  - id: hr-4-weeks
+    name: Hybrid Race · 4 Weeks
+    weeks:
+      - week: 1
+        day: Day 1
+        workout: hr-stations
+        notes: >-
+          Baseline week. The pack sets no loads: write each one into its
+          exercise as you go.
+      - week: 1
+        day: Day 2
+        rest_day: true
+      - week: 1
+        day: Day 3
+        workout: hr-run-stations
+      - week: 1
+        day: Day 4
+        rest_day: true
+      - week: 1
+        day: Day 5
+        workout: hr-engine
+      - week: 1
+        day: Day 6
+        rest_day: true
+      - week: 1
+        day: Day 7
+        rest_day: true
+      - week: 2
+        day: Day 1
+        workout: hr-stations
+        notes: A fifth set on both sleds, and a fourth round of the run circuit.
+        overrides:
+          - exercise: hr-sled-push
+            config:
+              sets: 5
+          - exercise: hr-sled-pull
+            config:
+              sets: 5
+      - week: 2
+        day: Day 2
+        rest_day: true
+      - week: 2
+        day: Day 3
+        workout: hr-run-stations
+        overrides:
+          - block: hr-run-circuit
+            config:
+              rounds: 4
+      - week: 2
+        day: Day 4
+        rest_day: true
+      - week: 2
+        day: Day 5
+        workout: hr-engine
+      - week: 2
+        day: Day 6
+        rest_day: true
+      - week: 2
+        day: Day 7
+        rest_day: true
+      - week: 3
+        day: Day 1
+        workout: hr-stations
+        notes: As week 2, plus a fourth set of farmer's carries.
+        overrides:
+          - exercise: hr-sled-push
+            config:
+              sets: 5
+          - exercise: hr-sled-pull
+            config:
+              sets: 5
+          - exercise: hr-farmers-carry
+            config:
+              sets: 4
+      - week: 3
+        day: Day 2
+        rest_day: true
+      - week: 3
+        day: Day 3
+        workout: hr-run-stations
+        overrides:
+          - block: hr-run-circuit
+            config:
+              rounds: 4
+      - week: 3
+        day: Day 4
+        rest_day: true
+      - week: 3
+        day: Day 5
+        workout: hr-engine
+      - week: 3
+        day: Day 6
+        rest_day: true
+      - week: 3
+        day: Day 7
+        rest_day: true
+      - week: 4
+        day: Day 1
+        workout: hr-stations
+        notes: Back to week 1's volume, ending on the full race simulation.
+      - week: 4
+        day: Day 2
+        rest_day: true
+      - week: 4
+        day: Day 3
+        workout: hr-run-stations
+      - week: 4
+        day: Day 4
+        rest_day: true
+      - week: 4
+        day: Day 5
+        workout: hr-race-sim
+        notes: >-
+          The whole race: a 1 km run before each of the eight stations.
+          Completing it loops back to week 1.
+      - week: 4
+        day: Day 6
+        rest_day: true
+      - week: 4
+        day: Day 7
+        rest_day: true

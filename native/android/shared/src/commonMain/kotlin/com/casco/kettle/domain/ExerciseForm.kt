@@ -73,6 +73,7 @@ val FORM_TYPES: List<ExerciseType> =
     listOf(
         ExerciseType.Reps,
         ExerciseType.TimedHold,
+        ExerciseType.LoadedDistance,
         ExerciseType.Hiit,
         ExerciseType.Emom,
         ExerciseType.Amrap,
@@ -86,6 +87,12 @@ private val Sets = ConfigField(ConfigKey.Sets, FieldName.Sets, max = MAX_SETS.to
 
 // 0 is legal, as the schema's `nonnegative()`: "bodyweight, no added load" spelled out.
 private val Load = ConfigField(ConfigKey.TargetWeightKg, FieldName.Weight, FieldUnit.Weight, optional = true, min = 0.0)
+
+private val EmomTotal =
+    ConfigField(ConfigKey.TotalMinutes, FieldName.Total, FieldUnit.Minutes, max = MAX_TOTAL_MINUTES.toDouble())
+
+// A loaded distance's, required unlike cardio's: the distance is the work, and the time is what gets logged.
+private val Distance = ConfigField(ConfigKey.DistanceMeters, FieldName.Distance, FieldUnit.Metres)
 
 /** [type]'s fields, in the order the form shows them. */
 fun configFields(type: ExerciseType): List<ConfigField> =
@@ -101,12 +108,7 @@ fun configFields(type: ExerciseType): List<ConfigField> =
         ExerciseType.Emom -> {
             listOf(
                 ConfigField(ConfigKey.IntervalSec, FieldName.Interval, FieldUnit.Seconds),
-                ConfigField(
-                    ConfigKey.TotalMinutes,
-                    FieldName.Total,
-                    FieldUnit.Minutes,
-                    max = MAX_TOTAL_MINUTES.toDouble(),
-                ),
+                EmomTotal,
                 ConfigField(ConfigKey.TargetReps, FieldName.TargetReps, optional = true, integer = true),
             )
         }
@@ -142,6 +144,10 @@ fun configFields(type: ExerciseType): List<ConfigField> =
                 ConfigField(ConfigKey.HoldSecMax, FieldName.HoldMax, FieldUnit.Seconds, optional = true),
                 Rest,
             )
+        }
+
+        ExerciseType.LoadedDistance -> {
+            listOf(Sets, Distance, Load, Rest)
         }
 
         ExerciseType.Cardio -> {

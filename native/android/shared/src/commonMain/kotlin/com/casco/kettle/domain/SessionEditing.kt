@@ -13,6 +13,8 @@ data class EntryDraft(
     val index: Int,
     val entry: SessionEntry,
     val forms: List<SetForm>,
+    /** What the entry holds once, above its rows: a loaded distance's distance (#677). */
+    val entryValues: Map<EntryField, String> = entryLevelValues(entry),
 )
 
 /** What the editor can do with one session. */
@@ -75,8 +77,13 @@ data class LocatedProblem(
  */
 fun firstProblem(drafts: List<EntryDraft>): LocatedProblem? =
     drafts.withIndex().firstNotNullOfOrNull { (i, draft) ->
-        draft.forms.withIndex().firstNotNullOfOrNull { (row, form) ->
-            validateEntryForm(draft.entry, listOf(form))?.let { LocatedProblem(i, row.takeIf { draft.logsSets }, it) }
+        // An entry losing its last row goes on save, so what it holds once can't stop the save.
+        entryLevelProblem(draft.entry, draft.entryValues)?.takeIf { draft.forms.isNotEmpty() }?.let {
+            LocatedProblem(i, null, it)
+        } ?: draft.forms.withIndex().firstNotNullOfOrNull { (row, form) ->
+            validateEntryForm(draft.entry, listOf(form), draft.entryValues)?.let {
+                LocatedProblem(i, row.takeIf { draft.logsSets }, it)
+            }
         }
     }
 
@@ -94,7 +101,7 @@ fun editedSession(
     val entries =
         session.entries.mapIndexedNotNull { index, entry ->
             val draft = byIndex[index] ?: return@mapIndexedNotNull entry
-            buildEntry(draft.entry, draft.forms, system)
+            buildEntry(draft.entry, draft.forms, system, draft.entryValues)
         }
     return session.copy(entries = entries)
 }

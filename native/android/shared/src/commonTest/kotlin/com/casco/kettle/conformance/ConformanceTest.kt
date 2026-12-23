@@ -3,6 +3,7 @@ package com.casco.kettle.conformance
 import com.casco.kettle.domain.EntryBest
 import com.casco.kettle.domain.EntryResult
 import com.casco.kettle.domain.Library
+import com.casco.kettle.domain.LoadedDistanceSetLog
 import com.casco.kettle.domain.MatchedBy
 import com.casco.kettle.domain.ParseResult
 import com.casco.kettle.domain.Preferences
@@ -558,7 +559,11 @@ private fun preferencesJson(preferences: Preferences): Map<String, Any?> =
 private fun entryBestJson(best: EntryBest?): Map<String, Any?>? =
     best?.let {
         mapOf("kind" to it.kind.json, "value" to it.value, "reps" to it.reps, "oneRepMaxKg" to it.oneRepMaxKg) +
-            listOfNotNull(it.weightKg?.let { kg -> "weightKg" to kg })
+            listOfNotNull(
+                it.weightKg?.let { kg -> "weightKg" to kg },
+                it.loadedDistance?.let { set -> "durationSec" to set.durationSec },
+                it.loadedDistance?.let { set -> "distanceMeters" to set.distanceMeters },
+            )
     }
 
 /** As RN's `SessionRecord`: the kind, who, and the kind's own fields. */
@@ -590,6 +595,14 @@ private fun sessionRecordJson(record: SessionRecord): Map<String, Any?> {
                     "elapsedSec" to record.elapsedSec,
                     record.extraReps?.let { "extraReps" to it },
                     record.weightKg?.let { "weightKg" to it },
+                ).toMap()
+            }
+
+            is SessionRecord.LoadedDistance -> {
+                listOfNotNull(
+                    "distanceMeters" to record.distanceMeters,
+                    record.weightKg?.let { "weightKg" to it },
+                    "durationSec" to record.durationSec,
                 ).toMap()
             }
         }
@@ -624,6 +637,15 @@ private fun entryResultJson(result: EntryResult): Map<String, Any> {
                     "elapsedSec" to result.elapsedSec,
                     "extraReps" to result.extraReps,
                     "weightKg" to result.weightKg,
+                )
+            }
+
+            is EntryResult.LoadedDistance -> {
+                mapOf(
+                    "kind" to "loadedDistance",
+                    "distanceMeters" to result.distanceMeters,
+                    "durationsSec" to result.durationsSec,
+                    "weightsKg" to result.weightsKg,
                 )
             }
 
@@ -738,12 +760,25 @@ private fun entryJson(entry: SessionEntry): Map<String, Any?> =
                 putAll(scoredEntryJson(entry))
             }
 
+            is SessionEntry.LoadedDistance -> {
+                put("type", "loaded_distance")
+                put("distanceMeters", entry.distanceMeters)
+                put("sets", entry.sets.map(::loadedDistanceSetJson))
+            }
+
             is SessionEntry.Cardio -> {
                 put("type", "cardio")
                 entry.durationSec?.let { put("durationSec", it) }
                 entry.distanceMeters?.let { put("distanceMeters", it) }
             }
         }
+    }
+
+private fun loadedDistanceSetJson(set: LoadedDistanceSetLog): Map<String, Any?> =
+    buildMap {
+        set.weightKg?.let { put("weightKg", it) }
+        put("durationSec", set.durationSec)
+        put("restTakenSec", set.restTakenSec)
     }
 
 @Suppress("UNCHECKED_CAST")

@@ -59,6 +59,10 @@
       "name": "Caminhada do Fazendeiro",
       "notes": "Aumente o tempo antes de aumentar a carga."
     },
+    "farmers-walk": {
+      "name": "Caminhada do Fazendeiro por Distância",
+      "notes": "O peso é por mão."
+    },
     "burpees": {
       "name": "Burpees"
     },
@@ -87,7 +91,8 @@
     "db-full-body-b": "Corpo Inteiro com Halteres B",
     "mixed-conditioning": "Condicionamento Misto",
     "emom-10": "EMOM 10",
-    "for-time-3": "3 Rodadas Por Tempo"
+    "for-time-3": "3 Rodadas Por Tempo",
+    "farmers-walk-3": "Caminhada do Fazendeiro 3 × 20 m"
   },
   "programs": {
     "foundations": {

@@ -326,6 +326,7 @@ class OverrideEditingTest {
                     restSec = 60.0,
                 ),
                 ExerciseConfig.TimedHold(sets = 3, holdSecMin = 20.0, holdSecMax = 45.0, restSec = 45.0),
+                ExerciseConfig.LoadedDistance(distanceMeters = 50.0, sets = 4, restSec = 90.0, targetWeightKg = 152.0),
                 ExerciseConfig.Cardio(600.0, 2000.0),
                 ExerciseConfig.Rest(90.0),
             )

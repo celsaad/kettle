@@ -295,4 +295,15 @@ class RunnerNotificationsTest {
         assertEquals("Burpees", alertBody(resources, StepEndAlert(StepEndTitle.INTERVAL, "Burpees")))
         assertEquals("Treino concluído", alertBody(resources, StepEndAlert(StepEndTitle.TIME_UP, null)))
     }
+
+    /** A max-effort hold's card (#675): the set and the load Done will log, a clock counting up, Done. */
+    @Test
+    fun `counts a loaded-distance set up, with its set, its load and Done`() {
+        val card = content(running(started(SLED), SLED))
+
+        assertEquals("Sled push", card.title)
+        assertEquals("Série 1 de 2 · 140 kg", card.text)
+        assertEquals(Chronometer(T0, countDown = false), card.chronometer)
+        assertEquals(listOf(SessionAction("Concluir", SessionControl.Advance)), card.actions)
+    }
 }

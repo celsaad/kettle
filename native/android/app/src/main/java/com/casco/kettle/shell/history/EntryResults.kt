@@ -47,6 +47,10 @@ fun Resources.entryResultText(
             result.totalReps?.let { getString(R.string.format_intervalsWithReps, intervals, reps(it)) } ?: intervals
         }
 
+        is EntryResult.LoadedDistance -> {
+            loadedDistanceText(result, units)
+        }
+
         is EntryResult.Cardio -> {
             listOfNotNull(
                 result.durationSec?.let { timeText(it) },
@@ -91,6 +95,39 @@ private fun Resources.repsText(
             }
         }
     }
+}
+
+/**
+ * "50 m · 152 kg · 0:41 · 0:43" with one load across every set, "50 m · 0:41 · 0:43" with none, and
+ * set by set, "50 m · 0:41 at 152 kg · 0:43 at 160 kg", when the loads differ, as [repsText] goes.
+ */
+private fun Resources.loadedDistanceText(
+    result: EntryResult.LoadedDistance,
+    units: UnitSystem,
+): String {
+    val distance = getString(R.string.format_metres, jsNumber(result.distanceMeters))
+    val loads = result.weightsKg.map { kg -> kg?.takeIf { it > 0 } }
+    val shown = loads.map { kg -> kg?.let { toDisplayWeight(it, units) } }.distinct()
+    val load = loads.firstOrNull().takeIf { shown.singleOrNull() != null }
+    val times = result.durationsSec.map { timeText(it) }
+    val sets =
+        when {
+            shown.all { it == null } -> {
+                times
+            }
+
+            load != null -> {
+                listOf(weightText(load, units)) + times
+            }
+
+            else -> {
+                times.zip(loads) { time, kg ->
+                    kg?.let { getString(R.string.format_timeAtLoad, time, weightText(it, units)) }
+                        ?: time
+                }
+            }
+        }
+    return (listOf(distance) + sets).joinToString(SEPARATOR)
 }
 
 /** "7 rounds", or "7 rounds + 3 reps": truthy, as RN's, so no extra reps and 0 both read as the rounds alone. */

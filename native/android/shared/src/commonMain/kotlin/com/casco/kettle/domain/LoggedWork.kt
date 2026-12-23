@@ -27,6 +27,11 @@ fun entryWithoutZeroWork(entry: SessionEntry): SessionEntry? =
             entry.takeIf { it.finished || didRounds(it.roundsCompleted, it.extraReps) }
         }
 
+        // A zero distance is no work whatever its sets say, and a set at 0 s is a set not done.
+        is SessionEntry.LoadedDistance -> {
+            loadedSetsDone(entry)
+        }
+
         is SessionEntry.Cardio -> {
             entry.takeIf { it.durationSec.orZero() != 0.0 || it.distanceMeters.orZero() != 0.0 }
         }
@@ -35,6 +40,19 @@ fun entryWithoutZeroWork(entry: SessionEntry): SessionEntry? =
             entry
         }
     }
+
+private fun loadedSetsDone(entry: SessionEntry.LoadedDistance): SessionEntry.LoadedDistance? {
+    if (entry.distanceMeters == 0.0) return null
+    return nonZero(entry.sets) { it.durationSec == 0.0 }?.let {
+        if (it ===
+            entry.sets
+        ) {
+            entry
+        } else {
+            entry.copy(sets = it)
+        }
+    }
+}
 
 private fun didRounds(
     rounds: Long,

@@ -546,4 +546,71 @@ class SessionEntryFormTest {
             )
         }
     }
+
+    @Nested
+    inner class LoadedDistance {
+        private val sled =
+            SessionEntry.LoadedDistance(
+                "sled",
+                50.0,
+                listOf(LoadedDistanceSetLog(41.0, 152.0, 90.0), LoadedDistanceSetLog(44.0, null, 0.0)),
+            )
+
+        @Test
+        fun `rows are Time then Load, and the distance is held once above them`() {
+            assertEquals(listOf(EntryField.Elapsed, EntryField.Load), entryFields(sled))
+            assertEquals(listOf(EntryField.EntryDistance), entryLevelFields(sled))
+            assertEquals(mapOf(EntryField.EntryDistance to "50"), entryLevelValues(sled))
+        }
+
+        @Test
+        fun `round-trips untouched, each set's rest carried`() {
+            assertEquals(sled, buildEntry(sled, entryToSetForms(sled, UnitSystem.METRIC), UnitSystem.METRIC))
+        }
+
+        @Test
+        fun `saves a corrected distance`() {
+            val forms = entryToSetForms(sled, UnitSystem.METRIC)
+            val saved = buildEntry(sled, forms, UnitSystem.METRIC, mapOf(EntryField.EntryDistance to "40"))
+
+            assertEquals(40.0, (saved as SessionEntry.LoadedDistance).distanceMeters)
+        }
+
+        @Test
+        fun `a distance of 0 drops the entry, and a row at 0 s drops the row`() {
+            val forms = entryToSetForms(sled, UnitSystem.METRIC)
+
+            assertNull(buildEntry(sled, forms, UnitSystem.METRIC, mapOf(EntryField.EntryDistance to "0")))
+            val zeroed = listOf(forms[0], forms[1].copy(values = forms[1].values + (EntryField.Elapsed to "0")))
+            assertEquals(1, (buildEntry(sled, zeroed, UnitSystem.METRIC) as SessionEntry.LoadedDistance).sets.size)
+        }
+
+        @Test
+        fun `a distance typed down to 0 hints on every row, from what the field shows`() {
+            val form = entryToSetForms(sled, UnitSystem.METRIC)[0]
+
+            assertFalse(isZeroForm(sled, form, UnitSystem.METRIC))
+            assertTrue(isZeroForm(sled, form, UnitSystem.METRIC, mapOf(EntryField.EntryDistance to "0")))
+        }
+
+        @Test
+        fun `refuses a blank distance before any row`() {
+            val forms = entryToSetForms(sled, UnitSystem.METRIC)
+
+            assertEquals(
+                EntryProblem.Required(EntryField.EntryDistance),
+                validateEntryForm(sled, forms, mapOf(EntryField.EntryDistance to "")),
+            )
+        }
+
+        @Test
+        fun `an untouched load in pounds doesn't drift`() {
+            val forms = entryToSetForms(sled, UnitSystem.IMPERIAL)
+
+            assertEquals(
+                152.0,
+                (buildEntry(sled, forms, UnitSystem.IMPERIAL) as SessionEntry.LoadedDistance).sets[0].weightKg,
+            )
+        }
+    }
 }

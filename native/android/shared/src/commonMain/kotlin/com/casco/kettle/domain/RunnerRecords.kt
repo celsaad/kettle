@@ -15,6 +15,13 @@ sealed interface PreviousSet {
     data class Hold(
         val holdSec: Double,
     ) : PreviousSet
+
+    /** A loaded distance's best set last time, at the distance that entry logged (#669). */
+    data class LoadedDistance(
+        val weightKg: Double?,
+        val durationSec: Double,
+        val distanceMeters: Double,
+    ) : PreviousSet
 }
 
 /** Null for a kind never logged: "no best yet" is not "a best of nothing". */
@@ -75,6 +82,24 @@ fun previousIntervalEntry(
         .flatMap { it.entries }
         .firstOrNull { it.exercise == exerciseId && (it is SessionEntry.Amrap || it is SessionEntry.ForTime) }
 
+/**
+ * [exerciseId]'s loaded distance the last time it was trained: the newest finished session's entry, read
+ * as its best set, heaviest then fastest ([entryBest]), rather than the set with today's number, since a
+ * race station has one set and a training block's sets change load from set to set.
+ */
+fun previousLoadedDistance(
+    sessions: List<Session>,
+    exerciseId: String,
+): PreviousSet.LoadedDistance? =
+    sessions
+        .asSequence()
+        .filter { it.endedAt != null }
+        .flatMap { it.entries }
+        .filterIsInstance<SessionEntry.LoadedDistance>()
+        .firstOrNull { it.exercise == exerciseId }
+        ?.let { entryBest(it)?.loadedDistance }
+        ?.let { PreviousSet.LoadedDistance(it.weightKg, it.durationSec, it.distanceMeters) }
+
 /** [exerciseId]'s best ever, by the rules the completion screen's records use: [entryBest], finished sessions only. */
 fun personalBestFor(
     sessions: List<Session>,
@@ -104,6 +129,10 @@ fun previousSet(
             )
         }
 
+        is RunnerStep.LoadedDistance -> {
+            previousLoadedDistance(priorSessions, step.exerciseId)
+        }
+
         else -> {
             null
         }
@@ -131,6 +160,10 @@ fun beatsPersonalBest(
     return when {
         best == null -> {
             false
+        }
+
+        step is RunnerStep.LoadedDistance -> {
+            beatsLoadedDistanceBest(state, step, priorSessions, now)
         }
 
         step is RunnerStep.Hold -> {
@@ -163,4 +196,33 @@ fun beatsPersonalBest(
             beats(inputs.reps.toDouble(), best.mostReps, reps)
         }
     }
+}
+
+/**
+ * Whether the set on screen, were Done tapped now, would rank above every loaded distance ever logged for
+ * the exercise and this member's own sets so far, by [entryBest]'s order with no rule of its own: the
+ * distance, then the load, then the faster time. So it marks while the clock is still under the time to
+ * beat, and goes out once it isn't. Nothing to beat is no record.
+ */
+private fun beatsLoadedDistanceBest(
+    state: RunnerState,
+    step: RunnerStep.LoadedDistance,
+    priorSessions: List<Session>,
+    now: Long,
+): Boolean {
+    val history =
+        priorSessions
+            .filter { it.endedAt != null }
+            .flatMap { it.entries }
+            .filter { it.exercise == step.exerciseId }
+    val own = listOfNotNull(state.memberEntry(step.memberKey))
+    val held =
+        (history + own)
+            .mapNotNull(::entryBest)
+            .filter { it.kind == RecordKind.LoadedDistance }
+            .reduceOrNull { held, best -> if (best beats held) best else held } ?: return false
+    val set =
+        LoadedDistanceSetLog(elapsedSec(state.snapshot.clock, now).toDouble(), state.snapshot.inputs.weightKg, 0.0)
+    val candidate = entryBest(SessionEntry.LoadedDistance(step.exerciseId, step.distanceMeters, listOf(set)))
+    return candidate != null && candidate beats held
 }

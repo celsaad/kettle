@@ -183,6 +183,7 @@ private val Filters =
         Filter(R.string.library_filterHiit, ExerciseConfig.Hiit::class),
         Filter(R.string.library_filterReps, ExerciseConfig.Reps::class),
         Filter(R.string.library_filterHold, ExerciseConfig.TimedHold::class),
+        Filter(R.string.library_filterLoaded, ExerciseConfig.LoadedDistance::class),
         Filter(R.string.library_filterEmom, ExerciseConfig.Emom::class),
         Filter(R.string.library_filterAmrap, ExerciseConfig.Amrap::class),
         Filter(R.string.library_filterForTime, ExerciseConfig.ForTime::class),

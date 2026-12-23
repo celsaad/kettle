@@ -213,6 +213,58 @@ cases:
     workout: one-shots
     op: build
 
+  - name: loaded-distance-sets-carry-the-distance-and-load
+    why: >-
+      A loaded distance runs as sets with rest between them, each carrying the distance and the load to
+      open on; a race station of one set and no rest is a single step (#675).
+    library: |
+      version: 1
+      exercises:
+        - id: sled
+          name: Sled push
+          type: loaded_distance
+          notes: Sled included.
+          config: { distance_meters: 25, sets: 3, rest_sec: 90, target_weight: 152 }
+        - { id: station, name: Station, type: loaded_distance, config: { distance_meters: 12.5, sets: 1, rest_sec: 0 } }
+      workouts:
+        - { id: w, name: W, blocks: [{ type: exercise, exercise: sled }, { type: exercise, exercise: station }] }
+      programs: []
+    op: build
+
+  - name: loaded-distance-circuit-member-gives-one-set-a-round
+    library: |
+      version: 1
+      exercises:
+        - { id: run, name: Run, type: cardio, config: { distance_meters: 1000 } }
+        - { id: sled, name: Sled push, type: loaded_distance, config: { distance_meters: 25, sets: 4, rest_sec: 90 } }
+      workouts:
+        - id: w
+          name: W
+          blocks:
+            - type: circuit
+              id: c
+              rounds: 2
+              rest_between_exercises_sec: 0
+              rest_between_rounds_sec: 120
+              exercises: [{ exercise: run }, { exercise: sled }]
+      programs: []
+    op: build
+
+  - name: loaded-distance-add-and-drop-a-set
+    library: |
+      version: 1
+      exercises:
+        - { id: sled, name: Sled push, type: loaded_distance, config: { distance_meters: 25, sets: 2, rest_sec: 90 } }
+      workouts:
+        - { id: w, name: W, blocks: [{ type: exercise, exercise: sled }] }
+      programs: []
+    op: mutate
+    ops:
+      - { op: count, member: '0' }
+      - { op: addSet, member: '0' }
+      - { op: count, member: '0' }
+      - { op: dropLastSet, member: '0' }
+
   - name: zero-rest-emits-no-rest-steps
     library: *library
     workout: back-to-back

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" fill="none">
+  <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8,84 H112"/>
+    <!-- Driving forward from the hips, head past the hands: an upright figure behind a sled reads as
+         someone leaning on it. -->
+    <circle cx="64" cy="36" r="7.5"/>
+    <path d="M58,42 L38,56"/>
+    <path d="M58,43 L82,48"/>
+    <path d="M38,56 L20,82"/>
+    <path d="M38,56 L50,68"/>
+    <path d="M50,68 L52,82"/>
+    <!-- The sled: a pole to push, a base on the ground and two plates, no more. -->
+    <path d="M84,46 V78"/>
+    <path d="M80,78 H110"/>
+    <path d="M92,78 V64"/>
+    <path d="M98,78 V64"/>
+  </g>
+</svg>

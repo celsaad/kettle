@@ -30,6 +30,17 @@ here, next to what it describes.
 - **AMRAPs can carry a load**: an AMRAP or a for-time exercise can have a target weight, which the
   runner shows and lets you change, and History lets you edit. An AMRAP record now counts a heavier
   load first, then more rounds, then more extra reps.
+- **Loaded distance, a new exercise type**: a set distance covered under a load, set after set — sled
+  push and pull, carries, walking lunges. Each set counts up until you tap Done, with the load you
+  set on the set or during the rest before it; the time is what's logged. Records rank more distance,
+  then a heavier load, then a faster time, and "Against last time" says how much faster you were at a
+  load that held. History lets you correct the distance and each set's time. The starter library has
+  a Farmer's Walk, and the format reference now says what a stored load means for a pair of
+  dumbbells or a sled.
+- **Hybrid Race, a new starter pack**: race-style training with sled push and pull, carries, sandbag
+  lunges, wall balls and 1 km runs — station workouts, a run-and-stations circuit, an engine day, a
+  full race simulation and a four-week program. It ships no loads, so it fits every division: you
+  write in your own.
 
 ---
 

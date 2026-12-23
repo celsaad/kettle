@@ -43,6 +43,9 @@ enum class EntryField(
     // A for time's: a switch rather than a number, held as "true" or "false" (#653).
     Finished(flag = true),
     Elapsed(unit = FieldUnit.Seconds),
+
+    // A loaded distance's one distance, above its set rows and required, unlike cardio's (#677).
+    EntryDistance(unit = FieldUnit.Metres),
 }
 
 /** What a [EntryField.Finished] holds for on, and the only value read as on. */
@@ -75,6 +78,10 @@ fun entryFields(entry: SessionEntry): List<EntryField>? =
 
         is SessionEntry.ForTime -> {
             listOf(EntryField.Finished, EntryField.Rounds, EntryField.Elapsed, EntryField.Load, EntryField.ExtraReps)
+        }
+
+        is SessionEntry.LoadedDistance -> {
+            listOf(EntryField.Elapsed, EntryField.Load)
         }
 
         is SessionEntry.Cardio -> {
@@ -155,6 +162,10 @@ fun entryToSetForms(
             listOf(SetForm(values, 0.0, entry.weightKg))
         }
 
+        is SessionEntry.LoadedDistance -> {
+            loadedDistanceForms(entry, system)
+        }
+
         is SessionEntry.Cardio -> {
             val values =
                 mapOf(
@@ -206,6 +217,12 @@ sealed interface EntryProblem {
 fun validateEntryForm(
     entry: SessionEntry,
     forms: List<SetForm>,
+    entryValues: Map<EntryField, String> = entryLevelValues(entry),
+): EntryProblem? = entryLevelProblem(entry, entryValues) ?: rowProblem(entry, forms)
+
+private fun rowProblem(
+    entry: SessionEntry,
+    forms: List<SetForm>,
 ): EntryProblem? =
     forms.firstNotNullOfOrNull { form ->
         visibleFields(entry, form)
@@ -221,7 +238,7 @@ fun validateEntryForm(
             }
     }
 
-private fun fieldProblem(
+internal fun fieldProblem(
     field: EntryField,
     raw: String,
 ): EntryProblem? {
@@ -246,14 +263,24 @@ fun buildEntry(
     original: SessionEntry,
     forms: List<SetForm>,
     system: UnitSystem,
-): SessionEntry? = if (forms.isEmpty()) null else assembleEntry(original, forms, system)?.let(::entryWithoutZeroWork)
+    entryValues: Map<EntryField, String> = entryLevelValues(original),
+): SessionEntry? =
+    when {
+        forms.isEmpty() -> null
+        original is SessionEntry.LoadedDistance -> loadedDistanceEntry(original.exercise, forms, system, entryValues)
+        else -> assembleEntry(original, forms, system)
+    }?.let(::entryWithoutZeroWork)
 
-/** Whether [form] alone, saved, would be dropped as zero work: what the screen's hint keys on. */
+/**
+ * Whether [form] alone, saved, would be dropped as zero work: what the screen's hint keys on. [entryValues]
+ * is what the entry's own fields show now, so a loaded distance typed down to 0 hints on every row.
+ */
 fun isZeroForm(
     original: SessionEntry,
     form: SetForm,
     system: UnitSystem,
-): Boolean = buildEntry(original, listOf(form), system) == null
+    entryValues: Map<EntryField, String> = entryLevelValues(original),
+): Boolean = buildEntry(original, listOf(form), system, entryValues) == null
 
 private fun assembleEntry(
     original: SessionEntry,
@@ -321,26 +348,14 @@ private fun assembleEntry(
             )
         }
 
-        is SessionEntry.Emom, is SessionEntry.Rest -> {
+        // A loaded distance holds a value above its rows too, so buildEntry assembles it apart.
+        is SessionEntry.LoadedDistance, is SessionEntry.Emom, is SessionEntry.Rest -> {
             null
         }
     }
 }
 
 /** [field]'s number, or null for blank, where an optional field means "not recorded". */
-private fun SetForm.optionalNumber(field: EntryField): Double? = values[field]?.trim()?.let(::jsNumberOrNull)
+internal fun SetForm.optionalNumber(field: EntryField): Double? = values[field]?.trim()?.let(::jsNumberOrNull)
 
 private fun SetForm.isBlank(field: EntryField) = values[field]?.trim().isNullOrEmpty()
-
-/** The load, back in kilograms: the stored value itself while the field still shows it, against drift. */
-private fun SetForm.loadKg(system: UnitSystem): Double? {
-    val entered = optionalNumber(EntryField.Load) ?: return null
-    val stored = weightKg
-    return if (stored != null &&
-        entered == toDisplayWeight(stored, system)
-    ) {
-        stored
-    } else {
-        fromDisplayWeight(entered, system)
-    }
-}

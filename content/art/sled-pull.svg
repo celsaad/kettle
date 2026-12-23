@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" fill="none">
+  <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8,84 H112"/>
+    <!-- Leaning back against the rope, the sled in front: the rope's line says pull, where a
+         figure facing away from a sled would say push. -->
+    <circle cx="40" cy="30" r="7.5"/>
+    <path d="M44,37 L54,56"/>
+    <path d="M45,40 L62,46"/>
+    <path d="M54,56 L64,68"/>
+    <path d="M64,68 L68,82"/>
+    <path d="M54,56 L44,82"/>
+    <path d="M62,46 L90,74"/>
+    <path d="M86,78 H112"/>
+    <path d="M98,78 V64"/>
+    <path d="M104,78 V64"/>
+  </g>
+</svg>

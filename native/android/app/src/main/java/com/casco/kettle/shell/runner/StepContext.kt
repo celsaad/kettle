@@ -23,6 +23,7 @@ import com.casco.kettle.domain.elapsedSec
 import com.casco.kettle.domain.lastRoundReps
 import com.casco.kettle.domain.offeredLoadKg
 import com.casco.kettle.domain.openingLoadKg
+import com.casco.kettle.domain.openingLoadedDistanceLoadKg
 import com.casco.kettle.domain.previousIntervalEntry
 import com.casco.kettle.domain.previousSet
 import com.casco.kettle.domain.progressionLoadKg
@@ -59,6 +60,11 @@ data class StepReadings(
     val nextLoadKg: Double? = null,
     /** The circuit [next] sits in, whose round its line names in place of a set. */
     val nextCircuit: CircuitPosition? = null,
+    /**
+     * A rest between two sets of one loaded distance, where the next set's load is set while loading
+     * (#675): the load on screen carries into that set, so the rest edits it in place.
+     */
+    val nextSetLoad: Boolean = false,
     val canAddSet: Boolean,
     val canDropSet: Boolean,
     val canSwap: Boolean,
@@ -186,7 +192,19 @@ internal fun stepContext(
             beatsBest = beatsPersonalBest(state, prior, now),
             next = upcomingPreview(snapshot.steps, snapshot.stepIndex),
             lastRoundReps = (snapshot.step as? RunnerStep.Reps)?.let { state.lastRoundReps(it) },
-            nextLoadKg = (upcoming as? RunnerStep.Reps)?.let { state.openingLoadKg(it, view.context) },
+            nextLoadKg =
+                when (upcoming) {
+                    is RunnerStep.Reps -> state.openingLoadKg(upcoming, view.context)
+                    is RunnerStep.LoadedDistance -> state.openingLoadedDistanceLoadKg(upcoming, view.context)
+                    else -> null
+                },
+            nextSetLoad =
+                snapshot.step is RunnerStep.Rest &&
+                    snapshot.steps.getOrNull(snapshot.stepIndex + 1).let {
+                        it is RunnerStep.LoadedDistance && it.memberKey == snapshot.step?.memberKey
+                    } &&
+                    (snapshot.steps.getOrNull(snapshot.stepIndex - 1) as? RunnerStep.LoadedDistance)?.memberKey ==
+                    snapshot.step?.memberKey,
             nextCircuit = upcoming?.circuit,
             canAddSet = canAddSet(snapshot),
             canDropSet = canDropSet(state),

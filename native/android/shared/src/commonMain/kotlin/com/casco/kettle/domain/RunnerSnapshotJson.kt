@@ -135,6 +135,12 @@ private fun stepJson(step: RunnerStep): JsonObject =
                 put("targetWeightKg", step.targetWeightKg)
             }
 
+            is RunnerStep.LoadedDistance -> {
+                put("kind", "loadedDistance")
+                put("distanceMeters", step.distanceMeters)
+                put("targetWeightKg", step.targetWeightKg)
+            }
+
             is RunnerStep.Interval -> {
                 put("kind", "interval")
                 put("variant", step.variant.json)
@@ -192,6 +198,10 @@ private fun stepOf(fields: JsonFields): RunnerStep {
                 seconds = fields.double("seconds"),
                 circuit = base.circuit,
             )
+        }
+
+        "loadedDistance" -> {
+            loadedDistanceStepOf(fields, base)
         }
 
         "hold", "reps", "interval" -> {
@@ -268,6 +278,23 @@ private fun workStepOf(
         }
     }
 }
+
+private fun loadedDistanceStepOf(
+    fields: JsonFields,
+    base: StepBase,
+): RunnerStep.LoadedDistance =
+    RunnerStep.LoadedDistance(
+        base.blockIndex,
+        base.memberKey,
+        base.exerciseId,
+        fields.string("exerciseName"),
+        distanceMeters = fields.double("distanceMeters"),
+        targetWeightKg = fields.optionalDouble("targetWeightKg"),
+        setIndex = fields.long("setIndex"),
+        setTotal = fields.long("setTotal"),
+        notes = fields.notes(),
+        circuit = base.circuit,
+    )
 
 private fun JsonFields.notes(): String? = optional("notes")?.let { JsonFields.stringOf(it, "notes") }
 

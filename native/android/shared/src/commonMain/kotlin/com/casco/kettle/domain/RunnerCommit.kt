@@ -45,6 +45,7 @@ internal fun commitStep(
     when (step) {
         is RunnerStep.Hold -> commitSet(state, step, setEntry(state, step, now))
         is RunnerStep.Reps -> commitSet(state, step, setEntry(state, step, now))
+        is RunnerStep.LoadedDistance -> commitSet(state, step, setEntry(state, step, now))
         is RunnerStep.Interval -> commitInterval(state, step, now)
         is RunnerStep.Rest -> commitRest(state, step, now)
     }
@@ -53,7 +54,8 @@ internal fun commitStep(
  * The member's entry with this set added, or null for a zero set, which is how an exercise is
  * skipped and is never written. A hold logs its elapsed time clamped to its end, so one noticed late
  * after a gap logs the end rather than the time away; ending one early by hand logs the honest number.
- * Bodyweight is an absent weight, not a load of 0.
+ * Bodyweight is an absent weight, not a load of 0. A loaded-distance set logs its whole seconds and the
+ * load on screen, under the distance the plan set, which History corrects when a set fell short.
  */
 private fun setEntry(
     state: RunnerState,
@@ -74,6 +76,13 @@ private fun setEntry(
             val set = RepsSetLog(inputs.reps, inputs.weightKg.takeIf { it != 0.0 }, inputs.rpe, 0.0)
             val sets = (entry as? SessionEntry.Reps)?.sets.orEmpty()
             SessionEntry.Reps(step.exerciseId, sets + set).takeIf { inputs.reps != 0L }
+        }
+
+        is RunnerStep.LoadedDistance -> {
+            val durationSec = elapsedSec(state.snapshot.clock, now).toDouble()
+            val set = LoadedDistanceSetLog(durationSec, inputs.weightKg.takeIf { it > 0.0 }, 0.0)
+            val sets = (entry as? SessionEntry.LoadedDistance)?.sets.orEmpty()
+            SessionEntry.LoadedDistance(step.exerciseId, step.distanceMeters, sets + set).takeIf { durationSec != 0.0 }
         }
 
         else -> {
@@ -183,6 +192,10 @@ private fun withRestTaken(
         }
 
         is SessionEntry.TimedHold -> {
+            entry.sets.lastOrNull()?.let { entry.copy(sets = entry.sets.dropLast(1) + it.copy(restTakenSec = taken)) }
+        }
+
+        is SessionEntry.LoadedDistance -> {
             entry.sets.lastOrNull()?.let { entry.copy(sets = entry.sets.dropLast(1) + it.copy(restTakenSec = taken)) }
         }
 

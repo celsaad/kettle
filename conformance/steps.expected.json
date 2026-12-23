@@ -877,6 +877,270 @@
       }
     ]
   },
+  "loaded-distance-sets-carry-the-distance-and-load": {
+    "truncated": false,
+    "length": 6,
+    "steps": [
+      {
+        "kind": "loadedDistance",
+        "blockIndex": 0,
+        "memberKey": "0",
+        "exerciseId": "sled",
+        "exerciseName": "Sled push",
+        "distanceMeters": 25,
+        "targetWeightKg": 152,
+        "setIndex": 1,
+        "setTotal": 3,
+        "notes": "Sled included."
+      },
+      {
+        "kind": "rest",
+        "blockIndex": 0,
+        "memberKey": "0",
+        "exerciseId": "sled",
+        "standalone": false,
+        "seconds": 90
+      },
+      {
+        "kind": "loadedDistance",
+        "blockIndex": 0,
+        "memberKey": "0",
+        "exerciseId": "sled",
+        "exerciseName": "Sled push",
+        "distanceMeters": 25,
+        "targetWeightKg": 152,
+        "setIndex": 2,
+        "setTotal": 3,
+        "notes": "Sled included."
+      },
+      {
+        "kind": "rest",
+        "blockIndex": 0,
+        "memberKey": "0",
+        "exerciseId": "sled",
+        "standalone": false,
+        "seconds": 90
+      },
+      {
+        "kind": "loadedDistance",
+        "blockIndex": 0,
+        "memberKey": "0",
+        "exerciseId": "sled",
+        "exerciseName": "Sled push",
+        "distanceMeters": 25,
+        "targetWeightKg": 152,
+        "setIndex": 3,
+        "setTotal": 3,
+        "notes": "Sled included."
+      },
+      {
+        "kind": "loadedDistance",
+        "blockIndex": 1,
+        "memberKey": "1",
+        "exerciseId": "station",
+        "exerciseName": "Station",
+        "distanceMeters": 12.5,
+        "setIndex": 1,
+        "setTotal": 1
+      }
+    ]
+  },
+  "loaded-distance-circuit-member-gives-one-set-a-round": {
+    "truncated": false,
+    "length": 5,
+    "steps": [
+      {
+        "kind": "interval",
+        "blockIndex": 0,
+        "memberKey": "0:0",
+        "exerciseId": "run",
+        "exerciseName": "Run",
+        "variant": "cardio",
+        "targetSec": 0,
+        "countUp": true,
+        "setIndex": 1,
+        "setTotal": 1,
+        "cardioDistanceMeters": 1000,
+        "circuit": {
+          "round": 1,
+          "rounds": 2,
+          "member": 1,
+          "memberTotal": 2
+        }
+      },
+      {
+        "kind": "loadedDistance",
+        "blockIndex": 0,
+        "memberKey": "0:1",
+        "exerciseId": "sled",
+        "exerciseName": "Sled push",
+        "distanceMeters": 25,
+        "setIndex": 1,
+        "setTotal": 2,
+        "circuit": {
+          "round": 1,
+          "rounds": 2,
+          "member": 2,
+          "memberTotal": 2
+        }
+      },
+      {
+        "kind": "rest",
+        "blockIndex": 0,
+        "memberKey": "0:circuit-rest",
+        "exerciseId": "run",
+        "standalone": false,
+        "seconds": 120,
+        "circuit": {
+          "round": 1,
+          "rounds": 2,
+          "member": 2,
+          "memberTotal": 2
+        }
+      },
+      {
+        "kind": "interval",
+        "blockIndex": 0,
+        "memberKey": "0:0",
+        "exerciseId": "run",
+        "exerciseName": "Run",
+        "variant": "cardio",
+        "targetSec": 0,
+        "countUp": true,
+        "setIndex": 1,
+        "setTotal": 1,
+        "cardioDistanceMeters": 1000,
+        "circuit": {
+          "round": 2,
+          "rounds": 2,
+          "member": 1,
+          "memberTotal": 2
+        }
+      },
+      {
+        "kind": "loadedDistance",
+        "blockIndex": 0,
+        "memberKey": "0:1",
+        "exerciseId": "sled",
+        "exerciseName": "Sled push",
+        "distanceMeters": 25,
+        "setIndex": 2,
+        "setTotal": 2,
+        "circuit": {
+          "round": 2,
+          "rounds": 2,
+          "member": 2,
+          "memberTotal": 2
+        }
+      }
+    ]
+  },
+  "loaded-distance-add-and-drop-a-set": [
+    {
+      "op": {
+        "op": "count",
+        "member": "0"
+      },
+      "result": 2
+    },
+    {
+      "op": {
+        "op": "addSet",
+        "member": "0"
+      },
+      "result": [
+        {
+          "kind": "loadedDistance",
+          "blockIndex": 0,
+          "memberKey": "0",
+          "exerciseId": "sled",
+          "exerciseName": "Sled push",
+          "distanceMeters": 25,
+          "setIndex": 1,
+          "setTotal": 3
+        },
+        {
+          "kind": "rest",
+          "blockIndex": 0,
+          "memberKey": "0",
+          "exerciseId": "sled",
+          "standalone": false,
+          "seconds": 90
+        },
+        {
+          "kind": "loadedDistance",
+          "blockIndex": 0,
+          "memberKey": "0",
+          "exerciseId": "sled",
+          "exerciseName": "Sled push",
+          "distanceMeters": 25,
+          "setIndex": 2,
+          "setTotal": 3
+        },
+        {
+          "kind": "rest",
+          "blockIndex": 0,
+          "memberKey": "0",
+          "exerciseId": "sled",
+          "standalone": false,
+          "seconds": 90
+        },
+        {
+          "kind": "loadedDistance",
+          "blockIndex": 0,
+          "memberKey": "0",
+          "exerciseId": "sled",
+          "exerciseName": "Sled push",
+          "distanceMeters": 25,
+          "setIndex": 3,
+          "setTotal": 3
+        }
+      ]
+    },
+    {
+      "op": {
+        "op": "count",
+        "member": "0"
+      },
+      "result": 3
+    },
+    {
+      "op": {
+        "op": "dropLastSet",
+        "member": "0"
+      },
+      "result": [
+        {
+          "kind": "loadedDistance",
+          "blockIndex": 0,
+          "memberKey": "0",
+          "exerciseId": "sled",
+          "exerciseName": "Sled push",
+          "distanceMeters": 25,
+          "setIndex": 1,
+          "setTotal": 2
+        },
+        {
+          "kind": "rest",
+          "blockIndex": 0,
+          "memberKey": "0",
+          "exerciseId": "sled",
+          "standalone": false,
+          "seconds": 90
+        },
+        {
+          "kind": "loadedDistance",
+          "blockIndex": 0,
+          "memberKey": "0",
+          "exerciseId": "sled",
+          "exerciseName": "Sled push",
+          "distanceMeters": 25,
+          "setIndex": 2,
+          "setTotal": 2
+        }
+      ]
+    }
+  ],
   "zero-rest-emits-no-rest-steps": {
     "truncated": false,
     "length": 9,

@@ -41,6 +41,14 @@ exercises:
     type: for_time
     config:
       rounds: 2
+  - id: zz-check-loaded
+    name: Check Loaded
+    type: loaded_distance
+    config:
+      distance_meters: 10
+      sets: 2
+      rest_sec: 120
+      target_weight: 40
 workouts:
   - id: zz-check-rest
     name: Check Rest
@@ -68,4 +76,9 @@ workouts:
     blocks:
       - type: exercise
         exercise: zz-check-for-time
+  - id: zz-check-loaded-distance
+    name: Check Loaded Distance
+    blocks:
+      - type: exercise
+        exercise: zz-check-loaded
 programs: []

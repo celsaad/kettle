@@ -41,6 +41,7 @@ private val configReaders: Map<String, SchemaReader.(Fields) -> ExerciseConfig?>
         ExerciseType.ForTime.yamlName to SchemaReader::forTime,
         ExerciseType.Reps.yamlName to SchemaReader::reps,
         ExerciseType.TimedHold.yamlName to SchemaReader::timedHold,
+        ExerciseType.LoadedDistance.yamlName to SchemaReader::loadedDistanceConfig,
         ExerciseType.Cardio.yamlName to SchemaReader::cardio,
         ExerciseType.Rest.yamlName to SchemaReader::rest,
     )

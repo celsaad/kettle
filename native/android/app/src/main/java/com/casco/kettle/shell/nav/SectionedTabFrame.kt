@@ -74,19 +74,19 @@ internal fun SectionedTabFrame(
         val room =
             (minOf(maxWidth, MaxContentWidth * sections.size) - Spacing.four * (sections.size - 1)) / sections.size
         val wide = medium && room >= MIN_SECTION_WIDTH * LocalDensity.current.fontScale
-        Frame(section, sections, wide, header, screens, onTab = { navigator.navigate(Route.of(it)) })
+        Frame(section, wide, header, screens, onTab = { navigator.navigate(Route.of(it)) })
     }
 }
 
 @Composable
 private fun Frame(
     section: Section,
-    sections: List<Section>,
     wide: Boolean,
     header: @Composable () -> Unit,
     screens: Map<Section, @Composable () -> Unit>,
     onTab: (Section) -> Unit,
 ) {
+    val sections = Section.of(section.tab)
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         val columns = if (wide) sections.size else 1
         val width = Modifier.widthIn(max = MaxContentWidth * columns + Spacing.four * (columns - 1)).fillMaxWidth()

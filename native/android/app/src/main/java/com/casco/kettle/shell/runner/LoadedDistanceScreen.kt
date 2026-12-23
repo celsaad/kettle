@@ -43,8 +43,6 @@ internal fun LoadedDistanceScreen(
             Numeral(formatClock(context.elapsed.toDouble()), CLOCK_NUMERAL, color = clockInk(context.paused))
             Box(Modifier.padding(top = Spacing.three)) { LoadControl(context) }
         },
-        controls = {
-            ClockRow(context, doneAction(context))
-        },
+        bottom = { ClockRow(context, doneAction(context)) },
     )
 }

@@ -53,6 +53,8 @@ internal fun ForTimeScreen(
                     "$rounds",
                 )
             PaceLine(count, lastTimeText(context))
+        },
+        under = {
             IntervalLoad(context)
             if (held == null && capped && context.remaining <= LAST_MINUTE_SEC) {
                 Stepper(

@@ -35,10 +35,10 @@ import com.casco.kettle.shell.theme.Spacing
  * [section]'s tab as underline tabs, then [content], the section's screen. The section rides in the
  * route (#411), so a link or a saved back stack lands on it, and a tab is a navigate like any other.
  *
- * With [sideBySide], in a window 600dp wide or more (#685) the sections can sit in a row instead, each under its own heading
- * and at most [MaxContentWidth] wide, and the underline tabs go: they were there only for want of room. Only
- * when each section gets [MIN_SECTION_WIDTH] times the text scale, though: beside the rail at 600dp each
- * had about 250dp, and at 200% text a week's dates wrapped a letter to a line. The
+ * With [sideBySide], in a window 600dp wide or more (#685) the sections can sit in a row instead, each
+ * under its own heading and at most [MaxContentWidth] wide, and the underline tabs go: they were there only
+ * for want of room. Only when each section gets [MIN_SECTION_WIDTH] times the text scale, though: beside the
+ * rail at 600dp each had about 250dp, and at 200% text a week's dates wrapped a letter to a line. The
  * route still names a section, so a link lands and the tabs come back on it when the window narrows. Each
  * section's screen is movable, so the one on screen keeps its scroll across the change, and keeps what it
  * saves under its own key while it's off screen, so the other one, scrolled or searched side by side, is as

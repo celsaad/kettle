@@ -1,11 +1,14 @@
 package com.casco.kettle.shell.runner
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -17,6 +20,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.ExerciseConfig
@@ -127,6 +131,9 @@ abstract class RunnerScreenHarness {
     protected var shown = false
     protected var fontScale by mutableStateOf(1f)
 
+    /** The runner's width inside the window, null for all of it: set mid-test, it's a window resized. */
+    protected var width by mutableStateOf<Dp?>(null)
+
     /** The first call sets the content; a later one only changes what it shows, as a new view would. */
     protected fun show(next: RunnerEntry) {
         entry = next
@@ -141,7 +148,7 @@ abstract class RunnerScreenHarness {
                 LocalDensity provides Density(density.density, fontScale),
                 LocalRunnerBars provides runnerBars,
             ) {
-                Screen()
+                Box(width?.let { Modifier.width(it) } ?: Modifier) { Screen() }
             }
         }
     }

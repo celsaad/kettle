@@ -81,7 +81,7 @@ private val EntryField.label: Int
             EntryField.Rounds -> R.string.sessionEditor_field_rounds
             EntryField.ExtraReps -> R.string.sessionEditor_field_extraReps
             EntryField.Duration -> R.string.sessionEditor_field_duration
-            EntryField.Distance -> R.string.sessionEditor_field_distance
+            EntryField.Distance, EntryField.EntryDistance -> R.string.sessionEditor_field_distance
             EntryField.Finished -> R.string.sessionEditor_field_finished
             EntryField.Elapsed -> R.string.sessionEditor_field_elapsed
         }

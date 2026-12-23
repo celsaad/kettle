@@ -105,7 +105,7 @@ internal fun ProgressSection(
         return
     }
     val progress = trend.progress
-    val readings = Readings(LocalResources.current, progress.kind, files.unitsOrDevice())
+    val readings = Readings(LocalResources.current, progress.kind, files.unitsOrDevice(), progress.timeLine)
     val dates = Dates(LocalConfiguration.current.locales[0], zone)
     Headline(progress, readings, dates)
     ChartCard(
@@ -123,12 +123,33 @@ internal fun ProgressSection(
  */
 private fun windowLabel(trend: ExerciseTrend): Int =
     when ((trend as? ExerciseTrend.Charted)?.progress?.kind) {
-        RecordKind.HeaviestSet -> R.string.exerciseDetail_windowHeaviest
-        RecordKind.MostReps -> R.string.exerciseDetail_windowMostReps
-        RecordKind.LongestHold -> R.string.exerciseDetail_windowLongestHold
-        RecordKind.MostRounds -> R.string.exerciseDetail_windowMostRounds
-        RecordKind.ForTimeScore -> R.string.exerciseDetail_windowForTime
-        null -> R.string.exerciseDetail_window
+        RecordKind.HeaviestSet -> {
+            R.string.exerciseDetail_windowHeaviest
+        }
+
+        RecordKind.MostReps -> {
+            R.string.exerciseDetail_windowMostReps
+        }
+
+        RecordKind.LongestHold -> {
+            R.string.exerciseDetail_windowLongestHold
+        }
+
+        RecordKind.MostRounds -> {
+            R.string.exerciseDetail_windowMostRounds
+        }
+
+        RecordKind.ForTimeScore -> {
+            R.string.exerciseDetail_windowForTime
+        }
+
+        RecordKind.LoadedDistance -> {
+            if (trend.progress.timeLine) R.string.exerciseDetail_windowForTime else R.string.exerciseDetail_windowLoad
+        }
+
+        null -> {
+            R.string.exerciseDetail_window
+        }
     }
 
 /**

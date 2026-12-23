@@ -82,6 +82,27 @@
       "oneRepMaxKg": null
     }
   ],
+  "loaded-distance-best-set-is-the-heaviest-then-the-fastest": [
+    {
+      "kind": "loadedDistance",
+      "value": 152,
+      "reps": 0,
+      "oneRepMaxKg": null,
+      "weightKg": 152,
+      "durationSec": 41,
+      "distanceMeters": 50
+    }
+  ],
+  "loaded-distance-with-no-load-shows-its-time": [
+    {
+      "kind": "loadedDistance",
+      "value": 27,
+      "reps": 0,
+      "oneRepMaxKg": null,
+      "durationSec": 27,
+      "distanceMeters": 20
+    }
+  ],
   "interval-cardio-and-rest-compete-for-nothing": [null, null, null, null],
   "key-plain": "[\"rdl\",\"heaviestSet\"]",
   "key-escapes-a-quote": "[\"say \\\"ah\\\", then rest\",\"mostReps\"]",
@@ -204,6 +225,32 @@
       "exerciseName": "Grinder",
       "rounds": 6,
       "weightKg": 24
+    }
+  ],
+  "loaded-distance-records-rank-distance-then-load-then-time": [
+    {
+      "kind": "loadedDistance",
+      "exerciseId": "sled",
+      "exerciseName": "Sled push",
+      "distanceMeters": 50,
+      "weightKg": 152,
+      "durationSec": 44
+    },
+    {
+      "kind": "loadedDistance",
+      "exerciseId": "carry",
+      "exerciseName": "Carry",
+      "distanceMeters": 50,
+      "weightKg": 24,
+      "durationSec": 37
+    },
+    {
+      "kind": "loadedDistance",
+      "exerciseId": "lunge",
+      "exerciseName": "Lunge",
+      "distanceMeters": 25,
+      "weightKg": 20,
+      "durationSec": 40
     }
   ],
   "records-skip-the-session-itself-and-unfinished-ones": [

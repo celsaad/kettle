@@ -201,7 +201,7 @@ class FormatMirrorsTest {
         const val MIN_ROW_CELLS = 4
 
         /** The format's eight, also what the seed demonstrates (`ShippedSeedTest`). */
-        const val EXERCISE_TYPES = 8
+        const val EXERCISE_TYPES = 9
         val TABLE_ROW = Regex("""<tr>([\s\S]*?)</tr>""")
         val TABLE_CELL = Regex("""<td>([\s\S]*?)</td>""")
         val FIELD_CODE = Regex("<code>([a-z_]+)</code>")

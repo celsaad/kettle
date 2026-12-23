@@ -41,6 +41,7 @@ fun sessionSetCount(session: Session): Int =
         when (entry) {
             is SessionEntry.Reps -> entry.sets.size
             is SessionEntry.TimedHold -> entry.sets.size
+            is SessionEntry.LoadedDistance -> entry.sets.size
             is SessionEntry.Hiit -> entry.roundsCompleted.toInt()
             is SessionEntry.Amrap -> entry.roundsCompleted.toInt()
             is SessionEntry.ForTime -> entry.roundsCompleted.toInt()
@@ -64,8 +65,7 @@ private const val MS_PER_MINUTE = 60_000.0
 
 /**
  * What one logged entry put up: structured, never a
- * sentence, which History's screen renders. Eight entry types fold onto seven shapes, since hiit and
- * amrap both reduce to rounds.
+ * sentence, which History's screen renders. Hiit and amrap both reduce to rounds.
  */
 sealed interface EntryResult {
     data class Holds(
@@ -98,6 +98,13 @@ sealed interface EntryResult {
     data class Intervals(
         val intervals: Int,
         val totalReps: Long?,
+    ) : EntryResult
+
+    /** One distance, then each set's time and load, set for set; a load is null for a set logged without. */
+    data class LoadedDistance(
+        val distanceMeters: Double,
+        val durationsSec: List<Double>,
+        val weightsKg: List<Double?>,
     ) : EntryResult
 
     data class Cardio(
@@ -145,6 +152,14 @@ fun sessionEntryResult(entry: SessionEntry): EntryResult =
                 entry.elapsedSec,
                 entry.extraReps,
                 entry.weightKg,
+            )
+        }
+
+        is SessionEntry.LoadedDistance -> {
+            EntryResult.LoadedDistance(
+                entry.distanceMeters,
+                entry.sets.map { it.durationSec },
+                entry.sets.map { it.weightKg },
             )
         }
 

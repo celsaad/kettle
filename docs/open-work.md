@@ -154,13 +154,14 @@ wanting states and assignees, it wants GitHub issues instead.
   lapses.
 
 - **Are the exercise types enough?** Checked against the config shapes rather than brainstormed, so
-  the survey doesn't get re-run: the one candidate that was genuinely a new type, `for_time`, has
-  shipped, and most of what sounds like one is already expressible. The survey missed one, checked
-  against config shapes rather than real stations: see
-  [`docs/load-over-distance-plan.md`](load-over-distance-plan.md).
+  the survey doesn't get re-run: the candidates that were genuinely new types, `for_time` and
+  `loaded_distance` (found against real race stations rather than config shapes), have shipped, and
+  most of what sounds like one is already expressible.
 
   - **Per-round splits on `for_time`** are its named follow-on: see "Not doing" in
     [`docs/for-time-plan.md`](for-time-plan.md).
+  - **A race result view and load progression on `loaded_distance`** are its named follow-ons: see
+    "Not doing" in [`docs/load-over-distance-plan.md`](load-over-distance-plan.md).
   - **Already expressible — don't add a type for these:** Tabata is `hiit` at 20/10×8; E2MOM is `emom`
     with `intervalSec: 120`; an unconfigured `cardio` is already a count-up stopwatch (see the
     `validateConfig` entry); and distance repeats (400m × 6) are a one-member circuit with `rounds` and

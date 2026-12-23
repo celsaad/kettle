@@ -59,7 +59,7 @@
   work done as fast as possible and scored by the clock, plus an optional load on `for_time` and
   `amrap` alike (AMRAP's record order changing with it). Decided on the map #644, whose tickets hold
   the reasoning. Names per-round splits as its follow-on.
-- `docs/load-over-distance-plan.md` — **planned, not built.** The `loaded_distance` exercise type: a
+- `docs/load-over-distance-plan.md` — **built; kept for its rationale and its device checks.** The `loaded_distance` exercise type: a
   set distance covered under a load (sled push and pull, carries, lunges), its time logged per set,
   plus a load convention for every load key and the "Hybrid Race" pack. Decided on the map #664,
   whose tickets hold the reasoning. Names a race result view and load progression as its follow-ons.

@@ -84,6 +84,20 @@ private fun Resources.setText(
             say(R.string.session_logged_setHold, R.string.session_logged_roundHold, timeText(set.holdSec))
         }
 
+        is PreviousSet.LoadedDistance -> {
+            val kg = set.weightKg?.takeIf { it > 0 }
+            if (kg == null) {
+                say(R.string.session_logged_setHold, R.string.session_logged_roundHold, timeText(set.durationSec))
+            } else {
+                say(
+                    R.string.session_logged_setLoadedDistance,
+                    R.string.session_logged_roundLoadedDistance,
+                    timeText(set.durationSec),
+                    weightText(kg, units),
+                )
+            }
+        }
+
         is PreviousSet.Reps -> {
             val kg = set.weightKg?.takeIf { it > 0 }
             if (kg == null) {
@@ -105,6 +119,7 @@ private fun Resources.setText(
  * In a circuit a set or hold's [circuit] round stands in for the set, since a member's set there is the
  * round; the load is what the set will open on ([openingLoadKg]), so the rest and the set can't disagree.
  */
+@Suppress("CyclomaticComplexMethod") // one branch per kind of preview: splitting it would hide a missing one
 fun Resources.previewDetail(
     preview: StepPreview,
     circuit: CircuitPosition?,
@@ -131,6 +146,10 @@ fun Resources.previewDetail(
                 )
             }
 
+            is StepPreview.LoadedDistance -> {
+                loadedDistancePreview(preview, round, loadKg, units)
+            }
+
             is StepPreview.Interval -> {
                 // Unchanged (#473 named the reps line): an interval's own round, which in a circuit a HIIT
                 // member runs all of on each visit, so the circuit's round would misname it.
@@ -145,12 +164,41 @@ fun Resources.previewDetail(
     return parts.joinToString(" · ")
 }
 
-/** "Last time · 60 kg × 8 reps", or the bodyweight and hold forms. */
+/** "Set 2 of 4 · 50 m · 152 kg", or the circuit's [round] for the set. */
+private fun Resources.loadedDistancePreview(
+    preview: StepPreview.LoadedDistance,
+    round: String?,
+    loadKg: Double?,
+    units: UnitSystem,
+): List<String> =
+    listOfNotNull(
+        round ?: getString(R.string.preview_set, "${preview.setIndex}", "${preview.setTotal}"),
+        getString(R.string.format_metres, jsNumber(preview.distanceMeters)),
+        loadKg?.takeIf { it > 0 }?.let { weightText(it, units) },
+    )
+
+/**
+ * "Last time · 60 kg × 8 reps", or the bodyweight and hold forms. A loaded distance's is "Last time ·
+ * 152 kg · 0:41", adding "· 40 m" when that entry's distance isn't [distanceMeters], today's (#669).
+ */
 fun Resources.previousSetText(
     previous: PreviousSet,
     units: UnitSystem,
+    distanceMeters: Double? = null,
 ): String =
     when (previous) {
+        is PreviousSet.LoadedDistance -> {
+            val kg = previous.weightKg?.takeIf { it > 0 }
+            val time = timeText(previous.durationSec)
+            val text =
+                kg?.let { getString(R.string.format_previous_loadedDistance, time, weightText(it, units)) }
+                    ?: getString(R.string.format_previous_hold, time)
+            val distance =
+                getString(R.string.format_metres, jsNumber(previous.distanceMeters))
+                    .takeIf { previous.distanceMeters != distanceMeters }
+            listOfNotNull(text, distance).joinToString(" · ")
+        }
+
         is PreviousSet.Hold -> {
             getString(R.string.format_previous_hold, timeText(previous.holdSec))
         }

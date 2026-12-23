@@ -38,6 +38,7 @@ fun ExerciseBadge(
         is ExerciseConfig.Emom -> BadgeKind.Emom
         is ExerciseConfig.Amrap -> BadgeKind.Amrap
         is ExerciseConfig.ForTime -> BadgeKind.ForTime
+        is ExerciseConfig.LoadedDistance -> BadgeKind.Loaded
         is ExerciseConfig.Rest -> BadgeKind.Rest
     },
     overrideLabel,
@@ -55,6 +56,7 @@ fun ExerciseBadge(entry: SessionEntry) =
             is SessionEntry.Emom -> BadgeKind.Emom
             is SessionEntry.Amrap -> BadgeKind.Amrap
             is SessionEntry.ForTime -> BadgeKind.ForTime
+            is SessionEntry.LoadedDistance -> BadgeKind.Loaded
             is SessionEntry.Rest -> BadgeKind.Rest
         },
     )
@@ -67,6 +69,7 @@ private enum class BadgeKind {
     Emom,
     Amrap,
     ForTime,
+    Loaded,
     Rest,
 }
 
@@ -80,6 +83,7 @@ private fun label(kind: BadgeKind): String =
         BadgeKind.Amrap -> "AMRAP"
         BadgeKind.Hold -> stringResource(R.string.library_badge_hold)
         BadgeKind.ForTime -> stringResource(R.string.library_badge_forTime)
+        BadgeKind.Loaded -> stringResource(R.string.library_badge_loaded)
         BadgeKind.Reps -> stringResource(R.string.library_badge_reps)
         BadgeKind.Cardio -> stringResource(R.string.library_badge_cardio)
         BadgeKind.Rest -> stringResource(R.string.library_badge_rest)

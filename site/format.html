@@ -500,6 +500,78 @@
                 </table>
               </div>
 
+              <h3>loaded_distance</h3>
+              <p>
+                A set distance covered under a load, set after set: sled push and pull, carries, walking lunges. Each set
+                counts up from the moment it opens and logs its time when you tap <strong>Done</strong>, with the load the
+                screen shows; the rest between sets is where you set the next one's load. The time is logged, never
+                prescribed — there's no target time and no cap. A race station is <code class="inl">sets: 1</code>,
+                <code class="inl">rest_sec: 0</code>.
+              </p>
+              <p>
+                The log keeps one distance per entry, copied from the config when the session starts. The runner can't
+                measure distance, so a set cut short is corrected in History, and a set left unfinished by
+                <strong>End</strong> isn't logged at all rather than logged as the full distance. Records rank more distance
+                first, then the heavier load, then the faster time.
+              </p>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="loaded_distance config fields">
+                <table class="ref">
+                  <thead>
+                    <tr>
+                      <th>config field</th>
+                      <th>Type</th>
+                      <th>Meaning</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>distance_meters</code></td>
+                      <td>number &gt; 0</td>
+                      <td>Distance per set, in metres. Decimals allowed: a race lane is 12.5 m.</td>
+                    </tr>
+                    <tr>
+                      <td><code>sets</code></td>
+                      <td>int 1–500</td>
+                      <td>Number of sets.</td>
+                    </tr>
+                    <tr>
+                      <td><code>rest_sec</code></td>
+                      <td>number ≥ 0</td>
+                      <td>Rest between sets, in seconds.</td>
+                    </tr>
+                    <tr>
+                      <td><code>target_weight</code></td>
+                      <td>number ≥ 0 · optional</td>
+                      <td>The load, <strong>in kilograms</strong>. Omit for no load.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3 id="loads">What a load means</h3>
+              <p>
+                Every <code class="inl">target_weight</code> — on <code class="inl">reps</code>,
+                <code class="inl">for_time</code>, <code class="inl">amrap</code> and
+                <code class="inl">loaded_distance</code> — is in kilograms, and it is <em>your number for that exercise</em>:
+                nothing in the app compares one exercise's load with another's, so it only has to mean the same thing every
+                time you log it. A convention keeps that true:
+              </p>
+              <ul>
+                <li>
+                  <strong>A pair of implements is the weight of one.</strong> A farmer's carry with 2 × 24 kg stores
+                  <code class="inl">24</code>, as you pick it up and as a race rulebook writes it.
+                </li>
+                <li>
+                  <strong>A sled is its total, sled included,</strong> when you know the sled's weight; otherwise the plates
+                  alone, consistently.
+                </li>
+                <li><strong>Say which in the exercise's name or notes</strong> (“The weight is per hand.”).</li>
+              </ul>
+              <p>
+                The limit: a different sled or gym mixes two meanings into one exercise's history. The way out is a second
+                exercise.
+              </p>
+
               <h3>cardio</h3>
               <p>A continuous effort tracked by time or distance.</p>
               <div class="table-scroll" tabindex="0" role="region" aria-label="cardio config fields">

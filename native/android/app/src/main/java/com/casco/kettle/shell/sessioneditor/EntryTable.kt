@@ -39,6 +39,7 @@ import com.casco.kettle.domain.SECONDS_STEP
 import com.casco.kettle.domain.SetForm
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.canAddSet
+import com.casco.kettle.domain.entryLevelFields
 import com.casco.kettle.domain.isZeroForm
 import com.casco.kettle.domain.jsNumber
 import com.casco.kettle.domain.wholeSeconds
@@ -75,6 +76,7 @@ internal fun EntryTable(context: TableContext) {
             )
             ExerciseBadge(context.draft.entry)
         }
+        for (field in entryLevelFields(context.draft.entry)) EntryLevelRow(context, field)
         HeaderRow(context)
         context.draft.forms.forEachIndexed { row, form -> SetRow(context, row, form) }
         if (context.draft.canAddSet) {
@@ -87,6 +89,37 @@ internal fun EntryTable(context: TableContext) {
                 label = stringResource(R.string.sessionEditor_addSetTo, context.name),
             )
         }
+    }
+}
+
+/**
+ * A value the entry holds once rather than per set, a loaded distance's "Distance (m)" (#677): its label
+ * and its value on one row above the table, edited as a cell is, and named by the exercise, since no set
+ * owns it.
+ */
+@Composable
+private fun EntryLevelRow(
+    context: TableContext,
+    field: EntryField,
+) {
+    val editor = context.editor
+    val label = fieldLabel(field, context.units)
+    val name = setFieldName(context.name, label)
+    val value = context.draft.entryValues[field].orEmpty()
+    val key = CellKey(context.index, ENTRY_ROW, field)
+    Row(
+        Modifier.fillMaxWidth().padding(top = Spacing.two).heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, Modifier.weight(1f), style = KettleType.small, color = KettleTheme.colors.textSecondary)
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+            if (editor.editingCell == key) {
+                InlineField(value, name, { editor.setEntryField(context.index, field, it) }) { editor.stopEditing(key) }
+            } else {
+                ShownValue(shown(field, value), name, value.isBlank()) { editor.startEditing(key) }
+            }
+        }
+        Box(Modifier.width(REMOVE_WIDTH))
     }
 }
 
@@ -150,7 +183,7 @@ private fun SetRow(
         }
     }
     // Typing 0 is how a set gets cleared, and it goes on save, so it's said here, while it applies.
-    if (isZeroForm(context.draft.entry, form, context.units)) {
+    if (isZeroForm(context.draft.entry, form, context.units, context.draft.entryValues)) {
         Text(stringResource(R.string.sessionEditor_zeroRemoved), style = KettleType.small, color = colors.textSecondary)
     }
 }
@@ -305,6 +338,9 @@ private fun setWidth(): Dp {
     val px = remember(heading, density) { measurer.measure(heading, KettleType.small).size.width }
     return maxOf(MIN_SET_WIDTH, with(density) { px.toDp() })
 }
+
+/** The row a [CellKey] names for a value the entry holds once, which no set row has. */
+private const val ENTRY_ROW = -1
 
 private val MIN_SET_WIDTH = 36.dp
 private val REMOVE_WIDTH = 44.dp

@@ -214,16 +214,20 @@ private fun RepsCounter(
 /**
  * The load (#410): the larger number, 40sp with its unit, under a "Load" line, between the canvas's
  * rounded −/+ squares. The number opens the pad; the load is in the user's own unit, stored in kilograms,
- * and bottoms out at 0, which logs as bodyweight.
+ * and bottoms out at 0, which logs as bodyweight. [heading] replaces "Load" where the control sets something
+ * else's, the rest screen's "Next set's load" (#675), and is said before the load.
  */
 @Composable
-internal fun LoadControl(context: StepContext) {
+internal fun LoadControl(
+    context: StepContext,
+    heading: String? = null,
+) {
     val units = context.units
     val kg = context.snapshot.inputs.weightKg
     val display = toDisplayWeight(kg, units)
     val unit = stringResource(weightUnit(units))
-    val padLabel = stringResource(R.string.session_reps_loadLabel)
-    val description =
+    val padLabel = heading ?: stringResource(R.string.session_reps_loadLabel)
+    val load =
         if (kg > 0) {
             stringResource(
                 R.string.session_reps_loadAccessibilityWeighted,
@@ -233,6 +237,8 @@ internal fun LoadControl(context: StepContext) {
         } else {
             stringResource(R.string.session_reps_loadAccessibilityBodyweight)
         }
+    // Each locale punctuates the join: Japanese takes 、 where English takes a comma.
+    val description = heading?.let { stringResource(R.string.session_reps_loadAccessibilityHeaded, it, load) } ?: load
     val set = { value: Double -> context.setWeight(fromDisplayWeight(maxOf(0.0, value), units)) }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.two)) {
         SymbolButton(R.drawable.icon_remove, stringResource(R.string.session_reps_decreaseLoad), {

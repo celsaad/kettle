@@ -38,6 +38,10 @@ fun exerciseSummary(
             holdSummary(config)
         }
 
+        is ExerciseConfig.LoadedDistance -> {
+            loadedDistanceSummary(config, units, withRest = true)
+        }
+
         is ExerciseConfig.Emom -> {
             stringResource(R.string.summary_emom, timeText(config.intervalSec), jsNumber(config.totalMinutes))
         }
@@ -96,6 +100,10 @@ internal fun exerciseTarget(
                 ?: stringResource(R.string.library_targetHoldOpen, config.sets)
         }
 
+        is ExerciseConfig.LoadedDistance -> {
+            loadedDistanceSummary(config, units, withRest = false)
+        }
+
         else -> {
             exerciseSummary(config, units)
         }
@@ -140,6 +148,39 @@ private fun holdSummary(config: ExerciseConfig.TimedHold): String {
         stringResource(R.string.summary_holdOpen, timeText(config.restSec), config.sets)
     } else {
         stringResource(R.string.summary_hold, timeRange(min, config.holdSecMax), timeText(config.restSec), config.sets)
+    }
+}
+
+/**
+ * "4 × 50 m · 152 kg · rest 1:30", the load only when there is one, and the rest only [withRest]. A
+ * single set with no rest is "50 m · 152 kg", so a race station doesn't read "1 × 50 m · rest 0:00" (#676).
+ */
+@Composable
+private fun loadedDistanceSummary(
+    config: ExerciseConfig.LoadedDistance,
+    units: UnitSystem,
+    withRest: Boolean,
+): String {
+    val distance = stringResource(R.string.format_metres, jsNumber(config.distanceMeters))
+    val weight = weightSuffix(config.targetWeightKg, units)
+    return when {
+        config.sets == 1L && config.restSec == 0.0 -> {
+            distance + weight
+        }
+
+        withRest -> {
+            stringResource(
+                R.string.summary_loadedDistance,
+                distance,
+                timeText(config.restSec),
+                config.sets,
+                weight,
+            )
+        }
+
+        else -> {
+            stringResource(R.string.library_targetLoadedDistance, distance, config.sets, weight)
+        }
     }
 }
 

@@ -104,6 +104,7 @@ class AssistantBriefTest {
                 ExerciseType.ForTime to "for_time",
                 ExerciseType.Reps to "reps",
                 ExerciseType.TimedHold to "timed_hold",
+                ExerciseType.LoadedDistance to "loaded_distance",
                 ExerciseType.Cardio to "cardio",
                 ExerciseType.Rest to "rest",
             ),

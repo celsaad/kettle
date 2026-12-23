@@ -17,7 +17,7 @@ data class WorkoutShape(
  * one: a type added to [ExerciseConfig] fails to compile here and in each label, rather than reading
  * as some other type.
  */
-enum class ExerciseType { Hiit, Emom, Amrap, ForTime, Reps, TimedHold, Cardio, Rest }
+enum class ExerciseType { Hiit, Emom, Amrap, ForTime, Reps, TimedHold, LoadedDistance, Cardio, Rest }
 
 /**
  * The `type:` value a file spells for each type, in the library and in a session alike: the one
@@ -32,6 +32,7 @@ val ExerciseType.yamlName: String
             ExerciseType.ForTime -> "for_time"
             ExerciseType.Reps -> "reps"
             ExerciseType.TimedHold -> "timed_hold"
+            ExerciseType.LoadedDistance -> "loaded_distance"
             ExerciseType.Cardio -> "cardio"
             ExerciseType.Rest -> "rest"
         }
@@ -45,6 +46,7 @@ val ExerciseConfig.type: ExerciseType
             is ExerciseConfig.ForTime -> ExerciseType.ForTime
             is ExerciseConfig.Reps -> ExerciseType.Reps
             is ExerciseConfig.TimedHold -> ExerciseType.TimedHold
+            is ExerciseConfig.LoadedDistance -> ExerciseType.LoadedDistance
             is ExerciseConfig.Cardio -> ExerciseType.Cardio
             is ExerciseConfig.Rest -> ExerciseType.Rest
         }

@@ -73,6 +73,16 @@ sealed interface SessionEntry {
         val extraReps: Long? = null,
     ) : SessionEntry
 
+    /**
+     * A loaded-distance exercise as done. [distanceMeters] is copied from the plan when the step opens
+     * and corrected in History, since the entry holds what happened and the runner can't measure it.
+     */
+    data class LoadedDistance(
+        override val exercise: String,
+        val distanceMeters: Double,
+        val sets: List<LoadedDistanceSetLog>,
+    ) : SessionEntry
+
     data class Cardio(
         override val exercise: String,
         val durationSec: Double? = null,
@@ -82,6 +92,13 @@ sealed interface SessionEntry {
 
 data class TimedHoldSetLog(
     val holdSec: Double,
+    val restTakenSec: Double,
+)
+
+/** One loaded-distance set: [durationSec] is the count-up clock, pauses excluded; [weightKg] as on [RepsSetLog]. */
+data class LoadedDistanceSetLog(
+    val durationSec: Double,
+    val weightKg: Double? = null,
     val restTakenSec: Double,
 )
 

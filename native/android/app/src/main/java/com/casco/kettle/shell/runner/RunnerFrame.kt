@@ -80,6 +80,7 @@ internal fun Frame(
                 when (step) {
                     is RunnerStep.Hold -> HoldScreen(step, context)
                     is RunnerStep.Reps -> RepsScreen(step, context)
+                    is RunnerStep.LoadedDistance -> LoadedDistanceScreen(step, context)
                     is RunnerStep.Interval -> IntervalScreen(step, context)
                     is RunnerStep.Rest -> RestScreen(context)
                 }

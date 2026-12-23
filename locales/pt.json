@@ -170,6 +170,7 @@
     "filterHiit": "HIIT",
     "filterReps": "Reps",
     "filterHold": "Isometria",
+    "filterLoaded": "Com carga",
     "newExercise": "Novo exercício",
     "searchPlaceholder_one": "Buscar {{count}} exercício",
     "searchPlaceholder_other": "Buscar {{count}} exercícios",
@@ -185,11 +186,13 @@
     "targetReps": "{{sets}} × {{reps}}{{weight}}",
     "targetHold": "{{sets}} × {{hold}}",
     "targetHoldOpen": "{{sets}} × isometria máxima",
+    "targetLoadedDistance": "{{sets}} × {{distance}}{{weight}}",
     "badge": {
       "hold": "Isometria",
       "reps": "Reps",
       "cardio": "Cardio",
       "forTime": "Por tempo",
+      "loaded": "Com carga",
       "rest": "Descanso"
     },
     "withEquipment": "{{summary}} · {{equipment}}"
@@ -297,6 +300,7 @@
         "emom": "Também EMOM",
         "amrap": "Também AMRAP",
         "forTime": "Também Por tempo",
+        "loadedDistance": "Também Distância com carga",
         "cardio": "Também cardio"
       },
       "otherTypes": "Outros tipos",
@@ -369,6 +373,8 @@
       "againstLastTime": "Em relação à última vez",
       "firstTime": "Primeira vez",
       "same": "Igual",
+      "faster": "{{time}} mais rápido",
+      "slower": "{{time}} mais lento",
       "nextIn": "Próximo em {{program}}: {{next}}",
       "rest": "Descanso",
       "backedUp": "Backup feito · {{path}}",
@@ -426,6 +432,7 @@
       "repsDoneAccessibility": "Reps concluídas: {{count}}. Toque para inserir um valor exato.",
       "decreaseLoad": "Diminuir carga",
       "loadAccessibilityWeighted": "Carga: {{weight}} {{unit}}. Toque para inserir um valor exato.",
+      "loadAccessibilityHeaded": "{{heading}}, {{load}}",
       "loadAccessibilityBodyweight": "Carga: peso corporal. Toque para inserir um valor exato.",
       "bodyweightAbbr": "PC",
       "increaseLoad": "Aumentar carga",
@@ -449,6 +456,7 @@
       "hold": "{{name}}, série {{index}} de {{total}}, segure {{target}} segundos",
       "holdOpen": "{{name}}, série {{index}} de {{total}}, segure o máximo que conseguir",
       "reps": "{{name}}, série {{index}} de {{total}}, alvo {{target}} repetições",
+      "loadedDistance": "{{name}}, série {{index}} de {{total}}, {{distance}}",
       "interval": "{{name}}, {{index}} de {{total}}, {{seconds}} segundos",
       "rest": "Descanso, {{seconds}} segundos"
     },
@@ -468,9 +476,11 @@
       "setLoaded": "série {{index}} · {{reps}} × {{weight}}",
       "setBodyweight": "série {{index}} · {{reps}}",
       "setHold": "série {{index}} · {{seconds}}",
+      "setLoadedDistance": "série {{index}} · {{time}} · {{weight}}",
       "roundLoaded": "{{name}} · rodada {{index}} · {{reps}} × {{weight}}",
       "roundBodyweight": "{{name}} · rodada {{index}} · {{reps}}",
       "roundHold": "{{name}} · rodada {{index}} · {{seconds}}",
+      "roundLoadedDistance": "{{name}} · rodada {{index}} · {{time}} · {{weight}}",
       "round": "rodada {{index}}",
       "minute": "minuto {{index}}",
       "rest": "descanso"
@@ -478,6 +488,7 @@
     "header": {
       "reps": "Reps · série {{index}} de {{total}}",
       "hold": "Isometria · série {{index}} de {{total}}",
+      "loadedDistance": "Com carga · série {{index}} de {{total}} · {{distance}}",
       "work": "Esforço · rodada {{index}} de {{total}}",
       "emomMinute": "EMOM · minuto {{index}} de {{total}}",
       "emomInterval": "EMOM · intervalo {{index}} de {{total}}",
@@ -529,6 +540,9 @@
       "finished": "Concluído · {{time}}",
       "stopped": "Tempo parado em {{time}}, aguardando Concluir",
       "lastTime": "última vez {{result}}"
+    },
+    "loadedDistance": {
+      "nextLoad": "Carga da próxima série"
     },
     "end": {
       "title": "Encerrar o treino agora?",
@@ -703,6 +717,10 @@
       "kettlebell-basics": {
         "name": "Kettlebell Essencial",
         "detail": "Um único kettlebell — swings, agachamentos goblet, cleans e caminhadas, em quatro semanas."
+      },
+      "hybrid-race": {
+        "name": "Prova Híbrida",
+        "detail": "Empurrar e puxar trenó, caminhadas com carga, avanços, wall balls e corridas de 1 km — treino por estações e uma simulação completa da prova, em quatro semanas."
       }
     },
     "reviewPaste": "Revisar texto colado",
@@ -803,6 +821,7 @@
     "type": {
       "reps": "Reps",
       "hold": "Isometria",
+      "loadedDistance": "Distância com carga",
       "hiit": "HIIT",
       "emom": "EMOM",
       "amrap": "AMRAP",
@@ -899,6 +918,7 @@
     "db-romanian-deadlift": "Levantamento terra romeno: pernas estendidas, quadril para trás, halter descendo pela canela.",
     "db-overhead-press": "Desenvolvimento: em pé, halteres empurrados acima da cabeça.",
     "farmers-carry": "Caminhada do fazendeiro: andando com um halter em cada mão.",
+    "farmers-walk": "Caminhada do fazendeiro por distância: andando com um halter em cada mão.",
     "burpees": "Burpee: descer até o chão e saltar com os braços acima da cabeça.",
     "emom-pushups": "Flexões no relógio: um cronômetro acima de uma flexão.",
     "amrap-12-bodyweight": "Rounds repetidos contra o relógio: uma seta em círculo ao redor de uma figura agachada.",
@@ -926,7 +946,20 @@
     "kb-row": "Remada com kettlebell: tronco inclinado, cotovelo para cima e para trás, o kettlebell pendurado abaixo.",
     "kb-halo": "Halo: um kettlebell descrevendo um círculo ao redor da cabeça.",
     "kb-carry": "Caminhada em rack: caminhando com um kettlebell junto ao peito.",
-    "kb-for-time": "Swing com kettlebell: quadril flexionado, com o kettlebell à frente na altura do peito."
+    "kb-for-time": "Swing com kettlebell: quadril flexionado, com o kettlebell à frente na altura do peito.",
+    "hr-run": "Corrida: uma figura correndo ao lado de um coração.",
+    "hr-ski-erg": "Ergômetro de esqui: inclinado nos quadris, puxando as duas alças de cima para baixo.",
+    "hr-row": "Remo: sentado no remo ergométrico, pernas estendidas, puxador junto às costelas.",
+    "hr-burpee-broad-jumps": "Burpee com salto à frente: descer até o chão e saltar com os braços acima da cabeça.",
+    "hr-wall-balls": "Wall ball: em pé diante de uma parede, a bola arremessada para cima em direção a um alvo.",
+    "hr-race-sled-push": "Empurrar trenó: inclinado bem baixo contra as hastes do trenó, braços estendidos.",
+    "hr-race-sled-pull": "Puxar trenó: inclinado para longe do trenó, puxando a corda mão após mão.",
+    "hr-race-farmers-carry": "Caminhada do fazendeiro: andando com um peso em cada mão.",
+    "hr-race-sandbag-lunges": "Avanço com saco de areia: o saco sobre os ombros, o joelho de trás descendo em direção ao chão.",
+    "hr-sled-push": "Empurrar trenó: inclinado bem baixo contra as hastes do trenó, braços estendidos.",
+    "hr-sled-pull": "Puxar trenó: inclinado para longe do trenó, puxando a corda mão após mão.",
+    "hr-farmers-carry": "Caminhada do fazendeiro: andando com um peso em cada mão.",
+    "hr-sandbag-lunges": "Avanço com saco de areia: o saco sobre os ombros, o joelho de trás descendo em direção ao chão."
   },
   "exerciseEditor": {
     "newTitle": "Novo exercício",
@@ -1123,6 +1156,7 @@
       "for_time": "por tempo",
       "reps": "repetições",
       "timed_hold": "isometria",
+      "loaded_distance": "distância com carga",
       "cardio": "cardio",
       "rest": "descanso"
     },
@@ -1154,13 +1188,15 @@
     "repsList": "{{list}} repetições",
     "loadedReps": "{{weight}} · {{list}}",
     "loadedSet": "{{reps}} × {{weight}}",
+    "timeAtLoad": "{{time}} com {{weight}}",
     "roundsPlusReps": "{{rounds}} + {{reps}}",
     "intervalsWithReps": "{{intervals}} · {{reps}}",
     "adHocSession": "Sessão avulsa",
     "previous": {
       "loaded": "Da última vez · {{weight}} × {{reps}}",
       "bodyweight": "Da última vez · {{reps}}",
-      "hold": "Da última vez · {{seconds}}"
+      "hold": "Da última vez · {{seconds}}",
+      "loadedDistance": "Da última vez · {{weight}} · {{time}}"
     },
     "oneRepMax": "1RM estimado {{weight}}",
     "unfinished": "não concluído"
@@ -1171,6 +1207,7 @@
     "repsWeight": " · {{weight}} {{unit}}",
     "hold": "{{sets}} × {{hold}} · descanso {{rest}}",
     "holdOpen": "{{sets}} × isometria máxima · descanso {{rest}}",
+    "loadedDistance": "{{sets}} × {{distance}}{{weight}} · descanso {{rest}}",
     "emom": "intervalo de {{interval}} · {{minutes}} min",
     "amrap": "limite de {{cap}}",
     "cardioDistance": "{{n}} m"
@@ -1215,6 +1252,7 @@
     "progress": "Progresso",
     "window": "{{count}} semanas",
     "windowHeaviest": "Maior carga · {{count}} semanas",
+    "windowLoad": "Maior carga · {{count}} semanas",
     "windowMostReps": "Mais repetições · {{count}} semanas",
     "windowLongestHold": "Isometria mais longa · {{count}} semanas",
     "windowMostRounds": "Mais rodadas · {{count}} semanas",

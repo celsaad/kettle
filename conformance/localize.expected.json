@@ -702,6 +702,18 @@
         "equipment": ["dumbbell"]
       },
       {
+        "id": "farmers-walk",
+        "name": "Caminhada do Fazendeiro por Distância",
+        "type": "loaded_distance",
+        "config": {
+          "distanceMeters": 20,
+          "sets": 3,
+          "restSec": 60
+        },
+        "notes": "O peso é por mão.",
+        "equipment": ["dumbbell"]
+      },
+      {
         "id": "burpees",
         "name": "Burpees",
         "type": "hiit",
@@ -940,6 +952,16 @@
           {
             "kind": "exercise",
             "exerciseId": "for-time-bodyweight"
+          }
+        ]
+      },
+      {
+        "id": "farmers-walk-3",
+        "name": "Caminhada do Fazendeiro 3 × 20 m",
+        "blocks": [
+          {
+            "kind": "exercise",
+            "exerciseId": "farmers-walk"
           }
         ]
       }
@@ -1646,6 +1668,18 @@
         "equipment": ["dumbbell"]
       },
       {
+        "id": "farmers-walk",
+        "name": "ファーマーズウォーク",
+        "type": "loaded_distance",
+        "config": {
+          "distanceMeters": 20,
+          "sets": 3,
+          "restSec": 60
+        },
+        "notes": "片手あたりの重量です。",
+        "equipment": ["dumbbell"]
+      },
+      {
         "id": "burpees",
         "name": "バーピー",
         "type": "hiit",
@@ -1884,6 +1918,16 @@
           {
             "kind": "exercise",
             "exerciseId": "for-time-bodyweight"
+          }
+        ]
+      },
+      {
+        "id": "farmers-walk-3",
+        "name": "ファーマーズウォーク 3 × 20 m",
+        "blocks": [
+          {
+            "kind": "exercise",
+            "exerciseId": "farmers-walk"
           }
         ]
       }

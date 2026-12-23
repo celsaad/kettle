@@ -140,6 +140,7 @@ private fun Resources.stepContent(
  * far, which "Round N done" counts from the wrist. Positions are the rest preview's ("Set 2 of 4"),
  * short for a round face, but for an EMOM's, which keeps the screen's line for its "minute".
  */
+@Suppress("CyclomaticComplexMethod") // one branch per kind of step: splitting it would hide a missing one
 private fun Resources.detail(
     step: RunnerStep,
     snapshot: RunnerSnapshot,
@@ -164,6 +165,14 @@ private fun Resources.detail(
 
         is RunnerStep.Hold -> {
             setPosition(step.setIndex, step.setTotal, step.circuit)
+        }
+
+        // "Set 2 of 4 · 155 kg", the load Done will log, live as on the reps card (#675).
+        is RunnerStep.LoadedDistance -> {
+            listOfNotNull(
+                setPosition(step.setIndex, step.setTotal, step.circuit),
+                inputs.weightKg.takeIf { it > 0 }?.let { weightText(it, units) },
+            ).joinToString(" · ")
         }
 
         is RunnerStep.Interval -> {
@@ -268,7 +277,7 @@ private fun Resources.actions(
             )
         }
 
-        is RunnerStep.Hold -> {
+        is RunnerStep.Hold, is RunnerStep.LoadedDistance -> {
             listOfNotNull(done, back)
         }
 

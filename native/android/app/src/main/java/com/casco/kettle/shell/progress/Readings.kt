@@ -17,20 +17,26 @@ import kotlin.math.sign
  * A progress value as text: kilograms through the reader's units, seconds and reps rounded. RN's
  * `useProgressReading` and `formatProgressReading`. Stats' Getting stronger rows and the exercise
  * progress screen they open both print through this, so the row and the screen show one number.
+ * A loaded distance reads as a load, or as a time when its line is one ([timeLine], #669).
  */
 class Readings(
     private val resources: Resources,
     private val kind: RecordKind,
     private val units: UnitSystem,
+    private val timeLine: Boolean = false,
 ) {
-    fun reading(value: Double): String =
-        labelled(if (kind == RecordKind.HeaviestSet) display(value) else roundHalfUp(value))
+    private val weight = kind == RecordKind.HeaviestSet || (kind == RecordKind.LoadedDistance && !timeLine)
+    private val time =
+        kind == RecordKind.LongestHold || kind == RecordKind.ForTimeScore ||
+            (kind == RecordKind.LoadedDistance && timeLine)
+
+    fun reading(value: Double): String = labelled(if (weight) display(value) else roundHalfUp(value))
 
     /** A stored value in the reader's units, for the chart's axis to be round in (#413). */
-    fun display(value: Double): Double = if (kind == RecordKind.HeaviestSet) toDisplayWeight(value, units) else value
+    fun display(value: Double): Double = if (weight) toDisplayWeight(value, units) else value
 
     /** The least step the chart's axis counts in: a rep, a round and a second are whole. */
-    val minStep: Double get() = if (kind == RecordKind.HeaviestSet) 0.0 else 1.0
+    val minStep: Double get() = if (weight) 0.0 else 1.0
 
     /**
      * An axis line's label, its [value] already in the reader's units: the [top] line carries the unit,
@@ -41,9 +47,7 @@ class Readings(
         value: Double,
         top: Boolean,
     ): String =
-        if (top || kind == RecordKind.LongestHold ||
-            kind == RecordKind.ForTimeScore
-        ) {
+        if (top || time) {
             labelled(value)
         } else {
             jsNumber(value)
@@ -51,18 +55,10 @@ class Readings(
 
     /** A value already in the reader's units, with its unit: what [reading] and the axis's top share. */
     private fun labelled(value: Double): String =
-        when (kind) {
-            RecordKind.HeaviestSet -> {
-                "${jsNumber(value)} ${resources.getString(weightUnit(units))}"
-            }
-
-            RecordKind.LongestHold, RecordKind.ForTimeScore -> {
-                timeText(value)
-            }
-
-            RecordKind.MostReps, RecordKind.MostRounds -> {
-                resources.pluralText(R.plurals.format_rep, R.string.format_rep_zero, value.toInt())
-            }
+        when {
+            weight -> "${jsNumber(value)} ${resources.getString(weightUnit(units))}"
+            time -> timeText(value)
+            else -> resources.pluralText(R.plurals.format_rep, R.string.format_rep_zero, value.toInt())
         }
 
     /**

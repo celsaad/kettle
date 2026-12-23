@@ -233,6 +233,82 @@ class ExerciseProgressTest {
         }
     }
 
+    /** A loaded distance charts its load at the newest distance, or its time when it never carried one (#669). */
+    @Nested
+    inner class LoadedDistance {
+        private fun sled(
+            distance: Double,
+            kg: Double?,
+            sec: Double = 40.0,
+        ) = SessionEntry.LoadedDistance("sled", distance, listOf(LoadedDistanceSetLog(sec, kg, 0.0)))
+
+        @Test
+        fun `charts the load at the newest distance, restarting the line on a change of distance`() {
+            val view =
+                progress(
+                    listOf(
+                        session("2026-07-28T10:00:00.000Z", sled(40.0, 200.0)),
+                        session("2026-08-04T10:00:00.000Z", sled(50.0, 140.0)),
+                        session("2026-08-17T10:00:00.000Z", sled(50.0, 152.0)),
+                    ),
+                )
+            val row = view.movers.first { it.exerciseId == "sled" }
+
+            assertEquals(RecordKind.LoadedDistance, row.kind)
+            assertEquals(listOf(140.0, 152.0), row.points)
+            assertFalse(row.timeLine)
+            assertEquals(12.0, row.gain)
+        }
+
+        @Test
+        fun `charts the time when no entry carried a load, and calls a falling time a gain`() {
+            val view =
+                progress(
+                    listOf(
+                        session("2026-08-04T10:00:00.000Z", sled(20.0, null, sec = 30.0)),
+                        session("2026-08-17T10:00:00.000Z", sled(20.0, null, sec = 27.0)),
+                    ),
+                )
+            val row = view.movers.first { it.exerciseId == "sled" }
+
+            assertTrue(row.timeLine)
+            assertEquals(listOf(30.0, 27.0), row.points)
+            assertEquals(3.0, row.gain)
+        }
+
+        @Test
+        fun `once any entry at the distance carries a load, the line is the load`() {
+            val view =
+                progress(
+                    listOf(
+                        session("2026-07-28T10:00:00.000Z", sled(20.0, 24.0)),
+                        session("2026-08-04T10:00:00.000Z", sled(20.0, null, sec = 25.0)),
+                        session("2026-08-17T10:00:00.000Z", sled(20.0, 28.0)),
+                    ),
+                )
+            val row = view.movers.first { it.exerciseId == "sled" }
+
+            assertFalse(row.timeLine)
+            assertEquals(listOf(24.0, 28.0), row.points)
+        }
+
+        @Test
+        fun `an unloaded newest session is left off the load line but still counts as trained`() {
+            val view =
+                progress(
+                    listOf(
+                        session("2026-07-28T10:00:00.000Z", sled(20.0, 24.0)),
+                        session("2026-08-04T10:00:00.000Z", sled(20.0, 28.0)),
+                        session("2026-08-17T10:00:00.000Z", sled(20.0, null, sec = 25.0)),
+                    ),
+                )
+            val row = view.movers.first { it.exerciseId == "sled" }
+
+            assertEquals(listOf(24.0, 28.0), row.points)
+            assertEquals(Instant.parse("2026-08-17T10:00:00Z"), row.lastTrainedAt)
+        }
+    }
+
     @Test
     fun `has nothing to say about an empty log`() {
         assertEquals(ProgressView(emptyList(), emptyList(), 0), progress(emptyList()))

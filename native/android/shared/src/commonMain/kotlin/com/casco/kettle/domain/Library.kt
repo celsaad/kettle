@@ -80,6 +80,18 @@ sealed interface ExerciseConfig {
         val restSec: Double,
     ) : ExerciseConfig
 
+    /**
+     * A distance covered under a load, [sets] times: a sled push, a carry, walking lunges. The time each
+     * set took is logged, never prescribed. [targetWeightKg] is the load as the exercise's author
+     * defines it (a pair is the weight of one implement, a sled includes the sled), as on [Reps].
+     */
+    data class LoadedDistance(
+        val distanceMeters: Double,
+        val sets: Long,
+        val restSec: Double,
+        val targetWeightKg: Double? = null,
+    ) : ExerciseConfig
+
     data class Cardio(
         val durationSec: Double? = null,
         val distanceMeters: Double? = null,
@@ -97,6 +109,7 @@ val ExerciseConfig.targetWeightKg: Double?
             is ExerciseConfig.Reps -> targetWeightKg
             is ExerciseConfig.Amrap -> targetWeightKg
             is ExerciseConfig.ForTime -> targetWeightKg
+            is ExerciseConfig.LoadedDistance -> targetWeightKg
             else -> null
         }
 

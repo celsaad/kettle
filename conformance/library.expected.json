@@ -124,6 +124,29 @@
           }
         },
         {
+          "id": "loaded-full",
+          "name": "Sled push",
+          "type": "loaded_distance",
+          "config": {
+            "distanceMeters": 12.5,
+            "sets": 4,
+            "restSec": 90,
+            "targetWeightKg": 152
+          },
+          "notes": "Sled included.",
+          "equipment": ["sled"]
+        },
+        {
+          "id": "loaded-bare",
+          "name": "Farmer's walk",
+          "type": "loaded_distance",
+          "config": {
+            "distanceMeters": 200,
+            "sets": 1,
+            "restSec": 0
+          }
+        },
+        {
           "id": "cardio-both",
           "name": "Row",
           "type": "cardio",
@@ -2261,6 +2284,18 @@
           "equipment": ["dumbbell"]
         },
         {
+          "id": "farmers-walk",
+          "name": "Farmer's Walk",
+          "type": "loaded_distance",
+          "config": {
+            "distanceMeters": 20,
+            "sets": 3,
+            "restSec": 60
+          },
+          "notes": "The weight is per hand.",
+          "equipment": ["dumbbell"]
+        },
+        {
           "id": "burpees",
           "name": "Burpees",
           "type": "hiit",
@@ -2499,6 +2534,16 @@
             {
               "kind": "exercise",
               "exerciseId": "for-time-bodyweight"
+            }
+          ]
+        },
+        {
+          "id": "farmers-walk-3",
+          "name": "3 × 20 m Farmer's Walk",
+          "blocks": [
+            {
+              "kind": "exercise",
+              "exerciseId": "farmers-walk"
             }
           ]
         }
@@ -4884,6 +4929,46 @@
     "paths": ["exercises.0.config.time_cap_sec"]
   },
   "for-time-negative-weight": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["exercises.0.config.target_weight"]
+  },
+  "loaded-distance-missing-distance": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["exercises.0.config.distance_meters"]
+  },
+  "loaded-distance-distance-zero": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["exercises.0.config.distance_meters"]
+  },
+  "loaded-distance-missing-sets": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["exercises.0.config.sets"]
+  },
+  "loaded-distance-sets-zero": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["exercises.0.config.sets"]
+  },
+  "loaded-distance-sets-past-ceiling": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["exercises.0.config.sets"]
+  },
+  "loaded-distance-missing-rest": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["exercises.0.config.rest_sec"]
+  },
+  "loaded-distance-negative-rest": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["exercises.0.config.rest_sec"]
+  },
+  "loaded-distance-negative-weight": {
     "ok": false,
     "kind": "schemaMismatch",
     "paths": ["exercises.0.config.target_weight"]

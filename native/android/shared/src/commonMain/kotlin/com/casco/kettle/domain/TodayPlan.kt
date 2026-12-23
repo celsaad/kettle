@@ -96,6 +96,6 @@ fun planSummary(
             }
     val built = buildStepsWithLimits(workout, exercises)
     val work = built.steps.filterIsInstance<WorkStep>()
-    val allSets = !built.truncated && work.isNotEmpty() && work.all { it is RunnerStep.Reps || it is RunnerStep.Hold }
+    val allSets = !built.truncated && work.isNotEmpty() && work.all { it.isSet() }
     return PlanSummary(planned, work.size.takeIf { allSets })
 }

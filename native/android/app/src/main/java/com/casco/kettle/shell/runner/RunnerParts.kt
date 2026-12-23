@@ -50,15 +50,24 @@ internal fun RecordBadge(label: String = stringResource(R.string.session_complet
 internal fun recordLabel(kind: RecordKind): String =
     stringResource(
         when (kind) {
-            RecordKind.HeaviestSet -> R.string.session_complete_recordHeaviest
+            RecordKind.HeaviestSet -> {
+                R.string.session_complete_recordHeaviest
+            }
 
-            RecordKind.MostReps -> R.string.session_complete_recordMostReps
+            RecordKind.MostReps -> {
+                R.string.session_complete_recordMostReps
+            }
 
-            RecordKind.LongestHold -> R.string.session_complete_recordLongestHold
+            RecordKind.LongestHold -> {
+                R.string.session_complete_recordLongestHold
+            }
 
             // Not "most rounds" or "fastest": load ranks first, so a heavier run can take the record with
             // fewer rounds or a slower time (#681 review).
-            RecordKind.MostRounds, RecordKind.ForTimeScore -> R.string.session_complete_recordBest
+            // A loaded distance ranks distance, then load, then time, so neither "heaviest" nor "fastest" (#669).
+            RecordKind.MostRounds, RecordKind.ForTimeScore, RecordKind.LoadedDistance -> {
+                R.string.session_complete_recordBest
+            }
         },
     )
 

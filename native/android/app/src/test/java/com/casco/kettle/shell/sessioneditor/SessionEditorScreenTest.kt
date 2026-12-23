@@ -23,6 +23,7 @@ import com.casco.kettle.domain.EmomMinuteLog
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.Library
+import com.casco.kettle.domain.LoadedDistanceSetLog
 import com.casco.kettle.domain.Preferences
 import com.casco.kettle.domain.RepsSetLog
 import com.casco.kettle.domain.Session
@@ -400,6 +401,57 @@ class SessionEditorScreenTest {
                 .entries
                 .single(),
         )
+    }
+
+    // a loaded distance's entry (#677)
+
+    private val sledEntry =
+        SessionEntry.LoadedDistance(
+            "sled",
+            50.0,
+            listOf(LoadedDistanceSetLog(41.0, 152.0, 90.0), LoadedDistanceSetLog(44.0, 152.0, 0.0)),
+        )
+
+    @Test
+    fun `corrects a loaded distance's one distance, above its rows`() {
+        val files = Files(aSession(listOf(sledEntry)))
+        show(files)
+
+        type("sled · Distância (m)", "40")
+        press("Salvar")
+
+        assertEquals(listOf(sledEntry.copy(distanceMeters = 40.0)), files.written.single().entries)
+    }
+
+    @Test
+    fun `picks a loaded-distance set's time to the second`() {
+        val files = Files(aSession(listOf(sledEntry)))
+        show(files)
+
+        setHold("Série 1 · Tempo", minutes = 0, seconds = 1)
+        press("Salvar")
+
+        assertEquals(
+            listOf(42.0, 44.0),
+            (
+                files.written
+                    .single()
+                    .entries
+                    .single() as SessionEntry.LoadedDistance
+            ).sets.map { it.durationSec },
+        )
+    }
+
+    @Test
+    fun `refuses a blank distance, and says where`() {
+        val files = Files(aSession(listOf(sledEntry)))
+        show(files)
+
+        type("sled · Distância (m)", "")
+        press("Salvar")
+
+        compose.onNodeWithText("sled: Preencha o campo Distância.").assertExists()
+        assertEquals(emptyList<Session>(), files.written)
     }
 
     // A one-result table has no set to say, so two HIIT tables' "Rounds, 8" were the same to TalkBack.

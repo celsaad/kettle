@@ -65,7 +65,7 @@ private fun endSecond(
         is RunnerStep.Hold -> step.holdEndSec?.let(::wholeSecondAt)
         is RunnerStep.Rest -> wholeSecondAt(endSec)
         is RunnerStep.Interval -> if (step.endsBy(endSec)) wholeSecondAt(endSec) else null
-        is RunnerStep.Reps -> null
+        is RunnerStep.Reps, is RunnerStep.LoadedDistance -> null
     }
 
 /** Every elapsed second at which [reading] can change for [step]: its milestone, last ticks and end. */
@@ -94,7 +94,7 @@ private fun wakeSeconds(
             }
         }
 
-        is RunnerStep.Reps -> {
+        is RunnerStep.Reps, is RunnerStep.LoadedDistance -> {
             emptyList()
         }
     }

@@ -126,6 +126,10 @@ internal fun packStrings(id: String): PackStrings =
             PackStrings(R.string.import_packs_kettlebell_basics_name, R.string.import_packs_kettlebell_basics_detail)
         }
 
+        "hybrid-race" -> {
+            PackStrings(R.string.import_packs_hybrid_race_name, R.string.import_packs_hybrid_race_detail)
+        }
+
         else -> {
             error("pack $id has no strings")
         }

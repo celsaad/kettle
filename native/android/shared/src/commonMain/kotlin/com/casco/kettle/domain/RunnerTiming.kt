@@ -17,6 +17,7 @@ internal fun stepIdentity(snapshot: RunnerSnapshot): String {
         when (step) {
             is RunnerStep.Hold -> "hold"
             is RunnerStep.Reps -> "reps"
+            is RunnerStep.LoadedDistance -> "loadedDistance"
             is RunnerStep.Interval -> "interval"
             is RunnerStep.Rest -> "rest"
         }
@@ -29,7 +30,7 @@ internal fun stepEndSec(step: RunnerStep?): Double =
         is RunnerStep.Rest -> step.seconds
         is RunnerStep.Interval -> if (step.countUp) 0.0 else step.targetSec
         is RunnerStep.Hold -> step.holdEndSec ?: 0.0
-        is RunnerStep.Reps, null -> 0.0
+        is RunnerStep.Reps, is RunnerStep.LoadedDistance, null -> 0.0
     }
 
 /**
@@ -74,6 +75,7 @@ private fun seededInputs(
         when (step) {
             is RunnerStep.Reps -> state.openingLoadKg(step, context)
             is RunnerStep.Interval -> state.openingIntervalLoadKg(step, context)
+            is RunnerStep.LoadedDistance -> state.openingLoadedDistanceLoadKg(step, context)
             else -> null
         }
     val reps =
@@ -82,7 +84,9 @@ private fun seededInputs(
             is RunnerStep.Interval -> step.targetReps ?: 0
             else -> 0
         }
-    val carriesLoad = step is RunnerStep.Reps || (step is RunnerStep.Interval && step.carriesLoad)
+    val carriesLoad =
+        step is RunnerStep.Reps || step is RunnerStep.LoadedDistance ||
+            (step is RunnerStep.Interval && step.carriesLoad)
     val weightKg = if (carriesLoad) loadKg ?: 0.0 else inputs.weightKg
     return inputs.copy(
         reps = reps,
@@ -210,7 +214,8 @@ private fun reading(
             if (step.endsBy(endSec)) countdown(endSec, elapsed, halfway) else QUIET
         }
 
-        is RunnerStep.Reps -> {
+        // A loaded-distance set has no cues of its own, as count-up cardio has none (#675).
+        is RunnerStep.Reps, is RunnerStep.LoadedDistance -> {
             QUIET
         }
     }

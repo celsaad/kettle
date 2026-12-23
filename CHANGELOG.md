@@ -44,8 +44,8 @@ here, next to what it describes.
 - **Tabs down the side on wider screens**: on a tablet, an unfolded foldable or a wide window, Today,
   Library and Progress sit in a rail at the side instead of a bar at the bottom. Settings and the
   exercise and program pages open beside it, and tapping a tab closes them.
-- **Progress side by side on wider screens**: from 600dp wide, Progress shows Overview and Sessions
-  next to each other instead of behind tabs.
+- **Progress side by side on wider screens**: on a tablet or an unfolded foldable, when there's room
+  for both, Progress shows Overview and Sessions next to each other instead of behind tabs.
 
 ---
 

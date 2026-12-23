@@ -98,9 +98,9 @@ class ProgressTabTest {
         assertEquals(Route.of(Section.SESSIONS), navigator.tabRoute(Tab.Progress))
     }
 
-    /** From 600dp both sections fit (#685): side by side, each under its heading, and no tabs. */
+    /** With room for both (#685): side by side, each under its heading, and no tabs. */
     @Test
-    fun `from 600dp both sections show side by side, without tabs`() {
+    fun `with room for both, the sections show side by side, without tabs`() {
         group = WindowGroup(WidthGroup.Medium, short = false)
         navigator.select(Tab.Progress)
         show()
@@ -130,7 +130,7 @@ class ProgressTabTest {
         compose.onNodeWithText("screen OVERVIEW").assertDoesNotExist()
     }
 
-    /** The section on screen keeps its scroll when the window crosses 600dp, either way. */
+    /** The section on screen keeps its scroll when the window crosses between tabs and side by side, either way. */
     @Test
     fun `a crossing keeps the section's scroll`() {
         group = WindowGroup(WidthGroup.Medium, short = false)

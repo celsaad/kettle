@@ -312,6 +312,7 @@ dependencies {
     implementation(libs.compose.animation)
     implementation(libs.compose.runtime)
     implementation(libs.compose.material3)
+    implementation(libs.compose.material3.adaptive)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.activity.compose)
     // The splash theme and its hold (SplashHold).

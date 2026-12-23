@@ -18,8 +18,8 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 
 /**
- * The Progress tab (#414): "Progress" over Overview and Sessions. [content] draws a section, a parameter
- * so a test can stand in for the screens.
+ * The Progress tab (#414): "Progress" over Overview and Sessions, as tabs, or side by side when the window
+ * has room for both (#685). [content] draws a section, a parameter so a test can stand in for the screens.
  */
 @Composable
 internal fun ProgressTab(
@@ -29,6 +29,7 @@ internal fun ProgressTab(
     val section = route.section(Tab.Progress) ?: return
     SectionedTabFrame(
         section,
+        sideBySide = true,
         header = {
             Text(
                 stringResource(R.string.tabs_progress),
@@ -37,5 +38,5 @@ internal fun ProgressTab(
                 color = KettleTheme.colors.text,
             )
         },
-    ) { content(section) }
+    ) { content(it) }
 }

@@ -47,6 +47,8 @@ here, next to what it describes.
 - **The workout screen fills a tablet**: on a tablet, an unfolded foldable or a wide window, the clock
   and the rep counter grow to fit the screen while the buttons stay their usual size, and from 840dp
   the reps step puts the exercise, its load and Log set beside a large counter.
+- **Progress side by side on wider screens**: on a tablet or an unfolded foldable, when there's room
+  for both, Progress shows Overview and Sessions next to each other instead of behind tabs.
 
 ---
 

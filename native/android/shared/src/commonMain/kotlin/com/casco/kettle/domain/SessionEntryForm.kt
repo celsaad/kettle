@@ -271,12 +271,16 @@ fun buildEntry(
         else -> assembleEntry(original, forms, system)
     }?.let(::entryWithoutZeroWork)
 
-/** Whether [form] alone, saved, would be dropped as zero work: what the screen's hint keys on. */
+/**
+ * Whether [form] alone, saved, would be dropped as zero work: what the screen's hint keys on. [entryValues]
+ * is what the entry's own fields show now, so a loaded distance typed down to 0 hints on every row.
+ */
 fun isZeroForm(
     original: SessionEntry,
     form: SetForm,
     system: UnitSystem,
-): Boolean = buildEntry(original, listOf(form), system) == null
+    entryValues: Map<EntryField, String> = entryLevelValues(original),
+): Boolean = buildEntry(original, listOf(form), system, entryValues) == null
 
 private fun assembleEntry(
     original: SessionEntry,

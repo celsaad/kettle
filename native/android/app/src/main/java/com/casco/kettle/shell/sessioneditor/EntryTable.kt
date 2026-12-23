@@ -183,7 +183,7 @@ private fun SetRow(
         }
     }
     // Typing 0 is how a set gets cleared, and it goes on save, so it's said here, while it applies.
-    if (isZeroForm(context.draft.entry, form, context.units)) {
+    if (isZeroForm(context.draft.entry, form, context.units, context.draft.entryValues)) {
         Text(stringResource(R.string.sessionEditor_zeroRemoved), style = KettleType.small, color = colors.textSecondary)
     }
 }

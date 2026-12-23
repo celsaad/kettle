@@ -237,7 +237,8 @@ internal fun LoadControl(
         } else {
             stringResource(R.string.session_reps_loadAccessibilityBodyweight)
         }
-    val description = heading?.let { "$it, $load" } ?: load
+    // Each locale punctuates the join: Japanese takes 、 where English takes a comma.
+    val description = heading?.let { stringResource(R.string.session_reps_loadAccessibilityHeaded, it, load) } ?: load
     val set = { value: Double -> context.setWeight(fromDisplayWeight(maxOf(0.0, value), units)) }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.two)) {
         SymbolButton(R.drawable.icon_remove, stringResource(R.string.session_reps_decreaseLoad), {

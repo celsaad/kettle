@@ -586,6 +586,14 @@ class SessionEntryFormTest {
         }
 
         @Test
+        fun `a distance typed down to 0 hints on every row, from what the field shows`() {
+            val form = entryToSetForms(sled, UnitSystem.METRIC)[0]
+
+            assertFalse(isZeroForm(sled, form, UnitSystem.METRIC))
+            assertTrue(isZeroForm(sled, form, UnitSystem.METRIC, mapOf(EntryField.EntryDistance to "0")))
+        }
+
+        @Test
         fun `refuses a blank distance before any row`() {
             val forms = entryToSetForms(sled, UnitSystem.METRIC)
 

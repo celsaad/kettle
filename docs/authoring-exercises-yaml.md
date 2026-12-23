@@ -88,7 +88,7 @@ marked *optional* is required.
 | `cardio` | `duration_sec` (>0, *optional*), `distance_meters` (>0, *optional*) | give either, both, or neither — an empty `config: {}` is valid and runs as a plain count-up stopwatch |
 | `rest` | `duration_sec` (≥0) | a standalone rest block between exercises — see below |
 
-All 9 types run step-by-step in the session screen — there's no longer any limitation on which
+Every type runs step-by-step in the session screen — there's no longer any limitation on which
 types are runnable end-to-end.
 
 The upper bounds on `sets`, `rounds` and `total_minutes` are not authoring taste. The session runner

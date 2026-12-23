@@ -102,7 +102,6 @@ private fun SessionEntry.toRaw(): Map<String, Any?> =
         }
     }
 
-/** An optional field: absent is left out, because `key: null` would read back as a refusal. */
 private fun RepsSetLog.toRaw(): Map<String, Any?> =
     buildMap {
         put("reps", reps)
@@ -118,6 +117,7 @@ private fun LoadedDistanceSetLog.toRaw(): Map<String, Any?> =
         put("rest_taken_sec", restTakenSec)
     }
 
+/** An optional field: absent is left out, because `key: null` would read back as a refusal. */
 private fun MutableMap<String, Any?>.putIfPresent(
     key: String,
     value: Any?,

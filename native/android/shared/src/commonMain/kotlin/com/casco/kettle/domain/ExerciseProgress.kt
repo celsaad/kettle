@@ -86,7 +86,17 @@ fun exerciseProgress(
                 ?.let { exerciseId to it }
         }
     val (fixed, measured) = trends.partition { (exerciseId) -> exerciseId in fixedHolds }
-    val rows = measured.map { (exerciseId, points) -> row(exerciseId, points, walk.records, windowStart) }
+    val rows =
+        measured.map { (exerciseId, points) ->
+            // Trained when last logged, not when last charted: a loaded distance's line can leave out its
+            // newest session, an unloaded one among loaded (#693 review).
+            val trainedAt =
+                walk.windowed
+                    .getValue(exerciseId)
+                    .last()
+                    .at
+            row(exerciseId, points, walk.records, windowStart, trainedAt)
+        }
 
     val byRecency =
         compareByDescending<ExerciseProgress> { it.lastTrainedAt }.thenBy { it.exerciseId }
@@ -146,6 +156,7 @@ private fun row(
     points: List<Point>,
     records: Map<String, Record>,
     windowStart: Instant,
+    lastTrainedAt: Instant,
 ): ExerciseProgress {
     val values = points.map { it.value }
     val latest = values.last()
@@ -156,7 +167,7 @@ private fun row(
         points = values,
         latest = latest,
         delta = latest - values.first(),
-        lastTrainedAt = points.last().at,
+        lastTrainedAt = lastTrainedAt,
         bestEver =
             points.last().best.rank == record.best.rank && record.raisedAt != null && record.raisedAt >= windowStart,
         sessions = points.map { ProgressSession(it.at, it.value, it.newBest) },
@@ -172,6 +183,11 @@ private fun row(
  * The points one line charts: those of the kind the latest competed on, over the same race. A loaded
  * distance's line holds the newest distance only, and is its load as soon as any entry there carried
  * one, its time otherwise (#669). A point's value is already the load or the time to match.
+ *
+ * "Any entry" is read at the newest distance, since a change of distance restarts the line: loads from
+ * an earlier distance don't turn this one's time line into a load line. Once the line is the load, an
+ * unloaded session at that distance has no load to plot and is left off it, though it still counts as
+ * trained.
  */
 private fun linePoints(
     points: List<Point>,

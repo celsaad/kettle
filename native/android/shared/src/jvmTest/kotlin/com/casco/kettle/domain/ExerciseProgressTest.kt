@@ -291,6 +291,22 @@ class ExerciseProgressTest {
             assertFalse(row.timeLine)
             assertEquals(listOf(24.0, 28.0), row.points)
         }
+
+        @Test
+        fun `an unloaded newest session is left off the load line but still counts as trained`() {
+            val view =
+                progress(
+                    listOf(
+                        session("2026-07-28T10:00:00.000Z", sled(20.0, 24.0)),
+                        session("2026-08-04T10:00:00.000Z", sled(20.0, 28.0)),
+                        session("2026-08-17T10:00:00.000Z", sled(20.0, null, sec = 25.0)),
+                    ),
+                )
+            val row = view.movers.first { it.exerciseId == "sled" }
+
+            assertEquals(listOf(24.0, 28.0), row.points)
+            assertEquals(Instant.parse("2026-08-17T10:00:00Z"), row.lastTrainedAt)
+        }
     }
 
     @Test

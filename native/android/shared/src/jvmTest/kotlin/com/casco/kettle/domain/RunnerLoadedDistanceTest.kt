@@ -180,6 +180,23 @@ class RunnerLoadedDistanceTest {
         }
 
         @Test
+        fun `in a circuit, each round's visit is one set, seeded from today's last, and End mid-visit leaves it out`() {
+            val runner = Runner(workoutOf(circuitOf("sled", "carry")), exercises, context = RunnerContext())
+            runner.weight(150.0)
+            runner.tick(40)
+            runner.advance()
+            runner.tick(20)
+            runner.advance()
+
+            assertTrue(runner.step is RunnerStep.LoadedDistance)
+            assertEquals(150.0, runner.snapshot.inputs.weightKg)
+            runner.tick(10)
+            runner.finish()
+
+            assertEquals(listOf(40.0), runner.entry<SessionEntry.LoadedDistance>("sled")?.sets?.map { it.durationSec })
+        }
+
+        @Test
         fun `End in the first set writes no entry`() {
             val runner = runner("sled")
             runner.tick(30)

@@ -298,8 +298,8 @@ feeds *both* platform mods: on Android it writes `app/src/main/res/xml/locales_c
 `defaultConfig` (`plugin/build/withExpoLocalization.js:69-103`), which strips other locales'
 resources from the APK. None of that is wrong — per-app language on Android 13+ is worth having — but
 it changes the *shipping* platform's build, and this fix is about the one that ships nothing yet. The
-object form does the iOS half alone. Android per-app language is its own decision, and `open-work.md`
-is where it goes if it's wanted.
+object form does the iOS half alone. Android per-app language was its own decision, taken in #698:
+`:strings` generates the locale config from the bundles, and nothing is stripped from the APK.
 
 **Verify rather than trust the reasoning** — the exact filtering behaviour of `Locale.preferredLanguages`
 is the part worth seeing rather than arguing about, and flipping the simulator's language is already

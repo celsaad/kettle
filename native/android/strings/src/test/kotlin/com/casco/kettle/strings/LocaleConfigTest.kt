@@ -12,12 +12,14 @@ class LocaleConfigTest {
             <!-- Generated from locales/ by :strings. Add a bundle, not a line here. -->
             <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
                 <locale android:name="en" />
+                <locale android:name="de" />
                 <locale android:name="ja" />
                 <locale android:name="pt" />
             </locale-config>
 
             """.trimIndent(),
-            localeConfig(listOf("pt", "en", "ja")),
+            // "de" sorts before "en", so English first is the comparator's doing, not the alphabet's.
+            localeConfig(listOf("pt", "en", "de", "ja")),
         )
     }
 }

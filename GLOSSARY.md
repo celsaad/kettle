@@ -48,6 +48,14 @@ An exercise, a workout or a program: the three kinds of thing the library holds 
 edit. A logged session is not one. An editor's edit of one runs through `LibraryItemEditor` in `:app`'s
 `shell/files`, each kind bringing only its own rules (`LibraryItemKind`).
 
+## Next up
+
+What Today offers to start: the next slot of the program Today runs, or, with no program, a workout
+of the day, which holds for the whole day. A rest slot is a Next up with nothing to start. Anything
+else that shows what's next, the home-screen widget included (#703), shows this same one rather than
+working out its own. `:shared`'s `NextUp.kt` and `ProgramPlaces.kt`.
+_Avoid_: today's workout, up next (the runner's Coming up is what's left *within* a session)
+
 ## Slot
 
 One entry of a program's `weeks`, and its identity: its `(week, day)`, the pair a logged session

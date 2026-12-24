@@ -378,6 +378,13 @@ issues (`origin` and `gh` are both available); until then the file is deliberate
 
 ## Agent skills
 
+### Project skills
+
+`.claude/skills/` ships with the repo, every name prefixed `cas-` so a personal skill can't shadow
+it. `/cas-deliver` takes a decided ticket to a merge-ready PR unattended: build, PR, reviewer
+agents until they approve, rebase, CI green. The rest are what it calls. See its README for
+where they came from.
+
 ### Issue tracker
 
 Issues live in GitHub Issues on `celsaad/kettle`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.

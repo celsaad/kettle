@@ -49,6 +49,7 @@ class ReadingsTest {
         assertEquals("7 rodadas", rounds.reading(7.0))
         assertEquals("12 rodadas", rounds.axis(12.0, top = true))
         assertEquals("▲ 1 rodada", rounds.change(1.0))
+        assertEquals("+1 rodada", rounds.delta(1.0))
         assertEquals("−2 rodadas", rounds.delta(-2.0))
         assertEquals("0 rodadas", rounds.reading(0.0))
         assertEquals(1.0, rounds.minStep, 0.0)

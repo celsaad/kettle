@@ -126,7 +126,9 @@ never merged.
   layout it chooses. Each feature ticket brings its own.
 - **One crossing test of each kind:** a detail, an editor sheet, the runner, each asserting nothing
   is lost when the size changes.
-- **`scripts/route-check.sh` runs at the foldable and tablet sizes** as well as the phone.
+- **`scripts/route-check.sh` runs at the foldable and tablet sizes** as well as the phone (`--size`).
+  The short group is the phone's display cut to a split screen's height, since phones keep the
+  portrait lock and never turn on their side (#687).
 - **A committed screenshot script** under `scripts/` drives the `Resizable_API_37` AVD through each
   size group and builds a contact sheet, from the runner prototype's `prototype-tools/`. Layout stays
   a device check, as AGENTS.md says; this makes it a repeatable one.

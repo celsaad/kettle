@@ -36,11 +36,30 @@ would breach a Play limit — see "What the limits actually are" below.
 | App icon | `icon-512.png` | `assets/images/icon.png` |
 | Feature graphic | `feature-graphic-1024x500.png` | `store/feature-graphic.html` + `site/fonts/*.woff2` |
 | Phone screenshots | `screen-01..08-*.png` | `site/assets/img/*.jpg` |
+| 7-inch tablet screenshots | `tablet-7-inch-01..06-*.png` | `store/tablet/7-inch/*.jpg` |
+| 10-inch tablet screenshots | `tablet-10-inch-01..06-*.png` | `store/tablet/10-inch/*.jpg` |
 
 The screenshots are the **same captures the landing page uses**. One set of images, two consumers —
 re-capture once and both update. `site/assets/img` holds more than the listing can show (Play caps a
 phone listing at eight), so `SHOTS` in the script is the chosen subset and its order is the listing's
 order.
+
+The tablet captures are the store's alone (#688), from `scripts/layout-shots.sh` on the emulator: the
+7-inch slot shows the tablet upright, a medium window, and the 10-inch slot the tablet on its side, a
+wide one, so each shows the layout that size of tablet gets. To retake them, on the Resizable_API_37
+AVD with the `.dev` app installed:
+
+```sh
+node store/capture-log.js /tmp/kettle-capture
+scripts/layout-shots.sh --data /tmp/kettle-capture --size store-10 --size store-7 --out /tmp/kettle-shots
+```
+
+`capture-log.js` writes the seed library and two and a half weeks of the seed's Dumbbell Strength
+program, dated back from today, and `--data` runs every size on a fresh copy of it, with `.dev`'s own
+data put back after. Then convert the shots `TABLET` in `build-assets.js` names to JPEG under
+`store/tablet/` (`sips -s format jpeg -s formatOptions 88` on macOS): 01-today as `today`, 10-runner-set
+as `session-reps`, 14-runner-interval as `session-interval`, 05-exercise as `exercise`, 06-program as
+`program` and 07-progress as `progress`.
 
 ## What the limits actually are
 
@@ -59,6 +78,12 @@ Each of these cost a rejected upload or a wrong guess once, so they are asserted
   own edge column, giving 1102x2204, exactly 2:1, with nothing cut. The ceiling to keep in mind is now
   width × 2. Every captured screen's sides are a flat field, so the band doesn't show, where a
   fixed-colour letterbox would read as bars on half of them.
+- **Tablet screenshots: exactly 16:9 or 9:16, each side 1,080–3,840px, four to eight.** Play's tablet
+  range is 1,080–7,680px and its general cap 3,840, so the script holds both, and 16:9 at 1080px or
+  more is also what its recommendation formats ask for. The emulator's 16:10 tablet can't be padded to
+  it: repeating edge rows pushed the status bar down and grew the navigation bar's paler shade into a
+  band. So the store sizes set the display itself to 2144x1206px (`window-sizes.sh`), 1429x804dp on
+  its side and 804x1429dp upright, still a wide and a medium window, and the script only checks.
 - **App icon: full square, no transparency, no baked corner radius or shadow.** Play applies its own
   30% radius and shadow, so pre-rounding doubles up. The script asserts zero non-opaque pixels.
 - **Feature graphic: no alpha channel.** Flattened explicitly.
@@ -116,7 +141,7 @@ Seus treinos em um arquivo que é seu — escritos à mão ou por uma IA.
 ワークアウトは、あなたのファイルの中に。自分で書いても、AI に書いてもらっても。
 ```
 
-### Full — en-US (3949)
+### Full — en-US (3943)
 
 ```
 Your exercises, workouts and programs live in a plain text file on your phone. Edit it in the app, open it in any text editor, or ask an AI assistant to write you a program and paste the result in — Kettle checks it on your device and shows exactly what would change before anything is saved.
@@ -160,14 +185,14 @@ WHAT KETTLE DOES NOT DO
 No account. No cloud. No analytics, crash-reporting or advertising SDK. The app makes no network requests of its own; the tip jar uses Google Play Billing. It does not ask for your microphone, camera, location or contacts. There is one optional reminder, off until you turn it on, and it is a local notification.
 
 FREE, WITH AN OPTIONAL TIP JAR
-Every feature is unlocked for everyone. No paid tier, no subscription, no trial. An optional tip jar helps cover the developer account fee, and nothing is gated behind it — export included.
+No paid tier, no subscription, no trial. An optional tip jar helps cover the developer account fee, and nothing is gated behind it — export included.
 
-Available in English, Portuguese and Japanese.
+Available in English, Portuguese and Japanese, on phones, tablets and foldables.
 
 The format is documented at celsaad.github.io/kettle and the source is on GitHub under the MIT license, so you can check any of this yourself.
 ```
 
-### Full — pt-BR (3956)
+### Full — pt-BR (3958)
 
 ```
 Seus exercícios, treinos e programas ficam em um arquivo de texto no seu aparelho. Edite pelo app, abra em qualquer editor, ou peça a um assistente de IA que escreva um programa e cole o resultado — o Kettle valida e mostra o que mudaria antes de salvar.
@@ -211,14 +236,14 @@ O QUE O KETTLE NÃO FAZ
 Sem conta. Sem nuvem. Sem SDK de análise, relatório de falhas ou anúncios. O app não faz requisições de rede próprias; a caixinha usa o faturamento do Google Play. Não pede microfone, câmera, localização nem contatos. Existe um único lembrete opcional, desligado até você ligar, e é uma notificação local.
 
 GRATUITO, COM CAIXINHA OPCIONAL
-Todos os recursos estão liberados. Não há versão paga, assinatura nem teste. Uma caixinha opcional ajuda a cobrir a taxa de desenvolvedor, e nada fica trancado atrás dela — exportar incluído.
+Não há versão paga, assinatura nem teste. Uma caixinha opcional ajuda a cobrir a taxa de desenvolvedor, e nada fica trancado atrás dela — exportar incluído.
 
-Disponível em inglês, português e japonês.
+Disponível em inglês, português e japonês, para celulares, tablets e dobráveis.
 
 O formato está documentado em celsaad.github.io/kettle e o código está no GitHub sob a licença MIT, então você pode conferir tudo por conta própria.
 ```
 
-### Full — ja-JP (2134)
+### Full — ja-JP (2137)
 
 ```
 エクササイズ、ワークアウト、プログラムは、端末の中のテキストファイルにあります。アプリで編集しても、好きなテキストエディタで開いても、AI アシスタントにプログラムを書いてもらって結果を貼り付けてもかまいません。Kettle は端末の中で検証し、保存する前に何がどう変わるかを正確に示します。
@@ -262,9 +287,9 @@ Kettle がしないこと
 アカウントなし。クラウドなし。利用状況の分析、クラッシュレポート、広告の SDK もなし。アプリが自分からネットワークに接続することはなく、チップには Google Play の課金システムを使います。マイク、カメラ、位置情報、連絡先も要求しません。リマインダーが1つだけありますが、自分でオンにするまで動かず、それも端末の中の通知です。
 
 無料、チップは任意
-すべての機能が誰にでも開放されています。有料版も、サブスクも、試用期間もありません。任意のチップはデベロッパー登録料の足しになりますが、その裏に隠れている機能はありません。書き出しも含めてです。
+有料版も、サブスクも、試用期間もありません。任意のチップはデベロッパー登録料の足しになりますが、その裏に隠れている機能はありません。書き出しも含めてです。
 
-英語・ポルトガル語・日本語に対応しています。
+英語・ポルトガル語・日本語に対応し、スマートフォン、タブレット、折りたたみ端末で使えます。
 
 形式は celsaad.github.io/kettle に文書化されており、ソースコードは MIT ライセンスで GitHub にあります。ここに書いたことは、すべて自分で確かめられます。
 ```
@@ -295,9 +320,9 @@ Recorded because the reasoning is not obvious from the answers, and each will be
 - **Foreground service permissions — not applicable.** `FOREGROUND_SERVICE_MEDIA_PLAYBACK` was
   removed rather than declared; the declaration wanted a public video demonstrating media playback
   for a permission the app never used. See the `enableBackgroundPlayback` commit.
-- **Tablet assets — deliberately empty.** Optional, and the app is portrait-locked with a
-  phone-width content cap. Filling the slots with web-build captures would misrepresent the Android
-  tablet experience. Real tablet support is layout work, not a config flip.
+- **Tablet assets — the app's own tablet layouts** (#688). Left empty while the app was a phone
+  layout stretched; filled once the shell had a rail, Library its pane and Progress its two columns
+  (see `docs/adaptive-layout-plan.md`), with captures of the Android app on a tablet-sized emulator.
 - **AI-generated content declaration.** The feature graphic is a CSS layout of existing brand
   artwork, rasterised deterministically — no generative model produced any pixel — but its
   composition was authored by an AI assistant. Declared accordingly. Screenshots are captures of the
@@ -389,5 +414,6 @@ do not resolve on a locally installed APK.
 - The listing copy below still says RPE, and promises streaks and per-exercise volume that the
   2026-11-17 Progress screenshots don't show (they show a calendar, Getting stronger and a heaviest-set
   chart). It is the listing's words to change, at the next upload.
-- The generator isn't committed. If the next recapture wants the same state, it is worth committing
-  beside `build-assets.js` rather than writing it a third time.
+- The phone captures' generator was never committed. `store/capture-log.js` writes the tablet
+  captures' log, a shorter one in the same spirit; a phone recapture can grow it rather than write a
+  third.

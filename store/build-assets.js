@@ -11,6 +11,7 @@
  *   app icon        assets/images/icon.png
  *   feature graphic store/feature-graphic.html + site/fonts/*.woff2
  *   screenshots     site/assets/img/*.jpg   (the same captures the landing page uses)
+ *   tablet shots    store/tablet/{7,10}-inch/*.jpg   (layout-shots.sh on capture-log.js's data)
  *
  * `sharp` and `playwright` are deliberately NOT project dependencies — the same rule Playwright
  * already follows for browser checks. They are needed once per release and would otherwise sit in
@@ -66,6 +67,27 @@ const PAD = 11;
 const SHOTS = ['today', 'session-reps', 'session-hiit', 'session-complete', 'library', 'programs', 'progress', 'sessions'];
 
 if (SHOTS.length > 8) throw new Error(`Play allows 8 phone screenshots; SHOTS lists ${SHOTS.length}`);
+
+/**
+ * Play's tablet slots, from scripts/layout-shots.sh's store sizes on the emulator (#688): the 7-inch
+ * from the tablet upright, a medium window (600–840dp), and the 10-inch from it on its side, a wide
+ * one, so each shows the layout that size of tablet gets. Same order as the phone listing.
+ *
+ * Play wants a tablet shot at 16:9 or 9:16 exactly, each side 1,080–3,840px (its tablet range is
+ * 1,080–7,680, its general cap 3,840, so both hold), four to eight of them. The emulator's display is
+ * set to exactly that for the capture (window-sizes.sh's store_pixels), so nothing is padded here: a
+ * 16:10 capture padded out showed the pad, the status bar pushed down and the navigation bar's shade
+ * grown into a band. These only check.
+ */
+const TABLET = {
+  '7-inch': ['today', 'session-reps', 'session-interval', 'exercise', 'program', 'progress'],
+  '10-inch': ['today', 'session-reps', 'session-interval', 'exercise', 'program', 'progress'],
+};
+
+for (const [slot, shots] of Object.entries(TABLET)) {
+  if (shots.length < 4 || shots.length > 8)
+    throw new Error(`Play wants 4 to 8 ${slot} tablet screenshots; ${slot} lists ${shots.length}`);
+}
 
 async function icon() {
   // 512x512 32-bit PNG, sRGB, under 1024 KB. The source is a full square with no transparency and
@@ -135,10 +157,35 @@ async function screenshots() {
   }
 }
 
+async function tabletScreenshots() {
+  for (const [slot, shots] of Object.entries(TABLET)) {
+    let n = 1;
+    for (const name of shots) {
+      const out = path.join(OUT, `tablet-${slot}-${String(n).padStart(2, '0')}-${name}.png`);
+      await sharp(path.join(ROOT, 'store/tablet', slot, `${name}.jpg`))
+        .removeAlpha()
+        .png()
+        .toFile(out);
+
+      const m = await sharp(out).metadata();
+      if (m.hasAlpha) throw new Error(`${out} has an alpha channel`);
+      if (Math.max(m.width, m.height) * 9 !== Math.min(m.width, m.height) * 16) {
+        throw new Error(`${out} is ${m.width}x${m.height}, not 16:9: capture at layout-shots.sh's store sizes`);
+      }
+      if (Math.min(m.width, m.height) < 1080 || Math.max(m.width, m.height) > 3840) {
+        throw new Error(`${out} is ${m.width}x${m.height}, outside 1,080–3,840px`);
+      }
+      console.log(`${path.basename(out).padEnd(40)}${m.width}x${m.height}`);
+      n++;
+    }
+  }
+}
+
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   await icon();
   await featureGraphic();
   await screenshots();
+  await tabletScreenshots();
   console.log(`\nWrote ${fs.readdirSync(OUT).length} files to store/out/`);
 })();

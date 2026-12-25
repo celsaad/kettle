@@ -16,11 +16,13 @@
 # free. It never touches com.casco.kettle.
 #
 # The pictures stay on this machine, in --out (a new temp folder by default, kept and named at the
-# end): screenshots of a person's own data are theirs, and none of this is committed or uploaded. The
-# contact sheets are built with contact-sheet.swift on macOS, or ImageMagick's montage where there is
+# end): screenshots of a person's own data are theirs, and none of this is committed or uploaded.
+# --data runs the shots on a data folder in place of .dev's own, laid out as files/exercise-tracker
+# is, which is how the store's tablet captures are taken (#688, store/capture-log.js writes it); .dev's
+# own is put back after all the same. The contact sheets are built with contact-sheet.swift on macOS, or ImageMagick's montage where there is
 # one; with neither, the screenshots are left as they are.
 #
-# Usage: scripts/layout-shots.sh [--device <adb serial>] [--out <folder>] [--size <size>]...
+# Usage: scripts/layout-shots.sh [--device <adb serial>] [--out <folder>] [--data <folder>] [--size <size>]...
 set -u
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -30,16 +32,20 @@ receiver="$package/com.casco.kettle.shell.nav.NavigateReceiver"
 
 target=()
 out=''
+data_in=''
 sizes=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --device) target=(-s "$2"); shift ;;
     --out) out="$2"; shift ;;
+    --data) data_in="$2"; shift ;;
     --size) sizes+=("$2"); shift ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
   shift
 done
+[ -z "$data_in" ] || [ -f "$data_in/exercises.yaml" ] ||
+  { echo "--data wants a folder laid out as files/exercise-tracker is, with exercises.yaml in it." >&2; exit 2; }
 a() { adb ${target[@]+"${target[@]}"} "$@"; }
 # shellcheck source=window-sizes.sh
 . "$root/scripts/window-sizes.sh"
@@ -69,7 +75,7 @@ restore() {
     # Synced before anything reads it back: an emulator killed soon after a restore that wasn't came
     # back with every file present and empty (#333).
     a shell "run-as $package sh -c 'rm -rf $data/no_backup/runner; [ -s /data/local/tmp/layout-shots.tar ] && cd $data && rm -rf files/exercise-tracker && tar -xf /data/local/tmp/layout-shots.tar; sync'"
-    a shell rm -f /data/local/tmp/layout-shots.tar
+    a shell rm -f /data/local/tmp/layout-shots.tar /data/local/tmp/layout-shots-in.tar
     if [ "$(checksums)" = "$(cat "$work/checksums")" ]; then
       echo "The .dev data folder is byte for byte as it was."
       rm -rf "$work"
@@ -125,17 +131,19 @@ shots_in() {
   go '/library?section=workouts'; shot 02-library-workouts
   go '/library?section=programs'; shot 03-library-programs
   go '/library?section=exercises'; shot 04-library-exercises
-  # Over Library, so from 840dp each opens in its pane, and narrower pushed over the list.
-  { tap_on 'Push-ups' && wait_for 'YAML' && shot 05-exercise; } || miss 05-exercise
+  # Over Library, so from 840dp each opens in its pane, and narrower pushed over the list. Dumbbell
+  # Strength's, as the runner's below, since it is the program store/capture-log.js logs, and these
+  # shots are the store's too (#688): on that log each carries a history.
+  { tap_on 'Dumbbell Goblet Squat' && wait_for 'YAML' && shot 05-exercise; } || miss 05-exercise
   go '/library?section=programs'
-  { tap_on 'Foundations · 4 Weeks · No Equipment' && wait_for 'Weeks' && shot 06-program; } || miss 06-program
+  { tap_on 'Dumbbell Strength · 4 Weeks' && wait_for 'Weeks' && shot 06-program; } || miss 06-program
   go '/progress'; shot 07-progress
   go '/history'; shot 08-sessions
-  go '/workout-preview?workoutId=foundations-push'
+  go '/workout-preview?workoutId=db-full-body-a'
   { wait_for 'Next up' && shot 09-sheet; } || miss 09-sheet
   a shell input keyevent KEYCODE_BACK
   # The runner, past its count-in: Swap shows on the running set (see route-check.sh).
-  go '/session?workoutId=foundations-push'
+  go '/session?workoutId=db-full-body-a'
   if wait_for 'Swap' 15; then
     shot 10-runner-set
     { tap_on 'Log set' && wait_for 'Skip rest' && shot 11-runner-rest; } || miss 11-runner-rest
@@ -174,7 +182,9 @@ contact_sheet() {
 a wait-for-device
 a shell input keyevent KEYCODE_WAKEUP
 a shell wm dismiss-keyguard >/dev/null 2>&1
-[ -z "$(as_app ls "$data/no_backup/runner" 2>/dev/null | tr -d '\r')" ] ||
+# The ls's own error is silenced on the device: exec-out carries it as output, and the folder is gone
+# after any restore, so the next run would read "No such file" as a session.
+[ -z "$(as_app sh -c "ls $data/no_backup/runner 2>/dev/null" | tr -d '\r')" ] ||
   { echo 'A session is running or waiting to be recovered: finish it first.' >&2; exit 1; }
 started=1
 as_app tar -cf - files/exercise-tracker > "$work/data.tar"
@@ -184,12 +194,30 @@ a push "$work/data.tar" /data/local/tmp/layout-shots.tar >/dev/null 2>&1 &&
   [ "$(a shell stat -c %s /data/local/tmp/layout-shots.tar | tr -d '\r')" = "$(wc -c < "$work/data.tar" | tr -d ' ')" ] ||
   { echo "Couldn't copy the backup to the device." >&2; exit 1; }
 backed_up=1
+if [ -n "$data_in" ]; then
+  # Packed with its path, so it unpacks over the folder as the backup does.
+  mkdir -p "$work/in/files/exercise-tracker"
+  cp -R "$data_in"/. "$work/in/files/exercise-tracker/"
+  # macOS's tar would otherwise pack its ._ metadata files beside each one.
+  COPYFILE_DISABLE=1 tar -C "$work/in" -cf "$work/in.tar" files
+  a push "$work/in.tar" /data/local/tmp/layout-shots-in.tar >/dev/null 2>&1 ||
+    { echo "Couldn't copy $data_in to the device." >&2; exit 1; }
+fi
+# --data's folder, put in place of the app's with the app stopped. Again before each size, since the
+# runner's shots log sessions, and a size's Progress would otherwise show the last size's.
+load_data() {
+  a shell am force-stop "$package"
+  a shell "run-as $package sh -c 'rm -rf $data/no_backup/runner; cd $data && rm -rf files/exercise-tracker && tar -xf /data/local/tmp/layout-shots-in.tar && sync'" ||
+    { echo "Couldn't load $data_in onto the device." >&2; return 1; }
+  a shell am start -n "$package/com.casco.kettle.MainActivity" >/dev/null 2>&1
+}
 # The runner asks for it on its first start (Android 13 on), and the prompt would sit over the shots.
 a shell pm grant "$package" android.permission.POST_NOTIFICATIONS 2>/dev/null
 a shell am start -n "$package/com.casco.kettle.MainActivity" >/dev/null 2>&1
 
 for size in "${sizes[@]}"; do
   set_window_size "$size" || exit 1
+  [ -z "$data_in" ] || load_data || exit 1
   dir="$out/$size"
   mkdir -p "$dir"
   echo "$size, $(window_dp | tr ' ' 'x') dp"

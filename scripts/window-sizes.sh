@@ -11,21 +11,28 @@
 
 window_sizes=(phone short foldable tablet tablet-portrait)
 
+# Play's tablet slots (#688), which `all` leaves out: the tablet at exactly 16:9 on its side and 9:16
+# upright, since Play wants one of those ratios and a 16:10 capture padded out to it showed the pad.
+# Still a wide and a medium window, 1429x804 and 804x1429dp.
+store_sizes=(store-10 store-7)
+
 # The display mode and the rotation (0 natural, 1 a quarter turn) that make each size.
 size_mode() {
   case "$1" in
     phone | short) echo 0 ;;
     foldable) echo 1 ;;
-    tablet | tablet-portrait) echo 2 ;;
+    tablet | tablet-portrait | store-10 | store-7) echo 2 ;;
     *) return 1 ;;
   esac
 }
 size_rotation() {
-  case "$1" in tablet-portrait) echo 1 ;; *) echo 0 ;; esac
+  case "$1" in tablet-portrait | store-7) echo 1 ;; *) echo 0 ;; esac
 }
 
 # The short group's display: the phone's 1080px width, 1150px tall, about 411x438dp at its density.
 short_pixels=1080x1150
+# The store sizes' display, in the tablet's natural landscape, at its 240dpi: 1429x804dp.
+store_pixels=2144x1206
 
 # The display's size in pixels, "WxH", in its current rotation.
 display_px() {
@@ -53,6 +60,8 @@ size_fits() {
     short) [ "$w" -lt 600 ] && [ "$h" -lt 480 ] ;;
     foldable | tablet) [ "$w" -ge 840 ] ;;
     tablet-portrait) [ "$w" -ge 600 ] && [ "$w" -lt 840 ] && [ "$h" -gt "$w" ] ;;
+    store-10) [ "$w" = 1429 ] && [ "$h" = 804 ] ;;
+    store-7) [ "$w" = 804 ] && [ "$h" = 1429 ] ;;
   esac
 }
 
@@ -62,7 +71,7 @@ size_fits() {
 # why, on a target that can't resize or a window that never fits.
 set_window_size() {
   local mode rotation deadline resend w h
-  mode="$(size_mode "$1")" || { echo "No window size '$1': one of ${window_sizes[*]}." >&2; return 1; }
+  mode="$(size_mode "$1")" || { echo "No window size '$1': one of ${window_sizes[*]} ${store_sizes[*]}." >&2; return 1; }
   rotation="$(size_rotation "$1")"
   deadline=$((SECONDS + 60))
   resend=0
@@ -72,7 +81,11 @@ set_window_size() {
       a emu resize-display "$mode" 2>&1 | grep -q '^OK' ||
         { echo "The target can't resize: --size needs the Resizable_API_37 emulator." >&2; return 1; }
       a shell cmd window user-rotation lock "$rotation" >/dev/null
-      if [ "$1" = short ]; then a shell wm size "$short_pixels"; else a shell wm size reset; fi
+      case "$1" in
+        short) a shell wm size "$short_pixels" ;;
+        store-*) a shell wm size "$store_pixels" ;;
+        *) a shell wm size reset ;;
+      esac
       resend=$((SECONDS + 15))
     fi
     read -r w h <<<"$(window_dp)"

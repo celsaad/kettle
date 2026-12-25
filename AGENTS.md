@@ -127,7 +127,8 @@ mistake here that cannot be fixed for anyone who has already installed it.
   update its matrix whenever a route is added or changes how it presents; `--size all` runs it at every
   window size on the `Resizable_API_37` AVD, where Library's pane and the rail present differently.
   `scripts/layout-shots.sh` screenshots each size group on that AVD into a contact sheet per group, to
-  look over after a layout change; the pictures stay local. `scripts/session-check.sh`
+  look over after a layout change; the pictures stay local, except Play's tablet captures, which it
+  takes on generated data (see `store/README.md`). `scripts/session-check.sh`
   runs a session's device checks unattended (timing with the screen off, cues, the step-end alert,
   process death, the finish) and restores `.dev` after. Run it on the `Medium_Phone_API_37.0` AVD
   after touching the runner, its service, cues or notifications; the PR template lists the checks it

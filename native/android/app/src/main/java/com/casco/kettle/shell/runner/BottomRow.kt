@@ -208,7 +208,8 @@ internal fun OutlinedPill(
     label: String,
     onClick: () -> Unit,
     minWidth: Dp = 0.dp,
-) = Pill(label, onClick, minWidth, filled = false)
+    onClickLabel: String? = null,
+) = Pill(label, onClick, minWidth, filled = false, onClickLabel)
 
 /** The pill filled, for the one place it is a sheet's own main action: the Sets sheet's Done. */
 @Composable
@@ -227,11 +228,12 @@ private fun Pill(
     onClick: () -> Unit,
     minWidth: Dp,
     filled: Boolean,
+    onClickLabel: String? = null,
 ) {
     Box(
         Modifier
             .sizeIn(minWidth = MinTarget, minHeight = MinTarget)
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(role = Role.Button, onClickLabel = onClickLabel, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Box(

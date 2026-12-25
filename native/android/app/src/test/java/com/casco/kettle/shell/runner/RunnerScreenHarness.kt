@@ -72,8 +72,12 @@ abstract class RunnerScreenHarness {
 
     /** A rep range with a top, which "Try" needs: every set at 12 last time suggests the next load. */
     protected val bench = Exercise("bench", "Supino", ExerciseConfig.Reps(2, 8, 12, 60.0, 90.0))
+
+    /** Bodyweight with a range (#714): last time's reps aim the weakest set, and the top readies it. */
+    protected val dips = Exercise("dips", "Paralelas", ExerciseConfig.Reps(2, 5, 8, null, 90.0))
     protected val exercises =
-        listOf(squat, plank, hang, maxHold, fixedHold, everyMinute, grinder, row, run, burpees, rest, bench) + extras
+        listOf(squat, plank, hang, maxHold, fixedHold, everyMinute, grinder, row, run, burpees, rest, bench, dips) +
+            extras
 
     protected var entry by mutableStateOf<RunnerEntry>(RunnerEntry.Loading)
     protected var prior by mutableStateOf<List<Session>>(emptyList())

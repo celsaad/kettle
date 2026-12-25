@@ -871,14 +871,22 @@ decision assembled across several commits. Open work belongs in the sections at 
     but not the target. Try is hidden for an exercise whose load this program week sets (the plan's
     `loadsSetByProgram`), which is the first bullet's corner seen from the other side: suggesting a
     load the week would override next time would be the same "appears to do nothing".
-  - **A set opens on last time's reps, held to the range, and starts over when the load goes up.**
-    This replaced "reps re-seed from the target on every set", whose worry was that pinning last
-    week's reps would fight double progression. Holding them to `target_reps_min`..`max` answers
-    most of that, and the rest is the reset: a set whose opening load reads heavier than last time's
-    for that set (in the user's units, or a pound typed on the pad reads heavier than itself) opens
-    at the bottom of the range, and Try drops the reps there as it sets the load. "Last time" is the
-    same set number of the newest finished session (`previousSetFor`), never today's earlier sets,
-    so one bad set can't pull the rest down. Load opens on today's carry, then a program week's
+  - **A set opens on last time's reps, capped at the top of the range, and starts over when the load
+    goes up.** This replaced "reps re-seed from the target on every set", whose worry was that
+    pinning last week's reps would fight double progression. Capping them at `target_reps_max`
+    answers most of that, and the rest is the reset. The cap was first a clamp to both ends of the
+    range. #714 dropped the floor: a set below the range now opens on what it did, because the rep
+    half of double progression aims it at one more rep (`repProgression`), and a counter raised to
+    the bottom of the range would open above that aim and log reps nobody did if Log set was tapped
+    as it stood. Circuit members lose the floor too, though they get no aim: the same reasoning, log
+    only what was done. A fixed target still opens on itself. The reset: a set whose opening load
+    reads heavier than last time's for that set (in the user's units, or a pound typed on the pad
+    reads heavier than itself) opens at the bottom of the range, and Try drops the reps there as it
+    sets the load. The aim doesn't read today's load, so a set below the range that opens heavier
+    shows the bottom of the range on its counter under a lower aim; accepted, since the reset is the
+    stronger signal and the aim is only a line. "Last time" is the same set number of the newest
+    finished session (`previousSetFor`), never today's earlier sets, so one bad set can't pull the
+    rest down. Load opens on today's carry, then a program week's
     `target_weight`, then `max(last time, target)`. Two corners are accepted rather than solved: a
     lowered target is floored by last time's load, so a deload is dialled down by hand (the log
     doesn't say what the target was last session); and today's carry is per member while last time

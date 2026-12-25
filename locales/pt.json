@@ -446,6 +446,9 @@
       "addLoad": "Adicionar carga",
       "repsLabel": "Repetições",
       "repsDoneTarget": "Reps feitas · meta {{target}}",
+      "repsDoneAimTarget": "Reps feitas · busque {{aim}} · meta {{target}}",
+      "readyToProgress": "Pronto para evoluir",
+      "readyToProgressAction": "Escolher um exercício mais difícil",
       "effortLabel": "Esforço · opcional",
       "tryLoad": "Tentar {{weight}}",
       "lastRound": "Rodada {{round}}: {{reps}}"

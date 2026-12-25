@@ -8,6 +8,7 @@ import com.casco.kettle.domain.CircuitPosition
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.LoggedUnit
 import com.casco.kettle.domain.PreviousSet
+import com.casco.kettle.domain.RepProgression
 import com.casco.kettle.domain.RunnerCommand
 import com.casco.kettle.domain.RunnerSnapshot
 import com.casco.kettle.domain.RunnerState
@@ -28,6 +29,7 @@ import com.casco.kettle.domain.previousIntervalEntry
 import com.casco.kettle.domain.previousSet
 import com.casco.kettle.domain.progressionLoadKg
 import com.casco.kettle.domain.remainingSec
+import com.casco.kettle.domain.repProgression
 import com.casco.kettle.domain.swapChoices
 import com.casco.kettle.domain.upcomingPreview
 import com.casco.kettle.domain.upcomingStep
@@ -47,6 +49,11 @@ data class StepReadings(
     val previous: PreviousSet?,
     /** "Try 53.5 lb" (#410): the load double progression suggests, null when there's none worth a tap. */
     val tryKg: Double? = null,
+    /**
+     * The rep half of double progression on a reps set (#714): the weakest set's aim, or a bodyweight
+     * exercise ready for something harder; null with neither.
+     */
+    val repProgression: RepProgression? = null,
     /**
      * An AMRAP's or a for time's entry the last time it was run, for its pace line (#417, #650); null off
      * one, or with no history.
@@ -185,6 +192,10 @@ internal fun stepContext(
                     snapshot.inputs.weightKg,
                     environment.units,
                 ),
+            repProgression =
+                (snapshot.step as? RunnerStep.Reps)?.let {
+                    repProgression(it, prior, plannedSets(view, it) ?: it.setTotal)
+                },
             lastRun =
                 (snapshot.step as? RunnerStep.Interval)
                     ?.takeIf { it.carriesLoad }

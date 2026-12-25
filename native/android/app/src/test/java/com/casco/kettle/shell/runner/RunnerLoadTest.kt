@@ -45,11 +45,20 @@ class RunnerLoadTest : RunnerScreenHarness() {
     }
 
     @Test
-    fun `last time's tap takes its reps as well as its load, held to the range`() {
+    fun `last time's tap takes its reps as well as its load, capped at the top of the range`() {
         prior = listOf(lastBench(10))
         show(running(plan(block(bench))))
         button("Usar a série da última vez, 60 quilogramas, e salvar a carga como novo alvo").performClick()
         assertEquals(RunnerCommand.PickLoad(60.0, 10, FIRST_VISIT), sent.last())
+    }
+
+    @Test
+    fun `last time's tap below the range takes the reps it did, not the bottom of the range`() {
+        // #714: a 6 in 8–12 stays a 6, so the set climbs to its aim a rep at a time.
+        prior = listOf(lastBench(6))
+        show(running(plan(block(bench))))
+        button("Usar a série da última vez, 60 quilogramas, e salvar a carga como novo alvo").performClick()
+        assertEquals(RunnerCommand.PickLoad(60.0, 6, FIRST_VISIT), sent.last())
     }
 
     @Test

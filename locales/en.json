@@ -421,6 +421,9 @@
       "addLoad": "Add load",
       "repsLabel": "Reps",
       "repsDoneTarget": "Reps done · target {{target}}",
+      "repsDoneAimTarget": "Reps done · aim {{aim}} · target {{target}}",
+      "readyToProgress": "Ready to progress",
+      "readyToProgressAction": "Choose a harder exercise",
       "effortLabel": "Effort · optional",
       "tryLoad": "Try {{weight}}",
       "lastRound": "Round {{round}}: {{reps}}"

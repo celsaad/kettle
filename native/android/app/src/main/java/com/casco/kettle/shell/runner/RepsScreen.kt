@@ -40,11 +40,12 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.casco.kettle.domain.PreviousSet
+import com.casco.kettle.domain.RepProgression
 import com.casco.kettle.domain.RunnerStep
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.fromDisplayWeight
 import com.casco.kettle.domain.jsNumber
-import com.casco.kettle.domain.repsInRange
+import com.casco.kettle.domain.repsFromLastTime
 import com.casco.kettle.domain.repsTarget
 import com.casco.kettle.domain.toDisplayWeight
 import com.casco.kettle.domain.weightStep
@@ -127,9 +128,9 @@ private fun spokenUnit(units: UnitSystem) =
 /**
  * Last time's set as a plain line, adopting it with a tap (there's nothing to take from a bodyweight
  * set), the record badge beside it, and "Try 53.5 lb" at the end when double progression has one
- * (#410). Last time sets this set's load and its reps held to the range; Try sets its load and drops
- * the reps to the bottom of the range, as adding load does. The library takes the load only once the
- * set is logged.
+ * (#410). Last time sets this set's load and its reps capped at the top of the range; Try sets its load
+ * and drops the reps to the bottom of the range, as adding load does. The library takes the load only
+ * once the set is logged. A bodyweight exercise at the top has "Ready to progress" there instead (#714).
  */
 @Composable
 private fun LastTimeRow(
@@ -141,13 +142,16 @@ private fun LastTimeRow(
     val text = previous?.let { resources.previousSetText(it, context.units) }
     val kg = previous?.weightKg?.takeIf { it > 0 }
     val tryKg = context.readings.tryKg
-    if (text == null && tryKg == null) return
+    // Bodyweight at the top of the range, in Try's place, which it never shares (#714): the app can't
+    // name the harder exercise, so the cue opens Swap, and stays away where Swap isn't offered.
+    val ready = context.readings.repProgression == RepProgression.ReadyToProgress && context.readings.canSwap
+    if (text == null && tryKg == null && !ready) return
     val adopt: (@Composable () -> Unit)? =
         if (previous != null && text != null && kg != null) {
             {
                 TextControl(
                     text,
-                    { context.pickLoad(kg, repsInRange(step, previous.reps)) },
+                    { context.pickLoad(kg, repsFromLastTime(step, previous.reps)) },
                     Modifier.hang(start = Spacing.two),
                     style = KettleType.small.copy(color = runnerColors.textSecondary),
                     description =
@@ -169,6 +173,13 @@ private fun LastTimeRow(
                 { context.pickLoad(tryKg, step.targetReps) },
             )
         }
+        if (ready) {
+            OutlinedPill(
+                stringResource(R.string.session_reps_readyToProgress),
+                { context.controls.open(Overlay.SWAP_PICKER) },
+                onClickLabel = stringResource(R.string.session_reps_readyToProgressAction),
+            )
+        }
     }
 }
 
@@ -185,8 +196,13 @@ private fun RepsCounter(
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         // The target above the stepper, as the canvas draws it, not inside it: between − and + it widened the
         // middle with the text size and, at 2× on the AVD, crushed + into a sliver at the screen's edge.
+        // The weakest set's aim rides in the target line (#714) rather than on a row of its own: the
+        // runner doesn't scroll, and a new row could push the counter or Log set off a phone's screen.
+        val target = repsTargetText(repsTarget(step))
+        val aim = context.readings.repProgression as? RepProgression.Aim
         Secondary(
-            stringResource(R.string.session_reps_repsDoneTarget, repsTargetText(repsTarget(step))),
+            aim?.let { stringResource(R.string.session_reps_repsDoneAimTarget, "${it.reps}", target) }
+                ?: stringResource(R.string.session_reps_repsDoneTarget, target),
             Modifier.padding(bottom = REPS_LABEL_GAP),
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(STEPPER_GAP)) {

@@ -1,12 +1,13 @@
 # Sourced, not run: the window sizes the device scripts drive the Resizable_API_37 AVD through (#687),
-# one per size group in docs/adaptive-layout-plan.md. The caller defines `a`, its adb with the target
-# already chosen.
+# covering every size group in docs/adaptive-layout-plan.md. The caller defines `a`, its adb with the
+# target already chosen.
 #
 # The Resizable AVD changes its display in place (`adb emu resize-display`): 0 is a phone, 1 an unfolded
-# foldable, 2 a tablet. A tablet's rotation is locked upright for the medium group, which Android 16
-# lets past the app's portrait lock on a large screen. A phone keeps that lock, so a phone on its side
-# never happens: the short group is the phone's display cut to a split screen's height (`wm size`),
-# under 480dp tall. Nothing else resizes like this, so these need that emulator.
+# foldable, 2 a tablet. Its foldable unfolds to 841dp wide, so it is a second wide window beside the
+# tablet rather than the plan's medium one; medium is the tablet upright, with its rotation locked,
+# which Android 16 lets past the app's portrait lock on a large screen. A phone keeps that lock, so a
+# phone on its side never happens: the short group is the phone's display cut to a split screen's
+# height (`wm size`), under 480dp tall. Nothing else resizes like this, so these need that emulator.
 
 window_sizes=(phone short foldable tablet tablet-portrait)
 
@@ -26,11 +27,18 @@ size_rotation() {
 # The short group's display: the phone's 1080px width, 1150px tall, about 411x438dp at its density.
 short_pixels=1080x1150
 
+# The display's size in pixels, "WxH", in its current rotation.
+display_px() {
+  local px
+  px="$(a shell dumpsys window displays | grep -o 'cur=[0-9]*x[0-9]*' | head -1 | tr -d 'cur=')"
+  [ -n "$px" ] && echo "$px"
+}
+
 # The window's size in dp, "width height", as the app sees it: the current rotation's pixels over the
 # density in force, the AVD's own override included.
 window_dp() {
   local px density
-  px="$(a shell dumpsys window displays | grep -o 'cur=[0-9]*x[0-9]*' | head -1 | tr -d 'cur=')"
+  px="$(display_px)"
   density="$(a shell wm density | tr -d '\r' | awk '/Override/ { o = $NF } /Physical/ { p = $NF } END { print (o ? o : p) }')"
   [ -n "$px" ] && [ -n "$density" ] || return 1
   echo "$(( ${px%x*} * 160 / density )) $(( ${px#*x} * 160 / density ))"

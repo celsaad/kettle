@@ -33,14 +33,14 @@
 # that needed it. ROUTE_CHECK_STRICT=1 fails the run on any, so a scrim that keeps eating taps can't
 # hide behind the retry.
 #
-# --size runs the matrix in one of window-sizes.sh's window sizes, or `all` of them in turn, on the
+# --size runs the matrix in window-sizes.sh's window sizes, each one named or `all` of them in turn, on the
 # Resizable_API_37 emulator (#687), and leaves it a phone again. From 840dp wide the steps add Library's
 # pane (#686): a row opens beside the list, another replaces it, and one back empties the pane. Every
 # other step reads the same with a rail as with a bar, since a tab's selected node carries its label
 # either way.
 #
 # Usage: [ROUTE_CHECK_STRICT=1] scripts/route-check.sh [--device <adb serial>]
-#   [--package com.casco.kettle.bench2] [--size phone|short|foldable|tablet|tablet-portrait|all]
+#   [--package com.casco.kettle.bench2] [--size phone|short|foldable|tablet|tablet-portrait|all]...
 set -euo pipefail
 
 package='com.casco.kettle.dev'
@@ -59,7 +59,7 @@ while [ $# -gt 0 ]; do
       shift
       ;;
     --size)
-      if [ "$2" = all ]; then sizes=(all); else sizes=("$2"); fi
+      sizes+=("$2")
       shift
       ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
@@ -69,13 +69,16 @@ done
 a() { adb ${target[@]+"${target[@]}"} "$@"; }
 # shellcheck source=window-sizes.sh
 . "$(dirname "$0")/window-sizes.sh"
-if [ "${sizes[*]-}" = all ]; then sizes=("${window_sizes[@]}"); fi
+# shellcheck source=device-ui.sh
+. "$(dirname "$0")/device-ui.sh"
+case " ${sizes[*]-} " in *" all "*) sizes=("${window_sizes[@]}") ;; esac
 receiver="$package/com.casco.kettle.shell.nav.NavigateReceiver"
 
 # action|expect. A route: send it. 'back': press back. 'tap:X': tap the element whose text is X.
 # 'front': bring the app to the front. Expect is an exact on-screen text, 'tab:X' for the shell's
-# tab X being the selected one, or 'desc:X' for an element described as X, such as a button with no
-# text of its own; empty means the app is not in front.
+# tab X being the selected one, 'desc:X' for an element described as X, such as a button with no
+# text of its own, or 'gone:X' for X off the screen with the app still in front; empty means the app
+# is not in front.
 steps=(
   # Tabs, out of order and repeated, and the four-tab shell's paths, each landing on the tab and section
   # that now holds its screen (#411). A section is checked as a tab is: its segment is the selected node.
@@ -118,11 +121,12 @@ steps=(
   'tap:Paste YAML|Import library'
   'back|Have an assistant write your training' 'back|tab:Exercises'
   # Today's gear pushes native Settings over it, and back returns (#235); a sheet over Settings closes
-  # back onto it (#489), which is its Import & export row: Settings keeps its scroll, and in the short
-  # window reaching that row scrolled its title away (#687). All workouts opens Library's Workouts
-  # (#412), whose New workout opens the native editor over it (#238).
+  # back onto it (#489), checked as the sheet gone with the app still in front: Settings keeps its
+  # scroll, and in the short window reaching that row scrolled its title away (#687), while the row's
+  # own words are the sheet's title too. All workouts opens Library's Workouts (#412), whose New
+  # workout opens the native editor over it (#238).
   'tap:Today|tab:Today' 'tap:Settings|Settings' 'tap:Import & export|Have an assistant write your training'
-  'back|Import & export' 'back|tab:Today' 'tap:All workouts|tab:Workouts'
+  'back|gone:Have an assistant write your training' 'back|tab:Today' 'tap:All workouts|tab:Workouts'
   'tap:New workout|New workout' 'back|tab:Workouts'
   # From a modal: to a tab, and to another modal. Either way back reaches Today and then leaves.
   '/library|tab:Library' '/settings|Settings' '/progress|tab:Progress' 'back|tab:Today'
@@ -140,34 +144,18 @@ steps=(
 # another row takes its place, so the one back after them empties it rather than showing the first.
 pane_steps=(
   'front|tab:Today' '/library?section=exercises|Choose an exercise to see it here.'
-  'tap:Push-ups|YAML' 'tap:Plank|YAML' 'back|Choose an exercise to see it here.'
+  'tap:Push-ups|YAML' 'tap:Plank|3 × 0:20–0:45 · rest 0:45' 'back|Choose an exercise to see it here.'
   'tap:Programs|Choose a program to see it here.' 'tap:Foundations · 4 Weeks · No Equipment|Weeks'
   'back|Choose a program to see it here.' 'back|tab:Today' 'back|'
 )
-
-# A dump that fails (it gives up on a screen that isn't idle for a second) writes nothing, so without
-# the rm the last step's file would be read as this one's, and pass on a text both screens share.
-# A failed dump is taken again, up to three tries, since a tap would read it as its target missing;
-# one that never succeeds prints nothing, which shows nothing.
-screen() {
-  local xml tries=0
-  while [ "$tries" -lt 3 ]; do
-    xml="$(a exec-out 'f=/sdcard/route-check.xml; rm -f $f; uiautomator dump $f >/dev/null 2>&1; cat $f 2>/dev/null; true')"
-    case "$xml" in *"<hierarchy"*) printf '%s\n' "$xml"; return ;; esac
-    tries=$((tries + 1))
-    sleep 0.5
-  done
-}
-
-# XPath through xmllint rather than a regex over the dump, so entities and attribute order don't
-# matter. No step's text holds a single quote, which is what would break the literal.
-xpath() { xmllint --xpath "$1" - 2>/dev/null || true; }
 
 # 'tab:X' is a selected node with the label X inside it: the dump lists Compose's nodes unmerged, so
 # a tab's selected state is on the item and its label is a TextView under it. A section's segment
 # (#411) is selectable without being a Tab, which Compose reports as checked rather than selected.
 shows() {
-  if [ "${1#desc:}" != "$1" ]; then
+  if [ "${1#gone:}" != "$1" ]; then
+    in_front && [ "$(screen | xpath "boolean(//node[@text='${1#gone:}'])")" = false ]
+  elif [ "${1#desc:}" != "$1" ]; then
     [ "$(screen | xpath "boolean(//node[@content-desc='${1#desc:}'])")" = true ]
   elif [ "${1#tab:}" != "$1" ]; then
     [ "$(screen | xpath "boolean(//node[@selected='true' or @checked='true'][.//node[@text='${1#tab:}']])")" = true ]
@@ -212,49 +200,6 @@ wait_for() {
   return 1
 }
 
-# Taps the centre of the first element whose text, or description, is $1: an unselected tab shows no
-# label, and its icon names it. One off screen, as Program detail's Start is below the fold in the
-# short window (#687), is scrolled to: up to three swipes up the middle of the screen, then six down,
-# since a tab keeps its scroll and a header can be above the fold as an earlier step left it, as
-# Today's gear was in the foldable window. Fails when nothing reads $1 after them, or as adb fails.
-tap() {
-  local px w h centre x y from to swipes=0 deadline=$((SECONDS + 3))
-  px="$(a shell dumpsys window displays | grep -o 'cur=[0-9]*x[0-9]*' | head -1 | tr -d 'cur=')"
-  w="${px%x*}" h="${px#*x}"
-  # Waited for before any swipe, since a tab is selected before its screen is drawn.
-  while :; do
-    centre="$(on_display "$1" "$w" "$h")"
-    [ -z "$centre" ] && [ "$SECONDS" -lt "$deadline" ] || break
-    sleep 0.5
-  done
-  while [ -z "$centre" ] && [ "$swipes" -lt 9 ]; do
-    if [ "$swipes" -lt 3 ]; then from=7 to=3; else from=3 to=7; fi
-    a shell input swipe $((w / 2)) $((h * from / 10)) $((w / 2)) $((h * to / 10)) 300
-    swipes=$((swipes + 1))
-    sleep 0.5
-    centre="$(on_display "$1" "$w" "$h")"
-  done
-  [ -n "$centre" ] || return 1
-  read -r x y <<<"$centre"
-  a shell input tap "$x" "$y"
-}
-
-# The centre, "x y", of the first element whose text or description is $1 and whose centre is on the
-# [width] x [height] display; nothing if there's none. A list composes rows just past its edge, and the
-# dump lists them, so being in the dump isn't being on screen.
-on_display() {
-  local bounds x1 y1 x2 y2
-  while read -r bounds; do
-    [ -n "$bounds" ] || continue
-    # [x1,y1][x2,y2] -> the centre.
-    read -r x1 y1 x2 y2 <<<"$(echo "$bounds" | tr '[],' '   ')"
-    if [ $(((y1 + y2) / 2)) -lt "$3" ] && [ $(((x1 + x2) / 2)) -lt "$2" ]; then
-      echo "$(((x1 + x2) / 2)) $(((y1 + y2) / 2))"
-      return
-    fi
-  done <<<"$(screen | xpath "//node[@text='$1' or @content-desc='$1']/@bounds" | grep -o '\[[0-9,]*\]\[[0-9,]*\]')"
-}
-
 # The runner asks for it on its first start, and the prompt would sit over every later step. Only from
 # Android 13, which added it: below that the grant fails, and minSdk is 26 (#364).
 if [ "$(a shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ] 2>/dev/null; then
@@ -268,7 +213,7 @@ run_matrix() {
   wait_for 'tab:Today' || { echo "$package isn't showing Home. Start it first." >&2; exit 1; }
 
   local run=("${steps[@]}") width i
-  width="$(window_dp | cut -d' ' -f1)"
+  width="$(window_dp | cut -d' ' -f1)" || width=0
   # From 600dp, Progress shows Overview and Sessions side by side (#685), each under its heading, so a
   # section is its heading on screen rather than a selected segment. That holds at the default text
   # size the matrix assumes; large text keeps the segments.

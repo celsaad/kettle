@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Screenshots of com.casco.kettle.dev in every window size group (#687), and one contact sheet per
 # group, for a person to look over: layout is checked by eye on a device, and this repeats that look at
-# each size docs/adaptive-layout-plan.md adds. It compares nothing and fails on no picture.
+# each size docs/adaptive-layout-plan.md adds. It compares nothing; it names any shot it couldn't
+# reach, carries on, and fails at the end if there was one.
 #
-# Drives the Resizable_API_37 emulator through window-sizes.sh's sizes (a phone, a phone on its side,
-# an unfolded foldable, a tablet both ways), and in each takes Today, Library's three sections, an
+# Drives the Resizable_API_37 emulator through window-sizes.sh's sizes (a phone, a phone's display cut
+# to a split screen's height, an unfolded foldable, a tablet both ways), and in each takes Today, Library's three sections, an
 # exercise and a program, Progress, a sheet, and the runner's steps: a set, a rest, the End early sheet,
 # the completion and an interval. From 840dp the exercise and the program open in Library's pane.
 #
@@ -42,6 +43,8 @@ done
 a() { adb ${target[@]+"${target[@]}"} "$@"; }
 # shellcheck source=window-sizes.sh
 . "$root/scripts/window-sizes.sh"
+# shellcheck source=device-ui.sh
+. "$root/scripts/device-ui.sh"
 [ ${#sizes[@]} -gt 0 ] || sizes=("${window_sizes[@]}")
 out="${out:-$(mktemp -d "${TMPDIR:-/tmp}/kettle-layout.XXXXXX")}"
 mkdir -p "$out"
@@ -50,10 +53,16 @@ work="$(mktemp -d "${TMPDIR:-/tmp}/kettle-layout-work.XXXXXX")"
 as_app() { a exec-out run-as "$package" "$@"; }
 checksums() { as_app sh -c "cd $data/files/exercise-tracker && find . -type f -exec md5sum {} + | sort -k2"; }
 
+# Set once the run starts touching the app: a refusal before then leaves a running session, the
+# window and the app as they were, since force-stopping would kill the runner's service mid-session.
+started=0
 backed_up=0
 restore() {
   local code=$?
+  # A second Ctrl-C mid-restore could land between the rm and the tar and leave the folder empty.
+  trap '' INT TERM
   set +e
+  [ "$started" = 1 ] || { rm -rf "$work"; exit "$code"; }
   reset_window_size
   a shell am force-stop "$package"
   if [ "$backed_up" = 1 ]; then
@@ -68,15 +77,15 @@ restore() {
       echo "The .dev data folder differs from its backup: it's in $work/data.tar." >&2
       code=1
     fi
+  else
+    # Nothing was backed up, so nothing of the data was touched either.
+    rm -rf "$work"
   fi
   exit "$code"
 }
 trap restore EXIT
 trap 'exit 130' INT TERM
 
-# The same reading of the screen as route-check.sh: a uiautomator dump, queried by XPath.
-screen() { a exec-out 'f=/sdcard/layout-shots.xml; rm -f $f; uiautomator dump $f >/dev/null 2>&1; cat $f 2>/dev/null; true'; }
-xpath() { xmllint --xpath "$1" - 2>/dev/null || true; }
 shows() { [ "$(screen | xpath "boolean(//node[@text='$1' or @content-desc='$1'])")" = true ]; }
 wait_for() {
   local deadline=$((SECONDS + ${2:-10}))
@@ -87,13 +96,7 @@ wait_for() {
   echo "  never showed '$1'" >&2
   return 1
 }
-tap() {
-  local bounds x1 y1 x2 y2
-  bounds="$(screen | xpath "string((//node[@text='$1' or @content-desc='$1'])[1]/@bounds)")"
-  [ -n "$bounds" ] || { echo "  nothing on screen reads '$1'" >&2; return 1; }
-  read -r x1 y1 x2 y2 <<<"$(echo "$bounds" | tr '[],' '   ')"
-  a shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
-}
+tap_on() { tap "$1" || { echo "  nothing on screen reads '$1'" >&2; return 1; }; }
 go() { a shell am broadcast -n "$receiver" --es url "'$1'" >/dev/null; }
 
 # The display to capture: the Resizable AVD names it, and screencap warns without one.
@@ -104,11 +107,14 @@ shot() {
   a exec-out screencap -p ${display:+-d "$display"} > "$dir/$1.png"
   echo "  $1"
 }
+# A shot a step couldn't reach: named, and the run fails at the end.
+missed=0
+miss() { echo "  missed $1" >&2; missed=1; }
 
 # A session is left unfinished only if a step fails: Back, End early's Save and end, then Done.
 finish_session() {
   a shell input keyevent KEYCODE_BACK
-  wait_for 'Save and end' && tap 'Save and end' && wait_for 'Done' && tap 'Done'
+  wait_for 'Save and end' && tap_on 'Save and end' && wait_for 'Done' && tap_on 'Done'
   sleep 1
 }
 
@@ -120,23 +126,26 @@ shots_in() {
   go '/library?section=programs'; shot 03-library-programs
   go '/library?section=exercises'; shot 04-library-exercises
   # Over Library, so from 840dp each opens in its pane, and narrower pushed over the list.
-  tap 'Push-ups' && wait_for 'YAML' && shot 05-exercise
+  { tap_on 'Push-ups' && wait_for 'YAML' && shot 05-exercise; } || miss 05-exercise
   go '/library?section=programs'
-  tap 'Foundations · 4 Weeks · No Equipment' && wait_for 'Weeks' && shot 06-program
+  { tap_on 'Foundations · 4 Weeks · No Equipment' && wait_for 'Weeks' && shot 06-program; } || miss 06-program
   go '/progress'; shot 07-progress
   go '/history'; shot 08-sessions
-  go '/workout-preview?workoutId=foundations-push'; wait_for 'Next up' && shot 09-sheet
+  go '/workout-preview?workoutId=foundations-push'
+  { wait_for 'Next up' && shot 09-sheet; } || miss 09-sheet
   a shell input keyevent KEYCODE_BACK
   # The runner, past its count-in: Swap shows on the running set (see route-check.sh).
   go '/session?workoutId=foundations-push'
   if wait_for 'Swap' 15; then
     shot 10-runner-set
-    tap 'Log set' && wait_for 'Skip rest' && shot 11-runner-rest
+    { tap_on 'Log set' && wait_for 'Skip rest' && shot 11-runner-rest; } || miss 11-runner-rest
     a shell input keyevent KEYCODE_BACK
-    wait_for 'Save and end' && shot 12-runner-end-early
-    tap 'Save and end' && wait_for 'Done' && shot 13-runner-complete
-    tap 'Done'
+    { wait_for 'Save and end' && shot 12-runner-end-early; } || miss 12-runner-end-early
+    { tap_on 'Save and end' && wait_for 'Done' && shot 13-runner-complete; } || miss 13-runner-complete
+    tap_on 'Done'
     sleep 1
+  else
+    miss '10 to 13, the runner never started'
   fi
   go '/session?workoutId=emom-10'
   # The count-in, then the interval's first minute.
@@ -145,15 +154,19 @@ shots_in() {
   finish_session
 }
 
-# Rows of four, each tile 900px tall, so a group's sheet stays one image to scroll.
+# Rows of four, each tile 900px tall, so a group's sheet stays one image to scroll. Says why when
+# there is none.
 contact_sheet() {
   local sheet="$out/$1.png" tool="$work/contact-sheet"
+  ls "$dir"/*.png >/dev/null 2>&1 || { echo "  no contact sheet: no shots" >&2; return 1; }
   if command -v swiftc >/dev/null 2>&1 && [ "$(uname)" = Darwin ]; then
-    [ -x "$tool" ] || swiftc -O "$root/scripts/contact-sheet.swift" -o "$tool" 2>/dev/null || return 1
+    [ -x "$tool" ] || swiftc -O "$root/scripts/contact-sheet.swift" -o "$tool" ||
+      { echo "  no contact sheet: contact-sheet.swift didn't compile" >&2; return 1; }
     "$tool" "$sheet" 900 4 "$dir"/*.png
   elif command -v montage >/dev/null 2>&1; then
     montage "$dir"/*.png -geometry x900+16+16 -tile 4x -background grey50 "$sheet"
   else
+    echo "  no contact sheet: no swiftc or montage" >&2
     return 1
   fi
 }
@@ -163,6 +176,7 @@ a shell input keyevent KEYCODE_WAKEUP
 a shell wm dismiss-keyguard >/dev/null 2>&1
 [ -z "$(as_app ls "$data/no_backup/runner" 2>/dev/null | tr -d '\r')" ] ||
   { echo 'A session is running or waiting to be recovered: finish it first.' >&2; exit 1; }
+started=1
 as_app tar -cf - files/exercise-tracker > "$work/data.tar"
 checksums > "$work/checksums"
 [ -s "$work/data.tar" ] && [ -s "$work/checksums" ] || { echo "Couldn't back up .dev's data folder." >&2; exit 1; }
@@ -174,14 +188,13 @@ backed_up=1
 a shell pm grant "$package" android.permission.POST_NOTIFICATIONS 2>/dev/null
 a shell am start -n "$package/com.casco.kettle.MainActivity" >/dev/null 2>&1
 
-failed=0
 for size in "${sizes[@]}"; do
   set_window_size "$size" || exit 1
   dir="$out/$size"
   mkdir -p "$dir"
   echo "$size, $(window_dp | tr ' ' 'x') dp"
-  shots_in || { failed=1; echo "  stopped early: the shots in $dir are as far as it got" >&2; }
-  contact_sheet "$size" && echo "  sheet: $out/$size.png" || echo "  no contact sheet: no swiftc or montage" >&2
+  shots_in || { missed=1; echo "  stopped early: the shots in $dir are as far as it got" >&2; }
+  if contact_sheet "$size"; then echo "  sheet: $out/$size.png"; fi
 done
 echo "Screenshots in $out"
-exit "$failed"
+exit "$missed"

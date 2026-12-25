@@ -53,6 +53,8 @@
 
     <!--
       enableOnBackInvokedCallback: predictive back, which the shell's back callbacks draw.
+      localeConfig: :strings generates it from the bundles (#698), so Android 13+ lists Kettle's languages
+      in its per-app language setting, the only way to pick one the phone isn't set to.
       Backup on, for everything (#640): the user's Google backup and a phone-to-phone transfer both
       carry the library and log, so a new phone gets them back without an Export (docs/decisions.md).
       The rule files exclude nothing and are here because lint wants them; :repo-checks'
@@ -64,6 +66,7 @@
         android:fullBackupContent="@xml/backup_rules"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
+        android:localeConfig="@xml/locales_config"
         android:label="${appName}"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"

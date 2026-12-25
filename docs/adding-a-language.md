@@ -47,7 +47,10 @@ weekday or unit formatting needs touching — all of it reads the device locale,
 Nor is the native app's copy: `:strings` generates its `values-<code>/strings.xml` from whatever
 bundles step 1 left in `locales`, on every build, and `GeneratedStringsTest` round-trips
 whatever bundles it finds there. Only the `@LocalePreviews` annotation in `:app` and its test name
-languages by hand, and missing them costs a Studio preview, not a translation.
+languages by hand, and missing them costs a Studio preview, not a translation. The same run writes
+`xml/locales_config.xml`, which the manifest's `android:localeConfig` names (#698), so the new
+language joins Android 13+'s per-app language list (Settings → Apps → Kettle → Language) with no
+edit of its own. Pick it there to see the app in it on a phone set to another language.
 
 Three traps before picking one:
 

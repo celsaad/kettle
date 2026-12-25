@@ -52,6 +52,9 @@ here, next to what it describes.
 - **Library's list and pages side by side on wide screens**: on a tablet in landscape or a wide window,
   an exercise or a program opens next to Library's list, which stays where you left it, search and
   all. Tap another row to switch; back closes the page.
+- **Pick Kettle's language apart from your phone's**: on Android 13 and later, Kettle now appears in
+  Settings → Apps → Kettle → Language, so you can use it in English, Portuguese or Japanese whatever
+  language the phone is set to.
 
 ---
 

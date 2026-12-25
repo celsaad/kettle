@@ -111,11 +111,11 @@ jobs:
 
   # Whether a PR reaches what the ios job builds: `:shared`, the files its simulator test reads in place
   # (the corpus, the shipped content, the site's examples) and the build around it. Decided on Linux, so a
-  # PR that reaches none of it never waits for a Mac: `xcode-27` runs one job at a time, and a job queued
-  # 15 minutes is cancelled unrun, which starved PRs whenever two runs overlapped (#691). A skipped job
-  # passes a required check, so anything short of a clear "no" runs it. Every push to master runs it in
-  # full, which also catches what this can't see: the other projects' build scripts are configured on the
-  # Mac too, and an edit that fails there only would show first on master.
+  # PR that reaches none of it never waits for a Mac. It began when the job ran on `xcode-27`, which took
+  # one job at a time and starved PRs whenever two runs overlapped (#691). A skipped job passes a required
+  # check, so anything short of a clear "no" runs it. Every push to master runs it in full, which also
+  # catches what this can't see: the other projects' build scripts are configured on the Mac too, and an
+  # edit that fails there only would show first on master.
   #
   # Until M8 only: once the iOS app is built, :app's and :ui's changes reach iOS too. M8's first PR (#589)
   # deletes this job and the ios job's `needs` and `if` (docs/native-migration-plan.md, M8).
@@ -151,17 +151,19 @@ jobs:
   # `:shared`'s iOS targets (#368, M8's groundwork): the klibs for a device and the simulator, and the
   # conformance corpus run on the simulator, read in place from the checkout as the JVM reads it. The
   # Linux job above leaves the iOS targets out (gradle.properties), so only this job needs a Mac.
-  # Xcode 27.2 is past Kotlin 2.4's tested range, and that was decided on #403: any compatibility warning
-  # stays in the log (no `nowarn`), and an Xcode 27 failure moves this job to Xcode 26.4.1 on `macos-26`.
+  # On `macos-26` with Xcode 26.4.1, the fallback #403 named. It ran on the `xcode-27` runner with Xcode
+  # 27.2 until that runner kept going unacquired: a job queued there 15 minutes is cancelled unrun and
+  # fails the run, which turned master red after most bursts of merges. Going back to Xcode 27 means a
+  # runner that is always there to be had, and is a decision, not a bump.
   ios:
     needs: ios-changes
     # Runs unless ios-changes said no: one that failed or gave nothing runs it, since a skip passes.
     if: ${{ !cancelled() && (needs.ios-changes.result != 'success' || needs.ios-changes.outputs.reached != 'false') }}
-    runs-on: xcode-27
+    runs-on: macos-26
     # A cold run takes about 5 minutes; a hung simulator boot shouldn't hold a macOS runner for long.
     timeout-minutes: 20
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_26.4.1.app/Contents/Developer
     defaults:
       run:
         working-directory: native/android
@@ -185,7 +187,7 @@ jobs:
 
       # Kotlin/Native's compiler and its LLVM live in ~/.konan, outside Gradle's caches, and are the
       # slowest part of a cold run. They are fixed by the Kotlin version and built against the Xcode, so
-      # both are the key: a move to the #403 fallback Xcode starts a fresh cache rather than a stale one.
+      # both are the key: a move to another Xcode starts a fresh cache rather than a stale one.
       - name: Name the Kotlin version
         id: kotlin
         run: echo "version=$(grep -m1 '^kotlin = "' gradle/libs.versions.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
@@ -194,7 +196,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ steps.kotlin.outputs.version }}-xcode-27.2
+          key: konan-${{ runner.os }}-${{ steps.kotlin.outputs.version }}-xcode-26.4.1
 
       # A task here beyond :shared means widening ios-changes' paths, or deleting that job.
       - name: Compile the iOS klibs and run the corpus on the simulator

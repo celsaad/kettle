@@ -45,8 +45,9 @@ phone listing at eight), so `SHOTS` in the script is the chosen subset and its o
 order.
 
 The tablet captures are the store's alone (#688), from `scripts/layout-shots.sh` on the emulator: the
-7-inch slot shows the tablet upright, a medium window, and the 10-inch slot the tablet on its side, a
-wide one, so each shows the layout that size of tablet gets. To retake them, on the Resizable_API_37
+7-inch slot shows the tablet upright, a medium window (the rail, Progress's two columns, an exercise
+or program pushed full width), and the 10-inch slot the tablet on its side, a wide one (Library's pane
+too, and the runner's split), so each shows the layout that size of tablet gets. To retake them, on the Resizable_API_37
 AVD with the `.dev` app installed:
 
 ```sh
@@ -55,10 +56,11 @@ scripts/layout-shots.sh --data /tmp/kettle-capture --size store-10 --size store-
 ```
 
 `capture-log.js` writes the seed library and two and a half weeks of the seed's Dumbbell Strength
-program, dated back from today, and `--data` runs every size on a fresh copy of it, with `.dev`'s own
-data put back after. Then convert the shots `TABLET` in `build-assets.js` names to JPEG under
-`store/tablet/` (`sips -s format jpeg -s formatOptions 88` on macOS): 01-today as `today`, 10-runner-set
-as `session-reps`, 14-runner-interval as `session-interval`, 05-exercise as `exercise`, 06-program as
+program, dated back from today in this machine's time zone, which the emulator shares, and `--data`
+runs every size on a fresh copy of it, with `.dev`'s own data put back after. Then convert the shots
+`TABLET` in `build-assets.js` names to JPEG under `store/tablet/` (`sips -s format jpeg -s
+formatOptions 88` on macOS, `magick … -quality 88` elsewhere): 01-today as `today`, 10-runner-set as
+`session-reps`, 14-runner-interval as `session-interval`, 05-exercise as `exercise`, 06-program as
 `program` and 07-progress as `progress`.
 
 ## What the limits actually are
@@ -141,10 +143,10 @@ Seus treinos em um arquivo que é seu — escritos à mão ou por uma IA.
 ワークアウトは、あなたのファイルの中に。自分で書いても、AI に書いてもらっても。
 ```
 
-### Full — en-US (3943)
+### Full — en-US (3937)
 
 ```
-Your exercises, workouts and programs live in a plain text file on your phone. Edit it in the app, open it in any text editor, or ask an AI assistant to write you a program and paste the result in — Kettle checks it on your device and shows exactly what would change before anything is saved.
+Your exercises, workouts and programs live in a plain text file on your device. Edit it in the app, open it in any text editor, or ask an AI assistant to write you a program and paste the result in — Kettle checks it locally and shows exactly what would change before anything is saved.
 
 Then it runs the session. Reps, HIIT, EMOM, AMRAP, timed holds, cardio and rest all belong to one wall-clock engine, so a day that mixes lifting and conditioning is just a session. No account to create, no server to trust and nothing to sync.
 

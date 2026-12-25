@@ -18,11 +18,13 @@
 # The pictures stay on this machine, in --out (a new temp folder by default, kept and named at the
 # end): screenshots of a person's own data are theirs, and none of this is committed or uploaded.
 # --data runs the shots on a data folder in place of .dev's own, laid out as files/exercise-tracker
-# is, which is how the store's tablet captures are taken (#688, store/capture-log.js writes it); .dev's
-# own is put back after all the same. The contact sheets are built with contact-sheet.swift on macOS, or ImageMagick's montage where there is
-# one; with neither, the screenshots are left as they are.
+# is, which is how the store's tablet captures are taken (#688, store/capture-log.js writes it);
+# .dev's own is put back after all the same. The contact sheets are built with contact-sheet.swift on
+# macOS, or ImageMagick's montage where there is one; with neither, the screenshots are left as they
+# are.
 #
-# Usage: scripts/layout-shots.sh [--device <adb serial>] [--out <folder>] [--data <folder>] [--size <size>]...
+# Usage: scripts/layout-shots.sh [--device <adb serial>] [--out <folder>] [--data <folder>]
+#   [--size <size>]...
 set -u
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -142,8 +144,10 @@ shots_in() {
   go '/workout-preview?workoutId=db-full-body-a'
   { wait_for 'Next up' && shot 09-sheet; } || miss 09-sheet
   a shell input keyevent KEYCODE_BACK
-  # The runner, past its count-in: Swap shows on the running set (see route-check.sh).
-  go '/session?workoutId=db-full-body-a'
+  # The runner, past its count-in: Swap shows on the running set (see route-check.sh). Started as
+  # the program's Week 3 Day 5, the day capture-log.js leaves next, so it runs that day's fourth sets
+  # as Today beside it says.
+  go '/session?programId=dumbbell-strength&week=3&day=Day%205'
   if wait_for 'Swap' 15; then
     shot 10-runner-set
     { tap_on 'Log set' && wait_for 'Skip rest' && shot 11-runner-rest; } || miss 11-runner-rest

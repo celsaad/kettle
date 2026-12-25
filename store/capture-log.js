@@ -9,7 +9,15 @@
  * week 3's fourth set. Nothing in it is anyone's training. Seeded by a fixed number, so a recapture
  * gets the same reps; dated back from --today, so the shots never show a stale week.
  *
+ * Dates are local, this machine's calendar and clock, which the emulator shares: the app counts a
+ * program's rest days in calendar days where it runs, so a log laid out in UTC landed the last session
+ * on the wrong day east of UTC, or in an American evening, and Today opened on a rest day instead.
+ * Run it in the capture's time zone (TZ=… node … to choose one).
+ *
  *   node store/capture-log.js <out folder> [--today YYYY-MM-DD]
+ *
+ * The out folder is made, or emptied of a previous run's exercises.yaml and sessions/; one holding
+ * anything else is refused rather than cleared.
  *
  * Plain Node, no dependencies: the YAML is written by hand in the one shape SessionYaml.kt writes.
  */
@@ -19,16 +27,27 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 
+const USAGE = 'usage: node store/capture-log.js <out folder> [--today YYYY-MM-DD]';
 const args = process.argv.slice(2);
 const out = args[0];
-const todayArg = args.indexOf('--today') >= 0 ? args[args.indexOf('--today') + 1] : null;
 if (!out || out.startsWith('--')) {
-  console.error('usage: node store/capture-log.js <out folder> [--today YYYY-MM-DD]');
+  console.error(USAGE);
   process.exit(2);
 }
-const today = todayArg ? new Date(`${todayArg}T00:00:00Z`) : new Date();
-if (Number.isNaN(today.getTime())) throw new Error(`--today ${todayArg} isn't a date`);
-today.setUTCHours(0, 0, 0, 0);
+let today = new Date();
+if (args.includes('--today')) {
+  const value = args[args.indexOf('--today') + 1] ?? '';
+  const [y, m, d] = (value.match(/^(\d{4})-(\d{2})-(\d{2})$/) ?? []).slice(1).map(Number);
+  today = new Date(y, m - 1, d);
+  // Date rolls 2026-02-30 over into March; read back, a day that isn't one differs.
+  if (!y || today.getFullYear() !== y || today.getMonth() !== m - 1 || today.getDate() !== d) {
+    console.error(`--today ${value || '(none)'} isn't a day. ${USAGE}`);
+    process.exit(2);
+  }
+}
+// Midnight here, and days counted by the calendar rather than in 24-hour steps, which a daylight
+// saving change would shift.
+const day = (offset) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
 
 // Mulberry32: a fixed sequence, so the same command writes the same files.
 let seed = 688;
@@ -107,17 +126,18 @@ const WORKOUTS = {
       ...rest(between(60, 80)),
       ...repsEntry('db-overhead-press', sets, week),
       ...rest(between(60, 80)),
-      ...holdEntry('farmers-carry', 3, 32, 45),
+      ...holdEntry('farmers-carry', week >= 3 ? 4 : 3, 32, 45),
     ];
   },
-  'mixed-conditioning': () => [
+  'mixed-conditioning': (week) => [
     '- exercise: burpees',
     '  type: hiit',
     '  rounds_completed: 4',
     ...rest(between(60, 75)),
     '- exercise: amrap-12-bodyweight',
     '  type: amrap',
-    `  rounds_completed: ${between(5, 7)}`,
+    // A round more each time, so Progress's Getting stronger doesn't show it slipping.
+    `  rounds_completed: ${5 + week}`,
     `  extra_reps: ${between(2, 14)}`,
     ...rest(between(100, 120)),
     '- exercise: easy-cardio',
@@ -140,17 +160,24 @@ for (const week of [1, 2, 3]) {
 // Stop at Week 3 Day 3, two days before today, so today is Day 5.
 PLAN.splice(PLAN.findIndex((p) => p.week === 3 && p.day === 5));
 const last = PLAN[PLAN.length - 1];
-const dayOne = new Date(today.getTime() - (2 + (last.week - 1) * 7 + (last.day - 1)) * 86400000);
+const dayOneOffset = -(2 + (last.week - 1) * 7 + (last.day - 1));
 
+// Cleared only of what a previous run wrote: an out folder named by mistake, a checkout or a home
+// folder, is refused rather than wiped.
 const sessions = path.join(out, 'sessions');
-fs.rmSync(out, { recursive: true, force: true });
+const others = fs.existsSync(out) ? fs.readdirSync(out).filter((f) => f !== 'exercises.yaml' && f !== 'sessions') : [];
+if (others.length) {
+  console.error(`${out} holds more than a previous run's exercises.yaml and sessions/: name a new or empty folder.`);
+  process.exit(2);
+}
+fs.rmSync(sessions, { recursive: true, force: true });
 fs.mkdirSync(sessions, { recursive: true });
 fs.copyFileSync(path.join(ROOT, 'content/seed/library.yaml'), path.join(out, 'exercises.yaml'));
 
 for (const p of PLAN) {
-  const start = new Date(dayOne.getTime() + ((p.week - 1) * 7 + (p.day - 1)) * 86400000);
+  const start = day(dayOneOffset + (p.week - 1) * 7 + (p.day - 1));
   // An evening session, a little later or earlier each time.
-  start.setUTCHours(21, between(0, 50), between(0, 59), between(0, 999));
+  start.setHours(18, between(0, 50), between(0, 59), between(0, 999));
   const [lo, hi] = MINUTES[p.workout];
   const end = new Date(start.getTime() + between(lo * 60, hi * 60) * 1000 + between(0, 999));
   const id = start.toISOString().replace(/[:.]/g, '-');
@@ -166,6 +193,5 @@ for (const p of PLAN) {
   ];
   fs.writeFileSync(path.join(sessions, `${id}.yaml`), lines.join('\n') + '\n');
 }
-console.log(
-  `${PLAN.length} sessions from ${dayOne.toISOString().slice(0, 10)}, the last on ${new Date(today.getTime() - 2 * 86400000).toISOString().slice(0, 10)}, in ${out}`,
-);
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+console.log(`${PLAN.length} sessions from ${ymd(day(dayOneOffset))}, the last on ${ymd(day(-2))}, in ${out}`);

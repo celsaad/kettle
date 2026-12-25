@@ -36,8 +36,9 @@ class RepProgressionTest {
     }
 
     @Test
-    fun `the aim stops at the step's own top, a program week's narrower range included`() {
-        // The week caps the range at 8: last session's 10s are at its top, and a 7 aims for 8, not past it.
+    fun `the aim stops at the step's own top, however narrow`() {
+        // A step capped at 8, as a program week's override resolves it: last session's 10s are at its
+        // top, and a 7 aims for 8, not past it.
         val week = { setIndex: Long -> squat(setIndex).copy(targetReps = 5, targetRepsMax = 8) }
         assertEquals(RepProgression.ReadyToProgress, repProgression(week(1), listOf(session(10, 10, 10))))
         assertEquals(RepProgression.Aim(8), repProgression(week(3), listOf(session(10, 9, 7))))
@@ -81,5 +82,13 @@ class RepProgressionTest {
         val member = squat(2).copy(circuit = CircuitPosition(round = 1, rounds = 3, member = 0, memberTotal = 2))
         assertEquals(null, repProgression(member, listOf(session(8, 4, 6))))
         assertEquals(null, repProgression(member, listOf(session(12, 12, 12))))
+    }
+
+    @Test
+    fun `only the planned sets count, not one added last session past them`() {
+        // Last session added a fourth set, the weakest; today has three, so set 2 still climbs.
+        assertEquals(listOf(null, RepProgression.Aim(10), null), bySet(session(10, 9, 10, 6)))
+        val ready = RepProgression.ReadyToProgress
+        assertEquals(listOf(ready, ready, ready), bySet(session(12, 12, 12, 6)))
     }
 }

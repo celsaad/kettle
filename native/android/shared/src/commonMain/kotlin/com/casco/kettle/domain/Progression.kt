@@ -82,7 +82,8 @@ sealed interface RepProgression {
  * for one more, the later one on a tie. Every other set aims at what it did, so the total rises by one
  * rep a session, and none goes past the top of the range: the step's own, a program week's if it sets
  * one. With every set at the top there's no aim. A weighted exercise is Try's then
- * ([progressionLoadKg]), and a bodyweight one is [RepProgression.ReadyToProgress].
+ * ([progressionLoadKg]), and a bodyweight one is [RepProgression.ReadyToProgress]. Bodyweight is read
+ * from the log, as Try reads it: last session's sets carried no load, whatever the exercise's config.
  *
  * Null as well in a circuit, with no range to climb, with no finished session to go on, or when that
  * session logged fewer than [plannedSets], counted as [progressionLoadKg] counts it: the plan's sets,
@@ -100,7 +101,8 @@ fun repProgression(
             .firstOrNull()
             ?.takeIf { it.sets.isNotEmpty() && it.sets.size >= plannedSets }
     if (top == null || last == null) return null
-    val sets = last.sets
+    // Only the sets today plans: a set added past them last session has no set today to aim.
+    val sets = last.sets.take(plannedSets.toInt())
     val fewest = sets.minOf { it.reps }
     return when {
         // At the top, a load to add is Try's; with none, there are no reps left to aim for either.

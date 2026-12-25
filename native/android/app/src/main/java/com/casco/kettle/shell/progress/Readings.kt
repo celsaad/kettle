@@ -14,7 +14,7 @@ import kotlin.math.abs
 import kotlin.math.sign
 
 /**
- * A progress value as text: kilograms through the reader's units, seconds and reps rounded. RN's
+ * A progress value as text: kilograms through the reader's units, seconds, reps and rounds rounded. RN's
  * `useProgressReading` and `formatProgressReading`. Stats' Getting stronger rows and the exercise
  * progress screen they open both print through this, so the row and the screen show one number.
  * A loaded distance reads as a load, or as a time when its line is one ([timeLine], #669).
@@ -56,9 +56,22 @@ class Readings(
     /** A value already in the reader's units, with its unit: what [reading] and the axis's top share. */
     private fun labelled(value: Double): String =
         when {
-            weight -> "${jsNumber(value)} ${resources.getString(weightUnit(units))}"
-            time -> timeText(value)
-            else -> resources.pluralText(R.plurals.format_rep, R.string.format_rep_zero, value.toInt())
+            weight -> {
+                "${jsNumber(value)} ${resources.getString(weightUnit(units))}"
+            }
+
+            time -> {
+                timeText(value)
+            }
+
+            // An AMRAP's record is its rounds; load and extra reps only rank it (#712).
+            kind == RecordKind.MostRounds -> {
+                resources.pluralText(R.plurals.format_round, R.string.format_round_zero, value.toInt())
+            }
+
+            else -> {
+                resources.pluralText(R.plurals.format_rep, R.string.format_rep_zero, value.toInt())
+            }
         }
 
     /**

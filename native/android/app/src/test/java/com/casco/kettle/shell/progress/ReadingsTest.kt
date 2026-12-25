@@ -38,6 +38,22 @@ class ReadingsTest {
         assertEquals("15 repetições", readings(RecordKind.MostReps).axis(15.0, top = true))
     }
 
+    /**
+     * An AMRAP's record is its rounds (#712): it read "7 reps · ▲ 1 rep" when it fell through to the
+     * reps plural. In `pt` because "rodadas" and "repetições" are words an English literal can't fake.
+     */
+    @Test
+    fun `an AMRAP's record reads in rounds, and its change pluralises on one`() {
+        val rounds = readings(RecordKind.MostRounds)
+
+        assertEquals("7 rodadas", rounds.reading(7.0))
+        assertEquals("12 rodadas", rounds.axis(12.0, top = true))
+        assertEquals("▲ 1 rodada", rounds.change(1.0))
+        assertEquals("−2 rodadas", rounds.delta(-2.0))
+        assertEquals("0 rodadas", rounds.reading(0.0))
+        assertEquals(1.0, rounds.minStep, 0.0)
+    }
+
     /** Stored in kilograms always: the axis is round in what the reader reads, so a weight is converted first. */
     @Test
     fun `puts a weight in the reader's units for the axis, and nothing else`() {

@@ -55,6 +55,8 @@ here, next to what it describes.
 - **Pick Kettle's language apart from your phone's**: on Android 13 and later, Kettle now appears in
   Settings → Apps → Kettle → Language, so you can use it in English, Portuguese or Japanese whatever
   language the phone is set to.
+- **An AMRAP's progress counts rounds**: Progress and the end of a session showed an AMRAP's best as
+  reps ("7 reps · ▲ 1 rep"); they now say rounds (#712).
 
 ---
 

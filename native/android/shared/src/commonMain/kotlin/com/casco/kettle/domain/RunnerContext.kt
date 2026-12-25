@@ -1,6 +1,6 @@
 package com.casco.kettle.domain
 
-// What a reps set opens on, from last time: the reps held to the range and the load floored at the
+// What a reps set opens on, from last time: the reps capped at the top of the range and the load floored at the
 // target, so the counter starts at what the user did rather than at the bottom of the range. The
 // reasoning, and the double-progression reset, are in docs/decisions.md ("Last time" on the set row).
 
@@ -111,7 +111,7 @@ fun previousIntervalLoadKg(
     }
 
 /**
- * The reps [step] opens on at [loadKg]: last time's for this set held to the range, or the bottom of
+ * The reps [step] opens on at [loadKg]: last time's for this set ([repsFromLastTime]), or the bottom of
  * the range when there's no last time or the load is heavier than last time's for this set. That reset
  * is double progression's: reach the top, add load, start again from the bottom. Heavier is compared
  * as the user reads it, so a load typed in pounds isn't heavier than itself by the kilogram rounding;
@@ -125,14 +125,19 @@ fun openingReps(
     val last = lastTimeSet(step, context) ?: return step.targetReps
     val heavier =
         toDisplayWeight(loadKg ?: 0.0, context.units) > toDisplayWeight(last.weightKg ?: 0.0, context.units)
-    return if (heavier) step.targetReps else repsInRange(step, last.reps)
+    return if (heavier) step.targetReps else repsFromLastTime(step, last.reps)
 }
 
-/** [reps] held to [step]'s range; a fixed target is a range of one. */
-fun repsInRange(
+/**
+ * Last time's [reps] as a set opens on them: capped at the top of [step]'s range, but not raised to its
+ * bottom (#714), so a set below the range climbs a rep at a time towards it, as its aim does, and Log
+ * set tapped as it stands never records reps that weren't done. A fixed target is a range of one, and
+ * opens on it whatever last time logged.
+ */
+fun repsFromLastTime(
     step: RunnerStep.Reps,
     reps: Long,
-): Long = reps.coerceIn(step.targetReps, maxOf(step.targetReps, step.targetRepsMax ?: step.targetReps))
+): Long = step.targetRepsMax?.let { reps.coerceAtMost(maxOf(step.targetReps, it)) } ?: step.targetReps
 
 private fun lastTimeSet(
     step: RunnerStep.Reps,

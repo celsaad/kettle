@@ -63,6 +63,56 @@ fun offeredLoadKg(
     units: UnitSystem,
 ): Double? = suggestedKg?.takeIf { toDisplayWeight(it, units) > toDisplayWeight(onScreenKg, units) }
 
+/** What the rep half of double progression has for a set (#714): a rep to aim for, or nothing more to add. */
+sealed interface RepProgression {
+    /** One more rep than last time on this set, the weakest one. */
+    data class Aim(
+        val reps: Long,
+    ) : RepProgression
+
+    /**
+     * Every set reached the top of the range last session, with no load to add: a bodyweight exercise
+     * is ready for something harder, which the app can't name, so the screen offers Swap.
+     */
+    data object ReadyToProgress : RepProgression
+}
+
+/**
+ * The rep half of double progression for [step]: the set that logged the fewest reps last session aims
+ * for one more, the later one on a tie. Every other set aims at what it did, so the total rises by one
+ * rep a session, and none goes past the top of the range: the step's own, a program week's if it sets
+ * one. With every set at the top there's no aim. A weighted exercise is Try's then
+ * ([progressionLoadKg]), and a bodyweight one is [RepProgression.ReadyToProgress].
+ *
+ * Null as well in a circuit, with no range to climb, with no finished session to go on, or when that
+ * session logged fewer than [plannedSets], counted as [progressionLoadKg] counts it: the plan's sets,
+ * not today's Sets −/+.
+ */
+fun repProgression(
+    step: RunnerStep.Reps,
+    priorSessions: List<Session>,
+    plannedSets: Long = step.setTotal,
+): RepProgression? {
+    // A circuit member moves by its last round (#478), which this would contradict.
+    val top = step.targetRepsMax?.takeIf { step.circuit == null }
+    val last =
+        finishedEntries(priorSessions, step.exerciseId)
+            .firstOrNull()
+            ?.takeIf { it.sets.isNotEmpty() && it.sets.size >= plannedSets }
+    if (top == null || last == null) return null
+    val sets = last.sets
+    val fewest = sets.minOf { it.reps }
+    return when {
+        // At the top, a load to add is Try's; with none, there are no reps left to aim for either.
+        fewest >= top -> RepProgression.ReadyToProgress.takeIf { (workingLoad(last) ?: 0.0) <= 0 }
+
+        // A tie goes to the later set: fatigue is what holds it down, so it's the one with room to climb.
+        sets.indexOfLast { it.reps == fewest }.toLong() == step.setIndex - 1 -> RepProgression.Aim(fewest + 1)
+
+        else -> null
+    }
+}
+
 /** A session's heaviest set of an exercise: the load it worked at. Null for a bodyweight entry. */
 private fun workingLoad(entry: SessionEntry.Reps): Double? = entry.sets.mapNotNull { it.weightKg }.maxOrNull()
 

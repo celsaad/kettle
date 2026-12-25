@@ -57,6 +57,12 @@ here, next to what it describes.
   language the phone is set to.
 - **An AMRAP's progress counts rounds**: Progress and the end of a session showed an AMRAP's best as
   reps ("7 reps · ▲ 1 rep"); they now say rounds (#712).
+- **Aim for one more rep**: on an exercise with a rep range, the set that did the fewest reps last
+  time now aims for one more, shown beside the target ("aim 5 · target 8–12"). Every other set aims
+  at what it did, so you add a rep each session until every set reaches the top, then Try offers more
+  weight. A set below the range now starts at what you did last time rather than the bottom of the
+  range. On a bodyweight exercise at the top, "Ready to progress" opens Swap so you can move to a
+  harder one (#714).
 
 ---
 

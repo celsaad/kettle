@@ -3,7 +3,7 @@ package com.casco.kettle.domain
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-/** What a reps set opens on from last time: the reps held to the range, the load floored at the target. */
+/** What a reps set opens on from last time: the reps capped at the range's top, the load floored at the target. */
 class RunnerContextTest {
     private val squat =
         Exercise(
@@ -54,10 +54,12 @@ class RunnerContextTest {
     }
 
     @Test
-    fun `opens each set on last time's reps for that set, held to the range`() {
+    fun `opens each set on last time's reps for that set, capped at the top of the range`() {
+        // The 6 stays a 6 (#714): raised to the bottom of the range, it would open above the aim of 7
+        // and log reps that weren't done if Log set is tapped as it stands.
         val prior = last("squat", 10L to 20.0, 14L to 20.0, 6L to 20.0)
 
-        assertEquals(listOf(10L, 12L, 8L), runner(prior).openings().map { it.first })
+        assertEquals(listOf(10L, 12L, 6L), runner(prior).openings().map { it.first })
     }
 
     @Test

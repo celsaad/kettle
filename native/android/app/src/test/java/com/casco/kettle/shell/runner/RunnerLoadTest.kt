@@ -45,7 +45,7 @@ class RunnerLoadTest : RunnerScreenHarness() {
     }
 
     @Test
-    fun `last time's tap takes its reps as well as its load, held to the range`() {
+    fun `last time's tap takes its reps as well as its load, capped at the top of the range`() {
         prior = listOf(lastBench(10))
         show(running(plan(block(bench))))
         button("Usar a série da última vez, 60 quilogramas, e salvar a carga como novo alvo").performClick()

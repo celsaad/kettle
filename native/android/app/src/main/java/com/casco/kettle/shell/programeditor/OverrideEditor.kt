@@ -103,7 +103,7 @@ private fun OverrideRow(
         Modifier
             .fillMaxWidth()
             .clip(shape)
-            .border(1.dp, colors.border, shape),
+            .border(1.dp, colors.lineStrong, shape),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
@@ -138,7 +138,7 @@ private fun AddOverride(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 44.dp)
-            .dashedBorder(1.dp, colors.border, 10.dp)
+            .dashedBorder(1.dp, colors.lineStrong, 10.dp)
             .clip(RoundedCornerShape(10.dp))
             .clickable(enabled = enabled, role = Role.Button, onClick = onAdd)
             .alpha(if (enabled) 1f else DISABLED_ALPHA),
@@ -180,7 +180,7 @@ private fun TargetPicker(
                 .heightIn(min = 44.dp)
                 .clip(shape)
                 .background(colors.backgroundElement)
-                .border(1.dp, colors.border, shape)
+                .border(1.dp, colors.lineStrong, shape)
                 .clickable(role = Role.Button) {
                     onPanel(OverridePanel.Editing(OverrideForm.adding(target, context.units)))
                 }.padding(Spacing.two - 2.dp),

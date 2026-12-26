@@ -295,7 +295,7 @@ private fun ShowAllToggle(
             .fillMaxWidth()
             .heightIn(min = 44.dp)
             .clip(TileShape)
-            .border(1.dp, colors.border, TileShape)
+            .border(1.dp, colors.lineStrong, TileShape)
             .clickable(role = Role.Button) { importer.showAll = !expanded }
             .semantics {
                 if (expanded) {

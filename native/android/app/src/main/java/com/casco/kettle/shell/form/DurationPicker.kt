@@ -67,7 +67,7 @@ internal fun DurationButton(
             .heightIn(min = 44.dp)
             .clip(shape)
             .background(colors.backgroundElement)
-            .border(1.dp, colors.border, shape)
+            .border(1.dp, colors.lineStrong, shape)
             .clickable(role = Role.Button) { open = true }
             .clearAndSetSemantics { contentDescription = description }
             .padding(horizontal = Spacing.two),

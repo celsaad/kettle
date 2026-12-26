@@ -156,7 +156,7 @@ internal fun TypePill(
                     } else {
                         Modifier.background(if (compact) colors.background else colors.backgroundElement).border(
                             1.dp,
-                            colors.border,
+                            colors.lineStrong,
                             PillShape,
                         )
                     },

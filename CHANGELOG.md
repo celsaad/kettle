@@ -63,6 +63,15 @@ here, next to what it describes.
   weight. A set below the range now starts at what you did last time rather than the bottom of the
   range. On a bodyweight exercise at the top, "Ready to progress" opens Swap so you can move to a
   harder one (#714).
+- **Every button and field you can tap has a visible edge**: steppers, Cancel, the time buttons, the
+  type pills, text fields, the exercise picker's rows and checkboxes, Home's settings button, the
+  sheets' close button, Import's sources, and the add buttons in the editors now draw their outline
+  at the 3:1 contrast of the app's other unfilled controls, instead of a faint hairline, and so do the
+  workout screen's keypad keys (#718).
+- **Large text no longer breaks words apart**: at the largest text size on a small phone, section
+  headings beside a note ("In this workout", "4 weeks", a week in History), the program's Start and
+  Preview, its week list and Library's search hint wrap at whole words or stack, rather than splitting
+  a word across lines (#718).
 
 ---
 

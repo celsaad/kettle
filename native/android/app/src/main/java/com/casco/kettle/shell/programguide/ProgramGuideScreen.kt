@@ -124,7 +124,7 @@ private fun OpenImport(onClick: () -> Unit) =
             .padding(top = Spacing.two)
             .heightIn(min = 48.dp)
             .clip(ButtonShape)
-            .border(1.dp, KettleTheme.colors.border, ButtonShape)
+            .border(1.dp, KettleTheme.colors.lineStrong, ButtonShape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = Spacing.three),
         contentAlignment = Alignment.Center,

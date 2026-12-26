@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -28,8 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.HistorySessionView
 import com.casco.kettle.domain.HistoryStats
@@ -56,6 +53,7 @@ import com.casco.kettle.shell.files.writeOrRefusal
 import com.casco.kettle.shell.i18n.firstWeekday
 import com.casco.kettle.shell.i18n.formatDayRange
 import com.casco.kettle.shell.i18n.pluralText
+import com.casco.kettle.shell.list.AsideHeading
 import com.casco.kettle.shell.list.ListHeaderRule
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.list.NoResults
@@ -416,22 +414,15 @@ private fun WeekHeader(
     stats: HistoryStats,
 ) {
     val colors = KettleTheme.colors
-    Row(
+    AsideHeading(
+        title,
+        stringResource(
+            R.string.history_weekSummary,
+            pluralText(R.plurals.format_session, R.string.format_session_zero, stats.sessions),
+            stringResource(R.string.analytics_hoursMinutes, stats.hours, stats.minutes),
+        ),
         Modifier.padding(top = Spacing.four, bottom = Spacing.one),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.two),
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        Text(title, Modifier.weight(1f).semantics { heading() }, style = KettleType.heading, color = colors.text)
-        Text(
-            stringResource(
-                R.string.history_weekSummary,
-                pluralText(R.plurals.format_session, R.string.format_session_zero, stats.sessions),
-                stringResource(R.string.analytics_hoursMinutes, stats.hours, stats.minutes),
-            ),
-            style = KettleType.small,
-            color = colors.textSecondary,
-        )
-    }
+    )
     ListHeaderRule()
 }
 

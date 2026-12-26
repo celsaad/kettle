@@ -322,7 +322,7 @@ private fun Modifier.topBorder(colors: RunnerPalette): Modifier =
 
 /** A key's look, and a picker option's: the screen's own dark inside the lighter sheet, outlined. */
 internal fun Modifier.keyFace(colors: RunnerPalette): Modifier =
-    background(colors.background).border(1.dp, colors.border, KeyShape)
+    background(colors.background).border(1.dp, colors.outline, KeyShape)
 
 /** A keypad key: one that types its character, drawn as that character, or backspace, drawn as its icon. */
 private sealed interface PadKeyKind {

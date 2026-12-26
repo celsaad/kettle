@@ -39,7 +39,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -72,6 +71,7 @@ import com.casco.kettle.shell.form.FormField
 import com.casco.kettle.shell.form.RefusalAction
 import com.casco.kettle.shell.form.SheetColumn
 import com.casco.kettle.shell.i18n.deviceUnitSystem
+import com.casco.kettle.shell.list.AsideHeading
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.LocalNavigator
@@ -318,19 +318,11 @@ private fun NameAndSection(editor: Editor) {
         placeholder = stringResource(R.string.workoutEditor_namePlaceholder),
         FieldOptions(kind = FieldKind.Text, fill = colors.backgroundElement),
     )
-    Row(Modifier.padding(top = Spacing.four, bottom = Spacing.one), verticalAlignment = Alignment.Bottom) {
-        Text(
-            stringResource(R.string.workoutEditor_inThisWorkout),
-            Modifier.weight(1f).semantics { heading() },
-            style = KettleType.heading,
-            color = colors.text,
-        )
-        Text(
-            stringResource(R.string.workoutEditor_runsTopToBottom),
-            style = KettleType.small,
-            color = colors.textSecondary,
-        )
-    }
+    AsideHeading(
+        stringResource(R.string.workoutEditor_inThisWorkout),
+        stringResource(R.string.workoutEditor_runsTopToBottom),
+        Modifier.padding(top = Spacing.four, bottom = Spacing.one),
+    )
 }
 
 /** One block: a circuit, or a plain block's row. A block whose exercise is gone draws nothing, as in RN. */
@@ -418,7 +410,7 @@ private fun RowScope.AddButton(
             .heightIn(min = 48.dp)
             .clip(shape)
             .background(colors.backgroundElement)
-            .border(1.dp, colors.border, shape)
+            .border(1.dp, colors.lineStrong, shape)
             .clickable(role = Role.Button) { pickers.toggle(mode) }
             .semantics {
                 if (open) {

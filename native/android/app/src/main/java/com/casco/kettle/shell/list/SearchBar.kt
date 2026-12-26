@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.casco.kettle.shell.R
@@ -61,10 +62,14 @@ fun SearchBar(
                 Box(Modifier.weight(1f)) {
                     // Inside the field's own node, which takes its name from it, as Material's does.
                     if (value.isEmpty()) {
+                        // One line, as the field is: beside Library's Type button at large text it broke
+                        // "exercises" across four lines (#718). The field's name keeps the whole of it.
                         Text(
                             placeholder,
                             style = KettleType.default.copy(fontSize = 14.sp),
                             color = colors.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     field()

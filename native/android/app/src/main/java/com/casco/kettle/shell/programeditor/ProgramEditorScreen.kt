@@ -74,6 +74,7 @@ import com.casco.kettle.shell.form.SheetColumn
 import com.casco.kettle.shell.form.dashedBorder
 import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.i18n.pluralText
+import com.casco.kettle.shell.list.AsideHeading
 import com.casco.kettle.shell.list.TextAction
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.LocalNavigator
@@ -432,23 +433,11 @@ private fun NameAndCount(
         placeholder = stringResource(R.string.programEditor_namePlaceholder),
         FieldOptions(kind = FieldKind.Text, fill = colors.backgroundElement),
     )
-    Row(Modifier.padding(top = Spacing.three, bottom = Spacing.one), verticalAlignment = Alignment.Bottom) {
-        Text(
-            pluralText(
-                R.plurals.programEditor_weekCount,
-                R.string.programEditor_weekCount_zero,
-                editor.draft.weekCount,
-            ),
-            Modifier.weight(1f),
-            style = KettleType.heading,
-            color = colors.text,
-        )
-        Text(
-            stringResource(R.string.programEditor_runsTopToBottom),
-            style = KettleType.small,
-            color = colors.textSecondary,
-        )
-    }
+    AsideHeading(
+        pluralText(R.plurals.programEditor_weekCount, R.string.programEditor_weekCount_zero, editor.draft.weekCount),
+        stringResource(R.string.programEditor_runsTopToBottom),
+        Modifier.padding(top = Spacing.three, bottom = Spacing.one),
+    )
     if (context.workouts.isEmpty()) {
         Text(
             stringResource(R.string.programEditor_noWorkoutsHint),
@@ -475,7 +464,7 @@ private fun Footer(
             .padding(top = Spacing.three)
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .dashedBorder(1.5.dp, colors.border, 14.dp)
+            .dashedBorder(1.5.dp, colors.lineStrong, 14.dp)
             .clip(RoundedCornerShape(14.dp))
             .clickable(enabled = canAdd, role = Role.Button) { outline.addWeek(context.workouts) }
             .alpha(if (canAdd) 1f else DISABLED_ALPHA)

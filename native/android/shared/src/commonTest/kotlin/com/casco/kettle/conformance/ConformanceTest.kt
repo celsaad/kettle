@@ -554,6 +554,7 @@ private fun preferencesJson(preferences: Preferences): Map<String, Any?> =
         "restDayReminder" to preferences.restDayReminder,
         "sessionSounds" to preferences.sessionSounds,
         "backupFolderUri" to preferences.backupFolderUri,
+        "idleEndMinutes" to preferences.idleEndMinutes,
     )
 
 private fun entryBestJson(best: EntryBest?): Map<String, Any?>? =

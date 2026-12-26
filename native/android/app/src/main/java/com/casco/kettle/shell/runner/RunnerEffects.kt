@@ -98,8 +98,12 @@ class RunnerEffects(
             is RunnerEffect.Completed -> {
                 stateFile.delete(after.sessionId)
                 // A last step that ended by itself has just posted "Workout complete", which is the
-                // news; a Finish was tapped on the screen, where there's nothing to tell.
-                if (!alerted) alerts.clear()
+                // news; a Finish was tapped on the screen, where there's nothing to tell. A forgotten
+                // session that ended by itself is news too, posted in the alert's place (#723).
+                when {
+                    effect.idle -> alerts.idleEnded()
+                    !alerted -> alerts.clear()
+                }
                 backUp()
             }
 

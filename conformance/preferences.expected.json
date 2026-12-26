@@ -4,28 +4,32 @@
     "themePreference": "dark",
     "restDayReminder": true,
     "sessionSounds": false,
-    "backupFolderUri": "content://com.android.externalstorage.documents/tree/primary%3AKettle"
+    "backupFolderUri": "content://com.android.externalstorage.documents/tree/primary%3AKettle",
+    "idleEndMinutes": 60
   },
   "from-before-every-defaulted-field": {
     "unitSystem": "metric",
     "themePreference": "system",
     "restDayReminder": false,
     "sessionSounds": true,
-    "backupFolderUri": null
+    "backupFolderUri": null,
+    "idleEndMinutes": 30
   },
   "backup-folder-null": {
     "unitSystem": "metric",
     "themePreference": "light",
     "restDayReminder": false,
     "sessionSounds": true,
-    "backupFolderUri": null
+    "backupFolderUri": null,
+    "idleEndMinutes": 30
   },
   "unknown-key-ignored": {
     "unitSystem": "metric",
     "themePreference": "system",
     "restDayReminder": false,
     "sessionSounds": true,
-    "backupFolderUri": null
+    "backupFolderUri": null,
+    "idleEndMinutes": 30
   },
   "unit-system-missing": null,
   "unit-system-unknown": null,
@@ -34,6 +38,26 @@
   "sounds-not-a-boolean": null,
   "reminder-a-number": null,
   "backup-folder-a-number": null,
+  "idle-end-off": {
+    "unitSystem": "metric",
+    "themePreference": "system",
+    "restDayReminder": false,
+    "sessionSounds": true,
+    "backupFolderUri": null,
+    "idleEndMinutes": 0
+  },
+  "idle-end-15": {
+    "unitSystem": "metric",
+    "themePreference": "system",
+    "restDayReminder": false,
+    "sessionSounds": true,
+    "backupFolderUri": null,
+    "idleEndMinutes": 15
+  },
+  "idle-end-unsupported": null,
+  "idle-end-a-string": null,
+  "idle-end-fractional": null,
+  "idle-end-null": null,
   "truncated": null,
   "empty": null,
   "not-an-object": null

@@ -10,6 +10,7 @@ import com.casco.kettle.domain.RunnerPlan
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.RunnerState
 import com.casco.kettle.domain.RunnerTransition
+import com.casco.kettle.domain.idleEndAt
 import com.casco.kettle.domain.lastLogged
 import com.casco.kettle.domain.nextTimeUpdateAt
 import com.casco.kettle.domain.reduceRunner
@@ -27,6 +28,10 @@ import java.util.concurrent.atomic.AtomicReference
  * - The timer isn't a 1 Hz poll: it sleeps until the engine's next moment ([nextTimeUpdateAt]), which
  *   lands on the step's own second boundaries, so it can't drift from the floor RN ticked on.
  * - [publish] gets a new view only when the snapshot or the session changed, not for a cue alone.
+ * - Off screen, a step waiting on the user ends the session once [idleEndMinutes] have passed with
+ *   nothing happening (#723): the same one timer sleeps until [idleEndAt], which a step's own wake and
+ *   an idle deadline never both have. Coming back cancels it, and a command from the session card or
+ *   the watch counts as activity, restarting it.
  * - A command that throws is logged and the last good state kept (#297).
  *
  * Everything a caller calls posts to the loop, so state is only ever read and written there.
@@ -44,11 +49,20 @@ class RunnerSession(
     private val publish: (RunnerView) -> Unit,
     /** The log, the units and the program's loads the sets open from, read once as the session opens. */
     private val context: RunnerContext = RunnerContext(),
+    /** Settings' limit for a forgotten session, 0 for Off, asked each time a deadline is worked out. */
+    private val idleEndMinutes: () -> Int,
 ) {
     private var countIn: CountIn? = null
     private var state: RunnerState? = null
     private var timer: Cancellable? = null
     private var shown: RunnerView? = null
+
+    /**
+     * When the runner last left the screen, or null while it's showing; until the screen first says,
+     * taken as showing, since it is the visible runner that starts a session. A command sent while
+     * hidden can only be a session card's or the watch's, and moves it to the time of the tap.
+     */
+    private var hiddenSince: Long? = null
 
     /** Slot moves sent during the count-in, for the session it starts ([reslot]). */
     private val heldReslots = mutableListOf<Reslot>()
@@ -83,7 +97,11 @@ class RunnerSession(
             }
         }
 
-    fun send(command: RunnerCommand) = loop.post { apply(command) }
+    fun send(command: RunnerCommand) =
+        loop.post {
+            if (hiddenSince != null) hiddenSince = now()
+            apply(command)
+        }
 
     /**
      * The program editor's slot moves (#461), applied to the session once it has one: during the
@@ -138,6 +156,11 @@ class RunnerSession(
         loop.post {
             effects.alerts.runnerVisible = visible
             if (!visible) effects.flushState()
+            // Only a change of visibility restarts the idle clock: a second report of hidden isn't activity.
+            if (visible == (hiddenSince != null)) {
+                hiddenSince = if (visible) null else now()
+                state?.takeIf { !it.finished }?.let(::reschedule)
+            }
         }
 
     /** The finish backup's answer: null where none is set up, else whether it failed. */
@@ -228,10 +251,42 @@ class RunnerSession(
         timer?.cancel()
         timer = null
         val at = now()
-        val wake = nextTimeUpdateAt(after.snapshot, at) ?: return
-        val visit = after.snapshot.visit
-        timer = loop.postDelayed(maxOf(0, wake - at)) { apply(RunnerCommand.TimeUpdate(visit)) }
+        val (wake, command) = nextWake(after, at) ?: return
+        timer = loop.postDelayed(maxOf(0, wake - at)) { apply(command) }
     }
+
+    /**
+     * The step's own next moment, or else, off screen, the idle deadline, with what to send then. What
+     * an idle timer sends is checked again by the engine against the state it lands on.
+     */
+    private fun nextWake(
+        after: RunnerState,
+        at: Long,
+    ): Pair<Long, RunnerCommand>? {
+        val visit = after.snapshot.visit
+        val wake = nextTimeUpdateAt(after.snapshot, at)
+        val hidden = hiddenSince
+        return when {
+            wake != null -> {
+                wake to RunnerCommand.TimeUpdate(visit)
+            }
+
+            hidden == null -> {
+                null
+            }
+
+            else -> {
+                val limit = idleLimit()
+                idleEndAt(after.snapshot, hidden, limit)?.let { it to RunnerCommand.EndIdle(visit, hidden, limit) }
+            }
+        }
+    }
+
+    /** Settings' limit, or Off where it can't be read: a session left open beats one ended on a guess. */
+    private fun idleLimit(): Int =
+        runCatching(idleEndMinutes)
+            .onFailure { Log.w(TAG, "Couldn't read the idle limit; leaving the session open", it) }
+            .getOrDefault(0)
 
     private fun show(view: RunnerView) {
         shown = view

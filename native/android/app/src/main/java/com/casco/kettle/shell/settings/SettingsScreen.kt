@@ -141,7 +141,7 @@ fun SettingsScreen(
     }
 }
 
-/** The four settings, each one a write of the whole file. */
+/** The settings, each one a write of the whole file. */
 @Composable
 private fun PreferenceSections(
     preferences: Preferences,
@@ -159,6 +159,7 @@ private fun PreferenceSections(
             if (on) reminder.askNotifications()
         },
     )
+    IdleEnd(preferences.idleEndMinutes) { chosen -> save.launch { it.copy(idleEndMinutes = chosen) } }
 }
 
 /**

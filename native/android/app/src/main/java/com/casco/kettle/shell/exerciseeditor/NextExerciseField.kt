@@ -110,7 +110,7 @@ private fun Choice(
             .heightIn(min = 48.dp)
             .clip(shape)
             .background(colors.backgroundElement)
-            .border(1.dp, if (selected) colors.accent else colors.border, shape)
+            .border(1.dp, if (selected) colors.accent else colors.lineStrong, shape)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = Spacing.two, vertical = Spacing.one),
         horizontalArrangement = Arrangement.spacedBy(Spacing.two),

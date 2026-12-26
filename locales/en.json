@@ -424,6 +424,8 @@
       "repsDoneAimTarget": "Reps done · aim {{aim}} · target {{target}}",
       "readyToProgress": "Ready to progress",
       "readyToProgressAction": "Choose a harder exercise",
+      "ladderNext": "Next: {{name}}",
+      "ladderNextAction": "Swap it in for this session",
       "effortLabel": "Effort · optional",
       "tryLoad": "Try {{weight}}",
       "lastRound": "Round {{round}}: {{reps}}"
@@ -681,6 +683,10 @@
       "hybrid-race": {
         "name": "Hybrid Race",
         "detail": "Sled push and pull, carries, lunges, wall balls and 1 km runs — station training and a full race simulation, over four weeks."
+      },
+      "calisthenics-ladders": {
+        "name": "Calisthenics Ladders",
+        "detail": "Push-up, squat, pull-up and hip ladders at home: when every set tops out, the session offers the next, harder exercise."
       }
     },
     "reviewPaste": "Review paste",
@@ -713,6 +719,7 @@
     "diff": {
       "type": "Type",
       "notes": "Notes",
+      "next": "Next exercise",
       "equipmentRemoved": "Equipment removed",
       "equipmentAdded": "Equipment added",
       "blocks": "Blocks",
@@ -749,6 +756,9 @@
       "unknownExercise": "Workout \"{{workout}}\" references unknown exercise \"{{exercise}}\"",
       "unknownWorkout": "Program \"{{program}}\" week {{week}} references unknown workout \"{{workout}}\"",
       "weekWithDay": "{{week}} ({{day}})",
+      "unknownNext": "Exercise \"{{exercise}}\" has unknown next exercise \"{{next}}\"",
+      "nextOfOtherType": "Exercise \"{{exercise}}\" has next exercise \"{{next}}\", which is a different type",
+      "nextLoops": "Exercise \"{{exercise}}\" is in a ladder that loops back on itself",
       "readFailed": "Couldn't read that file: {{detail}}",
       "saveFailed": "Couldn't save your library: {{detail}}",
       "tooLarge": "Too large to import: a library can be up to {{limit}} KB."
@@ -912,7 +922,13 @@
     "hr-sled-push": "Sled push: leaning low into the sled's upright poles, arms straight.",
     "hr-sled-pull": "Sled pull: leaning away from the sled, a rope drawn in hand over hand.",
     "hr-farmers-carry": "Farmer's carry: walking with a weight held at each side.",
-    "hr-sandbag-lunges": "Sandbag lunge: a sandbag across the shoulders, the rear knee dropped toward the floor."
+    "hr-sandbag-lunges": "Sandbag lunge: a sandbag across the shoulders, the rear knee dropped toward the floor.",
+    "cal-push-up": "Push-up: hands under the shoulders, body in a straight line from heel to head.",
+    "cal-squat": "Bodyweight squat: feet planted, hips back and down, arms reaching forward.",
+    "cal-inverted-row": "Inverted row: hanging under a bar, heels on the floor, body held straight.",
+    "cal-split-squat": "Split squat: one foot forward, the rear knee dropped toward the floor.",
+    "cal-glute-bridge": "Glute bridge: lying on the back, feet planted, hips lifted.",
+    "cal-pull-up": "Pull-up: hanging from a bar, pulling upward with the feet off the floor."
   },
   "exerciseEditor": {
     "newTitle": "New exercise",
@@ -931,6 +947,10 @@
     "equipmentRemove": "Remove {{item}}",
     "equipmentAdd": "Add",
     "equipmentPending": "“{{item}}” isn’t added yet.",
+    "nextLabel": "Next exercise (optional)",
+    "nextNone": "None",
+    "nextHint": "The harder exercise to move on to once this one is mastered.",
+    "nextUnavailable": "That next exercise can’t follow this one any more. Pick another.",
     "equipmentAddIt": "Add it",
     "equipmentTooMany_one": "An exercise can list at most {{count}} piece of equipment.",
     "equipmentTooMany_other": "An exercise can list at most {{count}} pieces of equipment.",
@@ -1202,6 +1222,9 @@
     "chartPoint": "{{date}}: {{value}}",
     "recent": "Recent sessions",
     "usedIn": "Used in",
+    "ladder": "Ladder",
+    "ladderPrevious": "Previous exercise",
+    "ladderNext": "Next exercise",
     "workout": "workout",
     "programThrough": "program, through {{workout}}",
     "notUsed": "Not in any workout yet.",

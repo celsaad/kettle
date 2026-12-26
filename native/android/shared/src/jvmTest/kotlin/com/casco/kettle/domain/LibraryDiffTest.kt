@@ -86,6 +86,14 @@ class LibraryDiffTest {
         assertEquals(emptyList<FieldChange>(), diffExercise(reps(), reps(), UnitSystem.METRIC, known))
     }
 
+    // A link (#715) the import drops is the user's, so it is listed, and counted as cleared, as notes are.
+    @Test
+    fun `lists a next link the update drops, as cleared`() {
+        val change = diffExercise(reps().copy(next = "diamond"), reps(), UnitSystem.METRIC, known).single()
+        assertEquals(FieldChange(DiffLabel.Next, DiffValue.Text("diamond"), DiffValue.Unset), change)
+        assertEquals(1, change.cleared)
+    }
+
     // RN's order: name, type, notes, then the config in the order the form shows it.
     @Test
     fun `lists the name and notes before the config`() {

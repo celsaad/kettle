@@ -1,0 +1,83 @@
+{
+  "days": {
+    "Day 1": "Dia 1",
+    "Day 2": "Dia 2",
+    "Day 3": "Dia 3",
+    "Day 4": "Dia 4",
+    "Day 5": "Dia 5",
+    "Day 6": "Dia 6",
+    "Day 7": "Dia 7"
+  },
+  "exercises": {
+    "cal-rest": {
+      "name": "Descanso"
+    },
+    "cal-incline-push-up": {
+      "name": "Flexão Inclinada",
+      "notes": "Mãos numa mesa, numa bancada ou numa cadeira firme. Quanto mais baixa a superfície, mais difícil."
+    },
+    "cal-push-up": {
+      "name": "Flexão",
+      "notes": "Corpo numa linha reta, peito até a altura de um punho do chão."
+    },
+    "cal-diamond-push-up": {
+      "name": "Flexão Diamante",
+      "notes": "Polegares e indicadores se tocando sob o peito, cotovelos junto ao corpo."
+    },
+    "cal-archer-push-up": {
+      "name": "Flexão Arqueiro",
+      "notes": "Mãos afastadas, um braço estendido enquanto o outro dobra. As repetições são por lado."
+    },
+    "cal-squat": {
+      "name": "Agachamento Livre",
+      "notes": "Quadril abaixo dos joelhos embaixo, calcanhares no chão."
+    },
+    "cal-split-squat": {
+      "name": "Agachamento Afundo",
+      "notes": "Joelho de trás desce até logo acima do chão. As repetições são por perna."
+    },
+    "cal-bulgarian-split-squat": {
+      "name": "Agachamento Búlgaro",
+      "notes": "Pé de trás numa cadeira ou num degrau. As repetições são por perna."
+    },
+    "cal-shrimp-squat": {
+      "name": "Agachamento Camarão",
+      "notes": "Segure o pé de trás atrás do corpo e desça o joelho até o chão. As repetições são por perna."
+    },
+    "cal-inverted-row": {
+      "name": "Remada Invertida",
+      "notes": "Deite-se sob uma mesa firme, ou uma barra na altura do quadril, e puxe o peito até ela. Quanto mais em pé o corpo, mais fácil."
+    },
+    "cal-negative-pull-up": {
+      "name": "Barra Negativa",
+      "notes": "Pule ou suba até o topo e desça o mais devagar que conseguir, uns cinco segundos."
+    },
+    "cal-pull-up": {
+      "name": "Barra Fixa",
+      "notes": "Da suspensão completa até o queixo acima da barra."
+    },
+    "cal-glute-bridge": {
+      "name": "Ponte de Glúteo",
+      "notes": "Contraia no topo por um segundo."
+    },
+    "cal-single-leg-bridge": {
+      "name": "Ponte de Glúteo Unilateral",
+      "notes": "As repetições são por perna."
+    },
+    "cal-single-leg-hip-thrust": {
+      "name": "Elevação de Quadril Unilateral",
+      "notes": "Ombros numa cadeira ou na beira de um sofá. As repetições são por perna."
+    }
+  },
+  "workouts": {
+    "cal-full-body": "Calistenia · Corpo Inteiro"
+  },
+  "programs": {
+    "cal-three-days": {
+      "name": "Progressões de Calistenia · 3 Dias por Semana",
+      "weekNotes": {
+        "1|Day 1": "Cada progressão começa no primeiro degrau. Quando todas as séries chegarem ao topo da faixa, a sessão oferece o próximo exercício: faça-o naquela sessão e, quando for nele que você treina, troque-o no treino."
+      }
+    }
+  }
+}

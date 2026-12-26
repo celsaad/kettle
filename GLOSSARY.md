@@ -42,6 +42,14 @@ An item of equipment from Kettle's own vocabulary, which every reader sees in th
 other item is the user's own words and reads exactly as written, as an exercise name does.
 _Avoid_: closed list, catalogue
 
+## Ladder
+
+A chain of exercises of one type from easier to harder, each naming the next with `next:`, such as
+incline push-up → push-up → diamond push-up. Only the link forward is stored; the exercise before one
+is whichever names it, and there is none when two do. Moving up a ladder is a swap for the session,
+never a change to the workout. `:shared`'s `Ladder.kt`; the merge's `ladderProblem` in `Merge.kt`.
+_Avoid_: progression (that is the whole of #714's rule), chain, variation tree
+
 ## Library item
 
 An exercise, a workout or a program: the three kinds of thing the library holds and the three editors

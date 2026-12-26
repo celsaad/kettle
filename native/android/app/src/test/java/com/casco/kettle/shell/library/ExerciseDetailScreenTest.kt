@@ -366,6 +366,43 @@ class ExerciseDetailScreenTest {
         text("Isometria mais longa · 8 semanas").assertExists()
     }
 
+    /** Its place in a ladder (#715): the one before and the one after, by name, each opening its own detail. */
+    @Test
+    fun `shows its ladder, the exercise before and after it, each opening that one`() {
+        show("pushups", Files(library = laddered(lunge.copy(next = "pushups"), pushups.copy(next = "diamond"))))
+
+        text("Progressão").performScrollTo().assert(isHeading())
+        val previous = button("Lunge").assert(hasText("Exercício anterior")).assertHeightIsAtLeast(48.dp)
+        previous.performScrollTo().performClick()
+        button("Diamond").assert(hasText("Próximo exercício")).performScrollTo().performClick()
+
+        assertEquals(
+            listOf(
+                Route(Destination.ExerciseDetail, mapOf(EXERCISE_PARAM to "lunge")),
+                Route(Destination.ExerciseDetail, mapOf(EXERCISE_PARAM to "diamond")),
+            ),
+            opened,
+        )
+    }
+
+    /** `previous` isn't stored, so two exercises naming one leave it none rather than one at random. */
+    @Test
+    fun `no previous when two exercises name it as next`() {
+        show("diamond", Files(library = laddered(lunge.copy(next = "diamond"), pushups.copy(next = "diamond"))))
+
+        text("Diamond").assertExists()
+        text("Progressão").assertDoesNotExist()
+    }
+
+    /** A hand-written link to nothing is refused on import, but one the file holds anyway reads as none. */
+    @Test
+    fun `a next naming nothing shows no ladder`() {
+        show("lunge", Files(library = laddered(lunge.copy(next = "gone"), pushups)))
+
+        text("Lunge").assertExists()
+        text("Progressão").assertDoesNotExist()
+    }
+
     /** Pushed (#489): a Back of its own, in place of the sheet's ×. */
     @Test
     fun `has a 48dp Back`() {
@@ -426,6 +463,16 @@ private val fixture =
         ),
         listOf(Program("base", "Base", listOf(ProgramWeek.Training(1, "Day 1", "leg-day")))),
     )
+
+/** [fixture] with [lunge] and [pushups] as given and a diamond push-up, all reps exercises, to ladder. */
+private fun laddered(
+    lunge: Exercise,
+    pushups: Exercise,
+) = fixture.copy(
+    exercises =
+        listOf(squat, lunge, plank, run, pushups, sidePlank) +
+            Exercise("diamond", "Diamond", ExerciseConfig.Reps(3, 8, restSec = 60.0)),
+)
 
 /** A session of three sets of five squats at [kg], started at [at], finished unless [ended] says not. */
 private fun session(

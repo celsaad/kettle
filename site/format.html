@@ -84,6 +84,7 @@
               <li><a href="#file-shape">File shape</a></li>
               <li><a href="#exercises">Exercises</a></li>
               <li><a href="#equipment">Equipment</a></li>
+              <li><a href="#ladders">Ladders</a></li>
               <li><a href="#types">Exercise types</a></li>
               <li><a href="#workouts">Workouts</a></li>
               <li><a href="#supersets">Supersets</a></li>
@@ -192,6 +193,12 @@
                         What the exercise needs at hand: at most 20 items, each 1–60 characters on one line. See below.
                       </td>
                     </tr>
+                    <tr>
+                      <td><code>next</code></td>
+                      <td>string</td>
+                      <td>no</td>
+                      <td>The id of the harder exercise of the same type to move on to. See Ladders below.</td>
+                    </tr>
                   </tbody>
                 </table>
               </div>
@@ -252,6 +259,27 @@
                 <code class="inl">ski_erg</code> <code class="inl">elliptical</code> <code class="inl">stair_climber</code>
                 <code class="inl">ball</code> <code class="inl">cones</code> <code class="inl">agility_ladder</code>
                 <code class="inl">hurdles</code> <code class="inl">racket</code> <code class="inl">net</code>
+              </p>
+
+              <h3 id="ladders">Ladders</h3>
+              <p>
+                <code class="inl">next</code> names the exercise to move on to once this one is mastered, such as
+                <code class="inl">next: diamond-push-up</code> on a push-up. Chained, the links make a ladder: incline
+                push-up, then push-up, then diamond push-up, the way a calisthenics progression steps up when no weight can
+                be added. It belongs to the exercise; workouts and programs don't change.
+              </p>
+              <p>
+                The value is an exercise <strong>id</strong>, not a name. It must name an exercise that exists once the
+                import is merged into your library, in the same file or already in it, and that is
+                <strong>of the same type</strong>. A ladder can't loop: an exercise naming itself, or a chain that comes back
+                round, is refused on import, as is a <code class="inl">next</code> naming nothing or an exercise of another
+                type.
+              </p>
+              <p>
+                There is no <code class="inl">previous</code> key. The exercise before one is whichever names it as
+                <code class="inl">next</code>, shown only when exactly one does. When a bodyweight exercise is ready to
+                progress, with every set at the top of its rep range, the session runner offers its
+                <code class="inl">next</code> by name, as a swap for that session only.
               </p>
             </section>
 

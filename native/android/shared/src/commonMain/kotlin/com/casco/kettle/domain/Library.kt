@@ -21,6 +21,11 @@ data class Library(
  * [equipment] is what it needs at hand, trimmed and each item once (`Equipment.kt`), as the file
  * spells it. Empty is none, the one exception to the null-is-absent rule: `equipment: []` and no
  * key at all mean the same, so the model has one spelling of it and the writer leaves it out.
+ *
+ * [next] is the id of the harder variation that follows it on a ladder (#715), null for none. The
+ * parser only reads it; a merge refuses one that doesn't resolve to an exercise of the same type, or
+ * that loops back ([MergeError]), and the app reads it through [nextExercise], which ignores one a
+ * later edit left dangling.
  */
 data class Exercise(
     val id: String,
@@ -28,6 +33,7 @@ data class Exercise(
     val config: ExerciseConfig,
     val notes: String? = null,
     val equipment: List<String> = emptyList(),
+    val next: String? = null,
 )
 
 /** What one exercise type is configured with. [Reps.targetWeightKg] is kilograms, as every stored weight. */

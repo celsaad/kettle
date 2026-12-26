@@ -15,6 +15,8 @@ data class ExerciseDraft(
     val values: Map<ConfigKey, String>,
     val notes: String,
     val equipment: List<String> = emptyList(),
+    /** The harder variation's id (#715), as stored: the picker only offers [nextChoices]. */
+    val next: String? = null,
 ) {
     companion object {
         /** A new exercise's empty form, on the first type the form offers. */
@@ -129,6 +131,7 @@ fun draftOf(
         values.filterValues { it != null }.mapValues { it.value.orEmpty() },
         exercise.notes.orEmpty(),
         exercise.equipment,
+        exercise.next,
     )
 }
 
@@ -147,7 +150,7 @@ fun buildExercise(
     previousWeightKg: Double? = null,
 ): Exercise {
     val config = configOf(draft.type, draft.values, draft.values.weightKg(system, previousWeightKg))
-    return Exercise(id, draft.name.trim(), config, draft.notes.trim().ifEmpty { null }, draft.equipment)
+    return Exercise(id, draft.name.trim(), config, draft.notes.trim().ifEmpty { null }, draft.equipment, draft.next)
 }
 
 /** The kilograms Save would write for the weight field (#441): what "Your file keeps it as 22 kg" says. */
@@ -246,7 +249,7 @@ private fun configOf(
         }
     }
 
-/** Why the form can't be saved: the name's two problems, the config's, or the equipment's. */
+/** Why the form can't be saved: the name's two problems, the config's, the equipment's, or its ladder link's. */
 sealed interface ExerciseProblem {
     data object NameRequired : ExerciseProblem
 
@@ -267,6 +270,14 @@ sealed interface ExerciseProblem {
      */
     data class EquipmentPending(
         val text: String,
+    ) : ExerciseProblem
+
+    /**
+     * Its `next:` doesn't make a ladder with the library (#715): the merge's own refusal, so the editor
+     * and an import say the same. The picker never offers such a link; this holds the rule regardless.
+     */
+    data class Ladder(
+        val problem: MergeError,
     ) : ExerciseProblem
 
     /** Another exercise already has this name, or the id it would make ([nameTakenBy]). */
@@ -323,7 +334,10 @@ fun submitExercise(
                     ?: validateEquipment(locked.equipment)?.let(ExerciseProblem::Equipment)
             }
         }
-    val previousWeightKg = existing?.config?.targetWeightKg
-    return problem?.let(ExerciseSubmit::Refused)
-        ?: ExerciseSubmit.Built(buildExercise(id, locked, system, previousWeightKg))
+    if (problem != null) return ExerciseSubmit.Refused(problem)
+    val built = buildExercise(id, locked, system, existing?.config?.targetWeightKg)
+    // Only its own link: one some other exercise holds, hand-written or old, can't refuse this Save.
+    val asSaved = (exercises.filterNot { it.id == id } + built).associateBy(Exercise::id)
+    return linkProblem(built, asSaved)?.let { ExerciseSubmit.Refused(ExerciseProblem.Ladder(it)) }
+        ?: ExerciseSubmit.Built(built)
 }

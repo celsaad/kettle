@@ -449,6 +449,8 @@
       "repsDoneAimTarget": "Reps feitas · busque {{aim}} · meta {{target}}",
       "readyToProgress": "Pronto para evoluir",
       "readyToProgressAction": "Escolher um exercício mais difícil",
+      "ladderNext": "Próximo: {{name}}",
+      "ladderNextAction": "Trocar por ele nesta sessão",
       "effortLabel": "Esforço · opcional",
       "tryLoad": "Tentar {{weight}}",
       "lastRound": "Rodada {{round}}: {{reps}}"
@@ -726,6 +728,10 @@
       "hybrid-race": {
         "name": "Prova Híbrida",
         "detail": "Empurrar e puxar trenó, caminhadas com carga, avanços, wall balls e corridas de 1 km — treino por estações e uma simulação completa da prova, em quatro semanas."
+      },
+      "calisthenics-ladders": {
+        "name": "Progressões de Calistenia",
+        "detail": "Progressões de flexão, agachamento, barra e quadril em casa: quando todas as séries chegam ao topo, a sessão oferece o próximo exercício, mais difícil."
       }
     },
     "reviewPaste": "Revisar texto colado",
@@ -759,6 +765,7 @@
     "diff": {
       "type": "Tipo",
       "notes": "Notas",
+      "next": "Próximo exercício",
       "equipmentRemoved": "Equipamento removido",
       "equipmentAdded": "Equipamento adicionado",
       "blocks": "Blocos",
@@ -798,6 +805,9 @@
       "unknownExercise": "O treino \"{{workout}}\" referencia o exercício desconhecido \"{{exercise}}\"",
       "unknownWorkout": "O programa \"{{program}}\" na semana {{week}} referencia o treino desconhecido \"{{workout}}\"",
       "weekWithDay": "{{week}} ({{day}})",
+      "unknownNext": "O exercício \"{{exercise}}\" tem como próximo o exercício desconhecido \"{{next}}\"",
+      "nextOfOtherType": "O exercício \"{{exercise}}\" tem como próximo \"{{next}}\", que é de outro tipo",
+      "nextLoops": "O exercício \"{{exercise}}\" está numa progressão que volta a si mesma",
       "readFailed": "Não foi possível ler esse arquivo: {{detail}}",
       "saveFailed": "Não foi possível salvar sua biblioteca: {{detail}}",
       "tooLarge": "Grande demais para importar: uma biblioteca pode ter até {{limit}} KB."
@@ -964,7 +974,13 @@
     "hr-sled-push": "Empurrar trenó: inclinado bem baixo contra as hastes do trenó, braços estendidos.",
     "hr-sled-pull": "Puxar trenó: inclinado para longe do trenó, puxando a corda mão após mão.",
     "hr-farmers-carry": "Caminhada do fazendeiro: andando com um peso em cada mão.",
-    "hr-sandbag-lunges": "Avanço com saco de areia: o saco sobre os ombros, o joelho de trás descendo em direção ao chão."
+    "hr-sandbag-lunges": "Avanço com saco de areia: o saco sobre os ombros, o joelho de trás descendo em direção ao chão.",
+    "cal-push-up": "Flexão: mãos sob os ombros, corpo em linha reta do calcanhar à cabeça.",
+    "cal-squat": "Agachamento livre: pés apoiados, quadril para trás e para baixo, braços à frente.",
+    "cal-inverted-row": "Remada invertida: pendurado sob uma barra, calcanhares no chão, corpo reto.",
+    "cal-split-squat": "Afundo estático: um pé à frente, o joelho de trás descendo em direção ao chão.",
+    "cal-glute-bridge": "Elevação de quadril: deitado de costas, pés apoiados, quadril elevado.",
+    "cal-pull-up": "Barra fixa: pendurado na barra, puxando para cima com os pés fora do chão."
   },
   "exerciseEditor": {
     "newTitle": "Novo exercício",
@@ -983,6 +999,10 @@
     "equipmentRemove": "Remover {{item}}",
     "equipmentAdd": "Adicionar",
     "equipmentPending": "“{{item}}” ainda não foi adicionado.",
+    "nextLabel": "Próximo exercício (opcional)",
+    "nextNone": "Nenhum",
+    "nextHint": "O exercício mais difícil para avançar quando este estiver dominado.",
+    "nextUnavailable": "Esse próximo exercício não pode mais vir depois deste. Escolha outro.",
     "equipmentAddIt": "Adicionar",
     "equipmentTooMany_one": "Um exercício pode listar no máximo {{count}} equipamento.",
     "equipmentTooMany_other": "Um exercício pode listar no máximo {{count}} equipamentos.",
@@ -1269,6 +1289,9 @@
     "chartPoint": "{{date}}: {{value}}",
     "recent": "Sessões recentes",
     "usedIn": "Usado em",
+    "ladder": "Progressão",
+    "ladderPrevious": "Exercício anterior",
+    "ladderNext": "Próximo exercício",
     "workout": "treino",
     "programThrough": "programa, por meio de {{workout}}",
     "notUsed": "Ainda não está em nenhum treino.",

@@ -54,7 +54,28 @@
     "hr-sled-push": "sled-push",
     "hr-sled-pull": "sled-pull",
     "hr-farmers-carry": "farmers-carry",
-    "hr-sandbag-lunges": "sandbag-lunge"
+    "hr-sandbag-lunges": "sandbag-lunge",
+    "cal-push-up": "push-ups",
+    "cal-squat": "bodyweight-squats",
+    "cal-inverted-row": "inverted-rows",
+    "cal-split-squat": "split-squats",
+    "cal-glute-bridge": "glute-bridge",
+    "cal-pull-up": "pull-ups"
   },
-  "noArt": ["rest", "ss-rest", "gym-rest", "kb-rest", "hr-rest"]
+  "noArt": [
+    "rest",
+    "ss-rest",
+    "gym-rest",
+    "kb-rest",
+    "hr-rest",
+    "cal-rest",
+    "cal-incline-push-up",
+    "cal-diamond-push-up",
+    "cal-archer-push-up",
+    "cal-bulgarian-split-squat",
+    "cal-shrimp-squat",
+    "cal-negative-pull-up",
+    "cal-single-leg-bridge",
+    "cal-single-leg-hip-thrust"
+  ]
 }

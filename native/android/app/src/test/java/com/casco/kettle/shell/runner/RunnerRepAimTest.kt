@@ -5,12 +5,16 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.casco.kettle.domain.Exercise
+import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.RepsSetLog
+import com.casco.kettle.domain.RunnerCommand
 import com.casco.kettle.domain.RunnerPlan
 import com.casco.kettle.domain.Session
 import com.casco.kettle.domain.SessionEntry
 import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.buildSteps
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -18,7 +22,8 @@ import org.robolectric.annotation.Config
 
 /**
  * The rep half of double progression on the reps set (#714): the aim in the target line on the weakest
- * set, and the bodyweight cue in Try's place, which opens Swap. In `pt`, as [RunnerScreenTest] is.
+ * set, and the bodyweight cue in Try's place, which opens Swap, or swaps in the ladder's next (#715).
+ * In `pt`, as [RunnerScreenTest] is.
  */
 @RunWith(RobolectricTestRunner::class)
 // A phone's size, as RunnerScreenTest's: the runner's screens don't scroll.
@@ -65,6 +70,35 @@ class RunnerRepAimTest : RunnerScreenHarness() {
                 },
             ).performClick()
         compose.onNodeWithText("Trocar Paralelas").assertExists()
+    }
+
+    @Test
+    fun `with a next in its ladder, the cue names it and swaps it in for the session`() {
+        // #715: the harder variation is named by the user's own words, and a tap sends the swap itself.
+        val ringDips = Exercise("ring-dips", "Paralelas nas argolas", ExerciseConfig.Reps(2, 5, 8, null, 90.0))
+        val laddered = dips.copy(next = ringDips.id)
+        val library = exercises.map { if (it.id == dips.id) laddered else it } + ringDips
+        val workout = Workout("w", "Pernas", listOf(block(dips)))
+        prior = listOf(last("dips", 8, 8))
+        show(running(RunnerPlan.Runnable(workout, library, buildSteps(workout, library))))
+        compose.onNodeWithText("Pronto para evoluir").assertDoesNotExist()
+        button("Próximo: Paralelas nas argolas")
+            .assertIsTarget()
+            .assert(
+                SemanticsMatcher("swaps it in") {
+                    it.config[SemanticsActions.OnClick].label == "Trocar por ele nesta sessão"
+                },
+            ).performClick()
+        assertEquals(RunnerCommand.Swap(ringDips, started(plan(block(dips))).snapshot.visit), sent.single())
+    }
+
+    @Test
+    fun `a next of another type reads as none, and the cue opens Swap`() {
+        val library = exercises.map { if (it.id == dips.id) dips.copy(next = plank.id) else it }
+        val workout = Workout("w", "Pernas", listOf(block(dips)))
+        prior = listOf(last("dips", 8, 8))
+        show(running(RunnerPlan.Runnable(workout, library, buildSteps(workout, library))))
+        button("Pronto para evoluir").assertExists()
     }
 
     @Test

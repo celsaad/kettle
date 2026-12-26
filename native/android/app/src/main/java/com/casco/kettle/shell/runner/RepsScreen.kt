@@ -142,8 +142,8 @@ private fun LastTimeRow(
     val text = previous?.let { resources.previousSetText(it, context.units) }
     val kg = previous?.weightKg?.takeIf { it > 0 }
     val tryKg = context.readings.tryKg
-    // Bodyweight at the top of the range, in Try's place, which it never shares (#714): the app can't
-    // name the harder exercise, so the cue opens Swap, and stays away where Swap isn't offered.
+    // Bodyweight at the top of the range, in Try's place, which it never shares (#714): it names the
+    // exercise's next (#715) and swaps it in, or, with none, opens Swap. Away where Swap isn't offered.
     val ready = context.readings.repProgression == RepProgression.ReadyToProgress && context.readings.canSwap
     if (text == null && tryKg == null && !ready) return
     val adopt: (@Composable () -> Unit)? =
@@ -173,13 +173,27 @@ private fun LastTimeRow(
                 { context.pickLoad(tryKg, step.targetReps) },
             )
         }
-        if (ready) {
-            OutlinedPill(
-                stringResource(R.string.session_reps_readyToProgress),
-                { context.controls.open(Overlay.SWAP_PICKER) },
-                onClickLabel = stringResource(R.string.session_reps_readyToProgressAction),
-            )
-        }
+        if (ready) ReadyToProgress(context)
+    }
+}
+
+/** The ready-to-progress cue: the ladder's next by name, swapped in on a tap, or Swap opened over the step. */
+@Composable
+private fun ReadyToProgress(context: StepContext) {
+    val next = context.readings.ladderNext
+    if (next != null) {
+        // The name is the user's, verbatim; what a tap does is the action label, since the words don't say.
+        OutlinedPill(
+            stringResource(R.string.session_reps_ladderNext, next.name),
+            { context.swap(next) },
+            onClickLabel = stringResource(R.string.session_reps_ladderNextAction),
+        )
+    } else {
+        OutlinedPill(
+            stringResource(R.string.session_reps_readyToProgress),
+            { context.controls.open(Overlay.SWAP_PICKER) },
+            onClickLabel = stringResource(R.string.session_reps_readyToProgressAction),
+        )
     }
 }
 

@@ -27,6 +27,8 @@ import com.casco.kettle.domain.RecordKind
 import com.casco.kettle.domain.TREND_WEEKS
 import com.casco.kettle.domain.exerciseHistory
 import com.casco.kettle.domain.exerciseTrend
+import com.casco.kettle.domain.nextExercise
+import com.casco.kettle.domain.previousExercise
 import com.casco.kettle.domain.programWorkoutIds
 import com.casco.kettle.domain.trendWindowStart
 import com.casco.kettle.domain.workoutsUsing
@@ -233,13 +235,40 @@ internal fun UsedIn(
         return
     }
     workouts.forEach { workout ->
-        UsedInRow(workout.name, stringResource(R.string.exerciseDetail_workout)) {
+        LinkRow(workout.name, stringResource(R.string.exerciseDetail_workout)) {
             open(Route(Destination.WorkoutEditor, mapOf("id" to workout.id)))
         }
     }
     programs.forEach { (program, through) ->
-        UsedInRow(program.name, stringResource(R.string.exerciseDetail_programThrough, through.name)) {
+        LinkRow(program.name, stringResource(R.string.exerciseDetail_programThrough, through.name)) {
             open(Route(Destination.ProgramDetail, mapOf(PROGRAM_ID_PARAM to program.id)))
+        }
+    }
+}
+
+/**
+ * Its place in a ladder (#715): the easier exercise before it and the harder one after, each opening
+ * its own detail. Nothing when it is in none, and no previous when two exercises name it as next, since
+ * that one isn't stored but read off the links.
+ */
+@Composable
+internal fun Ladder(
+    exercise: Exercise,
+    library: Library,
+    open: (Route) -> Unit,
+) {
+    val previous = remember(library, exercise) { previousExercise(exercise, library.exercises) }
+    val next = remember(library, exercise) { nextExercise(exercise, library.exercises) }
+    if (previous == null && next == null) return
+    SectionHeading(stringResource(R.string.exerciseDetail_ladder))
+    previous?.let {
+        LinkRow(it.name, stringResource(R.string.exerciseDetail_ladderPrevious)) {
+            open(Route(Destination.ExerciseDetail, mapOf(EXERCISE_PARAM to it.id)))
+        }
+    }
+    next?.let {
+        LinkRow(it.name, stringResource(R.string.exerciseDetail_ladderNext)) {
+            open(Route(Destination.ExerciseDetail, mapOf(EXERCISE_PARAM to it.id)))
         }
     }
 }
@@ -255,7 +284,7 @@ private fun SectionHeading(text: String) =
 
 /** "Full Body A", then "workout": one button, named by its two texts, opening what it names. */
 @Composable
-private fun UsedInRow(
+private fun LinkRow(
     name: String,
     kind: String,
     onClick: () -> Unit,

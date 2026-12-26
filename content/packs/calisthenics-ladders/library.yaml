@@ -1,0 +1,207 @@
+# Calisthenics Ladders. Four ladders, each a chain of `next:` links from an easier variation to a
+# harder one: push-up, squat, pull-up and hip hinge. The workout starts every ladder on its first
+# rung; when every set of a rung reaches the top of its range, the session runner offers the rung's
+# `next:` by name, for that session. Moving a ladder up for good is an edit to the workout, which the
+# week's note says, since a pack never rewrites what the user trains.
+#
+# Every ladder runs 3 × 5–8, the strength range the calisthenics sources use for moving on to a
+# harder variation: an easy first rung tops out quickly, which is the point of starting there.
+# Every link names one of the pack's own `cal-` ids, never the seed's or the user's.
+version: 1
+exercises:
+  - id: cal-rest
+    name: Rest
+    type: rest
+    config:
+      duration_sec: 90
+  - id: cal-incline-push-up
+    name: Incline Push-up
+    type: reps
+    equipment: [table]
+    next: cal-push-up
+    config:
+      sets: 3
+      target_reps_min: 5
+      target_reps_max: 8
+      rest_sec: 90
+    notes: Hands on a table, a counter or a sturdy chair. The lower the surface, the harder it is.
+  - id: cal-push-up
+    name: Push-up
+    type: reps
+    next: cal-diamond-push-up
+    config:
+      sets: 3
+      target_reps_min: 5
+      target_reps_max: 8
+      rest_sec: 90
+    notes: Body in one straight line, chest to a fist's height from the floor.
+  - id: cal-diamond-push-up
+    name: Diamond Push-up
+    type: reps
+    next: cal-archer-push-up
+    config:
+      sets: 3
+      target_reps_min: 5
+      target_reps_max: 8
+      rest_sec: 90
+    notes: Thumbs and index fingers touching under the chest, elbows close to the body.
+  - id: cal-archer-push-up
+    name: Archer Push-up
+    type: reps
+    config:
+      sets: 3
+      target_reps_min: 5
+      target_reps_max: 8
+      rest_sec: 90
+    notes: Hands wide, one arm straight while the other bends. Reps are per side.
+  - id: cal-squat
+    name: Bodyweight Squat
+    type: reps
+    next: cal-split-squat
+    config:
+      sets: 3
+      target_reps_min: 5
+      target_reps_max: 8
+      rest_sec: 90
+    notes: Hips below the knees at the bottom, heels down.
+  - id: cal-split-squat
+    name: Split Squat
+    type: reps
+    next: cal-bulgarian-split-squat
+    config:
+      sets: 3
+      target_reps_min: 5
+      target_reps_max: 8
+      rest_sec: 90
+    notes: Back knee down to just above the floor. Reps are per leg.
+  - id: cal-bulgarian-split-squat
+    name: Bulgarian Split Squat
+    type: reps
+    equipment: [chair]
+    next: cal-shrimp-squat
+    config:
+      sets: 3
+      target_reps_min: 5
+      target_reps_max: 8
+      rest_sec: 90
+    notes: Back foot on a chair or a step. Reps are per leg.
+  - id: cal-shrimp-squat
+    name: Shrimp Squat
+    type: reps
+    config:
+      sets: 3
+      target_reps_min: 5
+      target_reps_max: 8
+      rest_sec: 90
+    notes: Hold the back foot behind you and lower the knee to the floor. Reps are per leg.
+  - id: cal-inverted-row
+    name: Inverted Row
+    type: reps
+    equipment: [table]
+    next: cal-negative-pull-up
+    config:
+      sets: 3
+      target_reps_min: 5
+      target_reps_max: 8
+      rest_sec: 90
+    notes: >-
+      Lie under a sturdy table, or a bar at hip height, and pull your chest to
+      it. The more upright the body, the easier it is.
+  - id: cal-negative-pull-up
+    name: Negative Pull-up
+    type: reps
+    equipment: [pull_up_bar]
+    next: cal-pull-up
+    config:
+      sets: 3
+      target_reps_min: 5
+      target_reps_max: 8
+      rest_sec: 90
+    notes: Jump or step to the top, then lower yourself as slowly as you can, about five seconds.
+  - id: cal-pull-up
+    name: Pull-up
+    type: reps
+    equipment: [pull_up_bar]
+    config:
+      sets: 3
+      target_reps_min: 5
+      target_reps_max: 8
+      rest_sec: 120
+    notes: From a dead hang to the chin over the bar.
+  - id: cal-glute-bridge
+    name: Glute Bridge
+    type: reps
+    next: cal-single-leg-bridge
+    config:
+      sets: 3
+      target_reps_min: 5
+      target_reps_max: 8
+      rest_sec: 75
+    notes: Squeeze at the top for a second.
+  - id: cal-single-leg-bridge
+    name: Single-leg Glute Bridge
+    type: reps
+    next: cal-single-leg-hip-thrust
+    config:
+      sets: 3
+      target_reps_min: 5
+      target_reps_max: 8
+      rest_sec: 75
+    notes: Reps are per leg.
+  - id: cal-single-leg-hip-thrust
+    name: Single-leg Hip Thrust
+    type: reps
+    equipment: [chair]
+    config:
+      sets: 3
+      target_reps_min: 5
+      target_reps_max: 8
+      rest_sec: 75
+    notes: Shoulders on a chair or a sofa's edge. Reps are per leg.
+workouts:
+  - id: cal-full-body
+    name: Calisthenics · Full Body
+    blocks:
+      - type: exercise
+        exercise: cal-incline-push-up
+      - type: exercise
+        exercise: cal-rest
+      - type: exercise
+        exercise: cal-squat
+      - type: exercise
+        exercise: cal-rest
+      - type: exercise
+        exercise: cal-inverted-row
+      - type: exercise
+        exercise: cal-rest
+      - type: exercise
+        exercise: cal-glute-bridge
+programs:
+  - id: cal-three-days
+    name: Calisthenics Ladders · 3 Days a Week
+    weeks:
+      - week: 1
+        day: Day 1
+        workout: cal-full-body
+        notes: >-
+          Every ladder starts on its first rung. When every set reaches the top of
+          the range, the session offers the next exercise: take it for that
+          session, and once it's where you train, change it in the workout.
+      - week: 1
+        day: Day 2
+        rest_day: true
+      - week: 1
+        day: Day 3
+        workout: cal-full-body
+      - week: 1
+        day: Day 4
+        rest_day: true
+      - week: 1
+        day: Day 5
+        workout: cal-full-body
+      - week: 1
+        day: Day 6
+        rest_day: true
+      - week: 1
+        day: Day 7
+        rest_day: true

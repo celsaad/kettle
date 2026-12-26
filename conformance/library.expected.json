@@ -91,7 +91,8 @@
             "sets": 3,
             "targetRepsMin": 12,
             "restSec": 45
-          }
+          },
+          "next": "reps-full"
         },
         {
           "id": "hold-range",
@@ -4444,6 +4445,286 @@
       ]
     }
   },
+  "shipped-pack-calisthenics-ladders": {
+    "ok": true,
+    "value": {
+      "version": 1,
+      "exercises": [
+        {
+          "id": "cal-rest",
+          "name": "Rest",
+          "type": "rest",
+          "config": {
+            "durationSec": 90
+          }
+        },
+        {
+          "id": "cal-incline-push-up",
+          "name": "Incline Push-up",
+          "type": "reps",
+          "config": {
+            "sets": 3,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
+            "restSec": 90
+          },
+          "notes": "Hands on a table, a counter or a sturdy chair. The lower the surface, the harder it is.",
+          "equipment": ["table"],
+          "next": "cal-push-up"
+        },
+        {
+          "id": "cal-push-up",
+          "name": "Push-up",
+          "type": "reps",
+          "config": {
+            "sets": 3,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
+            "restSec": 90
+          },
+          "notes": "Body in one straight line, chest to a fist's height from the floor.",
+          "next": "cal-diamond-push-up"
+        },
+        {
+          "id": "cal-diamond-push-up",
+          "name": "Diamond Push-up",
+          "type": "reps",
+          "config": {
+            "sets": 3,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
+            "restSec": 90
+          },
+          "notes": "Thumbs and index fingers touching under the chest, elbows close to the body.",
+          "next": "cal-archer-push-up"
+        },
+        {
+          "id": "cal-archer-push-up",
+          "name": "Archer Push-up",
+          "type": "reps",
+          "config": {
+            "sets": 3,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
+            "restSec": 90
+          },
+          "notes": "Hands wide, one arm straight while the other bends. Reps are per side."
+        },
+        {
+          "id": "cal-squat",
+          "name": "Bodyweight Squat",
+          "type": "reps",
+          "config": {
+            "sets": 3,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
+            "restSec": 90
+          },
+          "notes": "Hips below the knees at the bottom, heels down.",
+          "next": "cal-split-squat"
+        },
+        {
+          "id": "cal-split-squat",
+          "name": "Split Squat",
+          "type": "reps",
+          "config": {
+            "sets": 3,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
+            "restSec": 90
+          },
+          "notes": "Back knee down to just above the floor. Reps are per leg.",
+          "next": "cal-bulgarian-split-squat"
+        },
+        {
+          "id": "cal-bulgarian-split-squat",
+          "name": "Bulgarian Split Squat",
+          "type": "reps",
+          "config": {
+            "sets": 3,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
+            "restSec": 90
+          },
+          "notes": "Back foot on a chair or a step. Reps are per leg.",
+          "equipment": ["chair"],
+          "next": "cal-shrimp-squat"
+        },
+        {
+          "id": "cal-shrimp-squat",
+          "name": "Shrimp Squat",
+          "type": "reps",
+          "config": {
+            "sets": 3,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
+            "restSec": 90
+          },
+          "notes": "Hold the back foot behind you and lower the knee to the floor. Reps are per leg."
+        },
+        {
+          "id": "cal-inverted-row",
+          "name": "Inverted Row",
+          "type": "reps",
+          "config": {
+            "sets": 3,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
+            "restSec": 90
+          },
+          "notes": "Lie under a sturdy table, or a bar at hip height, and pull your chest to it. The more upright the body, the easier it is.",
+          "equipment": ["table"],
+          "next": "cal-negative-pull-up"
+        },
+        {
+          "id": "cal-negative-pull-up",
+          "name": "Negative Pull-up",
+          "type": "reps",
+          "config": {
+            "sets": 3,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
+            "restSec": 90
+          },
+          "notes": "Jump or step to the top, then lower yourself as slowly as you can, about five seconds.",
+          "equipment": ["pull_up_bar"],
+          "next": "cal-pull-up"
+        },
+        {
+          "id": "cal-pull-up",
+          "name": "Pull-up",
+          "type": "reps",
+          "config": {
+            "sets": 3,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
+            "restSec": 120
+          },
+          "notes": "From a dead hang to the chin over the bar.",
+          "equipment": ["pull_up_bar"]
+        },
+        {
+          "id": "cal-glute-bridge",
+          "name": "Glute Bridge",
+          "type": "reps",
+          "config": {
+            "sets": 3,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
+            "restSec": 75
+          },
+          "notes": "Squeeze at the top for a second.",
+          "next": "cal-single-leg-bridge"
+        },
+        {
+          "id": "cal-single-leg-bridge",
+          "name": "Single-leg Glute Bridge",
+          "type": "reps",
+          "config": {
+            "sets": 3,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
+            "restSec": 75
+          },
+          "notes": "Reps are per leg.",
+          "next": "cal-single-leg-hip-thrust"
+        },
+        {
+          "id": "cal-single-leg-hip-thrust",
+          "name": "Single-leg Hip Thrust",
+          "type": "reps",
+          "config": {
+            "sets": 3,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
+            "restSec": 75
+          },
+          "notes": "Shoulders on a chair or a sofa's edge. Reps are per leg.",
+          "equipment": ["chair"]
+        }
+      ],
+      "workouts": [
+        {
+          "id": "cal-full-body",
+          "name": "Calisthenics · Full Body",
+          "blocks": [
+            {
+              "kind": "exercise",
+              "exerciseId": "cal-incline-push-up"
+            },
+            {
+              "kind": "exercise",
+              "exerciseId": "cal-rest"
+            },
+            {
+              "kind": "exercise",
+              "exerciseId": "cal-squat"
+            },
+            {
+              "kind": "exercise",
+              "exerciseId": "cal-rest"
+            },
+            {
+              "kind": "exercise",
+              "exerciseId": "cal-inverted-row"
+            },
+            {
+              "kind": "exercise",
+              "exerciseId": "cal-rest"
+            },
+            {
+              "kind": "exercise",
+              "exerciseId": "cal-glute-bridge"
+            }
+          ]
+        }
+      ],
+      "programs": [
+        {
+          "id": "cal-three-days",
+          "name": "Calisthenics Ladders · 3 Days a Week",
+          "weeks": [
+            {
+              "week": 1,
+              "day": "Day 1",
+              "workoutId": "cal-full-body",
+              "notes": "Every ladder starts on its first rung. When every set reaches the top of the range, the session offers the next exercise: take it for that session, and once it's where you train, change it in the workout."
+            },
+            {
+              "week": 1,
+              "day": "Day 2",
+              "restDay": true
+            },
+            {
+              "week": 1,
+              "day": "Day 3",
+              "workoutId": "cal-full-body"
+            },
+            {
+              "week": 1,
+              "day": "Day 4",
+              "restDay": true
+            },
+            {
+              "week": 1,
+              "day": "Day 5",
+              "workoutId": "cal-full-body"
+            },
+            {
+              "week": 1,
+              "day": "Day 6",
+              "restDay": true
+            },
+            {
+              "week": 1,
+              "day": "Day 7",
+              "restDay": true
+            }
+          ]
+        }
+      ]
+    }
+  },
   "empty-library": {
     "ok": true,
     "value": {
@@ -5220,6 +5501,37 @@
       ],
       "programs": []
     }
+  },
+  "dangling-next-parses": {
+    "ok": true,
+    "value": {
+      "version": 1,
+      "exercises": [
+        {
+          "id": "a",
+          "name": "A",
+          "type": "reps",
+          "config": {
+            "sets": 3,
+            "targetRepsMin": 5,
+            "restSec": 60
+          },
+          "next": "nowhere"
+        }
+      ],
+      "workouts": [],
+      "programs": []
+    }
+  },
+  "next-blank": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["exercises.0.next"]
+  },
+  "next-not-a-string": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["exercises.0.next"]
   },
   "equipment-known-and-own": {
     "ok": true,

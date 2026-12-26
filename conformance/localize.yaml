@@ -109,3 +109,11 @@ cases:
     source: content/packs/kettlebell-basics/library.yaml
     tables: { ja: content/packs/kettlebell-basics/ja.json }
     language: ja
+  - name: shipped-pack-calisthenics-ladders-pt
+    source: content/packs/calisthenics-ladders/library.yaml
+    tables: { pt: content/packs/calisthenics-ladders/pt.json }
+    language: pt
+  - name: shipped-pack-calisthenics-ladders-ja
+    source: content/packs/calisthenics-ladders/library.yaml
+    tables: { ja: content/packs/calisthenics-ladders/ja.json }
+    language: ja

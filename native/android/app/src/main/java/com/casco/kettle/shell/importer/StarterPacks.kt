@@ -130,6 +130,13 @@ internal fun packStrings(id: String): PackStrings =
             PackStrings(R.string.import_packs_hybrid_race_name, R.string.import_packs_hybrid_race_detail)
         }
 
+        "calisthenics-ladders" -> {
+            PackStrings(
+                R.string.import_packs_calisthenics_ladders_name,
+                R.string.import_packs_calisthenics_ladders_detail,
+            )
+        }
+
         else -> {
             error("pack $id has no strings")
         }

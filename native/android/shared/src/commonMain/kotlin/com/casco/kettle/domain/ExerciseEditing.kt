@@ -24,8 +24,13 @@ fun Library.withTargetWeight(
     return withExercise(exercise.copy(config = config.copy(targetWeightKg = weightKg)))
 }
 
-/** The library without exercise [id]. Nothing checks it's unused: that's [workoutsUsing]'s, first. */
-fun Library.withoutExercise(id: String): Library = copy(exercises = exercises.filterNot { it.id == id })
+/**
+ * The library without exercise [id]. Nothing checks it's unused: that's [workoutsUsing]'s, first. A
+ * ladder link naming it goes too (#715), so the file the app writes still imports: a merge refuses a
+ * `next:` that names nothing.
+ */
+fun Library.withoutExercise(id: String): Library =
+    copy(exercises = exercises.filterNot { it.id == id }.map { if (it.next == id) it.copy(next = null) else it })
 
 /**
  * The workouts that use exercise [id], as a plain block or inside a circuit, which deleting it would

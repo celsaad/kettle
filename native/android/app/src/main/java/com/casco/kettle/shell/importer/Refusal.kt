@@ -148,6 +148,18 @@ private fun mergeErrorText(error: MergeError): String =
                     ?: "${error.week}"
             stringResource(R.string.import_error_unknownWorkout, error.programId, week, error.workoutId)
         }
+
+        is MergeError.UnknownNext -> {
+            stringResource(R.string.import_error_unknownNext, error.exerciseId, error.nextId)
+        }
+
+        is MergeError.NextOfOtherType -> {
+            stringResource(R.string.import_error_nextOfOtherType, error.exerciseId, error.nextId)
+        }
+
+        is MergeError.NextLoops -> {
+            stringResource(R.string.import_error_nextLoops, error.exerciseId)
+        }
     }
 
 private const val BYTES_PER_KB = 1024

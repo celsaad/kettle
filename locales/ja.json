@@ -673,6 +673,7 @@
     "diff": {
       "type": "種類",
       "notes": "メモ",
+      "next": "次のエクササイズ",
       "equipmentRemoved": "削除される器具",
       "equipmentAdded": "追加される器具",
       "blocks": "ブロック",

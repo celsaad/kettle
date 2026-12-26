@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -75,7 +76,11 @@ internal fun NextExerciseField(
         color = colors.textSecondary,
     )
     if (!open) return
-    Column(Modifier.padding(top = Spacing.one), verticalArrangement = Arrangement.spacedBy(Spacing.one)) {
+    // One group, so TalkBack counts the options ("1 of 4") as the program weeks' do.
+    Column(
+        Modifier.padding(top = Spacing.one).selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(Spacing.one),
+    ) {
         Choice(none, null, draft.next == null) {
             onChange(draft.copy(next = null))
             open = false

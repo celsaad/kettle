@@ -227,8 +227,8 @@ internal fun stepContext(
             canDropSet = canDropSet(state),
             canSwap = swapChoices(snapshot, view.plan.exercises) != null,
         )
-    val ladder = readings.copy(ladderNext = ladderNext(snapshot, readings, view.plan.exercises))
-    return StepContext(snapshot, now, environment.units, ladder, controls, view.logged)
+    val withLadder = readings.copy(ladderNext = ladderNext(snapshot, readings, view.plan.exercises))
+    return StepContext(snapshot, now, environment.units, withLadder, controls, view.logged)
 }
 
 /** The next rung (#715) of the exercise on screen, only where its ready-to-progress cue shows. */

@@ -607,7 +607,7 @@
   "required": ["version", "exercises", "workouts", "programs"],
   "$defs": {
     "next": {
-      "description": "The id of the harder variation that follows this exercise on a progression ladder, such as knee push-ups, then push-ups, then diamond push-ups. It must name an exercise in the library of the same type, and following next from any exercise must never come back to it, itself included. When every set reaches the top of its rep range, the app offers that exercise next.",
+      "description": "The id of the harder variation that follows this exercise in a ladder, such as knee push-ups, then push-ups, then diamond push-ups. It must name an exercise in the library of the same type, and following next from any exercise must never come back to it, itself included. When every set of a bodyweight exercise reaches the top of its rep range, the app offers that exercise next.",
       "type": "string",
       "minLength": 1
     },

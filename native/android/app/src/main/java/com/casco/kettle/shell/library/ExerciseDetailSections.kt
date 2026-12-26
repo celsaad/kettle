@@ -235,12 +235,12 @@ internal fun UsedIn(
         return
     }
     workouts.forEach { workout ->
-        UsedInRow(workout.name, stringResource(R.string.exerciseDetail_workout)) {
+        LinkRow(workout.name, stringResource(R.string.exerciseDetail_workout)) {
             open(Route(Destination.WorkoutEditor, mapOf("id" to workout.id)))
         }
     }
     programs.forEach { (program, through) ->
-        UsedInRow(program.name, stringResource(R.string.exerciseDetail_programThrough, through.name)) {
+        LinkRow(program.name, stringResource(R.string.exerciseDetail_programThrough, through.name)) {
             open(Route(Destination.ProgramDetail, mapOf(PROGRAM_ID_PARAM to program.id)))
         }
     }
@@ -262,12 +262,12 @@ internal fun Ladder(
     if (previous == null && next == null) return
     SectionHeading(stringResource(R.string.exerciseDetail_ladder))
     previous?.let {
-        UsedInRow(it.name, stringResource(R.string.exerciseDetail_ladderPrevious)) {
+        LinkRow(it.name, stringResource(R.string.exerciseDetail_ladderPrevious)) {
             open(Route(Destination.ExerciseDetail, mapOf(EXERCISE_PARAM to it.id)))
         }
     }
     next?.let {
-        UsedInRow(it.name, stringResource(R.string.exerciseDetail_ladderNext)) {
+        LinkRow(it.name, stringResource(R.string.exerciseDetail_ladderNext)) {
             open(Route(Destination.ExerciseDetail, mapOf(EXERCISE_PARAM to it.id)))
         }
     }
@@ -284,7 +284,7 @@ private fun SectionHeading(text: String) =
 
 /** "Full Body A", then "workout": one button, named by its two texts, opening what it names. */
 @Composable
-private fun UsedInRow(
+private fun LinkRow(
     name: String,
     kind: String,
     onClick: () -> Unit,

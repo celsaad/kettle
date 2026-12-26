@@ -12,6 +12,12 @@ sealed interface DiffLabel {
 
     data object Notes : DiffLabel
 
+    /**
+     * The exercise's `next:` (#715), by id, as [Exercises] lists references: an import that drops the
+     * link takes away something the user set, so it is listed and counted like notes.
+     */
+    data object Next : DiffLabel
+
     /** Equipment items (#393) the update takes away, as the workout's exercises are listed. */
     data object EquipmentRemoved : DiffLabel
 
@@ -118,6 +124,7 @@ fun diffExercise(
             FieldChange(DiffLabel.Type, DiffValue.Type(before.config.type), DiffValue.Type(after.config.type))
                 .takeIf { retyped },
             change(DiffLabel.Notes, before.notes, after.notes),
+            change(DiffLabel.Next, before.next, after.next),
         ) + equipmentChanges(before.equipment, after.equipment, knownEquipment)
     val beforeValues = draftOf(before, units).values
     val afterValues = draftOf(after, units).values

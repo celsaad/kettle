@@ -4516,8 +4516,8 @@
           "type": "reps",
           "config": {
             "sets": 3,
-            "targetRepsMin": 8,
-            "targetRepsMax": 12,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
             "restSec": 90
           },
           "notes": "Hips below the knees at the bottom, heels down.",
@@ -4529,8 +4529,8 @@
           "type": "reps",
           "config": {
             "sets": 3,
-            "targetRepsMin": 8,
-            "targetRepsMax": 12,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
             "restSec": 90
           },
           "notes": "Back knee down to just above the floor. Reps are per leg.",
@@ -4542,8 +4542,8 @@
           "type": "reps",
           "config": {
             "sets": 3,
-            "targetRepsMin": 8,
-            "targetRepsMax": 12,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
             "restSec": 90
           },
           "notes": "Back foot on a chair or a step. Reps are per leg.",
@@ -4556,8 +4556,8 @@
           "type": "reps",
           "config": {
             "sets": 3,
-            "targetRepsMin": 8,
-            "targetRepsMax": 12,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
             "restSec": 90
           },
           "notes": "Hold the back foot behind you and lower the knee to the floor. Reps are per leg."
@@ -4609,8 +4609,8 @@
           "type": "reps",
           "config": {
             "sets": 3,
-            "targetRepsMin": 8,
-            "targetRepsMax": 12,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
             "restSec": 75
           },
           "notes": "Squeeze at the top for a second.",
@@ -4622,8 +4622,8 @@
           "type": "reps",
           "config": {
             "sets": 3,
-            "targetRepsMin": 8,
-            "targetRepsMax": 12,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
             "restSec": 75
           },
           "notes": "Reps are per leg.",
@@ -4635,8 +4635,8 @@
           "type": "reps",
           "config": {
             "sets": 3,
-            "targetRepsMin": 8,
-            "targetRepsMax": 12,
+            "targetRepsMin": 5,
+            "targetRepsMax": 8,
             "restSec": 75
           },
           "notes": "Shoulders on a chair or a sofa's edge. Reps are per leg.",

@@ -366,15 +366,14 @@ class ExerciseDetailScreenTest {
         text("Isometria mais longa · 8 semanas").assertExists()
     }
 
-/** Its place in a ladder (#715): the one before and the one after, by name, each opening its own detail. */
+    /** Its place in a ladder (#715): the one before and the one after, by name, each opening its own detail. */
     @Test
     fun `shows its ladder, the exercise before and after it, each opening that one`() {
         show("pushups", Files(library = laddered(lunge.copy(next = "pushups"), pushups.copy(next = "diamond"))))
 
         text("Progressão").performScrollTo().assert(isHeading())
-        button(
-            "Lunge",
-        ).assert(hasText("Exercício anterior")).assertHeightIsAtLeast(48.dp).performScrollTo().performClick()
+        val previous = button("Lunge").assert(hasText("Exercício anterior")).assertHeightIsAtLeast(48.dp)
+        previous.performScrollTo().performClick()
         button("Diamond").assert(hasText("Próximo exercício")).performScrollTo().performClick()
 
         assertEquals(

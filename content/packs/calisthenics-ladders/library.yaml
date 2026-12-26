@@ -4,8 +4,8 @@
 # `next:` by name, for that session. Moving a ladder up for good is an edit to the workout, which the
 # week's note says, since a pack never rewrites what the user trains.
 #
-# Upper-body ladders run 3 × 5–8, the strength range the calisthenics sources use for moving on to a
-# harder variation; the leg and hip ladders run 3 × 8–12, since their first rungs are too easy at 5.
+# Every ladder runs 3 × 5–8, the strength range the calisthenics sources use for moving on to a
+# harder variation: an easy first rung tops out quickly, which is the point of starting there.
 # Every link names one of the pack's own `cal-` ids, never the seed's or the user's.
 version: 1
 exercises:
@@ -60,8 +60,8 @@ exercises:
     next: cal-split-squat
     config:
       sets: 3
-      target_reps_min: 8
-      target_reps_max: 12
+      target_reps_min: 5
+      target_reps_max: 8
       rest_sec: 90
     notes: Hips below the knees at the bottom, heels down.
   - id: cal-split-squat
@@ -70,8 +70,8 @@ exercises:
     next: cal-bulgarian-split-squat
     config:
       sets: 3
-      target_reps_min: 8
-      target_reps_max: 12
+      target_reps_min: 5
+      target_reps_max: 8
       rest_sec: 90
     notes: Back knee down to just above the floor. Reps are per leg.
   - id: cal-bulgarian-split-squat
@@ -81,8 +81,8 @@ exercises:
     next: cal-shrimp-squat
     config:
       sets: 3
-      target_reps_min: 8
-      target_reps_max: 12
+      target_reps_min: 5
+      target_reps_max: 8
       rest_sec: 90
     notes: Back foot on a chair or a step. Reps are per leg.
   - id: cal-shrimp-squat
@@ -90,8 +90,8 @@ exercises:
     type: reps
     config:
       sets: 3
-      target_reps_min: 8
-      target_reps_max: 12
+      target_reps_min: 5
+      target_reps_max: 8
       rest_sec: 90
     notes: Hold the back foot behind you and lower the knee to the floor. Reps are per leg.
   - id: cal-inverted-row
@@ -134,8 +134,8 @@ exercises:
     next: cal-single-leg-bridge
     config:
       sets: 3
-      target_reps_min: 8
-      target_reps_max: 12
+      target_reps_min: 5
+      target_reps_max: 8
       rest_sec: 75
     notes: Squeeze at the top for a second.
   - id: cal-single-leg-bridge
@@ -144,8 +144,8 @@ exercises:
     next: cal-single-leg-hip-thrust
     config:
       sets: 3
-      target_reps_min: 8
-      target_reps_max: 12
+      target_reps_min: 5
+      target_reps_max: 8
       rest_sec: 75
     notes: Reps are per leg.
   - id: cal-single-leg-hip-thrust
@@ -154,8 +154,8 @@ exercises:
     equipment: [chair]
     config:
       sets: 3
-      target_reps_min: 8
-      target_reps_max: 12
+      target_reps_min: 5
+      target_reps_max: 8
       rest_sec: 75
     notes: Shoulders on a chair or a sofa's edge. Reps are per leg.
 workouts:

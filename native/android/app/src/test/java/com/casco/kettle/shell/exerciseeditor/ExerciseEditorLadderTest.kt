@@ -7,11 +7,13 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.ExerciseConfig
@@ -108,6 +110,25 @@ class ExerciseEditorLadderTest {
                 .first { it.id == "push-up" }
                 .next,
         )
+    }
+
+    /** A link to nothing is ignored, as detail and the runner ignore it: not shown, and no refusal. */
+    @Test
+    fun `a link to nothing shows as None and doesn't refuse an unrelated Save`() {
+        val files = Files(pushUp.copy(next = "gone"))
+        show("push-up", files)
+
+        button("Nenhum").performScrollTo()
+        compose.onNodeWithText("gone").assertDoesNotExist()
+        compose.onNode(hasSetTextAction() and hasText("Flexão")).performTextReplacement("Flexão padrão")
+        button("Salvar").performClick()
+
+        val saved =
+            files.written
+                .single()
+                .exercises
+                .first { it.id == "push-up" }
+        assertEquals("Flexão padrão" to null, saved.name to saved.next)
     }
 
     /** The picker read the library as it was; Save reads it as it is, and a loop made since is refused. */

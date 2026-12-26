@@ -35,6 +35,7 @@ import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.addEquipment
 import com.casco.kettle.domain.draftOf
 import com.casco.kettle.domain.nextChoices
+import com.casco.kettle.domain.nextExercise
 import com.casco.kettle.domain.ownEquipment
 import com.casco.kettle.domain.targetWeightKg
 import com.casco.kettle.domain.withDefaults
@@ -163,14 +164,17 @@ private class Editor(
     val units: UnitSystem,
     /** The vocabulary's keys and names in the reader's language: what an equipment add resolves against. */
     val known: Map<String, String>,
-    private val files: LatestFiles,
+    val files: LatestFiles,
     scope: CoroutineScope,
     private val actions: ExerciseEditorActions,
 ) {
     val item =
         LibraryItemEditor(
             existing,
-            existing?.let { draftOf(it, units) } ?: ExerciseDraft.New.withDefaults(),
+            // A link to nothing, another type or itself is ignored here as everywhere (#715): shown, it
+            // would refuse a Save that never touched it.
+            existing?.let { draftOf(it, units).copy(next = nextExercise(it, files.library?.exercises.orEmpty())?.id) }
+                ?: ExerciseDraft.New.withDefaults(),
             ExerciseKind(units) { pending },
             files,
             scope,
@@ -255,7 +259,9 @@ private fun Editing(editor: Editor) {
         }
     }
     ExerciseNotesField(editor.item.draft, { editor.item.draft = it })
-    NextExerciseField(editor.item.draft, { editor.item.draft = it }, editor.nextChoices())
+    // Not on every keystroke: the walk is per exercise of the type, and only the type and library change it.
+    val choices = remember(editor.item.draft.type, editor.files.library) { editor.nextChoices() }
+    NextExerciseField(editor.item.draft, { editor.item.draft = it }, choices)
     existing?.let { IdAndDelete(editor, it) }
 }
 

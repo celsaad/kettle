@@ -24,7 +24,12 @@ fun nextExercise(
 fun previousExercise(
     exercise: Exercise,
     exercises: List<Exercise>,
-): Exercise? = exercises.filter { nextExercise(it, exercises)?.id == exercise.id }.singleOrNull()
+): Exercise? =
+    // [nextExercise] read backwards without a lookup per candidate: one pass, as a library near the
+    // import cap is thousands long.
+    exercises
+        .filter { it.next == exercise.id && it.id != exercise.id && it.config.type == exercise.config.type }
+        .singleOrNull()
 
 /**
  * What the editor's "Next exercise" picker offers [exercise], an exercise of [type] (null while it's

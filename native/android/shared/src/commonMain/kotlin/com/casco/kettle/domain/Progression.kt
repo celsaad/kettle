@@ -72,7 +72,7 @@ sealed interface RepProgression {
 
     /**
      * Every set reached the top of the range last session, with no load to add: a bodyweight exercise
-     * is ready for something harder, which the app can't name, so the screen offers Swap.
+     * is ready for something harder: the exercise's ladder `next:` (#715) where it has one, else Swap.
      */
     data object ReadyToProgress : RepProgression
 }

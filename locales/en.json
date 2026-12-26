@@ -719,6 +719,7 @@
     "diff": {
       "type": "Type",
       "notes": "Notes",
+      "next": "Next exercise",
       "equipmentRemoved": "Equipment removed",
       "equipmentAdded": "Equipment added",
       "blocks": "Blocks",

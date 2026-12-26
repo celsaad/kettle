@@ -765,6 +765,7 @@
     "diff": {
       "type": "Tipo",
       "notes": "Notas",
+      "next": "Próximo exercício",
       "equipmentRemoved": "Equipamento removido",
       "equipmentAdded": "Equipamento adicionado",
       "blocks": "Blocos",

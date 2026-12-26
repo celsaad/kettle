@@ -125,6 +125,7 @@ internal fun labelText(label: DiffLabel): String =
             DiffLabel.Name -> R.string.common_name
             DiffLabel.Type -> R.string.import_diff_type
             DiffLabel.Notes -> R.string.import_diff_notes
+            DiffLabel.Next -> R.string.import_diff_next
             DiffLabel.EquipmentRemoved -> R.string.import_diff_equipmentRemoved
             DiffLabel.EquipmentAdded -> R.string.import_diff_equipmentAdded
             DiffLabel.Blocks -> R.string.import_diff_blocks

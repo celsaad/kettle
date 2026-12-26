@@ -5239,8 +5239,8 @@
         "type": "reps",
         "config": {
           "sets": 3,
-          "targetRepsMin": 8,
-          "targetRepsMax": 12,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
           "restSec": 90
         },
         "notes": "Quadril abaixo dos joelhos embaixo, calcanhares no chão.",
@@ -5252,8 +5252,8 @@
         "type": "reps",
         "config": {
           "sets": 3,
-          "targetRepsMin": 8,
-          "targetRepsMax": 12,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
           "restSec": 90
         },
         "notes": "Joelho de trás desce até logo acima do chão. As repetições são por perna.",
@@ -5265,8 +5265,8 @@
         "type": "reps",
         "config": {
           "sets": 3,
-          "targetRepsMin": 8,
-          "targetRepsMax": 12,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
           "restSec": 90
         },
         "notes": "Pé de trás numa cadeira ou num degrau. As repetições são por perna.",
@@ -5279,8 +5279,8 @@
         "type": "reps",
         "config": {
           "sets": 3,
-          "targetRepsMin": 8,
-          "targetRepsMax": 12,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
           "restSec": 90
         },
         "notes": "Segure o pé de trás atrás do corpo e desça o joelho até o chão. As repetições são por perna."
@@ -5332,8 +5332,8 @@
         "type": "reps",
         "config": {
           "sets": 3,
-          "targetRepsMin": 8,
-          "targetRepsMax": 12,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
           "restSec": 75
         },
         "notes": "Contraia no topo por um segundo.",
@@ -5345,8 +5345,8 @@
         "type": "reps",
         "config": {
           "sets": 3,
-          "targetRepsMin": 8,
-          "targetRepsMax": 12,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
           "restSec": 75
         },
         "notes": "As repetições são por perna.",
@@ -5358,8 +5358,8 @@
         "type": "reps",
         "config": {
           "sets": 3,
-          "targetRepsMin": 8,
-          "targetRepsMax": 12,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
           "restSec": 75
         },
         "notes": "Ombros numa cadeira ou na beira de um sofá. As repetições são por perna.",
@@ -5516,8 +5516,8 @@
         "type": "reps",
         "config": {
           "sets": 3,
-          "targetRepsMin": 8,
-          "targetRepsMax": 12,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
           "restSec": 90
         },
         "notes": "下で腰をひざより低くし、かかとは床につけたままです。",
@@ -5529,8 +5529,8 @@
         "type": "reps",
         "config": {
           "sets": 3,
-          "targetRepsMin": 8,
-          "targetRepsMax": 12,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
           "restSec": 90
         },
         "notes": "後ろのひざを床すれすれまで下げます。回数は片脚ずつです。",
@@ -5542,8 +5542,8 @@
         "type": "reps",
         "config": {
           "sets": 3,
-          "targetRepsMin": 8,
-          "targetRepsMax": 12,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
           "restSec": 90
         },
         "notes": "後ろ足を椅子か段に乗せます。回数は片脚ずつです。",
@@ -5556,8 +5556,8 @@
         "type": "reps",
         "config": {
           "sets": 3,
-          "targetRepsMin": 8,
-          "targetRepsMax": 12,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
           "restSec": 90
         },
         "notes": "後ろ足を後ろで持ち、ひざを床まで下げます。回数は片脚ずつです。"
@@ -5609,8 +5609,8 @@
         "type": "reps",
         "config": {
           "sets": 3,
-          "targetRepsMin": 8,
-          "targetRepsMax": 12,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
           "restSec": 75
         },
         "notes": "上で1秒間締めます。",
@@ -5622,8 +5622,8 @@
         "type": "reps",
         "config": {
           "sets": 3,
-          "targetRepsMin": 8,
-          "targetRepsMax": 12,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
           "restSec": 75
         },
         "notes": "回数は片脚ずつです。",
@@ -5635,8 +5635,8 @@
         "type": "reps",
         "config": {
           "sets": 3,
-          "targetRepsMin": 8,
-          "targetRepsMax": 12,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
           "restSec": 75
         },
         "notes": "椅子かソファの縁に肩を乗せます。回数は片脚ずつです。",

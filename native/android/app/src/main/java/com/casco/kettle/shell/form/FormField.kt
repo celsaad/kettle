@@ -101,7 +101,7 @@ internal fun FormField(
                     // RN's height, as a floor: heightIn, never height, which clips at large text sizes.
                     .heightIn(min = options.minHeight)
                     .clip(FieldShape)
-                    .border(1.dp, colors.border, FieldShape)
+                    .border(1.dp, colors.lineStrong, FieldShape)
                     .background(fill)
                     .padding(horizontal = Spacing.two, vertical = if (singleLine) 0.dp else Spacing.two),
                 contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.TopStart,

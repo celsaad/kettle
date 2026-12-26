@@ -72,11 +72,12 @@ internal fun TitleRow(
                 .semantics { contentDescription = settings },
             contentAlignment = Alignment.Center,
         ) {
-            // The board's 44dp circle, a hairline and no fill (#486): a filled square read as a second card.
+            // The board's 44dp circle, edged and unfilled (#486): a filled square read as a second card. The
+            // edge is lineStrong, a control's 3:1, not the board's decorative hairline (#718).
             Box(
                 Modifier
                     .size(GEAR_SIZE)
-                    .border(1.dp, colors.border, CircleShape),
+                    .border(1.dp, colors.lineStrong, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 TypeIcon(R.drawable.icon_settings, KettleType.default, colors.text)

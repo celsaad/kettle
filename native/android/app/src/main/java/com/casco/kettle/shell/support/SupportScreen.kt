@@ -217,7 +217,7 @@ private fun Tiers(
                     // heightIn, never height: a fixed height clips at large text sizes.
                     .heightIn(min = 48.dp)
                     .alpha(if (purchasing != null && !busy) DIMMED else 1f)
-                    .card(SupportCardRadius)
+                    .card(SupportCardRadius, edge = colors.lineStrong)
                     .clickable(enabled = purchasing == null, role = Role.Button) { onTip(offer.tier) }
                     .padding(CardPadding),
                 verticalAlignment = Alignment.CenterVertically,

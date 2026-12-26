@@ -1,7 +1,6 @@
 package com.casco.kettle.shell.importer
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,7 +43,7 @@ internal fun PickBox(
             .fillMaxWidth()
             .clip(BoxShape)
             .background(colors.backgroundElement)
-            .dashedBorder(1.dp, colors.border, 14.dp)
+            .dashedBorder(1.dp, colors.lineStrong, 14.dp)
             .clickable(enabled = !busy, role = Role.Button, onClick = onClick)
             .then(modifier)
             .padding(Spacing.two + 4.dp),

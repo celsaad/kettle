@@ -111,7 +111,7 @@ private fun Close(
             Modifier
                 .size(CIRCLE)
                 .background(colors.backgroundElement, CircleShape)
-                .border(1.dp, colors.border, CircleShape),
+                .border(1.dp, colors.lineStrong, CircleShape),
         )
         Icon(
             painterResource(R.drawable.icon_close),

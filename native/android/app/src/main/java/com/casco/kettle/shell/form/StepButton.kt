@@ -39,7 +39,7 @@ internal fun StepButton(
         Modifier
             .sizeIn(minWidth = 44.dp, minHeight = 44.dp)
             .clip(shape)
-            .border(1.dp, colors.border, shape)
+            .border(1.dp, colors.lineStrong, shape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics {
                 contentDescription = label

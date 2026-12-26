@@ -63,6 +63,10 @@ here, next to what it describes.
   weight. A set below the range now starts at what you did last time rather than the bottom of the
   range. On a bodyweight exercise at the top, "Ready to progress" opens Swap so you can move to a
   harder one (#714).
+- **Buttons and fields have a visible edge**: the editors' steppers, fields and add buttons, Import,
+  Support's tips and the workout keypad drew a faint hairline; they now draw a 3:1 outline (#718).
+- **Large text keeps words whole**: on a small phone at the largest text size, headings, a program's
+  Start and Preview, and Library's search hint wrap or stack rather than split a word (#718).
 
 ---
 

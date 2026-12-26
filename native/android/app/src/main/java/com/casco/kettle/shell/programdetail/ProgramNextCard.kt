@@ -6,8 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -17,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -72,7 +71,7 @@ internal fun NextCard(
             )
         }
         if (next is ProgramWeek.Training) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.two)) {
+            HalvesOrStacked {
                 CardButton(stringResource(R.string.programDetail_start), filled = true) { slot.run(next) }
                 CardButton(stringResource(R.string.programDetail_preview), filled = false) { slot.preview(next) }
             }
@@ -80,9 +79,50 @@ internal fun NextCard(
     }
 }
 
-/** Start filled in the accent, the preview outlined: two equal halves, each named by its words. */
+/**
+ * Two equal halves side by side while each one's words fit its half on one line, and stacked full width
+ * once either doesn't (#718): at large text on a small phone, halves broke "Preview" mid-word. A flow row
+ * didn't do it, since it fits a line by its items' longest words and then splits the line equally anyway.
+ */
 @Composable
-private fun RowScope.CardButton(
+private fun HalvesOrStacked(content: @Composable () -> Unit) {
+    val gap = Spacing.two
+    Layout(content) { measurables, constraints ->
+        val gapPx = gap.roundToPx()
+        val count = measurables.size.coerceAtLeast(1)
+        // With no width to halve (an intrinsic query, a wrap-content parent), stacked at their own widths.
+        val bounded = constraints.hasBoundedWidth
+        val half = if (bounded) (constraints.maxWidth - gapPx * (count - 1)) / count else 0
+        val side = bounded && measurables.all { it.maxIntrinsicWidth(constraints.maxHeight) <= half }
+        val placeables =
+            measurables.map {
+                when {
+                    side -> it.measure(constraints.copy(minWidth = half, maxWidth = half))
+                    bounded -> it.measure(constraints.copy(minWidth = constraints.maxWidth))
+                    else -> it.measure(constraints.copy(minWidth = 0))
+                }
+            }
+        val width = if (bounded) constraints.maxWidth else placeables.maxOfOrNull { it.width } ?: 0
+        val height =
+            if (side) {
+                placeables.maxOfOrNull { it.height } ?: 0
+            } else {
+                placeables.sumOf { it.height } + gapPx * (placeables.size - 1).coerceAtLeast(0)
+            }
+        layout(width, height.coerceIn(constraints.minHeight, constraints.maxHeight)) {
+            var x = 0
+            var y = 0
+            placeables.forEach {
+                it.placeRelative(x, y)
+                if (side) x += it.width + gapPx else y += it.height + gapPx
+            }
+        }
+    }
+}
+
+/** Start filled in the accent, the preview outlined, each named by its words. */
+@Composable
+private fun CardButton(
     label: String,
     filled: Boolean,
     onClick: () -> Unit,
@@ -90,7 +130,6 @@ private fun RowScope.CardButton(
     val colors = KettleTheme.colors
     Box(
         Modifier
-            .weight(1f)
             .heightIn(min = 48.dp)
             .clip(ButtonShape)
             .then(

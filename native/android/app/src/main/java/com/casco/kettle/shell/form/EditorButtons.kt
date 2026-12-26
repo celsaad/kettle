@@ -46,7 +46,7 @@ internal fun EditorButtons(
                 .weight(1f)
                 .heightIn(min = size.minHeight)
                 .clip(shape)
-                .border(size.border, colors.border, shape)
+                .border(size.border, colors.lineStrong, shape)
                 .clickable(role = Role.Button, onClick = onCancel),
             contentAlignment = Alignment.Center,
         ) { Text(stringResource(R.string.common_cancel), style = style, color = colors.textSecondary) }

@@ -94,7 +94,7 @@ private fun FooterButton(
         if (primary) {
             Modifier.background(colors.accent.dimmedUnless(enabled))
         } else {
-            Modifier.border(1.5.dp, colors.border.dimmedUnless(enabled), ButtonShape)
+            Modifier.border(1.5.dp, colors.lineStrong.dimmedUnless(enabled), ButtonShape)
         }
     Box(
         modifier

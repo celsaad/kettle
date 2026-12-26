@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
@@ -41,8 +41,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.GridSlot
 import com.casco.kettle.domain.GridWeek
@@ -51,6 +49,7 @@ import com.casco.kettle.domain.SlotPlace
 import com.casco.kettle.domain.programGrid
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.pluralText
+import com.casco.kettle.shell.list.AsideHeading
 import com.casco.kettle.shell.list.fieldFill
 import com.casco.kettle.shell.theme.KettleColors
 import com.casco.kettle.shell.theme.KettleTheme
@@ -104,10 +103,7 @@ internal fun ProgramWeeks(
 internal fun Heading(
     text: String,
     aside: String?,
-) = Row(Modifier.padding(top = Spacing.two, bottom = Spacing.one), verticalAlignment = Alignment.Bottom) {
-    Text(text, Modifier.weight(1f).semantics { heading() }, style = KettleType.heading, color = KettleTheme.colors.text)
-    aside?.let { Text(it, style = KettleType.small, color = KettleTheme.colors.textSecondary) }
-}
+) = AsideHeading(text, aside, Modifier.padding(top = Spacing.two, bottom = Spacing.one))
 
 /**
  * One week's tab: its label, its slots drawn, and "Earlier" or "This week". The drawing is decoration;
@@ -148,7 +144,9 @@ private fun WeekTab(
         horizontalArrangement = Arrangement.spacedBy(Spacing.two),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, Modifier.width(WeekLabelWidth), style = KettleType.smallMedium, color = colors.text)
+        // A floor, so the squares line up down the list, but it grows: a fixed width put "Week 1" on two
+        // lines at large text (#718), and the squares scroll to make room.
+        Text(label, Modifier.widthIn(min = WeekLabelWidth), style = KettleType.smallMedium, color = colors.text)
         // Scrolls rather than spills: a week of ten slots at a large text size is wider than the row.
         Box(Modifier.weight(1f).horizontalScroll(rememberScrollState())) { Squares(week.slots, colors) }
         status?.let { Text(it, style = KettleType.small, color = colors.textSecondary) }

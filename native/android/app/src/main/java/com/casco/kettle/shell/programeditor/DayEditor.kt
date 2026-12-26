@@ -192,7 +192,7 @@ private fun WorkoutPicker(
             .fillMaxWidth()
             .heightIn(min = 44.dp)
             .clip(shape)
-            .border(1.dp, colors.border, shape)
+            .border(1.dp, colors.lineStrong, shape)
             .clickable(role = Role.Button, onClick = onToggle)
             .semantics {
                 if (open) collapse { true.also { onToggle() } } else expand { true.also { onToggle() } }
@@ -217,7 +217,7 @@ private fun WorkoutPicker(
                     .heightIn(min = 44.dp)
                     .clip(shape)
                     .background(colors.backgroundElement)
-                    .border(1.dp, if (chosen) colors.accent else colors.border, shape)
+                    .border(1.dp, if (chosen) colors.accent else colors.lineStrong, shape)
                     .selectable(selected = chosen, role = Role.Button) { onChoose(workout.id) }
                     .padding(Spacing.two - 2.dp),
                 contentAlignment = Alignment.CenterStart,

@@ -213,7 +213,7 @@ private fun FirstRun(onYaml: () -> Unit) {
                 .padding(top = 2.dp)
                 .heightIn(min = 48.dp)
                 .clip(LinkShape)
-                .border(1.dp, colors.border, LinkShape)
+                .border(1.dp, colors.lineStrong, LinkShape)
                 .clickable(role = Role.Button, onClick = onYaml)
                 .padding(LinkPadding)
                 .wrapContentHeight(Alignment.CenterVertically),

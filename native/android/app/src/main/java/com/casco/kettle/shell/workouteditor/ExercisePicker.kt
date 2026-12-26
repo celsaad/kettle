@@ -169,7 +169,7 @@ private fun NewExerciseButton(onClick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .heightIn(min = 44.dp)
-            .dashedBorder(1.dp, colors.border, 10.dp)
+            .dashedBorder(1.dp, colors.lineStrong, 10.dp)
             .clip(RoundedCornerShape(10.dp))
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -235,7 +235,7 @@ private fun PickerRow(
             .clip(shape)
             .then(modifier)
             .background(colors.backgroundElement)
-            .border(1.dp, if (checked == true) colors.accent else colors.border, shape)
+            .border(1.dp, if (checked == true) colors.accent else colors.lineStrong, shape)
             .padding(Spacing.two),
         horizontalArrangement = Arrangement.spacedBy(Spacing.two),
         verticalAlignment = Alignment.CenterVertically,
@@ -257,7 +257,7 @@ private fun CheckBox(checked: Boolean) {
             .size(20.dp)
             .clip(shape)
             .background(if (checked) colors.accent else colors.backgroundElement)
-            .border(1.5.dp, if (checked) colors.accent else colors.border, shape),
+            .border(1.5.dp, if (checked) colors.accent else colors.lineStrong, shape),
         contentAlignment = Alignment.Center,
     ) {
         // Sized to its box, not to the type: the box doesn't grow with the reader's text, so neither can it.

@@ -26,7 +26,15 @@ number here.
   `SmallButton`'s outline (Import's copy and paste buttons, the YAML view's Copy and Share, the
   editors' refusal actions) takes it too: every one sits on the sheet's `background` or a
   `backgroundElement` card, none on `backgroundSelected`, and the runner never draws one, so the four
-  ratios above are the whole check (all four at or over 3:1).
+  ratios above are the whole check (all four at or over 3:1). Since #718 so does every other control
+  that was edged in `border` (steppers, editor Cancel, the duration button, type pills, text fields,
+  the picker's rows and checkbox, the day editor's workout picker and its options, the override rows,
+  the workout editor's add buttons, Programs' YAML link, the guide's Open Import, Home's gear, the
+  sheet's ×, Import's sources, Show all and footer Cancel, Support's tip buttons, the dashed add
+  buttons): `border` measures 1.22–1.30:1 on every surface, and a `backgroundElement` fill
+  only 1.09 against `background` light and 1.11 dark, so neither gave those controls an edge. All of
+  them sit on `background` or `backgroundElement`, which keeps the four ratios above the whole check;
+  `ControlEdgeSourceTest` refuses `border` on a tappable modifier chain.
 - The training calendar sits on the page since #414, and its marks are held to **3:1 against
   `background`** — WCAG 1.4.11's bar for a graphic you need to read the chart, which here is whether
   a day was trained at all. The rest day's outline (`calendarEmpty`) and the three shades, light:
@@ -73,7 +81,12 @@ progress bar's unfilled part, and the fill (`accent`) is held to 3:1 against it,
 what the bar says. On `work` and `rest` the track can't also clear 3:1 against the field: ink on those
 fields is only 6.68 and 6.85, short of the 9 two 3:1 steps need. The canvas's tracks there (`#6A3013`,
 `#93B8DA`) took the field's side and left the fill at 1.93 against them, on the one field a bar draws
-on mid-set. `border` stays a decorative hairline, a card's or a separator's.
+on mid-set. `border` stays a decorative hairline, a card's or a separator's. The keypad's keys (its blank
+one too) take `outline` since #718: a key is the field's `background`
+inside the sheet's `backgroundElement`, 1.15:1 apart in `pace` and `getReady` and 2.21 in `rest`, and
+`border` round it was 1.31. `outline` measures 3.58 on the key and 3.13 on the sheet in `pace` and
+`getReady`, 3.49 and 7.72 in `rest`; in `work` the key's own fill is 3.56 against the sheet, with
+`outline` 3.47 on the key.
 `backdrop` dims the field behind a runner sheet, over the whole screen with the system bars, so
 `RunnerField.darkBarIcons` decides the status bar's icons over it composited onto the field. It is
 the same in every field, repeated to keep each one whole.

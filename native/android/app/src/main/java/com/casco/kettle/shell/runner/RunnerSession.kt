@@ -235,14 +235,14 @@ class RunnerSession(
             @Suppress("TooGenericExceptionCaught") e: Exception,
         ) {
             Log.w(TAG, "A runner command failed; the last good state stands", e)
-            // A card's tap has already moved the idle clock (send), which the timer must follow.
-            runCatching { state?.takeIf { !it.finished }?.let(::reschedule) }
         }
     }
 
     /**
-     * The idle timer, firing: the limit read again, since Settings may have changed it while the runner
-     * was hidden. A deadline still ahead, or none now, is scheduled again rather than ended on.
+     * The idle timer, firing: the limit and [hiddenSince] read again, since Settings may have changed
+     * the one and a card's tap moved the other while the runner was hidden (a tap whose command threw
+     * included, which [apply] doesn't reschedule for: an overdue step's failing update would spin). A
+     * deadline still ahead, or none now, is scheduled again rather than ended on.
      */
     private fun idleWake(visit: Long) {
         val current = state?.takeIf { !it.finished } ?: return

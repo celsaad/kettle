@@ -12,12 +12,17 @@ import java.io.File
  * this is a scan: Compose exposes no border colour to Robolectric, so a UI test can't see it.
  *
  * It reads one modifier chain at a time: an edge whose colour names `border` (either branch of an if
- * included) in the same chain as a `clickable`, `selectable` or `toggleable`. An edge drawn on an inner box
- * inside the target (the sheet's ×, Home's gear, the picker's checkbox), behind a helper (the runner's
- * `keyFace`) or held in a val (Import's Cancel) gets past it: the price of a scan over a UI test.
+ * included), or a `card` with no `edge`, in the same chain as a `clickable`, `selectable` or
+ * `toggleable`, with the colour on the edge's own line. What gets past it, the price of a scan over a UI
+ * test: an edge on an inner box inside the target (the sheet's ×, Home's gear, the picker's checkbox, the
+ * type pill); one behind a helper or held in a val (the runner's `keyFace`, Import's Cancel); a chain
+ * whose tap comes in from outside or sits on a child (the picker's row, the override row); a colour
+ * wrapped onto the next line; and a text field, which takes no tap modifier at all.
  */
 class ControlEdgeSourceTest {
-    private val edge = Regex("""^\s*\)?\.(?:border|dashedBorder)\(.*[cC]olors\.border\b""")
+    // An edge in `border`, or a card without an edge of its own, whose default is `border`.
+    private val edge =
+        Regex("""^\s*\)?\.(?:(?:border|dashedBorder)\(.*[cC]olors\.border\b|card\((?![^)]*\bedge\s*=))""")
     private val interactive = Regex("""\.(?:clickable|combinedClickable|selectable|toggleable)\b""")
 
     @Test
@@ -49,6 +54,21 @@ class ControlEdgeSourceTest {
             """.trimIndent().lines()
         val at = lines.indexOfFirst { edge.containsMatchIn(it) }
         assertEquals(true, interactive.containsMatchIn(chain(lines, at)))
+    }
+
+    @Test
+    fun `the scan finds a card left on its hairline on a clickable chain, and passes one given an edge`() {
+        val bare =
+            listOf("Row(", "    Modifier", "        .card(Radius)", "        .clickable(role = Role.Button) {},", ")")
+        val edged = bare.map { it.replace(".card(Radius)", ".card(Radius, edge = colors.lineStrong)") }
+        assertEquals(
+            true,
+            bare.indices.any {
+                edge.containsMatchIn(bare[it]) &&
+                    interactive.containsMatchIn(chain(bare, it))
+            },
+        )
+        assertEquals(false, edged.any { edge.containsMatchIn(it) })
     }
 
     @Test

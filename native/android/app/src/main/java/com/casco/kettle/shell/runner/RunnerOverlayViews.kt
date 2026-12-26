@@ -320,7 +320,11 @@ private fun Modifier.topBorder(colors: RunnerPalette): Modifier =
         }
     }
 
-/** A key's look, and a picker option's: the screen's own dark inside the lighter sheet, outlined. */
+/**
+ * A key's look: the screen's own dark inside the lighter sheet, edged in `outline`, a control's 3:1, since
+ * the two fills are only 1.15:1 apart in `pace` (#718). The pad's blank key takes it too, so the grid reads
+ * whole.
+ */
 internal fun Modifier.keyFace(colors: RunnerPalette): Modifier =
     background(colors.background).border(1.dp, colors.outline, KeyShape)
 

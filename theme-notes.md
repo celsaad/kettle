@@ -28,8 +28,10 @@ number here.
   `backgroundElement` card, none on `backgroundSelected`, and the runner never draws one, so the four
   ratios above are the whole check (all four at or over 3:1). Since #718 so does every other control
   that was edged in `border` (steppers, editor Cancel, the duration button, type pills, text fields,
-  the picker's rows and checkbox, Home's gear, the sheet's ×, Import's sources and footer Cancel, the
-  dashed add buttons): `border` measures 1.22–1.30:1 on every surface, and a `backgroundElement` fill
+  the picker's rows and checkbox, the day editor's workout picker and its options, the override rows,
+  the workout editor's add buttons, Programs' YAML link, the guide's Open Import, Home's gear, the
+  sheet's ×, Import's sources, Show all and footer Cancel, Support's tip buttons, the dashed add
+  buttons): `border` measures 1.22–1.30:1 on every surface, and a `backgroundElement` fill
   only 1.09 against `background` light and 1.11 dark, so neither gave those controls an edge. All of
   them sit on `background` or `backgroundElement`, which keeps the four ratios above the whole check;
   `ControlEdgeSourceTest` refuses `border` on a tappable modifier chain.
@@ -79,8 +81,8 @@ progress bar's unfilled part, and the fill (`accent`) is held to 3:1 against it,
 what the bar says. On `work` and `rest` the track can't also clear 3:1 against the field: ink on those
 fields is only 6.68 and 6.85, short of the 9 two 3:1 steps need. The canvas's tracks there (`#6A3013`,
 `#93B8DA`) took the field's side and left the fill at 1.93 against them, on the one field a bar draws
-on mid-set. `border` stays a decorative hairline, a card's or a separator's. The keypad's keys (and
-the picker options drawn the same way) take `outline` since #718: a key is the field's `background`
+on mid-set. `border` stays a decorative hairline, a card's or a separator's. The keypad's keys (its blank
+one too) take `outline` since #718: a key is the field's `background`
 inside the sheet's `backgroundElement`, 1.15:1 apart in `pace` and `getReady` and 2.21 in `rest`, and
 `border` round it was 1.31. `outline` measures 3.58 on the key and 3.13 on the sheet in `pace` and
 `getReady`, 3.49 and 7.72 in `rest`; in `work` the key's own fill is 3.56 against the sheet, with

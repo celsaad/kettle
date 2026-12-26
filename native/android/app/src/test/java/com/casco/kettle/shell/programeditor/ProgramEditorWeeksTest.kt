@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.casco.kettle.domain.ProgramWeek
@@ -25,6 +26,13 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "pt-w400dp-h4000dp")
 class ProgramEditorWeeksTest : ProgramEditorHarness() {
+    /** The week count heads its section for TalkBack's headings navigation, as "In this workout" does (#718). */
+    @Test
+    fun `announces the week count as a heading`() {
+        draftWith(3)
+        compose.onNode(hasText("3 semanas") and isHeading()).assertExists()
+    }
+
     /** Deleting a week closes the gap (agreed on #438), and a new one goes past the highest left. */
     @Test
     fun `deletes a week from its menu, closing the gap, and adds the next one after the last`() {

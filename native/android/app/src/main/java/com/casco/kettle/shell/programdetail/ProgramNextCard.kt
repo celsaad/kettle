@@ -89,13 +89,27 @@ private fun HalvesOrStacked(content: @Composable () -> Unit) {
     val gap = Spacing.two
     Layout(content) { measurables, constraints ->
         val gapPx = gap.roundToPx()
-        val half = (constraints.maxWidth - gapPx * (measurables.size - 1)) / measurables.size
-        val side = measurables.all { it.maxIntrinsicWidth(constraints.maxHeight) <= half }
-        val width = if (side) half else constraints.maxWidth
-        val placeables = measurables.map { it.measure(constraints.copy(minWidth = width, maxWidth = width)) }
+        val count = measurables.size.coerceAtLeast(1)
+        // With no width to halve (an intrinsic query, a wrap-content parent), stacked at their own widths.
+        val bounded = constraints.hasBoundedWidth
+        val half = if (bounded) (constraints.maxWidth - gapPx * (count - 1)) / count else 0
+        val side = bounded && measurables.all { it.maxIntrinsicWidth(constraints.maxHeight) <= half }
+        val placeables =
+            measurables.map {
+                when {
+                    side -> it.measure(constraints.copy(minWidth = half, maxWidth = half))
+                    bounded -> it.measure(constraints.copy(minWidth = constraints.maxWidth))
+                    else -> it.measure(constraints.copy(minWidth = 0))
+                }
+            }
+        val width = if (bounded) constraints.maxWidth else placeables.maxOfOrNull { it.width } ?: 0
         val height =
-            if (side) placeables.maxOf { it.height } else placeables.sumOf { it.height } + gapPx * (placeables.size - 1)
-        layout(constraints.maxWidth, height) {
+            if (side) {
+                placeables.maxOfOrNull { it.height } ?: 0
+            } else {
+                placeables.sumOf { it.height } + gapPx * (placeables.size - 1).coerceAtLeast(0)
+            }
+        layout(width, height.coerceIn(constraints.minHeight, constraints.maxHeight)) {
             var x = 0
             var y = 0
             placeables.forEach {

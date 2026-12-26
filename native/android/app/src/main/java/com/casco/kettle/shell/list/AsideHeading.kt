@@ -14,8 +14,8 @@ import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 
 /**
- * A section's heading with a note at its end ("Runs top to bottom", a week's totals), sitting on a
- * shared baseline. A flow rather than a row (#718): a row measured the note first and left the heading
+ * A section's heading with a note at its end ("Runs top to bottom", a week's totals), the two
+ * bottom-aligned. A flow rather than a row (#718): a row measured the note first and left the heading
  * whatever was over, so at 200% text on a small phone "In this workout" broke a letter or two per line.
  * Here the heading keeps the line's slack, and once its longest word and the note can't share a line, the
  * note goes under it instead.

@@ -5,6 +5,7 @@ import com.casco.kettle.domain.MergeResult
 import com.casco.kettle.domain.ParseResult
 import com.casco.kettle.domain.libraryWeekKey
 import com.casco.kettle.domain.mergeLibraries
+import com.casco.kettle.domain.nextExercise
 import com.casco.kettle.domain.parseLibraryYaml
 import com.casco.kettle.domain.programWeekNumbers
 import com.casco.kettle.domain.serializeLibraryYaml
@@ -71,9 +72,19 @@ class ShippedLibrariesTest {
     @Test
     fun leavesNoExerciseUnreachableFromAWorkout() {
         // Browsable but not runnable: in curated content, an exercise added and left out of its session.
+        // A ladder's upper rung (#715) is reached from the session's rung by the runner's "Next" cue.
         val failures =
             everyReading().flatMap { (name, language, library) ->
-                library.exercises.filter { it.id !in library.usedExerciseIds }.map { "$name $language: ${it.id}" }
+                val reached = library.usedExerciseIds.toMutableSet()
+                generateSequence(reached.toSet()) { ids ->
+                    library.exercises
+                        .filter { it.id in ids }
+                        .mapNotNull { exercise -> nextExercise(exercise, library.exercises)?.id }
+                        .filter(reached::add)
+                        .toSet()
+                        .takeIf { it.isNotEmpty() }
+                }.last()
+                library.exercises.filter { it.id !in reached }.map { "$name $language: ${it.id}" }
             }
         assertEquals(emptyList<String>(), failures)
     }

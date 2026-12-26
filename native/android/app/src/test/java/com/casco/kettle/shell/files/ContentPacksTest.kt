@@ -81,6 +81,21 @@ class ContentPacksTest {
     }
 
     @Test
+    fun laddersOnlyWithinItself() {
+        // A `next:` (#715) naming the seed's exercise would still merge into a fresh install, and be
+        // refused for anyone who had since deleted it: the same trap as the shared rest.
+        val failures =
+            shipped.packs.flatMap { pack ->
+                val library = pack.read("en")
+                val own = library.exercises.map { it.id }.toSet()
+                library.exercises.mapNotNull { exercise ->
+                    exercise.next?.takeIf { it !in own }?.let { "${pack.name}: ${exercise.id} → $it" }
+                }
+            }
+        assertEquals(emptyList<String>(), failures)
+    }
+
+    @Test
     fun givesEveryPackADistinctIdAndPrefix() {
         assertEquals(entries.size, entries.map { it.id }.toSet().size)
         assertEquals(entries.size, entries.map { it.idPrefix }.toSet().size)

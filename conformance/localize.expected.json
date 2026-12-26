@@ -5169,5 +5169,559 @@
         ]
       }
     ]
+  },
+  "shipped-pack-calisthenics-ladders-pt": {
+    "version": 1,
+    "exercises": [
+      {
+        "id": "cal-rest",
+        "name": "Descanso",
+        "type": "rest",
+        "config": {
+          "durationSec": 90
+        }
+      },
+      {
+        "id": "cal-incline-push-up",
+        "name": "Flexão Inclinada",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
+          "restSec": 90
+        },
+        "notes": "Mãos numa mesa, numa bancada ou numa cadeira firme. Quanto mais baixa a superfície, mais difícil.",
+        "equipment": ["table"],
+        "next": "cal-push-up"
+      },
+      {
+        "id": "cal-push-up",
+        "name": "Flexão",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
+          "restSec": 90
+        },
+        "notes": "Corpo numa linha reta, peito até a altura de um punho do chão.",
+        "next": "cal-diamond-push-up"
+      },
+      {
+        "id": "cal-diamond-push-up",
+        "name": "Flexão Diamante",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
+          "restSec": 90
+        },
+        "notes": "Polegares e indicadores se tocando sob o peito, cotovelos junto ao corpo.",
+        "next": "cal-archer-push-up"
+      },
+      {
+        "id": "cal-archer-push-up",
+        "name": "Flexão Arqueiro",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
+          "restSec": 90
+        },
+        "notes": "Mãos afastadas, um braço estendido enquanto o outro dobra. As repetições são por lado."
+      },
+      {
+        "id": "cal-squat",
+        "name": "Agachamento Livre",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 8,
+          "targetRepsMax": 12,
+          "restSec": 90
+        },
+        "notes": "Quadril abaixo dos joelhos embaixo, calcanhares no chão.",
+        "next": "cal-split-squat"
+      },
+      {
+        "id": "cal-split-squat",
+        "name": "Agachamento Afundo",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 8,
+          "targetRepsMax": 12,
+          "restSec": 90
+        },
+        "notes": "Joelho de trás desce até logo acima do chão. As repetições são por perna.",
+        "next": "cal-bulgarian-split-squat"
+      },
+      {
+        "id": "cal-bulgarian-split-squat",
+        "name": "Agachamento Búlgaro",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 8,
+          "targetRepsMax": 12,
+          "restSec": 90
+        },
+        "notes": "Pé de trás numa cadeira ou num degrau. As repetições são por perna.",
+        "equipment": ["chair"],
+        "next": "cal-shrimp-squat"
+      },
+      {
+        "id": "cal-shrimp-squat",
+        "name": "Agachamento Camarão",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 8,
+          "targetRepsMax": 12,
+          "restSec": 90
+        },
+        "notes": "Segure o pé de trás atrás do corpo e desça o joelho até o chão. As repetições são por perna."
+      },
+      {
+        "id": "cal-inverted-row",
+        "name": "Remada Invertida",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
+          "restSec": 90
+        },
+        "notes": "Deite-se sob uma mesa firme, ou uma barra na altura do quadril, e puxe o peito até ela. Quanto mais em pé o corpo, mais fácil.",
+        "equipment": ["table"],
+        "next": "cal-negative-pull-up"
+      },
+      {
+        "id": "cal-negative-pull-up",
+        "name": "Barra Negativa",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
+          "restSec": 90
+        },
+        "notes": "Pule ou suba até o topo e desça o mais devagar que conseguir, uns cinco segundos.",
+        "equipment": ["pull_up_bar"],
+        "next": "cal-pull-up"
+      },
+      {
+        "id": "cal-pull-up",
+        "name": "Barra Fixa",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
+          "restSec": 120
+        },
+        "notes": "Da suspensão completa até o queixo acima da barra.",
+        "equipment": ["pull_up_bar"]
+      },
+      {
+        "id": "cal-glute-bridge",
+        "name": "Ponte de Glúteo",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 8,
+          "targetRepsMax": 12,
+          "restSec": 75
+        },
+        "notes": "Contraia no topo por um segundo.",
+        "next": "cal-single-leg-bridge"
+      },
+      {
+        "id": "cal-single-leg-bridge",
+        "name": "Ponte de Glúteo Unilateral",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 8,
+          "targetRepsMax": 12,
+          "restSec": 75
+        },
+        "notes": "As repetições são por perna.",
+        "next": "cal-single-leg-hip-thrust"
+      },
+      {
+        "id": "cal-single-leg-hip-thrust",
+        "name": "Elevação de Quadril Unilateral",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 8,
+          "targetRepsMax": 12,
+          "restSec": 75
+        },
+        "notes": "Ombros numa cadeira ou na beira de um sofá. As repetições são por perna.",
+        "equipment": ["chair"]
+      }
+    ],
+    "workouts": [
+      {
+        "id": "cal-full-body",
+        "name": "Calistenia · Corpo Inteiro",
+        "blocks": [
+          {
+            "kind": "exercise",
+            "exerciseId": "cal-incline-push-up"
+          },
+          {
+            "kind": "exercise",
+            "exerciseId": "cal-rest"
+          },
+          {
+            "kind": "exercise",
+            "exerciseId": "cal-squat"
+          },
+          {
+            "kind": "exercise",
+            "exerciseId": "cal-rest"
+          },
+          {
+            "kind": "exercise",
+            "exerciseId": "cal-inverted-row"
+          },
+          {
+            "kind": "exercise",
+            "exerciseId": "cal-rest"
+          },
+          {
+            "kind": "exercise",
+            "exerciseId": "cal-glute-bridge"
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "cal-three-days",
+        "name": "Progressões de Calistenia · 3 Dias por Semana",
+        "weeks": [
+          {
+            "week": 1,
+            "day": "Dia 1",
+            "workoutId": "cal-full-body",
+            "notes": "Cada progressão começa no primeiro degrau. Quando todas as séries chegarem ao topo da faixa, a sessão oferece o próximo exercício: faça-o naquela sessão e, quando for nele que você treina, troque-o no treino."
+          },
+          {
+            "week": 1,
+            "day": "Dia 2",
+            "restDay": true
+          },
+          {
+            "week": 1,
+            "day": "Dia 3",
+            "workoutId": "cal-full-body"
+          },
+          {
+            "week": 1,
+            "day": "Dia 4",
+            "restDay": true
+          },
+          {
+            "week": 1,
+            "day": "Dia 5",
+            "workoutId": "cal-full-body"
+          },
+          {
+            "week": 1,
+            "day": "Dia 6",
+            "restDay": true
+          },
+          {
+            "week": 1,
+            "day": "Dia 7",
+            "restDay": true
+          }
+        ]
+      }
+    ]
+  },
+  "shipped-pack-calisthenics-ladders-ja": {
+    "version": 1,
+    "exercises": [
+      {
+        "id": "cal-rest",
+        "name": "休憩",
+        "type": "rest",
+        "config": {
+          "durationSec": 90
+        }
+      },
+      {
+        "id": "cal-incline-push-up",
+        "name": "インクライン腕立て伏せ",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
+          "restSec": 90
+        },
+        "notes": "テーブル、カウンター、または丈夫な椅子に手をつきます。面が低いほどきつくなります。",
+        "equipment": ["table"],
+        "next": "cal-push-up"
+      },
+      {
+        "id": "cal-push-up",
+        "name": "腕立て伏せ",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
+          "restSec": 90
+        },
+        "notes": "体を一直線に保ち、胸を床からこぶし1つ分の高さまで下げます。",
+        "next": "cal-diamond-push-up"
+      },
+      {
+        "id": "cal-diamond-push-up",
+        "name": "ダイヤモンド腕立て伏せ",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
+          "restSec": 90
+        },
+        "notes": "胸の下で親指と人さし指を合わせ、ひじを体に近づけます。",
+        "next": "cal-archer-push-up"
+      },
+      {
+        "id": "cal-archer-push-up",
+        "name": "アーチャー腕立て伏せ",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
+          "restSec": 90
+        },
+        "notes": "手を広くつき、片腕を伸ばしたままもう片方を曲げます。回数は片側ずつです。"
+      },
+      {
+        "id": "cal-squat",
+        "name": "自重スクワット",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 8,
+          "targetRepsMax": 12,
+          "restSec": 90
+        },
+        "notes": "下で腰をひざより低くし、かかとは床につけたままです。",
+        "next": "cal-split-squat"
+      },
+      {
+        "id": "cal-split-squat",
+        "name": "スプリットスクワット",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 8,
+          "targetRepsMax": 12,
+          "restSec": 90
+        },
+        "notes": "後ろのひざを床すれすれまで下げます。回数は片脚ずつです。",
+        "next": "cal-bulgarian-split-squat"
+      },
+      {
+        "id": "cal-bulgarian-split-squat",
+        "name": "ブルガリアンスクワット",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 8,
+          "targetRepsMax": 12,
+          "restSec": 90
+        },
+        "notes": "後ろ足を椅子か段に乗せます。回数は片脚ずつです。",
+        "equipment": ["chair"],
+        "next": "cal-shrimp-squat"
+      },
+      {
+        "id": "cal-shrimp-squat",
+        "name": "シュリンプスクワット",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 8,
+          "targetRepsMax": 12,
+          "restSec": 90
+        },
+        "notes": "後ろ足を後ろで持ち、ひざを床まで下げます。回数は片脚ずつです。"
+      },
+      {
+        "id": "cal-inverted-row",
+        "name": "インバーテッドロウ",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
+          "restSec": 90
+        },
+        "notes": "丈夫なテーブルか腰の高さのバーの下に寝て、胸を引き寄せます。体が立っているほど楽になります。",
+        "equipment": ["table"],
+        "next": "cal-negative-pull-up"
+      },
+      {
+        "id": "cal-negative-pull-up",
+        "name": "ネガティブ懸垂",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
+          "restSec": 90
+        },
+        "notes": "跳ぶか台に乗って上まで行き、できるだけゆっくり、5秒ほどかけて下ります。",
+        "equipment": ["pull_up_bar"],
+        "next": "cal-pull-up"
+      },
+      {
+        "id": "cal-pull-up",
+        "name": "懸垂",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 5,
+          "targetRepsMax": 8,
+          "restSec": 120
+        },
+        "notes": "ぶら下がった状態から、あごがバーを越えるまで引きます。",
+        "equipment": ["pull_up_bar"]
+      },
+      {
+        "id": "cal-glute-bridge",
+        "name": "グルートブリッジ",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 8,
+          "targetRepsMax": 12,
+          "restSec": 75
+        },
+        "notes": "上で1秒間締めます。",
+        "next": "cal-single-leg-bridge"
+      },
+      {
+        "id": "cal-single-leg-bridge",
+        "name": "片脚グルートブリッジ",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 8,
+          "targetRepsMax": 12,
+          "restSec": 75
+        },
+        "notes": "回数は片脚ずつです。",
+        "next": "cal-single-leg-hip-thrust"
+      },
+      {
+        "id": "cal-single-leg-hip-thrust",
+        "name": "片脚ヒップスラスト",
+        "type": "reps",
+        "config": {
+          "sets": 3,
+          "targetRepsMin": 8,
+          "targetRepsMax": 12,
+          "restSec": 75
+        },
+        "notes": "椅子かソファの縁に肩を乗せます。回数は片脚ずつです。",
+        "equipment": ["chair"]
+      }
+    ],
+    "workouts": [
+      {
+        "id": "cal-full-body",
+        "name": "自重トレーニング · 全身",
+        "blocks": [
+          {
+            "kind": "exercise",
+            "exerciseId": "cal-incline-push-up"
+          },
+          {
+            "kind": "exercise",
+            "exerciseId": "cal-rest"
+          },
+          {
+            "kind": "exercise",
+            "exerciseId": "cal-squat"
+          },
+          {
+            "kind": "exercise",
+            "exerciseId": "cal-rest"
+          },
+          {
+            "kind": "exercise",
+            "exerciseId": "cal-inverted-row"
+          },
+          {
+            "kind": "exercise",
+            "exerciseId": "cal-rest"
+          },
+          {
+            "kind": "exercise",
+            "exerciseId": "cal-glute-bridge"
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "cal-three-days",
+        "name": "自重ステップアップ · 週3日",
+        "weeks": [
+          {
+            "week": 1,
+            "day": "1日目",
+            "workoutId": "cal-full-body",
+            "notes": "どの種目も最初の段階から始めます。すべてのセットが範囲の上限に届くと、セッションが次のエクササイズを提案します。そのセッションではそれを行い、普段のトレーニングになったらワークアウトで入れ替えてください。"
+          },
+          {
+            "week": 1,
+            "day": "2日目",
+            "restDay": true
+          },
+          {
+            "week": 1,
+            "day": "3日目",
+            "workoutId": "cal-full-body"
+          },
+          {
+            "week": 1,
+            "day": "4日目",
+            "restDay": true
+          },
+          {
+            "week": 1,
+            "day": "5日目",
+            "workoutId": "cal-full-body"
+          },
+          {
+            "week": 1,
+            "day": "6日目",
+            "restDay": true
+          },
+          {
+            "week": 1,
+            "day": "7日目",
+            "restDay": true
+          }
+        ]
+      }
+    ]
   }
 }

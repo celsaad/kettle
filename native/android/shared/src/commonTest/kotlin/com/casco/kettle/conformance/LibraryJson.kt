@@ -43,6 +43,7 @@ private fun exerciseJson(exercise: Exercise): Map<String, Any?> =
         exercise.notes?.let { put("notes", it) }
         // Empty is none, and an absent optional is absent in a golden.
         exercise.equipment.takeIf { it.isNotEmpty() }?.let { put("equipment", it) }
+        exercise.next?.let { put("next", it) }
     }
 
 private fun configJson(config: ExerciseConfig): Pair<String, Map<String, Any?>> =
@@ -226,6 +227,18 @@ private fun mergeErrorJson(error: MergeError): Map<String, Any?> =
                 "day" to error.day,
                 "workoutId" to error.workoutId,
             )
+        }
+
+        is MergeError.UnknownNext -> {
+            mapOf("kind" to "unknownNext", "exerciseId" to error.exerciseId, "nextId" to error.nextId)
+        }
+
+        is MergeError.NextOfOtherType -> {
+            mapOf("kind" to "nextOfOtherType", "exerciseId" to error.exerciseId, "nextId" to error.nextId)
+        }
+
+        is MergeError.NextLoops -> {
+            mapOf("kind" to "nextLoops", "exerciseId" to error.exerciseId)
         }
     }
 

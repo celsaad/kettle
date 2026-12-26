@@ -133,6 +133,7 @@ fun ExerciseDetailScreen(
                 onEdit = { open(Route(Destination.ExerciseEditor, mapOf(EXERCISE_PARAM to exercise.id))) },
             )
             Identity(exercise, files)
+            Ladder(exercise, library, open)
             ProgressSection(exercise.id, files, now, zone)
             RecentSessions(exercise.id, files, zone)
             UsedIn(exercise, library, open)

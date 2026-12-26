@@ -148,7 +148,8 @@ fun ExerciseDraft.switchingTo(type: ExerciseType): ExerciseDraft {
             // Not a number goes too: a time button shows it as 0:00, which Save then refuses unseen.
             !stillDefault && (field == null || (number != null && number >= field.min))
         }
-    return copy(type = type, values = kept).withDefaults()
+    // A ladder holds one type (#715): another type's next would only be refused at Save.
+    return copy(type = type, values = kept, next = next.takeIf { type == this.type }).withDefaults()
 }
 
 /** A reps max goes no lower than the min; any other count no lower than its field allows. */

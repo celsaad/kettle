@@ -14,5 +14,9 @@
   {
     "id": "hybrid-race",
     "idPrefix": "hr-"
+  },
+  {
+    "id": "calisthenics-ladders",
+    "idPrefix": "cal-"
   }
 ]

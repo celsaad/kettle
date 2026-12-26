@@ -22,8 +22,10 @@ internal fun SchemaReader.exercise(
             val notes = fields.optional("notes", SchemaReader::string)
             // Absent is none; present and refused is null, which refuses the exercise.
             val equipment = if (fields.has("equipment")) fields.optional("equipment", equipmentList) else emptyList()
+            // Read as an id is: whether it names anything is the merge's to say, as for a workout's `exercise:`.
+            val next = fields.optional("next", SchemaReader::nonEmpty)
             equipment?.let {
-                if (id != null && name != null && config != null) Exercise(id, name, config, notes, it) else null
+                if (id != null && name != null && config != null) Exercise(id, name, config, notes, it, next) else null
             }
         }
     }

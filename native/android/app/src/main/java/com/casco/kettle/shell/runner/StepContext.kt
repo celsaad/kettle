@@ -22,6 +22,7 @@ import com.casco.kettle.domain.canDropSet
 import com.casco.kettle.domain.carriesLoad
 import com.casco.kettle.domain.elapsedSec
 import com.casco.kettle.domain.lastRoundReps
+import com.casco.kettle.domain.nextExercise
 import com.casco.kettle.domain.offeredLoadKg
 import com.casco.kettle.domain.openingLoadKg
 import com.casco.kettle.domain.openingLoadedDistanceLoadKg
@@ -75,6 +76,11 @@ data class StepReadings(
     val canAddSet: Boolean,
     val canDropSet: Boolean,
     val canSwap: Boolean,
+    /**
+     * The exercise the one on screen names as its `next:` (#715), when it is ready to progress and Swap is
+     * offered: the cue then names it and swaps it in, for this session only.
+     */
+    val ladderNext: Exercise? = null,
 )
 
 /** What a step screen can do: send the service a command, or open something over itself. */
@@ -221,7 +227,18 @@ internal fun stepContext(
             canDropSet = canDropSet(state),
             canSwap = swapChoices(snapshot, view.plan.exercises) != null,
         )
-    return StepContext(snapshot, now, environment.units, readings, controls, view.logged)
+    val ladder = readings.copy(ladderNext = ladderNext(snapshot, readings, view.plan.exercises))
+    return StepContext(snapshot, now, environment.units, ladder, controls, view.logged)
+}
+
+/** The next rung (#715) of the exercise on screen, only where its ready-to-progress cue shows. */
+private fun ladderNext(
+    snapshot: RunnerSnapshot,
+    readings: StepReadings,
+    exercises: List<Exercise>,
+): Exercise? {
+    if (readings.repProgression != RepProgression.ReadyToProgress || !readings.canSwap) return null
+    return exercises.firstOrNull { it.id == snapshot.step?.exerciseId }?.let { nextExercise(it, exercises) }
 }
 
 /**

@@ -28,6 +28,7 @@ exercises:
       ...
     notes: <optional freeform coaching cue>
     equipment: [<optional>, <list>]   # what it needs at hand; see Equipment below
+    next: <optional exercise id>      # the harder version to move on to; see Ladders below
 
 workouts:
   - id: <slug>
@@ -70,6 +71,8 @@ programs:
 - `notes` is optional on every exercise — a freeform string for a coaching cue ("stop 2 reps shy of
   failure") or a video link.
 - `equipment` is optional on every exercise — the items it needs at hand. See [Equipment](#equipment).
+- `next` is optional on every exercise — the id of the harder exercise to move on to. See
+  [Ladders](#ladders).
 
 ## Exercise types and their `config` fields
 
@@ -420,6 +423,26 @@ The known items:
 `step` `box` `towel` `table` `jump_rope` `medicine_ball` `slam_ball` `wall_ball` `battle_ropes` `sled`
 `tire` `treadmill` `bike` `rower` `ski_erg` `elliptical` `stair_climber` `ball` `cones`
 `agility_ladder` `hurdles` `racket` `net`
+
+## Ladders
+
+`next` names the exercise to move on to once this one is mastered: `next: diamond-push-up` on a
+push-up. Chained, the links make a ladder (incline push-up → push-up → diamond push-up), the way a
+calisthenics progression steps up when no weight can be added. It belongs to the exercise; nothing
+on a workout or program changes.
+
+- The value is an exercise **id**, not a name, and must be a non-empty string.
+- The named exercise must exist once the import is merged into your library — in the same file, or
+  already in the library — and be **of the same type**. A `next` naming nothing, or an exercise of
+  another type, is refused on import, naming both exercises.
+- A ladder can't loop. An exercise naming itself, or a chain that comes back round (`a` → `b` → `a`),
+  is refused.
+- There is no `previous` key. The exercise before one in a ladder is whichever names it as `next`;
+  when two exercises both name the same `next`, the app shows no previous for it.
+- When a bodyweight exercise is ready to progress — every set at the top of its rep range — the
+  session runner offers its `next` by name, for that session only. The library and the workout are
+  left as they are.
+- Deleting an exercise in the app clears every `next` that named it.
 
 ## Writing in another language
 

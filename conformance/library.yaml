@@ -3,7 +3,7 @@
 # happens to check things in.
 cases:
   - name: every-shape
-    why: every exercise type with and without its optionals (equipment among them), both block kinds, both override kinds, a rest week
+    why: every exercise type with and without its optionals (equipment and next among them), both block kinds, both override kinds, a rest week
     input: |
       version: 1
       exercises:
@@ -20,7 +20,7 @@ cases:
           notes: Brace
           equipment: [barbell, Bench]
           config: { sets: 5, target_reps_min: 3, target_reps_max: 5, target_weight: 82.5, rest_sec: 180 }
-        - { id: reps-bare, name: Push-ups, type: reps, config: { sets: 3, target_reps_min: 12, rest_sec: 45 } }
+        - { id: reps-bare, name: Push-ups, type: reps, next: reps-full, config: { sets: 3, target_reps_min: 12, rest_sec: 45 } }
         - { id: hold-range, name: L-Sit, type: timed_hold, config: { sets: 4, hold_sec_min: 15, hold_sec_max: 25, rest_sec: 60 } }
         - { id: hold-min, name: Plank, type: timed_hold, config: { sets: 2, hold_sec_min: 45, rest_sec: 30 } }
         - { id: hold-open, name: Dead hang, type: timed_hold, config: { sets: 1, rest_sec: 0 } }
@@ -89,6 +89,8 @@ cases:
     source: content/packs/barbell-gym/library.yaml
   - name: shipped-pack-kettlebell-basics
     source: content/packs/kettlebell-basics/library.yaml
+  - name: shipped-pack-calisthenics-ladders
+    source: content/packs/calisthenics-ladders/library.yaml
 
   - name: empty-library
     input: |
@@ -644,6 +646,29 @@ cases:
       version: 1
       exercises: []
       workouts: [{ id: w, name: W, blocks: [{ type: exercise, exercise: nowhere }] }]
+      programs: []
+
+  - name: dangling-next-parses
+    why: a ladder's `next:` is a reference too, checked by merge, so the parser keeps one that names nothing
+    input: |
+      version: 1
+      exercises: [{ id: a, name: A, type: reps, next: nowhere, config: { sets: 3, target_reps_min: 5, rest_sec: 60 } }]
+      workouts: []
+      programs: []
+
+  - name: next-blank
+    why: an id can't be blank, so neither can the one `next:` names
+    input: |
+      version: 1
+      exercises: [{ id: a, name: A, type: reps, next: "", config: { sets: 3, target_reps_min: 5, rest_sec: 60 } }]
+      workouts: []
+      programs: []
+
+  - name: next-not-a-string
+    input: |
+      version: 1
+      exercises: [{ id: a, name: A, type: reps, next: [b], config: { sets: 3, target_reps_min: 5, rest_sec: 60 } }]
+      workouts: []
       programs: []
 
   # --- Equipment ---

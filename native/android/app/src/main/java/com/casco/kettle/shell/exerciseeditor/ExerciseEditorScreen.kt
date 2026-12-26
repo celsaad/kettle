@@ -34,6 +34,7 @@ import com.casco.kettle.domain.ExerciseProblem
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.addEquipment
 import com.casco.kettle.domain.draftOf
+import com.casco.kettle.domain.nextChoices
 import com.casco.kettle.domain.ownEquipment
 import com.casco.kettle.domain.targetWeightKg
 import com.casco.kettle.domain.withDefaults
@@ -231,6 +232,9 @@ private class Editor(
         equipment.refused = null
     }
 
+    /** What "Next exercise" offers (#715), read as the library is now and for the type the draft has. */
+    fun nextChoices(): List<Exercise> = nextChoices(existing, item.draft.type, files.library?.exercises.orEmpty())
+
     /** The exercise a taken name belongs to, on its own page (#609), the one its Library row opens. */
     fun openTaken(exercise: Exercise) =
         actions.open(Route(Destination.ExerciseDetail, mapOf(EXERCISE_PARAM to exercise.id)))
@@ -251,6 +255,7 @@ private fun Editing(editor: Editor) {
         }
     }
     ExerciseNotesField(editor.item.draft, { editor.item.draft = it })
+    NextExerciseField(editor.item.draft, { editor.item.draft = it }, editor.nextChoices())
     existing?.let { IdAndDelete(editor, it) }
 }
 

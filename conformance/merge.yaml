@@ -116,3 +116,90 @@ cases:
       exercises: [{ id: b, name: B, type: rest, config: { duration_sec: 30 } }]
       workouts: [{ id: w, name: W, blocks: [{ type: exercise, exercise: b }] }]
       programs: []
+
+  # --- Ladders (#715) ---
+  # `next:` names the harder variation, which must be in the merged library, of the same type, and
+  # never lead back: a self-link is the shortest loop.
+
+  - name: ladder-across-the-import
+    why: a link can point at an exercise the user already has, and an existing one can point into the import
+    existing: |
+      version: 1
+      exercises:
+        - { id: knee, name: Knee push-ups, type: reps, next: push, config: { sets: 3, target_reps_min: 8, rest_sec: 60 } }
+        - { id: diamond, name: Diamond push-ups, type: reps, config: { sets: 3, target_reps_min: 5, rest_sec: 90 } }
+      workouts: []
+      programs: []
+    incoming: |
+      version: 1
+      exercises: [{ id: push, name: Push-ups, type: reps, next: diamond, config: { sets: 3, target_reps_min: 8, rest_sec: 60 } }]
+      workouts: []
+      programs: []
+
+  - name: unknown-next
+    existing: |
+      version: 1
+      exercises: []
+      workouts: []
+      programs: []
+    incoming: |
+      version: 1
+      exercises: [{ id: a, name: A, type: reps, next: missing, config: { sets: 3, target_reps_min: 5, rest_sec: 60 } }]
+      workouts: []
+      programs: []
+
+  - name: next-of-other-type
+    why: a ladder is one type; a hold can't follow reps, since its sets mean something else
+    existing: |
+      version: 1
+      exercises: [{ id: plank, name: Plank, type: timed_hold, config: { sets: 3, hold_sec_min: 30, rest_sec: 60 } }]
+      workouts: []
+      programs: []
+    incoming: |
+      version: 1
+      exercises: [{ id: a, name: A, type: reps, next: plank, config: { sets: 3, target_reps_min: 5, rest_sec: 60 } }]
+      workouts: []
+      programs: []
+
+  - name: replacing-the-next-with-another-type
+    why: the import breaks a link the user's own exercise holds, so the merged whole is refused
+    existing: |
+      version: 1
+      exercises:
+        - { id: a, name: A, type: reps, next: b, config: { sets: 3, target_reps_min: 5, rest_sec: 60 } }
+        - { id: b, name: B, type: reps, config: { sets: 3, target_reps_min: 5, rest_sec: 60 } }
+      workouts: []
+      programs: []
+    incoming: |
+      version: 1
+      exercises: [{ id: b, name: B, type: timed_hold, config: { sets: 3, hold_sec_min: 30, rest_sec: 60 } }]
+      workouts: []
+      programs: []
+
+  - name: next-self
+    existing: |
+      version: 1
+      exercises: []
+      workouts: []
+      programs: []
+    incoming: |
+      version: 1
+      exercises: [{ id: a, name: A, type: reps, next: a, config: { sets: 3, target_reps_min: 5, rest_sec: 60 } }]
+      workouts: []
+      programs: []
+
+  - name: next-loops
+    why: reported at the first exercise in file order whose chain comes back to it
+    existing: |
+      version: 1
+      exercises: []
+      workouts: []
+      programs: []
+    incoming: |
+      version: 1
+      exercises:
+        - { id: lead, name: Lead, type: reps, next: a, config: { sets: 3, target_reps_min: 5, rest_sec: 60 } }
+        - { id: a, name: A, type: reps, next: b, config: { sets: 3, target_reps_min: 5, rest_sec: 60 } }
+        - { id: b, name: B, type: reps, next: a, config: { sets: 3, target_reps_min: 5, rest_sec: 60 } }
+      workouts: []
+      programs: []

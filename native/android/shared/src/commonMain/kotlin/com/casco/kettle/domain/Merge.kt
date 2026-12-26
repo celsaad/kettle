@@ -29,6 +29,23 @@ sealed interface MergeError {
         val day: String?,
         val workoutId: String,
     ) : MergeError
+
+    /** Exercise [exerciseId]'s `next:` names [nextId], which the library doesn't have (#715). */
+    data class UnknownNext(
+        val exerciseId: String,
+        val nextId: String,
+    ) : MergeError
+
+    /** Exercise [exerciseId]'s `next:` names [nextId], an exercise of another type: a ladder is one type. */
+    data class NextOfOtherType(
+        val exerciseId: String,
+        val nextId: String,
+    ) : MergeError
+
+    /** Following `next:` from [exerciseId] comes back to it, itself included: a ladder has a top. */
+    data class NextLoops(
+        val exerciseId: String,
+    ) : MergeError
 }
 
 sealed interface MergeResult {
@@ -96,7 +113,8 @@ private fun <T> mergeById(
 }
 
 /** The first reference the merged library can't resolve, in file order, or null when there is none. */
-private fun danglingReference(library: Library): MergeError? = unknownExercise(library) ?: unknownWorkout(library)
+private fun danglingReference(library: Library): MergeError? =
+    unknownExercise(library) ?: unknownWorkout(library) ?: ladderProblem(library.exercises)
 
 private fun unknownExercise(library: Library): MergeError? {
     val exerciseIds = library.exercises.mapTo(HashSet()) { it.id }
@@ -120,3 +138,54 @@ private fun blockExerciseIds(block: WorkoutBlock): List<String> =
         is WorkoutBlock.ExerciseBlock -> listOf(block.exerciseId)
         is WorkoutBlock.Circuit -> block.members.map { it.exerciseId }
     }
+
+/**
+ * The first exercise whose `next:` doesn't make a ladder, in file order (#715): it names nothing, an
+ * exercise of another type, or a chain that comes back to where it started. Checked on the merged
+ * whole for the reason the other references are: an import can satisfy a link with an exercise the
+ * user already has, or break one by replacing it with another type. Also the editor's check
+ * ([ladderProblem] on the library as Save would leave it).
+ */
+fun ladderProblem(exercises: List<Exercise>): MergeError? {
+    val byId = exercises.associateBy { it.id }
+    return exercises.firstNotNullOfOrNull { linkProblem(it, byId) }
+}
+
+/**
+ * What's wrong with [exercise]'s own `next:` among [byId], or null: the editor asks this of the one
+ * exercise it saves, so a link some other exercise holds can't refuse an unrelated Save.
+ */
+internal fun linkProblem(
+    exercise: Exercise,
+    byId: Map<String, Exercise>,
+): MergeError? {
+    val nextId = exercise.next ?: return null
+    val next = byId[nextId]
+    return when {
+        next == null -> MergeError.UnknownNext(exercise.id, nextId)
+        next.config.type != exercise.config.type -> MergeError.NextOfOtherType(exercise.id, nextId)
+        loopsBack(exercise, byId) -> MergeError.NextLoops(exercise.id)
+        else -> null
+    }
+}
+
+/** Whether following `next:` from [start] reaches [start] again. */
+private fun loopsBack(
+    start: Exercise,
+    byId: Map<String, Exercise>,
+): Boolean = reaches(start.next, start.id, byId)
+
+/** Whether following `next:` links from [from] (itself included) arrives at [target]; each id is visited once. */
+internal fun reaches(
+    from: String?,
+    target: String,
+    byId: Map<String, Exercise>,
+): Boolean {
+    val seen = HashSet<String>()
+    var at = from
+    while (at != null && seen.add(at)) {
+        if (at == target) return true
+        at = byId[at]?.next
+    }
+    return false
+}

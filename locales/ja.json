@@ -399,6 +399,8 @@
       "repsDoneAimTarget": "完了レップ · 狙い{{aim}} · 目標{{target}}",
       "readyToProgress": "次の段階へ",
       "readyToProgressAction": "より難しい種目を選ぶ",
+      "ladderNext": "次へ: {{name}}",
+      "ladderNextAction": "このセッションで入れ替える",
       "effortLabel": "きつさ · 任意",
       "tryLoad": "{{weight}}に挑戦",
       "lastRound": "{{round}}ラウンド目：{{reps}}"
@@ -636,6 +638,10 @@
       "hybrid-race": {
         "name": "ハイブリッドレース",
         "detail": "スレッドのプッシュとプル、キャリー、ランジ、ウォールボール、1kmラン。ステーション練習とレース全体のシミュレーションを4週間。"
+      },
+      "calisthenics-ladders": {
+        "name": "自重ステップアップ",
+        "detail": "腕立て伏せ、スクワット、懸垂、ヒップのステップアップを自宅で。すべてのセットが上限に届くと、セッションが次のより難しいエクササイズを提案します。"
       }
     },
     "reviewPaste": "貼り付けた内容を確認",
@@ -700,6 +706,9 @@
       "unknownExercise": "ワークアウト「{{workout}}」が不明なエクササイズ「{{exercise}}」を参照しています",
       "unknownWorkout": "プログラム「{{program}}」の週 {{week}} が不明なワークアウト「{{workout}}」を参照しています",
       "weekWithDay": "{{week}}（{{day}}）",
+      "unknownNext": "エクササイズ「{{exercise}}」の次のエクササイズ「{{next}}」が見つかりません",
+      "nextOfOtherType": "エクササイズ「{{exercise}}」の次のエクササイズ「{{next}}」は種類が異なります",
+      "nextLoops": "エクササイズ「{{exercise}}」のステップアップが自分自身に戻っています",
       "readFailed": "そのファイルを読み込めませんでした: {{detail}}",
       "saveFailed": "ライブラリを保存できませんでした: {{detail}}",
       "tooLarge": "大きすぎてインポートできません。ライブラリは {{limit}} KB までです。"
@@ -860,7 +869,13 @@
     "hr-sled-push": "スレッドプッシュ：腕を伸ばし、低い姿勢でスレッドの支柱を押す。",
     "hr-sled-pull": "スレッドプル：スレッドから離れる方向に体を傾け、ロープを手繰り寄せる。",
     "hr-farmers-carry": "ファーマーズキャリー：両手におもりを提げて歩く。",
-    "hr-sandbag-lunges": "サンドバッグランジ：サンドバッグを肩に担ぎ、後ろの膝を床へ近づける。"
+    "hr-sandbag-lunges": "サンドバッグランジ：サンドバッグを肩に担ぎ、後ろの膝を床へ近づける。",
+    "cal-push-up": "腕立て伏せ：手は肩の真下、かかとから頭まで一直線の姿勢。",
+    "cal-squat": "自重スクワット：足を床につけ、腰を後ろに引いて下ろし、腕は前に伸ばす。",
+    "cal-inverted-row": "インバーテッドロウ：バーの下にぶら下がり、かかとを床につけて体を一直線に保つ。",
+    "cal-split-squat": "スプリットスクワット：片足を前に出し、後ろの膝を床に向けて下ろす。",
+    "cal-glute-bridge": "ヒップリフト：仰向けで足を床につけ、腰を持ち上げる。",
+    "cal-pull-up": "懸垂：バーにぶら下がり、足を床から離して体を引き上げる。"
   },
   "exerciseEditor": {
     "newTitle": "新しいエクササイズ",
@@ -879,6 +894,10 @@
     "equipmentRemove": "{{item}}を削除",
     "equipmentAdd": "追加",
     "equipmentPending": "「{{item}}」はまだ追加されていません。",
+    "nextLabel": "次のエクササイズ（任意）",
+    "nextNone": "なし",
+    "nextHint": "このエクササイズを習得したら進む、より難しいエクササイズです。",
+    "nextUnavailable": "その次のエクササイズはもうこのエクササイズの後に設定できません。別のものを選んでください。",
     "equipmentAddIt": "追加する",
     "equipmentTooMany_other": "1つのエクササイズに登録できる器具は{{count}}個までです。",
     "equipmentTooLong_other": "器具の名前は{{count}}文字までです。",
@@ -1135,6 +1154,9 @@
     "chartPoint": "{{date}}：{{value}}",
     "recent": "最近のセッション",
     "usedIn": "使用先",
+    "ladder": "ステップアップ",
+    "ladderPrevious": "前のエクササイズ",
+    "ladderNext": "次のエクササイズ",
     "workout": "ワークアウト",
     "programThrough": "プログラム（{{workout}} 経由）",
     "notUsed": "まだどのワークアウトにも入っていません。",

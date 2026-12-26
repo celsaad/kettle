@@ -277,5 +277,93 @@
       "newPrograms": [],
       "updatedPrograms": []
     }
+  },
+  "ladder-across-the-import": {
+    "ok": true,
+    "library": {
+      "version": 1,
+      "exercises": [
+        {
+          "id": "knee",
+          "name": "Knee push-ups",
+          "type": "reps",
+          "config": {
+            "sets": 3,
+            "targetRepsMin": 8,
+            "restSec": 60
+          },
+          "next": "push"
+        },
+        {
+          "id": "diamond",
+          "name": "Diamond push-ups",
+          "type": "reps",
+          "config": {
+            "sets": 3,
+            "targetRepsMin": 5,
+            "restSec": 90
+          }
+        },
+        {
+          "id": "push",
+          "name": "Push-ups",
+          "type": "reps",
+          "config": {
+            "sets": 3,
+            "targetRepsMin": 8,
+            "restSec": 60
+          },
+          "next": "diamond"
+        }
+      ],
+      "workouts": [],
+      "programs": []
+    },
+    "summary": {
+      "newExercises": ["push"],
+      "updatedExercises": [],
+      "newWorkouts": [],
+      "updatedWorkouts": [],
+      "newPrograms": [],
+      "updatedPrograms": []
+    }
+  },
+  "unknown-next": {
+    "ok": false,
+    "error": {
+      "kind": "unknownNext",
+      "exerciseId": "a",
+      "nextId": "missing"
+    }
+  },
+  "next-of-other-type": {
+    "ok": false,
+    "error": {
+      "kind": "nextOfOtherType",
+      "exerciseId": "a",
+      "nextId": "plank"
+    }
+  },
+  "replacing-the-next-with-another-type": {
+    "ok": false,
+    "error": {
+      "kind": "nextOfOtherType",
+      "exerciseId": "a",
+      "nextId": "b"
+    }
+  },
+  "next-self": {
+    "ok": false,
+    "error": {
+      "kind": "nextLoops",
+      "exerciseId": "a"
+    }
+  },
+  "next-loops": {
+    "ok": false,
+    "error": {
+      "kind": "nextLoops",
+      "exerciseId": "a"
+    }
   }
 }

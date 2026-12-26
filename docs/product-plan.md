@@ -187,6 +187,7 @@ the rep/hold *range* fields appear there and only in passing here.
   `step` `box` `towel` `table` `jump_rope` `medicine_ball` `slam_ball` `wall_ball` `battle_ropes`
   `sled` `tire` `treadmill` `bike` `rower` `ski_erg` `elliptical` `stair_climber` `ball` `cones`
   `agility_ladder` `hurdles` `racket` `net`
+- **`next` links an exercise to the harder one to move on to**, an optional exercise id; chained, the links are a ladder. It must name an exercise of the same type that exists once the import is merged, and the chain can't loop (no self-link, no `a` → `b` → `a`); each is refused at merge, naming the exercises, the way a workout's dangling `exercise:` is. There is no stored `previous`: it is derived, and shown only when exactly one exercise names this one. The runner offers `next` by name when a bodyweight exercise is ready to progress, as a swap for that session only. Deleting an exercise in the app clears the links that named it, so an exported file still imports.
 - **The repeat counts are bounded**, not just positive: `sets` and `rounds` cap at 500, `total_minutes` at 1440, and `emom`'s derived interval count at 500. The session runner materializes one step per set, per round and per interval before it renders, so an unbounded count is a workout that can't be started rather than a long one. The exact numbers live in `:shared`'s schema readers and `library-schema.json`; the authoring reference carries them per type.
 
 ### 4.2 `sessions/<id>.yaml` — one file per session (app-written)

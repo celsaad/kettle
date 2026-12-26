@@ -31,6 +31,7 @@ internal fun Exercise.toRaw(): Map<String, Any?> {
         "config" to raw,
         "notes" to notes,
         "equipment" to equipment.ifEmpty { null },
+        "next" to next,
     )
 }
 

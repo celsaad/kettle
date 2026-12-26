@@ -67,6 +67,12 @@ here, next to what it describes.
   Support's tips and the workout keypad drew a faint hairline; they now draw a 3:1 outline (#718).
 - **Large text keeps words whole**: on a small phone at the largest text size, headings, a program's
   Start and Preview, and Library's search hint wrap or stack rather than split a word (#718).
+- **Exercise ladders**: an exercise can name the harder one to move on to, such as push-up → diamond
+  push-up. Pick it under "Next exercise" in the exercise editor, or write `next:` in the YAML. When a
+  bodyweight exercise is ready to progress, the workout screen names the next one and swaps it in for
+  that session with one tap. An exercise's page shows the one before and after it.
+- **Calisthenics Ladders, a new starter pack**: push-up, squat, pull-up and hip ladders you can do at
+  home, in one full-body workout three days a week, each starting on its first, easiest step (#715).
 
 ---
 

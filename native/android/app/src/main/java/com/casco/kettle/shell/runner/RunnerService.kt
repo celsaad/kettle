@@ -182,8 +182,8 @@ class RunnerService : Service() {
                 // mustn't put the old completion back over it.
                 publish = RunnerHost.publisher({ current }) { main.post(::stop) },
                 context = opening.context,
-                // Read when it's needed, off screen on a step waiting on the user, so a change in
-                // Settings applies to the session already running.
+                // Read when it's needed: as a deadline is worked out, off screen on a step waiting on
+                // the user, and again as it fires, so a change in Settings applies to the running session.
                 idleEndMinutes = { DiskFiles(paths).preferences()?.idleEndMinutes ?: IDLE_END_DEFAULT_MINUTES },
             )
         current = created

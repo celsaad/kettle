@@ -650,13 +650,18 @@ if [ "$emulator" = 1 ]; then
 fi
 # Waited out, not polled, as the rest's timing below is: nothing may wake the app before the deadline.
 sleep $((15 * 60 + 20))
+# Read while the target is surely online, so an adb restart can't pass the check below by listing nothing.
+wait_for 30 target_online || true
 ended_files=$(state_files)
+online=$(a shell echo up | tr -d '\r')
 a shell dumpsys deviceidle unforce >/dev/null 2>&1
 idle_alert=$(alert)
 a shell input keyevent KEYCODE_WAKEUP
 a shell wm dismiss-keyguard >/dev/null 2>&1
-[ -z "$ended_files" ]; check 'a set left waiting ends the session by itself after 15 minutes, screen off' $? "state files: $ended_files"
-wait_for 5 is_view Completed; check 'the runner comes back to the completion screen' $? "$(view)"
+[ "$online" = up ] && [ -z "$ended_files" ]
+check 'a set left waiting ends the session by itself after 15 minutes, screen off' $? "state files: $ended_files, adb '$online'"
+# The service's view, not the screen's: what a runner opened now would show.
+wait_for 5 is_view Completed; check 'the session reads as completed' $? "$(view)"
 written=$(session_file "$id")
 expected=$(iso_ms "$last")
 case "$written" in *"ended_at: $expected"* | *"ended_at: '$expected'"*) ok=0 ;; *) ok=1 ;; esac

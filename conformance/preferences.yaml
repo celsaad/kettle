@@ -37,6 +37,9 @@ cases:
     input: '{"unitSystem":"metric","idleEndMinutes":0}'
   - name: idle-end-15
     input: '{"unitSystem":"metric","idleEndMinutes":15}'
+  - name: idle-end-30
+    why: The default, written out, reads the same as left out.
+    input: '{"unitSystem":"metric","idleEndMinutes":30}'
   - name: idle-end-unsupported
     why: Only the choices Settings offers; another number refuses the file, as an unknown theme does.
     input: '{"unitSystem":"metric","idleEndMinutes":45}'

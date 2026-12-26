@@ -54,6 +54,14 @@
     "backupFolderUri": null,
     "idleEndMinutes": 15
   },
+  "idle-end-30": {
+    "unitSystem": "metric",
+    "themePreference": "system",
+    "restDayReminder": false,
+    "sessionSounds": true,
+    "backupFolderUri": null,
+    "idleEndMinutes": 30
+  },
   "idle-end-unsupported": null,
   "idle-end-a-string": null,
   "idle-end-fractional": null,

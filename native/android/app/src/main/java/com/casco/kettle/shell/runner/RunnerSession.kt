@@ -31,7 +31,8 @@ import java.util.concurrent.atomic.AtomicReference
  * - Off screen, a step waiting on the user ends the session once [idleEndMinutes] have passed with
  *   nothing happening (#723): the same one timer sleeps until [idleEndAt], which a step's own wake and
  *   an idle deadline never both have. Coming back cancels it, and a command from the session card or
- *   the watch counts as activity, restarting it.
+ *   the watch counts as activity, restarting it. The limit is read again as the timer fires and when
+ *   Settings changes it ([limitChanged]), so Off, chosen while hidden, holds.
  * - A command that throws is logged and the last good state kept (#297).
  *
  * Everything a caller calls posts to the loop, so state is only ever read and written there.
@@ -163,6 +164,18 @@ class RunnerSession(
             }
         }
 
+    /** Settings wrote a new idle limit: the deadline is worked out again from it, or dropped for Off. */
+    fun limitChanged() =
+        loop.post {
+            try {
+                state?.takeIf { !it.finished }?.let(::reschedule)
+            } catch (
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
+                Log.w(TAG, "Couldn't reschedule for the new idle limit", e)
+            }
+        }
+
     /** The finish backup's answer: null where none is set up, else whether it failed. */
     fun backedUp(failed: Boolean?) =
         loop.post {
@@ -222,6 +235,24 @@ class RunnerSession(
             @Suppress("TooGenericExceptionCaught") e: Exception,
         ) {
             Log.w(TAG, "A runner command failed; the last good state stands", e)
+            // A card's tap has already moved the idle clock (send), which the timer must follow.
+            runCatching { state?.takeIf { !it.finished }?.let(::reschedule) }
+        }
+    }
+
+    /**
+     * The idle timer, firing: the limit read again, since Settings may have changed it while the runner
+     * was hidden. A deadline still ahead, or none now, is scheduled again rather than ended on.
+     */
+    private fun idleWake(visit: Long) {
+        val current = state?.takeIf { !it.finished } ?: return
+        val hidden = hiddenSince ?: return
+        val limit = idleLimit()
+        val deadline = idleEndAt(current.snapshot, hidden, limit)
+        if (deadline != null && now() >= deadline) {
+            apply(RunnerCommand.EndIdle(visit, hidden, limit))
+        } else {
+            reschedule(current)
         }
     }
 
@@ -251,38 +282,32 @@ class RunnerSession(
         timer?.cancel()
         timer = null
         val at = now()
-        val (wake, command) = nextWake(after, at) ?: return
-        timer = loop.postDelayed(maxOf(0, wake - at)) { apply(command) }
+        val (wake, fire) = nextWake(after, at) ?: return
+        timer = loop.postDelayed(maxOf(0, wake - at), fire)
     }
 
     /**
-     * The step's own next moment, or else, off screen, the idle deadline, with what to send then. What
-     * an idle timer sends is checked again by the engine against the state it lands on.
+     * The step's own next moment, or else, off screen, the idle deadline, with what to do then. The idle
+     * end is checked again as it fires ([idleWake]), and by the engine against the state it lands on.
      */
     private fun nextWake(
         after: RunnerState,
         at: Long,
-    ): Pair<Long, RunnerCommand>? {
+    ): Pair<Long, () -> Unit>? {
         val visit = after.snapshot.visit
         val wake = nextTimeUpdateAt(after.snapshot, at)
         val hidden = hiddenSince
         return when {
-            wake != null -> {
-                wake to RunnerCommand.TimeUpdate(visit)
-            }
-
-            hidden == null -> {
-                null
-            }
-
-            else -> {
-                val limit = idleLimit()
-                idleEndAt(after.snapshot, hidden, limit)?.let { it to RunnerCommand.EndIdle(visit, hidden, limit) }
-            }
+            wake != null -> wake to { apply(RunnerCommand.TimeUpdate(visit)) }
+            hidden == null -> null
+            else -> idleEndAt(after.snapshot, hidden, idleLimit())?.let { it to { idleWake(visit) } }
         }
     }
 
-    /** Settings' limit, or Off where it can't be read: a session left open beats one ended on a guess. */
+    /**
+     * Settings' limit, or Off where reading it throws: a session left open beats one ended on a guess. A
+     * file that's missing or refused reads as the default, which the service supplies.
+     */
     private fun idleLimit(): Int =
         runCatching(idleEndMinutes)
             .onFailure { Log.w(TAG, "Couldn't read the idle limit; leaving the session open", it) }

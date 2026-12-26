@@ -77,7 +77,7 @@ here, next to what it describes.
   background, on a set or paused, ends after 30 minutes with nothing happening. The sets you logged
   are kept, the set on screen isn't logged, and the session ends at the last thing you did, not when
   it timed out. A silent notification says so. Settings → End forgotten workouts picks 15, 30 or 60
-  minutes, or Off. A rest, a hold or an interval running its clock is never cut short.
+  minutes, or Off. A rest, a hold or an interval running its clock is never cut short (#723).
 
 ---
 

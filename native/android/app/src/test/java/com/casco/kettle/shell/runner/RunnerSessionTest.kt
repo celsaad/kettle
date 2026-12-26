@@ -535,6 +535,47 @@ class RunnerSessionTest {
         assertTrue(view is RunnerView.Completed)
     }
 
+    // Settings changed while the runner is hidden (#725's review): the timer already set reads it again.
+    @Test
+    fun `holds Off chosen while hidden, against the timer already set`() {
+        val session = waiting()
+        session.setRunnerVisible(false)
+        loop.advanceBy(10 * MINUTE)
+        idleMinutes = 0
+        loop.advanceBy(5 * 60 * MINUTE)
+
+        assertTrue(view is RunnerView.Running)
+        assertEquals(0, loop.scheduled)
+    }
+
+    @Test
+    fun `waits out a longer limit chosen while hidden`() {
+        val session = waiting()
+        session.setRunnerVisible(false)
+        loop.advanceBy(10 * MINUTE)
+        idleMinutes = 60
+        loop.advanceBy(50 * MINUTE - 1)
+        assertTrue(view is RunnerView.Running)
+
+        loop.advanceBy(1)
+        assertTrue(view is RunnerView.Completed)
+    }
+
+    @Test
+    fun `starts the clock when Settings turns it on while hidden`() {
+        idleMinutes = 0
+        val session = waiting()
+        session.setRunnerVisible(false)
+        loop.advanceBy(10 * MINUTE)
+        idleMinutes = 15
+        session.limitChanged()
+        loop.advanceBy(5 * MINUTE - 1)
+        assertTrue(view is RunnerView.Running)
+
+        loop.advanceBy(1)
+        assertTrue(view is RunnerView.Completed)
+    }
+
     @Test
     fun `leaves the session open when the limit can't be read`() {
         val session = waiting()

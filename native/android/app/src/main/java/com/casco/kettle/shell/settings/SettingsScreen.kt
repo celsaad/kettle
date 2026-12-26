@@ -30,6 +30,7 @@ import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.nav.BackRow
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.Route
+import com.casco.kettle.shell.runner.RunnerHost
 import com.casco.kettle.shell.support.SupporterFile
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
@@ -159,7 +160,10 @@ private fun PreferenceSections(
             if (on) reminder.askNotifications()
         },
     )
-    IdleEnd(preferences.idleEndMinutes) { chosen -> save.launch { it.copy(idleEndMinutes = chosen) } }
+    IdleEnd(preferences.idleEndMinutes) { chosen ->
+        // Once written, since the running session, if one, reads the limit from the file.
+        save.launch({ it.copy(idleEndMinutes = chosen) }) { RunnerHost.session?.limitChanged() }
+    }
 }
 
 /**

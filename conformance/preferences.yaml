@@ -7,7 +7,7 @@
 # written. Defaulted means absent is fine; present, it still has to be the right type.
 cases:
   - name: everything-set
-    input: '{"unitSystem":"imperial","themePreference":"dark","restDayReminder":true,"sessionSounds":false,"backupFolderUri":"content://com.android.externalstorage.documents/tree/primary%3AKettle"}'
+    input: '{"unitSystem":"imperial","themePreference":"dark","restDayReminder":true,"sessionSounds":false,"backupFolderUri":"content://com.android.externalstorage.documents/tree/primary%3AKettle","idleEndMinutes":60}'
   - name: from-before-every-defaulted-field
     why: The oldest files hold the unit system alone.
     input: '{"unitSystem":"metric"}'
@@ -32,6 +32,24 @@ cases:
     input: '{"unitSystem":"metric","themePreference":"dark","restDayReminder":1}'
   - name: backup-folder-a-number
     input: '{"unitSystem":"metric","themePreference":"dark","backupFolderUri":7}'
+  - name: idle-end-off
+    why: 0 is Off, which never ends a forgotten session.
+    input: '{"unitSystem":"metric","idleEndMinutes":0}'
+  - name: idle-end-15
+    input: '{"unitSystem":"metric","idleEndMinutes":15}'
+  - name: idle-end-30
+    why: The default, written out, reads the same as left out.
+    input: '{"unitSystem":"metric","idleEndMinutes":30}'
+  - name: idle-end-unsupported
+    why: Only the choices Settings offers; another number refuses the file, as an unknown theme does.
+    input: '{"unitSystem":"metric","idleEndMinutes":45}'
+  - name: idle-end-a-string
+    input: '{"unitSystem":"metric","idleEndMinutes":"30"}'
+  - name: idle-end-fractional
+    input: '{"unitSystem":"metric","idleEndMinutes":15.5}'
+  - name: idle-end-null
+    why: A default fills in an absent field, not a null one.
+    input: '{"unitSystem":"metric","idleEndMinutes":null}'
   - name: truncated
     why: A write cut short.
     input: '{"unitSystem":"metric","themePreference":"dark"'

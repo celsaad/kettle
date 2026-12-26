@@ -6,8 +6,10 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
@@ -194,6 +196,45 @@ class SettingsScreenTest {
 
         assertEquals(0, actions.askedNotifications)
         assertEquals(listOf(false), actions.reminders.map { it.restDayReminder })
+    }
+
+    // a forgotten session (#723)
+
+    private fun idleChoice(label: String) = compose.onNode(hasText(label) and isButton).performScrollTo()
+
+    @Test
+    fun `offers the idle limits as buttons, 30 minutes held by default`() {
+        show()
+
+        compose.onNode(hasText("Encerrar treinos esquecidos") and isHeading()).performScrollTo()
+        idleChoice("30 min").assertIsSelected().assertHeightIsAtLeast(48.dp)
+        for (other in listOf("Desligado", "15 min", "60 min")) {
+            idleChoice(other).assertIsNotSelected().assertHeightIsAtLeast(48.dp)
+        }
+        text("As séries registradas são mantidas.")
+    }
+
+    @Test
+    fun `writes the idle limit chosen, the rest of the file with it`() {
+        show(Preferences(UnitSystem.IMPERIAL, ThemePreference.DARK, true, false, FOLDER))
+
+        press("15 min")
+
+        assertEquals(
+            listOf(Preferences(UnitSystem.IMPERIAL, ThemePreference.DARK, true, false, FOLDER, idleEndMinutes = 15)),
+            files.written,
+        )
+    }
+
+    @Test
+    fun `turns the idle end off, and says a forgotten session stays open`() {
+        show()
+
+        press("Desligado")
+
+        assertEquals(0, files.written.single().idleEndMinutes)
+        idleChoice("Desligado").assertIsSelected()
+        text("Um treino esquecido fica aberto até você encerrá-lo.")
     }
 
     // your file

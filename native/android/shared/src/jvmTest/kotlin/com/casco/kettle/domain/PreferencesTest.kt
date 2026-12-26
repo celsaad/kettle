@@ -16,13 +16,14 @@ class PreferencesTest {
             restDayReminder = true,
             sessionSounds = false,
             backupFolderUri = FOLDER,
+            idleEndMinutes = 15,
         )
 
     @Test
     fun `writes every field, as RN's store wrote the whole object`() {
         assertEquals(
             """{"unitSystem":"imperial","themePreference":"dark","restDayReminder":true,"sessionSounds":false,""" +
-                """"backupFolderUri":"$FOLDER"}""",
+                """"backupFolderUri":"$FOLDER","idleEndMinutes":15}""",
             serializePreferences(preferences),
         )
     }
@@ -32,7 +33,7 @@ class PreferencesTest {
     fun `writes a forgotten folder as null`() {
         assertEquals(
             """{"unitSystem":"metric","themePreference":"system","restDayReminder":false,"sessionSounds":true,""" +
-                """"backupFolderUri":null}""",
+                """"backupFolderUri":null,"idleEndMinutes":30}""",
             serializePreferences(
                 Preferences(UnitSystem.METRIC, ThemePreference.SYSTEM, false, true, null),
             ),
@@ -44,6 +45,8 @@ class PreferencesTest {
         assertEquals(preferences, parsePreferences(serializePreferences(preferences)))
         val forgotten = preferences.copy(backupFolderUri = null, themePreference = ThemePreference.LIGHT)
         assertEquals(forgotten, parsePreferences(serializePreferences(forgotten)))
+        val off = preferences.copy(idleEndMinutes = 0)
+        assertEquals(off, parsePreferences(serializePreferences(off)))
     }
 }
 

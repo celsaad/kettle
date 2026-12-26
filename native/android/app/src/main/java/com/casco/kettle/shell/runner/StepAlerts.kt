@@ -55,10 +55,12 @@ fun stepEndAlert(
  * The step-end alert's gate (#296): posted only while the runner isn't on screen, where the user is
  * already looking, and cleared as soon as it is again. Never by the sounds preference: the alert is
  * always posted, for the lock screen and the watch, and always silent (`stepEndNotification`).
+ * [postIdleEnd] is the alert in the same place that says a forgotten session ended by itself (#723).
  */
 class StepAlerts(
     private val post: (alert: StepEndAlert) -> Unit,
     private val cancel: () -> Unit,
+    private val postIdleEnd: () -> Unit,
 ) {
     /** What the runner's screen reports (#306). Off until it says it's showing. */
     @Volatile var runnerVisible: Boolean = false
@@ -69,6 +71,10 @@ class StepAlerts(
 
     fun stepEnded(alert: StepEndAlert) {
         if (!runnerVisible) post(alert)
+    }
+
+    fun idleEnded() {
+        if (!runnerVisible) postIdleEnd()
     }
 
     fun clear() = cancel()

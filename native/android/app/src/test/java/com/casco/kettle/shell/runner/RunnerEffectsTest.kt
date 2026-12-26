@@ -69,6 +69,7 @@ class RunnerEffectsTest {
                 StepAlerts(
                     post = { alerts += it },
                     cancel = { events += "cancel" },
+                    postIdleEnd = { events += "idle" },
                 ),
             backUp = { events += "backup" },
             adopt = { id, kg -> adopted += id to kg },
@@ -248,6 +249,23 @@ class RunnerEffectsTest {
         val finish = reduceRunner(other.state, RunnerCommand.Finish(other.state.snapshot.visit), T0)
         effects.carryOut(finish.effects, finish.state.snapshot)
         assertTrue("cancel" in events)
+    }
+
+    @Test
+    fun `tells the user a forgotten session ended, and doesn't cancel it straight after`() {
+        effects.alerts.runnerVisible = false
+        val idle = started(PULLUPS)
+        val ended =
+            reduceRunner(
+                idle.state,
+                RunnerCommand.EndIdle(idle.state.snapshot.visit, hiddenSince = T0, limitMinutes = 30),
+                T0 + 30 * 60_000,
+            )
+        effects.carryOut(ended.effects, ended.state.snapshot)
+
+        assertTrue(ended.state.finished)
+        assertEquals(listOf("idle"), events.filter { it == "idle" || it == "cancel" })
+        assertTrue("backup" in events)
     }
 
     /** The plank's first set, ended by itself at the top of its range. */

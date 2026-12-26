@@ -20,6 +20,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.casco.kettle.domain.ClockAnchor
+import com.casco.kettle.domain.IDLE_END_DEFAULT_MINUTES
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.RunnerContext
 import com.casco.kettle.domain.RunnerPlan
@@ -181,6 +182,9 @@ class RunnerService : Service() {
                 // mustn't put the old completion back over it.
                 publish = RunnerHost.publisher({ current }) { main.post(::stop) },
                 context = opening.context,
+                // Read when it's needed: as a deadline is worked out, off screen on a step waiting on
+                // the user, and again as it fires, so a change in Settings applies to the running session.
+                idleEndMinutes = { DiskFiles(paths).preferences()?.idleEndMinutes ?: IDLE_END_DEFAULT_MINUTES },
             )
         current = created
         // Refused by the one thread that adopts while this service already holds a session: not this
@@ -222,6 +226,7 @@ class RunnerService : Service() {
                 StepAlerts(
                     post = { alert -> notifyIfAllowed(ALERT_ID, stepEndNotification(this, alert, openRunner())) },
                     cancel = { notifications.cancel(ALERT_ID) },
+                    postIdleEnd = { notifyIfAllowed(ALERT_ID, idleEndNotification(this, openRunner())) },
                 ),
             backUp = {
                 val app = applicationContext

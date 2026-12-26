@@ -3,14 +3,26 @@ package com.casco.kettle.domain
 /** Settings → Appearance: pin a scheme, or follow the device. */
 enum class ThemePreference { LIGHT, DARK, SYSTEM }
 
-/** `preferences.json`, the app-owned settings file. */
+/**
+ * `preferences.json`, the app-owned settings file. [idleEndMinutes] is how long a forgotten session
+ * waits on the user, off screen, before it ends by itself (#723): one of [IDLE_END_CHOICES], 0 for
+ * Off.
+ */
 data class Preferences(
     val unitSystem: UnitSystem,
     val themePreference: ThemePreference,
     val restDayReminder: Boolean,
     val sessionSounds: Boolean,
     val backupFolderUri: String?,
+    val idleEndMinutes: Int = IDLE_END_DEFAULT_MINUTES,
 )
+
+/** Settings' choices for [Preferences.idleEndMinutes], in the order it offers them. 0 is Off. */
+@Suppress("MagicNumber") // The choices are the minutes themselves; a name for each would only repeat it.
+val IDLE_END_CHOICES = listOf(0, 15, 30, 60)
+
+/** An absent field's, existing installs' included: on by default, since a forgotten session runs for hours. */
+const val IDLE_END_DEFAULT_MINUTES = 30
 
 /**
  * What a `preferences.json` says, or null where it says nothing usable: held by `conformance/preferences.yaml`.
@@ -51,6 +63,7 @@ fun serializePreferences(preferences: Preferences): String =
         REMINDER to preferences.restDayReminder.toString(),
         SOUNDS to preferences.sessionSounds.toString(),
         BACKUP to (preferences.backupFolderUri?.let(::jsonString) ?: "null"),
+        IDLE_END to preferences.idleEndMinutes.toString(),
     ).joinToString(",", "{", "}") { (key, value) -> "${jsonString(key)}:$value" }
 
 private fun preferencesOf(fields: Map<*, *>): Preferences? {
@@ -62,6 +75,7 @@ private fun preferencesOf(fields: Map<*, *>): Preferences? {
         restDayReminder = fields[REMINDER] as? Boolean ?: false,
         sessionSounds = fields[SOUNDS] as? Boolean ?: true,
         backupFolderUri = fields[BACKUP] as String?,
+        idleEndMinutes = idleEndOf(fields[IDLE_END]) ?: IDLE_END_DEFAULT_MINUTES,
     )
 }
 
@@ -76,12 +90,18 @@ private fun Map<*, *>.defaultedFieldsValid(): Boolean =
         !keys.contains(REMINDER) || this[REMINDER] is Boolean,
         !keys.contains(SOUNDS) || this[SOUNDS] is Boolean,
         this[BACKUP] == null || this[BACKUP] is String,
+        !keys.contains(IDLE_END) || idleEndOf(this[IDLE_END]) != null,
     ).all { it }
+
+/** One of Settings' choices, which a file holds as a JSON number: anything else is no choice. */
+private fun idleEndOf(value: Any?): Int? =
+    (value as? Number)?.toDouble()?.let { minutes -> IDLE_END_CHOICES.firstOrNull { it.toDouble() == minutes } }
 
 private const val THEME = "themePreference"
 private const val REMINDER = "restDayReminder"
 private const val SOUNDS = "sessionSounds"
 private const val BACKUP = "backupFolderUri"
+private const val IDLE_END = "idleEndMinutes"
 
 private val UNIT_SYSTEMS = mapOf("metric" to UnitSystem.METRIC, "imperial" to UnitSystem.IMPERIAL)
 

@@ -2,12 +2,14 @@ package com.casco.kettle.shell.files
 
 import com.casco.kettle.domain.equipmentMatchKey
 import com.casco.kettle.shell.i18n.equipmentName
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.getSystemResourceEnvironment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
@@ -57,10 +59,13 @@ class EquipmentVocabularyTest {
     @Test
     @Config(qualifiers = "pt")
     fun resolvesEveryKeyToItsNameInTheReadersLanguage() {
-        val resources = RuntimeEnvironment.getApplication().resources
+        // Outside composition, `Res` reads the locale from the JVM's default, which the qualifier sets.
+        val environment = getSystemResourceEnvironment()
         val portuguese = shipped.localeBundles().getValue("pt").getJSONObject("equipment")
         val failures =
-            keys.filter { key -> equipmentName(key)?.let(resources::getString) != portuguese.getString(key) }
+            keys.filter { key ->
+                equipmentName(key)?.let { runBlocking { getString(environment, it) } } != portuguese.getString(key)
+            }
         assertEquals(emptyList<String>(), failures)
     }
 }

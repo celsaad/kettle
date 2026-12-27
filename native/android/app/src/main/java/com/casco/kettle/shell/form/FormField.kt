@@ -20,7 +20,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.takeOrElse
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -30,10 +29,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.casco.kettle.domain.FieldUnit
 import com.casco.kettle.domain.UnitSystem
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.exerciseForm_fieldWithUnit
+import com.casco.kettle.ui.res.units_kg
+import com.casco.kettle.ui.res.units_lb
+import com.casco.kettle.ui.res.units_metres
+import com.casco.kettle.ui.res.units_minutes
+import com.casco.kettle.ui.res.units_seconds
+import org.jetbrains.compose.resources.stringResource
 
 // The editors' text fields: the session editor's (#239) and the exercise form's (#241), one look.
 
@@ -122,11 +128,33 @@ internal fun unitSuffix(
     units: UnitSystem,
 ): String? =
     when (unit) {
-        FieldUnit.Weight -> stringResource(if (units == UnitSystem.IMPERIAL) R.string.units_lb else R.string.units_kg)
-        FieldUnit.Seconds -> stringResource(R.string.units_seconds)
-        FieldUnit.Minutes -> stringResource(R.string.units_minutes)
-        FieldUnit.Metres -> stringResource(R.string.units_metres)
-        null -> null
+        FieldUnit.Weight -> {
+            stringResource(
+                if (units ==
+                    UnitSystem.IMPERIAL
+                ) {
+                    Res.string.units_lb
+                } else {
+                    Res.string.units_kg
+                },
+            )
+        }
+
+        FieldUnit.Seconds -> {
+            stringResource(Res.string.units_seconds)
+        }
+
+        FieldUnit.Minutes -> {
+            stringResource(Res.string.units_minutes)
+        }
+
+        FieldUnit.Metres -> {
+            stringResource(Res.string.units_metres)
+        }
+
+        null -> {
+            null
+        }
     }
 
 /** [label] with [unit]'s suffix, "Weight (lb)", or alone for a field with no unit. */
@@ -135,6 +163,6 @@ internal fun withUnit(
     label: String,
     unit: FieldUnit?,
     units: UnitSystem,
-): String = unitSuffix(unit, units)?.let { stringResource(R.string.exerciseForm_fieldWithUnit, label, it) } ?: label
+): String = unitSuffix(unit, units)?.let { stringResource(Res.string.exerciseForm_fieldWithUnit, label, it) } ?: label
 
 private val FieldShape = RoundedCornerShape(12.dp)

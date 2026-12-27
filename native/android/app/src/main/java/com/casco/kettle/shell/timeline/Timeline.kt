@@ -22,21 +22,30 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.RunnerStep
 import com.casco.kettle.domain.UpcomingItem
 import com.casco.kettle.domain.WorkStep
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.formatClock
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.library.weightSuffix
 import com.casco.kettle.shell.runner.upcomingDetail
 import com.casco.kettle.shell.runner.upcomingTarget
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.session_circuit_crumb
+import com.casco.kettle.ui.res.session_upcoming_circuitLeft
+import com.casco.kettle.ui.res.session_upcoming_circuitLeft_zero
+import com.casco.kettle.ui.res.session_upcoming_circuitRounds
+import com.casco.kettle.ui.res.session_upcoming_circuitRounds_zero
+import com.casco.kettle.ui.res.session_upcoming_rest
+import com.casco.kettle.ui.res.session_upcoming_restBetween
+import com.casco.kettle.ui.res.session_upcoming_roundsAfter
+import com.casco.kettle.ui.res.session_upcoming_roundsAfter_zero
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The timeline both read-only outlines draw, the runner's Coming up and Home's preview (#280), so the
@@ -74,7 +83,7 @@ private fun UpcomingEntry(
         }
 
         is UpcomingItem.Rest -> {
-            Entry(stringResource(R.string.session_upcoming_rest), formatClock(item.seconds), colors)
+            Entry(stringResource(Res.string.session_upcoming_rest), formatClock(item.seconds), colors)
         }
 
         is UpcomingItem.Round -> {
@@ -94,8 +103,8 @@ private fun UpcomingEntry(
         is UpcomingItem.MoreRounds -> {
             Collapsed(
                 pluralText(
-                    R.plurals.session_upcoming_roundsAfter,
-                    R.string.session_upcoming_roundsAfter_zero,
+                    Res.plurals.session_upcoming_roundsAfter,
+                    Res.string.session_upcoming_roundsAfter_zero,
                     item.count,
                 ),
                 item.names,
@@ -106,8 +115,8 @@ private fun UpcomingEntry(
         is UpcomingItem.Circuit -> {
             Collapsed(
                 pluralText(
-                    R.plurals.session_upcoming_circuitRounds,
-                    R.string.session_upcoming_circuitRounds_zero,
+                    Res.plurals.session_upcoming_circuitRounds,
+                    Res.string.session_upcoming_circuitRounds_zero,
                     item.rounds,
                 ),
                 item.names,
@@ -129,22 +138,22 @@ private fun roundKicker(
     when {
         mode is OutlineMode.Preview -> {
             pluralText(
-                R.plurals.session_upcoming_circuitRounds,
-                R.string.session_upcoming_circuitRounds_zero,
+                Res.plurals.session_upcoming_circuitRounds,
+                Res.string.session_upcoming_circuitRounds_zero,
                 item.rounds.toInt(),
             )
         }
 
         item.rounds == 1L -> {
             pluralText(
-                R.plurals.session_upcoming_circuitLeft,
-                R.string.session_upcoming_circuitLeft_zero,
+                Res.plurals.session_upcoming_circuitLeft,
+                Res.string.session_upcoming_circuitLeft_zero,
                 item.members.size,
             )
         }
 
         else -> {
-            stringResource(R.string.session_circuit_crumb, "${item.round}", "${item.rounds}")
+            stringResource(Res.string.session_circuit_crumb, "${item.round}", "${item.rounds}")
         }
     }
 
@@ -166,7 +175,7 @@ private fun restText(
         ?.rests
         ?.get(step.memberKey)
         ?.let {
-            " · " + stringResource(R.string.session_upcoming_restBetween, formatClock(it))
+            " · " + stringResource(Res.string.session_upcoming_restBetween, formatClock(it))
         }.orEmpty()
 
 /** The exercise's note, user data and verbatim, in the preview only. */

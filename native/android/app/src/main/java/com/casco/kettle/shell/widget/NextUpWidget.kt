@@ -47,7 +47,6 @@ import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.DiskFiles
 import com.casco.kettle.shell.files.StoragePaths
 import com.casco.kettle.shell.home.weekLabel
-import com.casco.kettle.shell.i18n.equipmentText
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.Section
@@ -246,7 +245,7 @@ private fun Resources.equipmentLine(
     // With no week line, the equipment has its room.
     val shown = layout.showEquipment || (queued.weekNumber == null && layout.showDetail)
     if (!shown || queued.equipment.isEmpty()) return null
-    return queued.equipment.joinToString(getString(R.string.format_listSeparator)) { equipmentText(it) }
+    return queued.equipment.joinToString(getString(R.string.format_listSeparator))
 }
 
 /**

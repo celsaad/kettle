@@ -1,12 +1,16 @@
 package com.casco.kettle.shell.describe
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import com.casco.kettle.domain.OverrideNote
 import com.casco.kettle.domain.OverrideTarget
 import com.casco.kettle.domain.OverrideValue
 import com.casco.kettle.domain.jsNumber
-import com.casco.kettle.shell.R
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.overrideEditor_circuitTitle
+import com.casco.kettle.ui.res.programs_overrideIgnoredInvalid
+import com.casco.kettle.ui.res.programs_overrideIgnoredMissing
+import com.casco.kettle.ui.res.programs_overrideIgnoredUnknownKey
+import org.jetbrains.compose.resources.stringResource
 
 // An override's lines, as Program detail lists them and the program editor's rows do (#243).
 
@@ -20,18 +24,18 @@ internal fun overrideLines(note: OverrideNote): List<String> {
     val name =
         when (val target = note.target) {
             is OverrideTarget.Exercise -> target.name
-            is OverrideTarget.Circuit -> stringResource(R.string.overrideEditor_circuitTitle, target.id)
+            is OverrideTarget.Circuit -> stringResource(Res.string.overrideEditor_circuitTitle, target.id)
             is OverrideTarget.Missing -> target.id
         }
-    val unknown = stringResource(R.string.programs_overrideIgnoredUnknownKey)
+    val unknown = stringResource(Res.string.programs_overrideIgnoredUnknownKey)
     val lines =
         note.keys.map { key ->
             val line = "$name: ${key.key} → ${key.value.shown}"
             if (key.unknown) "$line · $unknown" else line
         }
     return when {
-        note.target is OverrideTarget.Missing -> lines + stringResource(R.string.programs_overrideIgnoredMissing)
-        note.refused -> lines + stringResource(R.string.programs_overrideIgnoredInvalid)
+        note.target is OverrideTarget.Missing -> lines + stringResource(Res.string.programs_overrideIgnoredMissing)
+        note.refused -> lines + stringResource(Res.string.programs_overrideIgnoredInvalid)
         else -> lines
     }
 }

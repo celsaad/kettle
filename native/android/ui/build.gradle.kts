@@ -33,7 +33,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(libs.cmp.runtime)
-            implementation(libs.cmp.components.resources)
+            // `api`: `Res` and `pluralText` hand out its `StringResource`s, and `:app` renders them.
+            api(libs.cmp.components.resources)
         }
         getByName("androidHostTest").dependencies {
             implementation(project(":strings"))

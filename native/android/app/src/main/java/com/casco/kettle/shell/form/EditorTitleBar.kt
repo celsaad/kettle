@@ -12,15 +12,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_save
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * An editor's pinned top (#438, #440): its title and Save, and under them why Save refused, pinned with
@@ -49,7 +50,7 @@ internal fun EditorTitleBar(
                     .padding(horizontal = Spacing.three),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(R.string.common_save), style = KettleType.heading, color = colors.onAccent)
+                Text(stringResource(Res.string.common_save), style = KettleType.heading, color = colors.onAccent)
             }
         }
     }

@@ -14,15 +14,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_cancel
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Cancel and [primary], as RN's editors laid them out: the primary the wider of the two (`flex: 1.4`
@@ -49,7 +50,7 @@ internal fun EditorButtons(
                 .border(size.border, colors.lineStrong, shape)
                 .clickable(role = Role.Button, onClick = onCancel),
             contentAlignment = Alignment.Center,
-        ) { Text(stringResource(R.string.common_cancel), style = style, color = colors.textSecondary) }
+        ) { Text(stringResource(Res.string.common_cancel), style = style, color = colors.textSecondary) }
         Box(
             Modifier
                 .weight(PRIMARY_WEIGHT)

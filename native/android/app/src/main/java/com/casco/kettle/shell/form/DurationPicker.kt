@@ -21,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -38,13 +37,26 @@ import com.casco.kettle.domain.steppingSeconds
 import com.casco.kettle.domain.wholeSeconds
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.formatClock
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.theme.DialogAction
 import com.casco.kettle.shell.theme.KettleAlertDialog
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_cancel
+import com.casco.kettle.ui.res.common_decrease
+import com.casco.kettle.ui.res.common_done
+import com.casco.kettle.ui.res.common_increase
+import com.casco.kettle.ui.res.durationPicker_change
+import com.casco.kettle.ui.res.durationPicker_minutes
+import com.casco.kettle.ui.res.durationPicker_minutesSpoken
+import com.casco.kettle.ui.res.durationPicker_minutesSpoken_zero
+import com.casco.kettle.ui.res.durationPicker_seconds
+import com.casco.kettle.ui.res.durationPicker_secondsSpoken
+import com.casco.kettle.ui.res.durationPicker_secondsSpoken_zero
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * A length of time as a button (#440), "2:00", opening the picker that sets it: the workout editor's
@@ -60,7 +72,7 @@ internal fun DurationButton(
     val colors = KettleTheme.colors
     // Saveable: the button sits in a lazy list item, disposed while scrolled out of view.
     var open by rememberSaveable { mutableStateOf(false) }
-    val description = stringResource(R.string.durationPicker_change, label, spokenDuration(seconds))
+    val description = stringResource(Res.string.durationPicker_change, label, spokenDuration(seconds))
     val shape = RoundedCornerShape(12.dp)
     Row(
         Modifier
@@ -103,8 +115,8 @@ internal fun DurationDialog(
     KettleAlertDialog(
         title = title,
         onDismissRequest = onDismiss,
-        confirm = DialogAction(stringResource(R.string.common_done)) { onDone(seconds) },
-        dismiss = DialogAction(stringResource(R.string.common_cancel), onDismiss),
+        confirm = DialogAction(stringResource(Res.string.common_done)) { onDone(seconds) },
+        dismiss = DialogAction(stringResource(Res.string.common_cancel), onDismiss),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.two)) {
             Text(
@@ -117,11 +129,11 @@ internal fun DurationDialog(
                 textAlign = TextAlign.Center,
             )
             val (minutes, rest) = durationParts(seconds)
-            PartStepper(stringResource(R.string.durationPicker_minutes), "$minutes", canAddMinute(seconds)) {
+            PartStepper(stringResource(Res.string.durationPicker_minutes), "$minutes", canAddMinute(seconds)) {
                 seconds =
                     steppingMinutes(seconds, it)
             }
-            PartStepper(stringResource(R.string.durationPicker_seconds), "$rest".padStart(2, '0'), canAdd = true) {
+            PartStepper(stringResource(Res.string.durationPicker_seconds), "$rest".padStart(2, '0'), canAdd = true) {
                 seconds = steppingSeconds(seconds, it, secondsStep)
             }
         }
@@ -138,7 +150,11 @@ private fun PartStepper(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), style = KettleType.default, color = KettleTheme.colors.text)
-        StepButton(R.drawable.icon_remove, stringResource(R.string.common_decrease, label), value = value) { step(-1) }
+        StepButton(
+            R.drawable.icon_remove,
+            stringResource(Res.string.common_decrease, label),
+            value = value,
+        ) { step(-1) }
         Text(
             value,
             Modifier.widthIn(min = 48.dp),
@@ -146,7 +162,7 @@ private fun PartStepper(
             color = KettleTheme.colors.text,
             textAlign = TextAlign.Center,
         )
-        StepButton(R.drawable.icon_add, stringResource(R.string.common_increase, label), canAdd, value) { step(+1) }
+        StepButton(R.drawable.icon_add, stringResource(Res.string.common_increase, label), canAdd, value) { step(+1) }
     }
 }
 
@@ -163,10 +179,10 @@ internal fun spokenDuration(seconds: Double): String {
     val parts =
         listOfNotNull(
             minutes.takeIf { it > 0 }?.let {
-                pluralText(R.plurals.durationPicker_minutesSpoken, R.string.durationPicker_minutesSpoken_zero, it)
+                pluralText(Res.plurals.durationPicker_minutesSpoken, Res.string.durationPicker_minutesSpoken_zero, it)
             },
             rest.takeIf { it > 0 || minutes == 0 }?.let {
-                pluralText(R.plurals.durationPicker_secondsSpoken, R.string.durationPicker_secondsSpoken_zero, it)
+                pluralText(Res.plurals.durationPicker_secondsSpoken, Res.string.durationPicker_secondsSpoken_zero, it)
             },
         )
     return parts.joinToString(" ")

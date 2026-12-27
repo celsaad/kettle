@@ -47,6 +47,14 @@ class ComposeStringsTest {
     }
 
     @Test
+    fun `text Compose can't carry fails the build rather than rendering wrong`() {
+        val specifier = assertThrows<IllegalArgumentException> { line("costs %1${'$'}s") }
+        assertEquals("en k: a literal %N\$ reads as an argument in Compose", specifier.message)
+        val control = assertThrows<IllegalArgumentException> { line("a\rb") }
+        assertEquals("en k: a control character Compose's strings.xml can't carry", control.message)
+    }
+
+    @Test
     fun `the checks are the same as Android's`() {
         assertThrows<IllegalArgumentException> { line("{{- name}}") }
     }

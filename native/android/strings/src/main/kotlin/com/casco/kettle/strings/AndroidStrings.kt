@@ -191,15 +191,9 @@ private fun render(
             }
             when (entry) {
                 is StringEntry -> {
-                    val android = dialect == ResourceDialect.ANDROID
-                    val unformatted =
-                        if (android && args.isEmpty() &&
-                            '%' in entry.value
-                        ) {
-                            """ formatted="false""""
-                        } else {
-                            ""
-                        }
+                    // aapt2 would read a lone `%` as a format specifier; CMP's formatter never would.
+                    val literalPercent = dialect == ResourceDialect.ANDROID && args.isEmpty() && '%' in entry.value
+                    val unformatted = if (literalPercent) """ formatted="false"""" else ""
                     appendLine("""    <string name="${entry.name}"$unformatted>${format(entry.value)}</string>""")
                 }
 
@@ -266,7 +260,7 @@ private fun formatValue(
     var text =
         when (dialect) {
             ResourceDialect.ANDROID -> escape(value)
-            ResourceDialect.COMPOSE -> escapeForCompose(value)
+            ResourceDialect.COMPOSE -> escapeForCompose(language, key, value)
         }
     if (dialect == ResourceDialect.ANDROID && args.isNotEmpty()) text = text.replace("%", "%%")
     // Escaping leaves braces and identifiers alone, so the placeholders are still intact to replace.
@@ -314,5 +308,22 @@ private val COMPOSE_ESCAPES =
  * backslash before the three escapes it decodes. Nothing else, since it unescapes nothing else: an
  * aapt2 `\'` would reach the screen with its backslash.
  */
-private fun escapeForCompose(value: String): String =
-    value.map { COMPOSE_ESCAPES[it] ?: it.toString() }.joinToString("")
+private fun escapeForCompose(
+    language: String,
+    key: String,
+    value: String,
+): String {
+    // What it can't say at all: the formatter would substitute a literal `%1$s` (or throw, in a string
+    // with no arguments), the XML parser turns a carriage return into a newline, and XML 1.0 refuses
+    // every other control character.
+    require(
+        !COMPOSE_SPECIFIER.containsMatchIn(value),
+    ) { "$language $key: a literal %N\$ reads as an argument in Compose" }
+    require(value.none { it < ' ' && it != '\n' && it != '\t' }) {
+        "$language $key: a control character Compose's strings.xml can't carry"
+    }
+    return value.map { COMPOSE_ESCAPES[it] ?: it.toString() }.joinToString("")
+}
+
+// CMP's `SimpleStringFormatRegex`, the only thing its formatter replaces.
+private val COMPOSE_SPECIFIER = Regex("""%\d+\$[ds]""")

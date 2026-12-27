@@ -23,7 +23,7 @@ plus a local session log, one file per session. No server, no account.
   It covers more than the app: `:repo-checks` holds the docs, the site and the store copy, so a
   prose-only change runs it too. It needs no `pnpm install`, since it reads the repo's plain files
   and nothing from Node. `./gradlew ktlintFormat` formats the Kotlin; a single module's tests are
-  `./gradlew :<module>:test` (`:shared:jvmTest`, `:app:testDebugUnitTest`).
+  `./gradlew :<module>:test` (`:shared:jvmTest`, `:app:testDebugUnitTest`, `:ui:testAndroidHostTest`).
 
 ## Working on a feature
 

@@ -29,9 +29,11 @@ fun pluralText(
     count: Int,
     vararg args: Any,
 ): String {
-    // Read whatever the count, so the composition reads the same resources on every recomposition.
-    val zero = stringResource(zeroId, count, *args)
-    return if (count == 0 && zero.isNotEmpty()) zero else pluralStringResource(id, count, count, *args)
+    if (count == 0) {
+        val zero = stringResource(zeroId, count, *args)
+        if (zero.isNotEmpty()) return zero
+    }
+    return pluralStringResource(id, count, count, *args)
 }
 
 /** [pluralText] outside composition, for a notification or a share sheet, in [environment]'s locale. */

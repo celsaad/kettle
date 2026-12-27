@@ -3,7 +3,7 @@ config:
 
 # Every rule whose default skips tests, with KMP's Android host tests (`:ui`'s `androidHostTest`) added:
 # detekt's default globs predate that source set's name. Setting `excludes` replaces the default list,
-# so it is restated whole, once, and aliased.
+# so it is restated whole, once, and aliased (MagicNumber's also skips scripts, so it has its own).
 comments:
   KDocReferencesNonPublicProperty:
     excludes:
@@ -55,7 +55,19 @@ naming:
     ignoreAnnotated: ['Composable']
 style:
   MagicNumber:
-    excludes: *tests
+    excludes:
+      [
+        '**/test/**',
+        '**/androidTest/**',
+        '**/commonTest/**',
+        '**/jvmTest/**',
+        '**/androidUnitTest/**',
+        '**/androidInstrumentedTest/**',
+        '**/jsTest/**',
+        '**/iosTest/**',
+        '**/*.kts',
+        '**/androidHostTest/**',
+      ]
   # Off in detekt's defaults, and nothing else here catches it: ktlint's rule isn't in this ruleset, and
   # the compiler doesn't warn. The editor ports' leftovers had piled up unseen before this was on (#274).
   UnusedImports:

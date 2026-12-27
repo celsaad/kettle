@@ -20,6 +20,6 @@ internal fun Resources.weekLabel(
     number: Long,
     day: String?,
 ): String {
-    val week = getString(R.string.programs_week, number)
+    val week = getString(R.string.programs_week, number.toString())
     return if (day.isNullOrEmpty()) week else "$week · $day"
 }

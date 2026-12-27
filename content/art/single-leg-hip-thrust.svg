@@ -11,7 +11,7 @@
       <path d="M2,0 V22"/>
       <path d="M26,0 V22"/>
     </g>
-    <circle cx="30" cy="47" r="7.5"/>
+    <circle cx="31" cy="51" r="7.5"/>
     <path d="M36,59 L66,50"/>
     <path d="M66,50 L88,52"/>
     <path d="M88,52 L90,82"/>

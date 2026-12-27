@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" fill="none">
   <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
     <path d="M8,84 H112"/>
-    <!-- Low, one arm bent under the chest taking the weight and the other straight out ahead along the
-         floor: the long straight arm is the drawing, and it runs well clear of the head so the two
-         don't read as one shape. -->
+    <!-- Low, one arm bent under the chest taking the weight and the other reaching straight out to the
+         floor ahead: the long straight arm is the drawing, and it runs well clear of the head so the
+         two don't read as one shape. -->
     <path d="M20,80 L86,60"/>
     <path d="M20,80 L13,83"/>
     <path d="M86,60 L91,58"/>

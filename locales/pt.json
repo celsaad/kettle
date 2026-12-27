@@ -451,11 +451,7 @@
       "repsDoneAimTarget": "Reps feitas · busque {{aim}} · meta {{target}}",
       "effortLabel": "Esforço · opcional",
       "tryLoad": "Tentar {{weight}}",
-      "lastRound": "Rodada {{round}}: {{reps}}",
-      "readyToProgress": "Pronto para evoluir",
-      "readyToProgressAction": "Escolher um exercício mais difícil",
-      "ladderNext": "Próximo: {{name}}",
-      "ladderNextAction": "Trocar por ele nesta sessão"
+      "lastRound": "Rodada {{round}}: {{reps}}"
     },
     "numberPad": {
       "dismiss": "Fechar teclado",
@@ -937,7 +933,7 @@
     "bodyweight-squats": "Agachamento livre: pés apoiados, quadril para trás e para baixo, braços à frente.",
     "inverted-rows": "Remada invertida: pendurado sob uma barra, calcanhares no chão, corpo reto.",
     "split-squats": "Afundo estático: um pé à frente, o joelho de trás descendo em direção ao chão.",
-    "glute-bridge": "Elevação de quadril: deitado de costas, pés apoiados, quadril elevado.",
+    "glute-bridge": "Ponte de glúteos: deitado de costas, pés apoiados, quadril elevado.",
     "plank": "Prancha: antebraços no chão, corpo mantido em linha reta.",
     "mountain-climbers": "Escalador: posição de flexão com um joelho puxado sob o peito.",
     "db-goblet-squat": "Agachamento goblet: halter na vertical junto ao peito, quadril para trás e para baixo.",

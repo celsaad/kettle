@@ -426,11 +426,7 @@
       "repsDoneAimTarget": "Reps done · aim {{aim}} · target {{target}}",
       "effortLabel": "Effort · optional",
       "tryLoad": "Try {{weight}}",
-      "lastRound": "Round {{round}}: {{reps}}",
-      "readyToProgress": "Ready to progress",
-      "readyToProgressAction": "Choose a harder exercise",
-      "ladderNext": "Next: {{name}}",
-      "ladderNextAction": "Swap it in for this session"
+      "lastRound": "Round {{round}}: {{reps}}"
     },
     "numberPad": {
       "dismiss": "Dismiss keypad",
@@ -945,14 +941,14 @@
     "cal-plank": "Plank: forearms on the floor, body held in a straight line.",
     "cal-long-lever-plank": "Long-lever plank: forearms on the floor, body held in a straight line.",
     "cal-rkc-plank": "RKC plank: forearms on the floor, body held in a straight line.",
-    "cal-incline-push-up": "Incline push-up: hands on a table’s edge, body in a straight line from heel to head.",
+    "cal-incline-push-up": "Incline push-up: hands on a table's edge, body in a straight line from heel to head.",
     "cal-diamond-push-up": "Diamond push-up: hands together under the chest, body in a straight line.",
     "cal-archer-push-up": "Archer push-up: low, one arm bent under the chest, the other reaching straight out to the floor ahead.",
     "cal-bulgarian-split-squat": "Bulgarian split squat: one foot forward, the rear foot raised on a chair behind.",
     "cal-shrimp-squat": "Shrimp squat: a squat on one leg, the other folded behind, its foot held in the hand.",
     "cal-negative-pull-up": "Negative pull-up: hanging from a bar, lowering slowly with the feet off the floor.",
     "cal-single-leg-bridge": "Single-leg glute bridge: lying on the back, one foot planted, hips lifted, the other leg straight.",
-    "cal-single-leg-hip-thrust": "Single-leg hip thrust: upper back against a chair’s edge, one foot planted, hips lifted, the other leg raised."
+    "cal-single-leg-hip-thrust": "Single-leg hip thrust: upper back against a chair's edge, one foot planted, hips lifted, the other leg raised."
   },
   "exerciseEditor": {
     "newTitle": "New exercise",

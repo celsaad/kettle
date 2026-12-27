@@ -76,9 +76,9 @@ a straight line, which is what these drawings exist to show.
   The ban above is why the floor press is drawn on the floor. A bench press has no such escape:
   without the bench it is a floor press, a different exercise that already has a drawing. So the
   bench is here, held to three strokes, and the ban stands everywhere else: no rack, no plates on the
-  floor, no gym. (A chair and a table are home supports, not gym furniture: see the Chair part and the
-  Calisthenics Ladders below.) The pull-up has **no ground line**, for the same reason the AMRAP ring has none: the
-  feet are off the floor, and a line under them would put them back on it.
+  floor, no gym. (A chair and a table are home supports, not gym furniture: see the Chair part and
+  the Calisthenics Ladders below.) The pull-up has **no ground line**, for the same reason the AMRAP
+  ring has none: the feet are off the floor, and a line under them would put them back on it.
 - **Conditioning.** The only drawings that have to say something about *time* rather than about a
   shape, which is where the source sheet went wrong: its stopwatch read "60s" and its dial "12 min".
   Both are values the user can edit, so the drawing would go quietly wrong in the one place the app

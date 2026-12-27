@@ -401,11 +401,7 @@
       "repsDoneAimTarget": "完了レップ · 狙い{{aim}} · 目標{{target}}",
       "effortLabel": "きつさ · 任意",
       "tryLoad": "{{weight}}に挑戦",
-      "lastRound": "{{round}}ラウンド目：{{reps}}",
-      "readyToProgress": "次の段階へ",
-      "readyToProgressAction": "より難しい種目を選ぶ",
-      "ladderNext": "次へ: {{name}}",
-      "ladderNextAction": "このセッションで入れ替える"
+      "lastRound": "{{round}}ラウンド目：{{reps}}"
     },
     "numberPad": {
       "dismiss": "キーパッドを閉じる",

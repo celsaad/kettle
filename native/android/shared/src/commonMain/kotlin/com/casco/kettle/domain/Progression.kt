@@ -16,8 +16,9 @@ package com.casco.kettle.domain
  *
  * A session's working load is the heaviest of its first [plannedSets] sets, for the base and the step
  * alike, so ramp-up and back-off sets don't pull the two apart, and a set added past the plan (#724)
- * neither hides Try nor lifts it: a top single after two 12s at 20 kg still means 20 kg reached the top. The step is [learnedStepKg], else the smallest jump the
- * equipment has in [units]. [priorSessions] newest first, as `previousSetFor` takes them.
+ * neither hides Try nor lifts it: a top single after two 12s at 20 kg still means 20 kg reached the
+ * top. The step is [learnedStepKg], else the smallest jump the equipment has in [units].
+ * [priorSessions] newest first, as `previousSetFor` takes them.
  */
 fun progressionLoadKg(
     step: RunnerStep.Reps,

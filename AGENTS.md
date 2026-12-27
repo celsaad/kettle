@@ -106,7 +106,9 @@ mistake here that cannot be fixed for anyone who has already installed it.
   #640): Android's backup and phone-to-phone transfer must carry the library and log.
 
 - `native/android/` — the app: a Kotlin Multiplatform `:shared` module (the domain port), a
-  Compose `:app`, and `:strings`, which generates `:app`'s string resources from the locale bundles
+  Compose `:app`, `:ui`, the Compose Multiplatform module M8 moves the screens into (#407; empty but
+  for its common `pluralText` until then, and nothing Android-only in its `commonMain`), and
+  `:strings`, which generates `:app`'s string resources and `:ui`'s `Res` from the locale bundles
   on every build (never committed; plurals go through
   `pluralText`, not `pluralStringResource`), `:theme`, which generates its Compose theme from
   `theme.json` the same way and copies the fonts its `Fonts` names out of

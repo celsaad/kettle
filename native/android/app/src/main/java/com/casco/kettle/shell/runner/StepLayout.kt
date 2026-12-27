@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
@@ -113,20 +115,24 @@ internal fun StepLayout(
     val fit = LocalRunnerFit.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val short = maxHeight < SHORT_STEP
-        when {
-            // A short window keeps #654's rule at any width: the room is the height's, and there's none to fit.
-            fit == RunnerFit.Compact || short -> {
-                // One column, so a phone's middle reads as it always has: the number, then what sets it.
-                val middleAndUnder = @Composable { Stacked(Modifier.fillMaxWidth(), listOf(middleSlot, underSlot)) }
-                PhoneStep(topSlot, middleAndUnder, controlsSlot, bottomSlot, short)
-            }
+        // Read by a step that orders its top for a short room (#721); provided where the slots are placed,
+        // so the movable content sees it.
+        CompositionLocalProvider(LocalShortStep provides short) {
+            when {
+                // A short window keeps #654's rule at any width: the room is the height's, and there's none to fit.
+                fit == RunnerFit.Compact || short -> {
+                    // One column, so a phone's middle reads as it always has: the number, then what sets it.
+                    val middleAndUnder = @Composable { Stacked(Modifier.fillMaxWidth(), listOf(middleSlot, underSlot)) }
+                    PhoneStep(topSlot, middleAndUnder, controlsSlot, bottomSlot, short)
+                }
 
-            split && fit == RunnerFit.Wide -> {
-                SplitStep(topSlot, middleSlot, underSlot, controlsSlot, bottomSlot)
-            }
+                split && fit == RunnerFit.Wide -> {
+                    SplitStep(topSlot, middleSlot, underSlot, controlsSlot, bottomSlot)
+                }
 
-            else -> {
-                FittedStep(topSlot, middleSlot, underSlot, controlsSlot, bottomSlot)
+                else -> {
+                    FittedStep(topSlot, middleSlot, underSlot, controlsSlot, bottomSlot)
+                }
             }
         }
     }
@@ -371,3 +377,6 @@ internal fun runnerFitOf(width: Dp) =
     }
 
 internal val LocalRunnerFit = staticCompositionLocalOf { RunnerFit.Compact }
+
+/** Whether the step has under [SHORT_STEP] of room, where only the bottom row is pinned (#654). */
+internal val LocalShortStep = compositionLocalOf { false }

@@ -2,7 +2,6 @@ package com.casco.kettle.shell.exerciseeditor
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,15 +22,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.collapse
-import androidx.compose.ui.semantics.expand
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.ExerciseDraft
 import com.casco.kettle.shell.R
+import com.casco.kettle.shell.form.PickerButton
 import com.casco.kettle.shell.library.ExerciseBadge
-import com.casco.kettle.shell.theme.Chevron
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
@@ -49,26 +45,13 @@ internal fun NextExerciseField(
     choices: List<Exercise>,
 ) {
     val colors = KettleTheme.colors
-    val shape = RoundedCornerShape(10.dp)
     var open by rememberSaveable { mutableStateOf(false) }
     val toggle = { open = !open }
     val none = stringResource(R.string.exerciseEditor_nextNone)
     val chosen = draft.next?.let { id -> choices.firstOrNull { it.id == id }?.name ?: id }
-    Label(stringResource(R.string.exerciseEditor_nextLabel), compact = false)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clip(shape)
-            .border(1.dp, colors.lineStrong, shape)
-            .clickable(role = Role.Button, onClick = toggle)
-            .semantics { if (open) collapse { true.also { toggle() } } else expand { true.also { toggle() } } }
-            .padding(horizontal = Spacing.two),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(chosen ?: none, Modifier.weight(1f), style = KettleType.smallMedium, color = colors.text)
-        Chevron(expanded = open)
-    }
+    val label = stringResource(R.string.exerciseEditor_nextLabel)
+    Label(label, compact = false)
+    PickerButton(label, chosen ?: none, open, toggle)
     Text(
         stringResource(R.string.exerciseEditor_nextHint),
         Modifier.padding(top = Spacing.one),

@@ -1,12 +1,73 @@
 config:
   warningsAsErrors: true
 
+# Every rule whose default skips tests, with KMP's Android host tests (`:ui`'s `androidHostTest`) added:
+# detekt's default globs predate that source set's name. Setting `excludes` replaces the default list,
+# so it is restated whole, once, and aliased (MagicNumber's also skips scripts, so it has its own).
+comments:
+  KDocReferencesNonPublicProperty:
+    excludes:
+      &tests [
+        '**/test/**',
+        '**/androidTest/**',
+        '**/commonTest/**',
+        '**/jvmTest/**',
+        '**/androidUnitTest/**',
+        '**/androidInstrumentedTest/**',
+        '**/jsTest/**',
+        '**/iosTest/**',
+        '**/androidHostTest/**',
+      ]
+  UndocumentedPublicClass:
+    excludes: *tests
+  UndocumentedPublicFunction:
+    excludes: *tests
+  UndocumentedPublicProperty:
+    excludes: *tests
+complexity:
+  StringLiteralDuplication:
+    excludes: *tests
+  TooManyFunctions:
+    excludes: *tests
+exceptions:
+  InstanceOfCheckForException:
+    excludes: *tests
+  ThrowingExceptionsWithoutMessageOrCause:
+    excludes: *tests
+  TooGenericExceptionCaught:
+    excludes: *tests
+performance:
+  ForEachOnRange:
+    excludes: *tests
+  SpreadOperator:
+    excludes: *tests
+potential-bugs:
+  LateinitUsage:
+    excludes: *tests
+  UnsafeCallOnNullableType:
+    excludes: *tests
+
 # Compose's conventions, which detekt's defaults predate: a composable is named like the UI it emits,
 # and a preview is called by Android Studio rather than by any code detekt can see.
 naming:
   FunctionNaming:
+    excludes: *tests
     ignoreAnnotated: ['Composable']
 style:
+  MagicNumber:
+    excludes:
+      [
+        '**/test/**',
+        '**/androidTest/**',
+        '**/commonTest/**',
+        '**/jvmTest/**',
+        '**/androidUnitTest/**',
+        '**/androidInstrumentedTest/**',
+        '**/jsTest/**',
+        '**/iosTest/**',
+        '**/*.kts',
+        '**/androidHostTest/**',
+      ]
   # Off in detekt's defaults, and nothing else here catches it: ktlint's rule isn't in this ruleset, and
   # the compiler doesn't warn. The editor ports' leftovers had piled up unseen before this was on (#274).
   UnusedImports:
@@ -20,3 +81,7 @@ style:
     imports:
       - value: 'androidx.compose.ui.res.pluralStringResource'
         reason: 'Use pluralText, which takes the _zero branch Android skips for Portuguese.'
+      - value: 'org.jetbrains.compose.resources.pluralStringResource'
+        reason: 'Use pluralText, which takes the _zero branch Compose Multiplatform skips for Portuguese.'
+      - value: 'org.jetbrains.compose.resources.getPluralString'
+        reason: 'Use the suspend pluralText, which takes the _zero branch Compose Multiplatform skips for Portuguese.'

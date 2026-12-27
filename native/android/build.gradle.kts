@@ -5,9 +5,12 @@ plugins {
     base
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.test) apply false
+    alias(libs.plugins.android.kotlin.multiplatform.library) apply false
+    alias(libs.plugins.android.lint) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.compose.multiplatform) apply false
     alias(libs.plugins.detekt)
     alias(libs.plugins.ktlint)
 }
@@ -27,8 +30,13 @@ allprojects {
     apply(plugin = "io.gitlab.arturbosch.detekt")
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
 
+    // Generated sources a KMP source set reads from the build directory, Compose's `Res` among them: not
+    // ours to format, and regenerated on the next build whatever ktlint does to them. This project's own
+    // build directory, not any `/build/` in the path, which a checkout under `~/build` would match.
+    val buildDir = layout.buildDirectory.get().asFile
     ktlint {
         version.set(ktlintVersion)
+        filter { exclude { it.file.startsWith(buildDir) } }
     }
 
     detekt {

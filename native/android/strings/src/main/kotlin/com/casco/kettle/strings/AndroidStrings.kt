@@ -92,15 +92,35 @@ private fun flatten(
 internal const val ENGLISH = "en"
 
 /**
- * Every bundle as an Android `strings.xml`, keyed by its resource directory: English goes in `values`,
- * and each other language in `values-<language>`.
+ * Who reads a generated `strings.xml` back, since the two readers disagree on everything past XML's
+ * own entities. During M8's string move (#589) the same bundles feed both: `:app`'s `R` through aapt2,
+ * and `:ui`'s `Res` through Compose Multiplatform's resource converter.
+ */
+enum class ResourceDialect {
+    /** aapt2: backslash-escaped quotes, quoting for runs of spaces, `%%` in a formatted string. */
+    ANDROID,
+
+    /**
+     * Compose Multiplatform 1.12's converter (`handleSpecialCharacters`): the XML text as it stands,
+     * with only `\n`, `\t`, `\uXXXX` and `\\` unescaped. Quotes and spaces are literal, and its
+     * formatter replaces `%1$s` alone, so a `%` is never doubled.
+     */
+    COMPOSE,
+}
+
+/**
+ * Every bundle as a `strings.xml` in [dialect], keyed by its resource directory: English goes in
+ * `values`, and each other language in `values-<language>`.
  *
  * Argument numbers come from English, so a call site passes the same arguments in the same order
  * whatever the locale: alphabetical by placeholder name, with a plural's `count` always first.
  * Alphabetical rather than order of appearance because English gets reworded, and a reworded sentence
  * that renumbered its arguments would swap them at every call site without failing anything.
  */
-fun generateResources(bundles: Map<String, String>): Map<String, String> {
+fun generateResources(
+    bundles: Map<String, String>,
+    dialect: ResourceDialect = ResourceDialect.ANDROID,
+): Map<String, String> {
     val parsed = bundles.mapValues { (_, json) -> parseBundle(json).also(::checkNames) }
     val english = parsed.getValue(ENGLISH).associateBy { it.key }
     for ((language, entries) in parsed) {
@@ -111,7 +131,7 @@ fun generateResources(bundles: Map<String, String>): Map<String, String> {
     val arguments = english.mapValues { (_, entry) -> entry.arguments }
     return parsed.entries.associate { (language, entries) ->
         val dir = if (language == ENGLISH) "values" else "values-$language"
-        dir to render(language, entries, arguments)
+        dir to render(language, entries, arguments, dialect)
     }
 }
 
@@ -156,6 +176,7 @@ private fun render(
     language: String,
     entries: List<Entry>,
     arguments: Map<String, List<String>>,
+    dialect: ResourceDialect,
 ): String =
     buildString {
         appendLine("""<?xml version="1.0" encoding="utf-8"?>""")
@@ -164,13 +185,15 @@ private fun render(
         for (entry in entries) {
             val args = arguments[entry.key].orEmpty()
 
-            fun format(value: String) = formatValue(language, entry.key, value, args)
+            fun format(value: String) = formatValue(language, entry.key, value, args, dialect)
             if (args.isNotEmpty()) {
                 appendLine("    <!-- ${args.withIndex().joinToString { (i, name) -> "%${i + 1}\$s = $name" }} -->")
             }
             when (entry) {
                 is StringEntry -> {
-                    val unformatted = if (args.isEmpty() && '%' in entry.value) """ formatted="false"""" else ""
+                    // aapt2 would read a lone `%` as a format specifier; CMP's formatter never would.
+                    val literalPercent = dialect == ResourceDialect.ANDROID && args.isEmpty() && '%' in entry.value
+                    val unformatted = if (literalPercent) """ formatted="false"""" else ""
                     appendLine("""    <string name="${entry.name}"$unformatted>${format(entry.value)}</string>""")
                 }
 
@@ -219,22 +242,27 @@ private fun checkNames(entries: List<Entry>) {
 }
 
 /**
- * A value as Android reads it back: escaped, and with each `{{name}}` turned into its positional
- * argument. A value with arguments goes through `String.format` at the call site, so its own `%` is
- * doubled there; one without is never formatted and keeps it as written.
+ * A value as [dialect] reads it back: escaped, and with each `{{name}}` turned into its positional
+ * argument. On Android a value with arguments goes through `String.format` at the call site, so its own
+ * `%` is doubled there; one without is never formatted and keeps it as written.
  */
 private fun formatValue(
     language: String,
     key: String,
     value: String,
     args: List<String>,
+    dialect: ResourceDialect,
 ): String {
     val used = placeholders(key, value)
     for (name in used) {
         require(name in args) { "$language $key: {{$name}} isn't a placeholder in English" }
     }
-    var text = escape(value)
-    if (args.isNotEmpty()) text = text.replace("%", "%%")
+    var text =
+        when (dialect) {
+            ResourceDialect.ANDROID -> escape(value)
+            ResourceDialect.COMPOSE -> escapeForCompose(language, key, value)
+        }
+    if (dialect == ResourceDialect.ANDROID && args.isNotEmpty()) text = text.replace("%", "%%")
     // Escaping leaves braces and identifiers alone, so the placeholders are still intact to replace.
     return PLACEHOLDER.replace(text) { "%${args.indexOf(it.groupValues[1]) + 1}\$s" }
 }
@@ -264,3 +292,36 @@ private fun escape(value: String): String {
     val needsQuoting = value.startsWith(' ') || value.endsWith(' ') || "  " in value
     return if (needsQuoting) "\"$text\"" else text
 }
+
+private val COMPOSE_ESCAPES =
+    mapOf(
+        '\\' to "\\\\",
+        '\n' to "\\n",
+        '\t' to "\\t",
+        '&' to "&amp;",
+        '<' to "&lt;",
+        '>' to "&gt;",
+    )
+
+/**
+ * A value as Compose Multiplatform's converter will read it back verbatim: XML's entities, and a
+ * backslash before the three escapes it decodes. Nothing else, since it unescapes nothing else: an
+ * aapt2 `\'` would reach the screen with its backslash.
+ */
+private fun escapeForCompose(
+    language: String,
+    key: String,
+    value: String,
+): String {
+    // What it can't say at all: the formatter would substitute a literal `%1$s` (or throw, in a string
+    // with no arguments), the XML parser turns a carriage return into a newline, and XML 1.0 refuses
+    // every other control character.
+    val specifier = COMPOSE_SPECIFIER.containsMatchIn(value)
+    require(!specifier) { "$language $key: a literal %N\$ reads as an argument in Compose" }
+    val control = value.any { it < ' ' && it != '\n' && it != '\t' }
+    require(!control) { "$language $key: a control character Compose's strings.xml can't carry" }
+    return value.map { COMPOSE_ESCAPES[it] ?: it.toString() }.joinToString("")
+}
+
+// CMP's `SimpleStringFormatRegex`, the only thing its formatter replaces.
+private val COMPOSE_SPECIFIER = Regex("""%\d+\$[ds]""")

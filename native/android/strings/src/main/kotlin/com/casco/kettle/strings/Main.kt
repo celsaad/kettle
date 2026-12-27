@@ -2,16 +2,22 @@ package com.casco.kettle.strings
 
 import java.io.File
 
-private val USAGE = listOf("<locales dir>", "<output res dir>")
+private const val COMPOSE_FLAG = "--compose"
+
+private val USAGE = listOf("[$COMPOSE_FLAG]", "<locales dir>", "<output res dir>")
 
 /**
  * Every `<language>.json` in the locales directory, written as `values/strings.xml`,
- * `values-pt/strings.xml` and so on under the output, and their languages as `xml/locales_config.xml`.
- * The output is cleared first, so a dropped language can't linger from an earlier build.
+ * `values-pt/strings.xml` and so on under the output. Android's output (`:app`'s `res`) also gets their
+ * languages as `xml/locales_config.xml`; with `--compose` the files are in [ResourceDialect.COMPOSE],
+ * for `:ui`'s `composeResources`, which has no use for a locale config. The output is cleared first, so
+ * a dropped language can't linger from an earlier build.
  */
 fun main(args: Array<String>) {
-    require(args.size == USAGE.size) { "usage: ${USAGE.joinToString(" ")}" }
-    val (locales, output) = args
+    val compose = args.firstOrNull() == COMPOSE_FLAG
+    val paths = if (compose) args.drop(1) else args.toList()
+    require(paths.size == USAGE.size - 1) { "usage: ${USAGE.joinToString(" ")}" }
+    val (locales, output) = paths
     val bundles =
         File(locales)
             .listFiles { file -> file.extension == "json" }
@@ -19,10 +25,13 @@ fun main(args: Array<String>) {
             .sortedBy { it.name }
             .associate { it.nameWithoutExtension to it.readText() }
 
+    val dialect = if (compose) ResourceDialect.COMPOSE else ResourceDialect.ANDROID
     val out = File(output)
     out.deleteRecursively()
-    for ((dir, xml) in generateResources(bundles)) {
+    for ((dir, xml) in generateResources(bundles, dialect)) {
         File(out, dir).apply { mkdirs() }.resolve("strings.xml").writeText(xml)
     }
-    File(out, "xml").apply { mkdirs() }.resolve("locales_config.xml").writeText(localeConfig(bundles.keys))
+    if (!compose) {
+        File(out, "xml").apply { mkdirs() }.resolve("locales_config.xml").writeText(localeConfig(bundles.keys))
+    }
 }

@@ -1,7 +1,8 @@
 // The native app (docs/native-migration-plan.md). `:shared` is the Kotlin Multiplatform domain the
-// iOS app reuses later; `:app` is the Android app; `:strings` generates `:app`'s string resources from
-// the locale bundles, `:theme` its Compose theme from `theme.json`, and `:art` its exercise drawings
-// from `content/art/`.
+// iOS app reuses later; `:ui` the Compose Multiplatform UI the screens move into over M8 (#407); `:app`
+// is the Android app. `:strings` generates the string resources of `:app` and `:ui` from the locale
+// bundles, `:theme` `:app`'s Compose theme from `theme.json`, and `:art` its exercise drawings from
+// `content/art/`.
 // `:benchmark` times a cold start to a drawn home screen, the shell's against today's app.
 pluginManagement {
     repositories {
@@ -20,4 +21,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "kettle"
-include(":shared", ":app", ":strings", ":theme", ":art", ":benchmark", ":repo-checks")
+include(":shared", ":ui", ":app", ":strings", ":theme", ":art", ":benchmark", ":repo-checks")

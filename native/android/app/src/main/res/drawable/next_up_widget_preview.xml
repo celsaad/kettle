@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The widget as shapes, for a picker that can't draw a layout: no words, which an image can't translate. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="250dp"
-    android:height="110dp"
+    android:width="200dp"
+    android:height="88dp"
     android:viewportWidth="250"
     android:viewportHeight="110">
     <path

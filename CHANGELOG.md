@@ -20,6 +20,12 @@ here, next to what it describes.
 
 ## Unreleased
 
+Nothing since 0.21.0.
+
+---
+
+## 0.21.0 — versionCode 28, 27 December 2026
+
 ### What changed
 
 - **For time, a new exercise type**: a set number of rounds done as fast as you can, scored by the
@@ -78,6 +84,27 @@ here, next to what it describes.
   are kept, the set on screen isn't logged, and the session ends at the last thing you did, not when
   it timed out. A silent notification says so. Settings → End forgotten workouts picks 15, 30 or 60
   minutes, or Off. A rest, a hold or an interval running its clock is never cut short (#723).
+
+### Play release notes
+
+Counted at 334 (en-US) and 371 (pt-BR), against a limit of 500. Re-count programmatically
+if you edit them rather than trusting these numbers — over-limit copy is a rejected upload, not a
+truncated one.
+
+Two blocks, as in 0.8.0 onwards: the Play listing does not carry ja-JP.
+
+```
+<en-US>
+What's new
+
+Two new exercise types: For time and Loaded distance (sled, carries, lunges), plus the Hybrid Race and Calisthenics Ladders packs. An exercise can name the harder one to move on to, and a set now aims for one more rep. Tablets and foldables get a side rail and side-by-side screens. A forgotten workout now ends by itself.
+</en-US>
+<pt-BR>
+Novidades
+
+Dois novos tipos de exercício: Por tempo e Distância com carga (trenó, carregamentos, avanços), além dos pacotes Prova Híbrida e Progressões de Calistenia. Um exercício pode indicar o próximo, mais difícil, e uma série agora mira uma repetição a mais. Tablets e dobráveis ganham uma barra lateral e telas lado a lado. Um treino esquecido agora termina sozinho.
+</pt-BR>
+```
 
 ---
 

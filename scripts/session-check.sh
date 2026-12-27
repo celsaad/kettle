@@ -26,7 +26,10 @@
 #
 # On an emulator, doze is forced (`deviceidle force-idle`) and a PIN set for the timing check, each
 # confirmed before the rest is timed, and a call is rung (never answered) to check a cue is skipped.
-# On a phone the lock settings are left alone and the call check is skipped, saying so.
+# On a phone the lock settings are left alone and the call check is skipped, saying so. So are the
+# kill-and-Resume checks that follow a screen-off when the phone has a PIN or biometrics: the script can't
+# get past that lock, and the recovery prompt only shows on an unlocked launch. Set the phone's lock to
+# None or Swipe to run them; the emulator runs them all.
 #
 # Leaves the target as it found it, a failing or interrupted run included: the .dev data folder
 # restored byte for byte (checked), POST_NOTIFICATIONS granted, and the emulator's PIN and doze
@@ -401,6 +404,23 @@ close_session
 
 step 'Process death, mid-set and mid-rest'
 kill_app() { a shell "run-as $package kill -9 \$(pidof $package)"; }
+# Whether a relaunch now would land behind the lock screen (#724). After a screen-off, `wm
+# dismiss-keyguard` can't get past a PIN or biometrics, and the recovery prompt only shows on an unlocked
+# launch, so a phone with a secure lock failed every Resume check after the first screen-off for the
+# script's reason, not the app's. Only on a phone: an emulator sets and clears its own PIN, so a lock
+# showing there is a real failure, and its checks run and fail as they should.
+locked_out() {
+  [ "$emulator" = 0 ] || return 1
+  a shell input keyevent KEYCODE_WAKEUP
+  a shell wm dismiss-keyguard >/dev/null 2>&1
+  sleep 1
+  a shell dumpsys window | grep -qE 'isKeyguardShowing=true|mKeyguardShowing=true|mShowingLockscreen=true'
+}
+# The checks a locked phone can't reach, named, with what to do about it. The session carries on
+# unkilled, so the checks after it still run.
+locked_skip() {
+  skip "$1: the phone is behind a secure lock the script can't dismiss after a screen-off; set it to None or Swipe to run these"
+}
 tap_text() {
   a shell uiautomator dump /sdcard/session-check.xml >/dev/null 2>&1
   local xy
@@ -556,27 +576,31 @@ id=$(field "$(report)" sessionId)
 started=$(state_field "$id" phaseStartedAt)
 round_done 1 >/dev/null
 sleep 2
-kill_app
-sleep 1
-a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-wait_for 20 recovery_asking || true
-tap_text Resume || true
-wait_for 8 is_view Running; check 'killed while racing, Resume carries the race on' $? "$(view)"
-[ "$(state_field "$id" phaseStartedAt)" = "$started" ] && [ "$(state_field "$id" roundsCompleted)" = 1 ]
-check "the race keeps its clock's start and its round" $? "start $(state_field "$id" phaseStartedAt), was $started"
+if locked_out; then locked_skip 'killed while racing, Resume carries the race on, with its clock and round'; else
+  kill_app
+  sleep 1
+  a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  wait_for 20 recovery_asking || true
+  tap_text Resume || true
+  wait_for 8 is_view Running; check 'killed while racing, Resume carries the race on' $? "$(view)"
+  [ "$(state_field "$id" phaseStartedAt)" = "$started" ] && [ "$(state_field "$id" roundsCompleted)" = 1 ]
+  check "the race keeps its clock's start and its round" $? "start $(state_field "$id" phaseStartedAt), was $started"
+fi
 round_done 2 >/dev/null
 sleep 1
 held=$(state_field "$id" finishedAtSec)
 [ -n "$held" ] && [ "$held" != null ]; check 'the last round holds the clock' $? "finishedAtSec '$held'"
 sleep 3
-kill_app
-sleep 1
-a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-wait_for 20 recovery_asking || true
-tap_text Resume || true
-wait_for 8 is_view Running; check 'killed while held, Resume brings the finish back' $? "$(view)"
-sleep 2
-[ "$(state_field "$id" finishedAtSec)" = "$held" ]; check 'the held time is the same after the kill' $? "$(state_field "$id" finishedAtSec), was $held"
+if locked_out; then locked_skip 'killed while held, Resume brings the finish back with the same time'; else
+  kill_app
+  sleep 1
+  a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  wait_for 20 recovery_asking || true
+  tap_text Resume || true
+  wait_for 8 is_view Running; check 'killed while held, Resume brings the finish back' $? "$(view)"
+  sleep 2
+  [ "$(state_field "$id" finishedAtSec)" = "$held" ]; check 'the held time is the same after the kill' $? "$(state_field "$id" finishedAtSec), was $held"
+fi
 rc advance >/dev/null
 wait_for 5 is_view Completed || true
 written=$(session_file "$id")
@@ -603,29 +627,33 @@ wait_for 3 at_step 1; check "Done ends the set and starts the rest" $?
 rest_start=$(state_field "$id" phaseStartedAt)
 first=$(( (rest_start - set_start + 500) / 1000 ))
 [ "$first" -ge 5 ] && [ "$first" -le 9 ]; check 'the set counted the time the screen was off' $? "${first} s"
-kill_app
-sleep 1
-a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-wait_for 20 recovery_asking || true
-tap_text Resume || true
-wait_for 8 is_view Running; check 'killed mid-rest, Resume carries the loaded distance on' $? "$(view)"
-[ "$(step_index)" = 1 ] && [ "$(state_field "$id" phaseStartedAt)" = "$rest_start" ]
-check 'the rest keeps its start across the kill' $? "on step $(step_index), start $(state_field "$id" phaseStartedAt), was $rest_start"
+if locked_out; then locked_skip 'killed mid-rest, Resume carries the loaded distance on, and the rest keeps its start'; else
+  kill_app
+  sleep 1
+  a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  wait_for 20 recovery_asking || true
+  tap_text Resume || true
+  wait_for 8 is_view Running; check 'killed mid-rest, Resume carries the loaded distance on' $? "$(view)"
+  [ "$(step_index)" = 1 ] && [ "$(state_field "$id" phaseStartedAt)" = "$rest_start" ]
+  check 'the rest keeps its start across the kill' $? "on step $(step_index), start $(state_field "$id" phaseStartedAt), was $rest_start"
+fi
 # The rest is 120 s so it outlasts the kill and the relaunch, which can take half a minute on a busy AVD; advanced past here, into set 2, which is
 # killed in turn.
 rc advance >/dev/null
 wait_for 5 at_step 2 || true
 set2_start=$(state_field "$id" phaseStartedAt)
 sleep 2
-kill_app
-sleep 1
-a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-wait_for 20 recovery_asking || true
-tap_text Resume || true
-wait_for 8 is_view Running; check 'killed mid-set, Resume carries the set on' $? "$(view)"
-[ "$(state_field "$id" phaseStartedAt)" = "$set2_start" ]; check 'the set keeps its clock across the kill' $?
-weight=$(state_field "$id" weightKg)
-[ "${weight%.0}" = 40 ]; check 'the load is still set after the kill' $? "weightKg '$weight'"
+if locked_out; then locked_skip 'killed mid-set, Resume carries the set on, with its clock and its load'; else
+  kill_app
+  sleep 1
+  a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  wait_for 20 recovery_asking || true
+  tap_text Resume || true
+  wait_for 8 is_view Running; check 'killed mid-set, Resume carries the set on' $? "$(view)"
+  [ "$(state_field "$id" phaseStartedAt)" = "$set2_start" ]; check 'the set keeps its clock across the kill' $?
+  weight=$(state_field "$id" weightKg)
+  [ "${weight%.0}" = 40 ]; check 'the load is still set after the kill' $? "weightKg '$weight'"
+fi
 rc advance >/dev/null
 wait_for 5 is_view Completed || true
 written=$(session_file "$id")

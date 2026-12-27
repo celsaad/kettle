@@ -108,6 +108,34 @@ class ProgressionTest {
         assertEquals(22.5, progressionLoadKg(squat, prior, UnitSystem.METRIC))
     }
 
+    /**
+     * Last session ran the exercise as a hold, before a type change back to reps (#724): "Last time" reads
+     * that hold and shows no reps, so Try mustn't reach past it to an older reps session.
+     */
+    @Test
+    fun `a hold last time, after a type change, leaves Try silent, as Last time reads it`() {
+        val hold = finishedSession("hold", SessionEntry.TimedHold("squat", listOf(TimedHoldSetLog(30.0, 60.0))))
+        val prior = listOf(hold, session("reps", 12, 20.0, 20.0))
+
+        assertEquals(null, previousSetFor(prior, "squat", 1) as? PreviousSet.Reps)
+        assertNull(progressionLoadKg(squat, prior, UnitSystem.METRIC))
+        // Bodyweight 12 and 10 before the hold would aim set 2 at 11: the hold leaves it no aim either.
+        val bodyweight =
+            listOf(
+                hold,
+                finishedSession(
+                    "bw",
+                    SessionEntry.Reps(
+                        "squat",
+                        listOf(12L, 10L).map {
+                            RepsSetLog(it, null, restTakenSec = 90.0)
+                        },
+                    ),
+                ),
+            )
+        assertNull(repProgression(squat.copy(setIndex = 2), bodyweight))
+    }
+
     @Test
     fun `a session that logged fewer sets than planned suggests nothing`() {
         // One of two sets, at the top: it didn't reach the top on every set the step plans.

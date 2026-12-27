@@ -148,7 +148,32 @@ private fun blockExerciseIds(block: WorkoutBlock): List<String> =
  */
 fun ladderProblem(exercises: List<Exercise>): MergeError? {
     val byId = exercises.associateBy { it.id }
-    return exercises.firstNotNullOfOrNull { linkProblem(it, byId) }
+    // One pass over the links, not a walk from every exercise (#724): at the import cap a long chain made
+    // that quadratic, and a merged library grows past the cap over repeated imports.
+    val looping = onLoops(byId)
+    return exercises.firstNotNullOfOrNull { exercise ->
+        // A duplicate id's other entry isn't the one the links reach, so it's asked the slow way.
+        val loops = { if (byId[exercise.id] === exercise) exercise.id in looping else loopsBack(exercise, byId) }
+        linkProblem(exercise, byId, loops)
+    }
+}
+
+/**
+ * The ids on a `next:` loop among [byId]: each exercise names at most one next, so following the links
+ * from every exercise once, marking where each walk has been, finds every loop in linear time.
+ */
+private fun onLoops(byId: Map<String, Exercise>): Set<String> {
+    val done = HashSet<String>()
+    val looping = HashSet<String>()
+    for (start in byId.keys) {
+        val path = LinkedHashSet<String>()
+        var at: String? = start
+        while (at != null && at in byId && at !in done && path.add(at)) at = byId.getValue(at).next
+        // Stopped on its own path: from there to the end of the path is a loop.
+        if (at != null && at in path) looping += path.dropWhile { it != at }
+        done += path
+    }
+    return looping
 }
 
 /**
@@ -158,13 +183,14 @@ fun ladderProblem(exercises: List<Exercise>): MergeError? {
 internal fun linkProblem(
     exercise: Exercise,
     byId: Map<String, Exercise>,
+    loops: () -> Boolean = { loopsBack(exercise, byId) },
 ): MergeError? {
     val nextId = exercise.next ?: return null
     val next = byId[nextId]
     return when {
         next == null -> MergeError.UnknownNext(exercise.id, nextId)
         next.config.type != exercise.config.type -> MergeError.NextOfOtherType(exercise.id, nextId)
-        loopsBack(exercise, byId) -> MergeError.NextLoops(exercise.id)
+        loops() -> MergeError.NextLoops(exercise.id)
         else -> null
     }
 }

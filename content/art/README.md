@@ -112,8 +112,9 @@ each `<lang>.json` replaces only `name` and `notes` against the same ids, so a P
 Two ids may share a drawing: `gym-cooldown` uses `easy-cardio`, since "ten easy minutes on whatever is
 free" is the same picture with or without barbells around it.
 
-`noArt` lists the shipped exercises that deliberately have no drawing. That is rest, one per library,
-because there is no posture to draw and a figure sitting down would suggest one. It exists so the
+`noArt` lists the shipped exercises that deliberately have no drawing: rest, one per library, because
+there is no posture to draw and a figure sitting down would suggest one, and the pack exercises not
+drawn yet, where no existing drawing shows their position (#729). It exists so the
 coverage test can tell "we decided against art here" from "someone added an exercise and forgot the
 drawing", which would otherwise be silent.
 

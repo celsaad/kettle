@@ -54,7 +54,8 @@ data class StepReadings(
     val tryKg: Double? = null,
     /**
      * The rep half of double progression on a reps set (#714): the weakest set's aim, or a bodyweight
-     * exercise ready for something harder; null with neither.
+     * exercise ready for something harder; null with neither. Whether the cue shows is [readyToProgress],
+     * which also asks that Swap be offered: read that, not this, for the cue.
      */
     val repProgression: RepProgression? = null,
     /**
@@ -235,9 +236,9 @@ internal fun stepContext(
             canSwap = swapChoices(snapshot, view.plan.exercises) != null,
         )
     val ready = readyToProgress(view, readings, prior)
-    val withLadder =
+    val withCue =
         readings.copy(readyToProgress = ready, ladderNext = ladderNext(snapshot, ready, view.plan.exercises))
-    return StepContext(snapshot, now, environment.units, withLadder, controls, view.logged)
+    return StepContext(snapshot, now, environment.units, withCue, controls, view.logged)
 }
 
 /**

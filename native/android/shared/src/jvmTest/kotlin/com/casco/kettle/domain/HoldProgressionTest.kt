@@ -1,6 +1,5 @@
 package com.casco.kettle.domain
 
-import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -64,6 +63,11 @@ class HoldProgressionTest {
     }
 
     @Test
+    fun `no planned sets readies nothing, rather than every one of none being at the top`() {
+        assertFalse(ready(fixed, session(30.0, 30.0, 30.0), plannedSets = 0))
+    }
+
+    @Test
     fun `only the planned sets count, not one added last session past them`() {
         assertTrue(ready(fixed, session(30.0, 30.0, 30.0, 12.0)))
     }
@@ -92,6 +96,6 @@ class HoldProgressionTest {
     @Test
     fun `another exercise's holds in the same session don't count`() {
         val other = finishedSession("last", SessionEntry.TimedHold("hang", List(3) { TimedHoldSetLog(30.0, 0.0) }))
-        assertEquals(false, ready(fixed, other))
+        assertFalse(ready(fixed, other))
     }
 }

@@ -163,13 +163,14 @@ fun holdReadyToProgress(
  * How far short of its top a hold may log and still count as reaching it: a hold that ends itself logs
  * the clock's own reading, which can land a frame under the end. Anything more is a hold dropped early.
  */
-internal const val HOLD_TOP_TOLERANCE_SEC = 0.5
+private const val HOLD_TOP_TOLERANCE_SEC = 0.5
 
 /**
  * The first [plannedSets] sets of last session's entry for [exerciseId], read by [sets]: the session
  * "Last time" reads ([setEntries]), which the aim and the ready-to-progress cue judge by (#724). Null
- * with no such entry, one of another type (a type change leaves nothing to go on), or one that logged
- * fewer than [plannedSets] or none at all.
+ * with no such entry, one of another type (a type change leaves nothing to go on), one that logged
+ * fewer than [plannedSets] or none at all, or no planned sets: an empty list would read as every set
+ * at the top.
  */
 private inline fun <reified E : SessionEntry, S> lastPlannedSets(
     sessions: List<Session>,
@@ -178,6 +179,7 @@ private inline fun <reified E : SessionEntry, S> lastPlannedSets(
     sets: (E) -> List<S>,
 ): List<S>? =
     (setEntries(sessions, exerciseId).firstOrNull() as? E)
+        ?.takeIf { plannedSets > 0 }
         ?.let(sets)
         ?.takeIf { it.isNotEmpty() && it.size >= plannedSets }
         ?.take(plannedSets.toInt())

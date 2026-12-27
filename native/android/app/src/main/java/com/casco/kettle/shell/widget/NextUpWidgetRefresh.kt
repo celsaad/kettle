@@ -10,8 +10,10 @@ import android.util.Log
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import com.casco.kettle.shell.files.LibraryWrites
 import com.casco.kettle.shell.files.SessionWrites
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -48,23 +50,43 @@ object NextUpWidgetRefresh {
      */
     fun followWrites(context: Context) {
         val app = context.applicationContext
-        val refresh = { request(app) }
+        val refresh: () -> Unit = { request(app) }
         SessionWrites.onLanded = refresh
         LibraryWrites.onLanded = refresh
     }
 
-    /** Draws every placed widget again, off the caller's thread. With none placed it is one question to the system. */
-    @Suppress("TooGenericExceptionCaught") // A launcher or a WorkManager that refuses costs a refresh, never the write.
-    fun request(context: Context) {
+    /**
+     * Draws every placed widget again, off the caller's thread, each by [draw], and sets the day's alarm again:
+     * a force-stop cancels it, and the app opening after one may be the first anything hears. With none
+     * placed it is one question to the system.
+     */
+    fun request(
+        context: Context,
+        draw: suspend (Context, Int) -> Unit = ::drawWidget,
+    ): Job {
         val app = context.applicationContext
         count()
-        scope.launch {
-            try {
-                val manager = GlanceAppWidgetManager(app)
-                for (id in placed(app)) NextUpWidget().update(app, manager.getGlanceIdBy(id))
-            } catch (e: Exception) {
-                Log.w("NextUpWidget", "Couldn't refresh the widget", e)
-            }
+        return scope.launch {
+            val placed = placed(app)
+            if (placed.isNotEmpty()) attempt { scheduleDayTurn(app) }
+            for (id in placed) attempt { draw(app, id) }
+        }
+    }
+
+    private suspend fun drawWidget(
+        context: Context,
+        id: Int,
+    ) = NextUpWidget().update(context, GlanceAppWidgetManager(context).getGlanceIdBy(id))
+
+    /** One part of a refresh. A launcher or a WorkManager that refuses it costs that part, never the write. */
+    @Suppress("TooGenericExceptionCaught") // Whatever it is, the next refresh is the way back.
+    private inline fun attempt(part: () -> Unit) {
+        try {
+            part()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("NextUpWidget", "Couldn't refresh the widget", e)
         }
     }
 

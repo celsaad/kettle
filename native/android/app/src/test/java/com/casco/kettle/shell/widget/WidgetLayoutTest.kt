@@ -16,7 +16,7 @@ class WidgetLayoutTest {
     ) = WidgetLayout.of(DpSize(width, height), fontScale)
 
     @Test
-    fun `two cells by one has no Start, however tall the row`() {
+    fun `a narrow row has no Start, however tall`() {
         assertEquals(StartPlace.None, at(110.dp, 40.dp).start)
         assertEquals(StartPlace.None, at(170.dp, 100.dp).start)
     }
@@ -39,6 +39,33 @@ class WidgetLayoutTest {
         assertFalse(small.showEquipment)
 
         assertTrue(at(320.dp, 180.dp).showEquipment)
+    }
+
+    // What the widget draws top to bottom, against the height it has: a line that doesn't fit whole is left out.
+    @Test
+    fun `no height cuts a line through`() {
+        for (scale in listOf(1f, 1.3f, 2f)) {
+            for (height in 40..240) {
+                val layout = at(320.dp, height.dp, scale)
+                val details = listOf(layout.showDetail, layout.showEquipment).count { it }
+                if (layout.start != StartPlace.Below) continue
+                val drawn = 12 + 27 * scale * layout.nameLines + 18 * scale * details + 12 + 48 + 12
+                assertTrue("$height at $scale draws $drawn", drawn <= height)
+            }
+        }
+    }
+
+    @Test
+    fun `large text needs a wider row for Start beside it`() {
+        assertEquals(StartPlace.Beside, at(200.dp, 70.dp).start)
+        assertEquals(StartPlace.None, at(200.dp, 70.dp, fontScale = 2f).start)
+    }
+
+    @Test
+    fun `a message takes the lines it has room for, and always one`() {
+        assertEquals(1, at(110.dp, 40.dp).messageLines)
+        assertEquals(2, at(130.dp, 60.dp, fontScale = 1.3f).messageLines)
+        assertEquals(1, at(110.dp, 40.dp, fontScale = 2f).messageLines)
     }
 
     @Test

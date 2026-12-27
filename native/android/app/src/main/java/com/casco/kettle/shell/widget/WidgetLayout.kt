@@ -16,6 +16,8 @@ data class WidgetLayout(
     val nameLines: Int,
     val showDetail: Boolean,
     val showEquipment: Boolean,
+    /** How many lines a message in place of a workout has room for. */
+    val messageLines: Int,
 ) {
     companion object {
         /**
@@ -30,17 +32,23 @@ data class WidgetLayout(
             val detail = DetailLine * fontScale
             val start =
                 when {
-                    size.height >= Padding * 2 + name + detail + Gap + StartTarget -> StartPlace.Below
-                    size.width >= BesideWidth && size.height >= StartTarget -> StartPlace.Beside
+                    size.height >= Padding * 2 + name + detail + StartBelow -> StartPlace.Below
+                    size.width >= BesideWidth * fontScale && size.height >= StartTarget -> StartPlace.Beside
                     else -> StartPlace.None
                 }
             val vertical = if (size.height < TightHeight) TightPadding else Padding
-            val room = size.height - vertical * 2 - if (start == StartPlace.Below) Gap + StartTarget else 0.dp
+            val room = size.height - vertical * 2 - if (start == StartPlace.Below) StartBelow else 0.dp
             // The detail, then the equipment, then a second line of the name.
             val showDetail = room >= name + detail
             val showEquipment = room >= name + detail * 2 && size.width >= EquipmentWidth
             val taken = name + detail * listOf(showDetail, showEquipment).count { it }
-            return WidgetLayout(start, if (room >= taken + name) 2 else 1, showDetail, showEquipment)
+            return WidgetLayout(
+                start,
+                if (room >= taken + name) 2 else 1,
+                showDetail,
+                showEquipment,
+                messageLines = ((size.height - vertical * 2) / detail).toInt().coerceAtLeast(1),
+            )
         }
 
         /** The padding inside [size]'s top and bottom edge. */
@@ -50,21 +58,26 @@ data class WidgetLayout(
         val StartTarget = 48.dp
 
         val Padding = 12.dp
-        val Gap = 8.dp
+
+        /** Start under the words: its own height and the padding under it, the words having theirs above. */
+        private val StartBelow = StartTarget + Padding
 
         private val TightPadding = 4.dp
 
         /** One row of cells: the full padding would leave a line of text little room. */
         private val TightHeight = 80.dp
 
-        /** Three cells wide: Start at the end still leaves the name most of the row. */
+        /**
+         * Three of a phone's cells: Start at the end still leaves the name most of the row. By the room, not the
+         * count, so two of a tablet's wider cells take it too.
+         */
         private val BesideWidth = 180.dp
 
         /** Three cells wide: under it, a list of equipment is cut off after a word. */
         private val EquipmentWidth = 180.dp
 
-        /** A line of the name's 18sp and the detail's 13sp, with the font's own padding. */
-        private val NameLine = 24.dp
+        /** A line of the name (`heading`) and of a detail (`small`), with the font's own padding. */
+        private val NameLine = 27.dp
         private val DetailLine = 18.dp
     }
 }

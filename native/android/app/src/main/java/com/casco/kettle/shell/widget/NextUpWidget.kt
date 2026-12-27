@@ -6,10 +6,10 @@ import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.glance.Button
 import androidx.glance.ButtonDefaults
@@ -54,6 +54,7 @@ import com.casco.kettle.shell.nav.Section
 import com.casco.kettle.shell.nav.routeParams
 import com.casco.kettle.shell.theme.DarkColors
 import com.casco.kettle.shell.theme.KettleColors
+import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.LightColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -66,6 +67,8 @@ import kotlin.time.Clock
  *
  * It keeps nothing of its own. What it shows is read from the files as it draws, and again on every
  * [NextUpWidgetRefresh.requests].
+ *
+ * Its text takes `KettleType`'s sizes and not its faces: a widget draws in the launcher, with the system's.
  */
 class NextUpWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
@@ -78,11 +81,26 @@ class NextUpWidget : GlanceAppWidget() {
         val counted = NextUpWidgetRefresh.requests.value
         val first = context.readWidgetState()
         provideContent {
-            val asked by NextUpWidgetRefresh.requests.collectAsState()
-            val state by produceState(first, asked) { if (asked != counted) value = context.readWidgetState() }
-            NextUpWidgetContent(state)
+            RefreshedContent(first, counted, { context.readWidgetState() }) { NextUpWidgetContent(it) }
         }
     }
+}
+
+/**
+ * [content] of [first], read when [counted] refreshes had been asked for, then of what [read] finds on each one
+ * since. Drawn anew every time, not only when what it says has changed: a language change leaves the state as
+ * it was, and Compose would then keep the old words.
+ */
+@Composable
+internal fun RefreshedContent(
+    first: WidgetState,
+    counted: Int,
+    read: suspend () -> WidgetState,
+    content: @Composable (WidgetState) -> Unit,
+) {
+    val asked by NextUpWidgetRefresh.requests.collectAsState()
+    val state by produceState(first, asked) { if (asked != counted) value = read() }
+    key(asked) { content(state) }
 }
 
 private suspend fun Context.readWidgetState(): WidgetState =
@@ -126,6 +144,7 @@ internal fun NextUpWidgetContent(state: WidgetState) {
                 val line = resources.getString(R.string.widget_noWorkouts)
                 Message(
                     line,
+                    layout,
                     Tap(
                         resources.getString(R.string.widget_openLibrary, line),
                         context.open(Route.of(Section.WORKOUTS)),
@@ -135,7 +154,7 @@ internal fun NextUpWidgetContent(state: WidgetState) {
 
             WidgetState.Unreadable -> {
                 val line = resources.getString(R.string.widget_openKettle)
-                Message(line, Tap(line, context.open(Route(Destination.Today))))
+                Message(line, layout, Tap(line, context.open(Route(Destination.Today))))
             }
         }
     }
@@ -151,15 +170,16 @@ private fun Queued(
     val resources = context.resources
     val start = RunnerStart.Planned(queued.start)
     val week = queued.weekNumber?.let { resources.weekLabel(it, queued.weekDay) }
+    val equipment = resources.equipmentLine(queued, layout)
     val words: @Composable (GlanceModifier) -> Unit = { modifier ->
         Words(
             queued.workout,
-            listOfNotNull(week?.takeIf { layout.showDetail }, resources.equipmentLine(queued, layout)),
+            listOfNotNull(week?.takeIf { layout.showDetail }, equipment),
             layout,
             Tap(
                 resources.getString(
                     R.string.widget_openPreview,
-                    listOfNotNull(queued.workout, week).joinToString(" · "),
+                    listOfNotNull(queued.workout, week, equipment).joinToString(" · "),
                 ),
                 context.open(Route(Destination.WorkoutPreview, start.routeParams())),
             ),
@@ -208,7 +228,7 @@ private fun StartButton(
                 .height(WidgetLayout.StartTarget)
                 .cornerRadius(16.dp)
                 .semantics { contentDescription = description },
-        style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold),
+        style = TextStyle(fontSize = KettleType.default.fontSize, fontWeight = FontWeight.Bold),
         colors =
             ButtonDefaults.buttonColors(
                 backgroundColor = widgetColor { accent },
@@ -256,11 +276,20 @@ private fun Words(
     ) {
         Text(
             title,
-            style = TextStyle(widgetColor { text }, fontSize = 18.sp, fontWeight = FontWeight.Bold),
+            style =
+                TextStyle(
+                    widgetColor { text },
+                    fontSize = KettleType.heading.fontSize,
+                    fontWeight = FontWeight.Bold,
+                ),
             maxLines = layout.nameLines,
         )
         details.forEach {
-            Text(it, style = TextStyle(widgetColor { textSecondary }, fontSize = 13.sp), maxLines = 1)
+            Text(
+                it,
+                style = TextStyle(widgetColor { textSecondary }, fontSize = KettleType.small.fontSize),
+                maxLines = 1,
+            )
         }
     }
 }
@@ -269,6 +298,7 @@ private fun Words(
 @Composable
 private fun Message(
     line: String,
+    layout: WidgetLayout,
     tap: Tap,
 ) {
     Column(
@@ -279,7 +309,17 @@ private fun Message(
             .padding(horizontal = WidgetLayout.Padding, vertical = WidgetLayout.verticalPadding(LocalSize.current)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(line, style = TextStyle(widgetColor { text }, fontSize = 14.sp), maxLines = 3)
+        Text(
+            line,
+            style =
+                TextStyle(
+                    widgetColor {
+                        text
+                    },
+                    fontSize = KettleType.small.fontSize,
+                ),
+            maxLines = layout.messageLines,
+        )
     }
 }
 

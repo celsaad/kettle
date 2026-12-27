@@ -69,8 +69,9 @@ class NextUpWidgetTest {
     @Test
     fun `the words open the preview and Start starts it, each with the slot's params`() =
         draw(queued) {
+            // Every line drawn, the equipment included: the description is all a reader hears of them.
             opens(
-                "Push · Semana 2 · Tuesday. Ver os exercícios",
+                "Push · Semana 2 · Tuesday · Corda de pular, My mat. Ver os exercícios",
                 "kettle:///workout-preview?programId=plan&week=2&day=Tuesday",
             )
             opens("Iniciar Push", "kettle:///session?programId=plan&week=2&day=Tuesday")

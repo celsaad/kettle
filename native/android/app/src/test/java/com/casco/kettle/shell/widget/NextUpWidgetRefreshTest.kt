@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Looper
+import com.casco.kettle.shell.MainActivity
 import com.casco.kettle.shell.files.LibraryWrites
 import com.casco.kettle.shell.files.SessionWrites
 import com.casco.kettle.shell.runner.RunnerService
@@ -37,10 +38,12 @@ class NextUpWidgetRefreshTest {
         return NextUpWidgetRefresh.requests.value - before
     }
 
-    private fun place() {
+    private fun place(vararg ids: Int) {
         val provider = ComponentName(context, NextUpWidgetReceiver::class.java)
         shadowOf(widgets).addInstalledProvider(AppWidgetProviderInfo().apply { this.provider = provider })
-        shadowOf(widgets).addBoundWidget(7, AppWidgetProviderInfo().apply { this.provider = provider })
+        for (id in ids) {
+            shadowOf(widgets).addBoundWidget(id, AppWidgetProviderInfo().apply { this.provider = provider })
+        }
     }
 
     @After
@@ -70,6 +73,57 @@ class NextUpWidgetRefreshTest {
     }
 
     @Test
+    fun `a refresh draws every placed widget, past one that fails`() {
+        place(7, 8)
+        val drawn = mutableListOf<Int>()
+
+        runBlocking {
+            NextUpWidgetRefresh
+                .request(context) { _, id ->
+                    drawn += id
+                    if (id == drawn.first()) throw IOException("refused")
+                }.join()
+        }
+
+        assertEquals(listOf(7, 8), drawn.sorted())
+    }
+
+    // As the app opens after a force-stop, which cancelled it.
+    @Test
+    fun `a refresh sets the day's alarm again, once, and only with a widget placed`() {
+        fun refresh() = runBlocking { NextUpWidgetRefresh.request(context) { _, _ -> }.join() }
+        refresh()
+        assertEquals(0, alarms.scheduledAlarms.size)
+
+        place(7)
+        refresh()
+        refresh()
+
+        assertEquals(1, alarms.scheduledAlarms.size)
+    }
+
+    @Test
+    fun `opening the app follows the writes and refreshes`() {
+        val activity = Robolectric.buildActivity(MainActivity::class.java)
+        val opened =
+            refreshes {
+                activity.create().start()
+                shadowOf(Looper.getMainLooper()).idle()
+            }
+
+        assertEquals(1, opened)
+        assertEquals(1, refreshes { runBlocking { LibraryWrites.write { } } })
+        activity.stop().destroy()
+    }
+
+    @Test
+    fun `the manifest hears the language change, which Glance answers`() {
+        val heard = context.packageManager.queryBroadcastReceivers(Intent(Intent.ACTION_LOCALE_CHANGED), 0)
+
+        assertTrue(heard.any { it.activityInfo.name == NextUpWidgetReceiver::class.java.name })
+    }
+
+    @Test
     fun `one alarm, at the next turn, moved with the zone`() {
         val now = Instant.parse("2026-07-24T12:00:00Z")
         NextUpWidgetRefresh.scheduleDayTurn(context, now, TimeZone.of("America/New_York"))
@@ -81,7 +135,7 @@ class NextUpWidgetRefreshTest {
 
     @Test
     fun `the day turning, the clock and the zone each refresh and set the next alarm`() {
-        place()
+        place(7)
         val moves =
             listOf(
                 NextUpWidgetRefresh.ACTION_DAY_TURNED,

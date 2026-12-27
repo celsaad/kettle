@@ -45,7 +45,6 @@ internal fun NextExerciseField(
     choices: List<Exercise>,
 ) {
     val colors = KettleTheme.colors
-    val shape = RoundedCornerShape(10.dp)
     var open by rememberSaveable { mutableStateOf(false) }
     val toggle = { open = !open }
     val none = stringResource(R.string.exerciseEditor_nextNone)

@@ -4,8 +4,8 @@ package com.casco.kettle.domain
 
 /**
  * The load to try on [step]: last session's working load plus a step, once last session logged at
- * least [plannedSets] sets and the first [plannedSets] of them all reached the top of the rep range. Null when there's
- * nothing to suggest: no range (no top to reach), too few sets or one short of the top, a bodyweight
+ * least [plannedSets] sets and the first [plannedSets] of them all reached the top of the rep range.
+ * Null when there's nothing to suggest: no range (no top to reach), too few sets or one short of the top, a bodyweight
  * session, no finished session to go on, or a program week that sets this exercise's load itself
  * ([loadsSetByProgram]), which wins over a suggestion.
  *
@@ -14,8 +14,9 @@ package com.casco.kettle.domain
  * sets than last session logged hides Try for that week, which is fair: a heavier prescription isn't
  * the moment to add load as well.
  *
- * A session's working load is its heaviest set, for the base and the step alike, so ramp-up and
- * back-off sets don't pull the two apart. The step is [learnedStepKg], else the smallest jump the
+ * A session's working load is the heaviest of its first [plannedSets] sets, for the base and the step
+ * alike, so ramp-up and back-off sets don't pull the two apart, and a set added past the plan (#724)
+ * neither hides Try nor lifts it: a top single after two 12s at 20 kg still means 20 kg reached the top. The step is [learnedStepKg], else the smallest jump the
  * equipment has in [units]. [priorSessions] newest first, as `previousSetFor` takes them.
  */
 fun progressionLoadKg(
@@ -33,11 +34,13 @@ fun progressionLoadKg(
     val reachedTop =
         top != null &&
             last != null &&
+            plannedSets > 0 &&
             last.sets.size >= plannedSets &&
-            last.sets.take(plannedSets.toInt()).all { it.reps >= top }
-    val lastKg = last?.let(::workingLoad)?.takeIf { it > 0 }
+            last.planned(plannedSets).all { it.reps >= top }
+    val lastKg = last?.let { workingLoad(it, plannedSets) }?.takeIf { it > 0 }
     if (step.exerciseId in loadsSetByProgram || !reachedTop || lastKg == null) return null
-    return lastKg + (learnedStepKg(entries.mapNotNull(::workingLoad)) ?: fromDisplayWeight(weightStep(units), units))
+    val learned = learnedStepKg(entries.mapNotNull { workingLoad(it, plannedSets) })
+    return lastKg + (learned ?: fromDisplayWeight(weightStep(units), units))
 }
 
 /**
@@ -107,11 +110,11 @@ fun repProgression(
             ?.takeIf { it.sets.isNotEmpty() && it.sets.size >= plannedSets }
     if (top == null || last == null) return null
     // Only the sets today plans: a set added past them last session has no set today to aim.
-    val sets = last.sets.take(plannedSets.toInt())
+    val sets = last.planned(plannedSets)
     val fewest = sets.minOf { it.reps }
     return when {
         // At the top, a load to add is Try's; with none, there are no reps left to aim for either.
-        fewest >= top -> RepProgression.ReadyToProgress.takeIf { (workingLoad(last) ?: 0.0) <= 0 }
+        fewest >= top -> RepProgression.ReadyToProgress.takeIf { (workingLoad(last, plannedSets) ?: 0.0) <= 0 }
 
         // A tie goes to the later set: fatigue is what holds it down, so it's the one with room to climb.
         sets.indexOfLast { it.reps == fewest }.toLong() == step.setIndex - 1 -> RepProgression.Aim(fewest + 1)
@@ -120,8 +123,14 @@ fun repProgression(
     }
 }
 
-/** A session's heaviest set of an exercise: the load it worked at. Null for a bodyweight entry. */
-private fun workingLoad(entry: SessionEntry.Reps): Double? = entry.sets.mapNotNull { it.weightKg }.maxOrNull()
+/** The sets today plans of a session's entry, the first [plannedSets]: what Try and the aim both read (#724). */
+private fun SessionEntry.Reps.planned(plannedSets: Long): List<RepsSetLog> = sets.take(plannedSets.toInt())
+
+/** The heaviest of an entry's planned sets: the load it worked at. Null for a bodyweight entry. */
+private fun workingLoad(
+    entry: SessionEntry.Reps,
+    plannedSets: Long,
+): Double? = entry.planned(plannedSets).mapNotNull { it.weightKg }.maxOrNull()
 
 private fun finishedEntries(
     sessions: List<Session>,

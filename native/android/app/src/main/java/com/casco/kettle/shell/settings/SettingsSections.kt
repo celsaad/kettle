@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import com.casco.kettle.domain.IDLE_END_CHOICES
 import com.casco.kettle.domain.Preferences
 import com.casco.kettle.domain.REST_DAY_REMINDER_DAYS
 import com.casco.kettle.domain.ThemePreference
@@ -81,6 +82,28 @@ internal fun Switches(
         preferences.restDayReminder,
         onReminder,
     )
+}
+
+/**
+ * How long a forgotten session waits on the user, off screen, before it ends by itself (#723). The note
+ * says what ending keeps, the part a user would worry about.
+ */
+@Composable
+internal fun IdleEnd(
+    minutes: Int,
+    onSelect: (Int) -> Unit,
+) = Section(R.string.settings_idleEnd) {
+    val options =
+        IDLE_END_CHOICES.map { choice ->
+            choice to
+                if (choice == 0) {
+                    stringResource(R.string.settings_idleEndOff)
+                } else {
+                    stringResource(R.string.settings_idleEndMinutes, choice)
+                }
+        }
+    SegmentedText(options, minutes, onSelect)
+    Caption(stringResource(if (minutes == 0) R.string.settings_idleEndOffNote else R.string.settings_idleEndNote))
 }
 
 /**

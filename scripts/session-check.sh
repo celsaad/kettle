@@ -3,8 +3,9 @@
 # leaving the count-in, a stale advance and a superseded card's tap, cue cadence, the step-end
 # alert's gating and content, the sounds preference, notifications denied, process death, a for
 # time's cap with the screen off and its time across process death (#649), a loaded distance's set
-# counting up with the screen off, its card and process death mid-set and mid-rest, and a rest's
-# timing with the screen off, then the finish path. Each check prints PASS or FAIL on its own
+# counting up with the screen off, its card and process death mid-set and mid-rest, a forgotten
+# session ending by itself with the screen off (#723, a real 15-minute wait), and a rest's timing with
+# the screen off, then the finish path. Each check prints PASS or FAIL on its own
 # line. The test library it plants is session-check-library.yaml.
 #
 # Needs the .dev APK built (scripts/native-dev.sh, or `gradlew :app:assembleDebug`), and a target
@@ -203,7 +204,9 @@ receiver_answers() { case "$(report)" in '{'*) return 0 ;; *) return 1 ;; esac; 
 
 write_preferences() {
   # The run's own: sounds as asked, and no backup folder, so a finish writes nothing outside the app.
-  printf '{"unitSystem":"metric","themePreference":"system","restDayReminder":false,"sessionSounds":%s,"backupFolderUri":null}' "$1" > "$work/preferences.json"
+  # The idle end (#723) is Off unless a second argument names its minutes, so no other check can be
+  # ended under it by a slow target.
+  printf '{"unitSystem":"metric","themePreference":"system","restDayReminder":false,"sessionSounds":%s,"backupFolderUri":null,"idleEndMinutes":%s}' "$1" "${2:-0}" > "$work/preferences.json"
   a push "$work/preferences.json" /data/local/tmp/session-check-preferences.json >/dev/null 2>&1
   a shell "run-as $package sh -c 'cat /data/local/tmp/session-check-preferences.json > $data/files/exercise-tracker/preferences.json'"
   a shell rm -f /data/local/tmp/session-check-preferences.json
@@ -521,6 +524,12 @@ round_done() {
   rc tap --es uri "kettle://session-control/$(field "$now" sessionId)/$(field "$now" visit)/rounds/$1"
 }
 state_field() { field "$(state_of "$1")" "$2"; }
+# Epoch ms as the instant the app writes, `2026-07-27T09:00:00.000Z`: BSD date, then GNU's.
+iso_ms() {
+  local seconds=$(($1 / 1000)) ms
+  ms=$(printf '%03d' $(($1 % 1000)))
+  printf '%s.%sZ' "$(date -u -r "$seconds" +%Y-%m-%dT%H:%M:%S 2>/dev/null || date -u -d "@$seconds" +%Y-%m-%dT%H:%M:%S)" "$ms"
+}
 open_session zz-check-for-time-cap && wait_running
 id=$(field "$(report)" sessionId)
 round_done 1 >/dev/null
@@ -625,6 +634,44 @@ check 'it logs the distance, and both sets with their load' $ok "$(printf '%s' "
 logged=$(printf '%s\n' "$written" | sed -n 's/.*duration_sec: \([0-9]*\).*/\1/p' | head -1)
 [ -n "$logged" ] && [ "$logged" -ge 5 ] && [ "$logged" -le 9 ]; check 'the first set logs the time it ran, screen off included' $? "duration_sec '$logged'"
 close_session
+
+step "A forgotten session ending by itself, screen off (a 15-minute wait)"
+write_preferences true 15
+open_session zz-check-rest && wait_running
+id=$(field "$(report)" sessionId)
+rc visible --ez value false >/dev/null
+a shell input keyevent KEYCODE_SLEEP
+sleep 1
+# Read after the hide, which flushes the state file: the last activity, which the session ends at.
+last=$(state_field "$id" updatedAt)
+if [ "$emulator" = 1 ]; then
+  a shell dumpsys deviceidle force-idle >/dev/null
+  [ "$(a shell dumpsys deviceidle get deep | tr -d '\r')" = IDLE ]; check 'the device is in deep doze' $?
+fi
+# Waited out, not polled, as the rest's timing below is: nothing may wake the app before the deadline.
+sleep $((15 * 60 + 20))
+# Read while the target is surely online, so an adb restart can't pass the check below by listing nothing.
+wait_for 30 target_online || true
+ended_files=$(state_files)
+online=$(a shell echo up | tr -d '\r')
+a shell dumpsys deviceidle unforce >/dev/null 2>&1
+idle_alert=$(alert)
+a shell input keyevent KEYCODE_WAKEUP
+a shell wm dismiss-keyguard >/dev/null 2>&1
+[ "$online" = up ] && [ -z "$ended_files" ]
+check 'a set left waiting ends the session by itself after 15 minutes, screen off' $? "state files: $ended_files, adb '$online'"
+# The service's view, not the screen's: what a runner opened now would show.
+wait_for 5 is_view Completed; check 'the session reads as completed' $? "$(view)"
+written=$(session_file "$id")
+expected=$(iso_ms "$last")
+case "$written" in *"ended_at: $expected"* | *"ended_at: '$expected'"*) ok=0 ;; *) ok=1 ;; esac
+check 'ended_at is the last activity, not the moment it timed out' $ok "wanted $expected: $(printf '%s' "$written" | grep ended_at)"
+case "$written" in *zz-check-reps*) ok=1 ;; *) ok=0 ;; esac
+check "the set on screen isn't logged" $ok "$(printf '%s' "$written" | grep -A4 entries)"
+case "$idle_alert" in *"channel=$cues_channel"*'title=Workout ended'*) ok=0 ;; *) ok=1 ;; esac
+check 'it posts the "Workout ended" alert, on the cues channel' $ok "$idle_alert"
+close_session
+write_preferences true
 
 step "A rest's timing with the screen off, then the finish path"
 open_session zz-check-rest && wait_running

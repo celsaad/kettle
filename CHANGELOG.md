@@ -73,6 +73,11 @@ here, next to what it describes.
   that session with one tap. An exercise's page shows the one before and after it.
 - **Calisthenics Ladders, a new starter pack**: push-up, squat, pull-up and hip ladders you can do at
   home, in one full-body workout three days a week, each starting on its first, easiest step (#715).
+- **A forgotten workout ends by itself**: a session left waiting for you while Kettle is in the
+  background, on a set or paused, ends after 30 minutes with nothing happening. The sets you logged
+  are kept, the set on screen isn't logged, and the session ends at the last thing you did, not when
+  it timed out. A silent notification says so. Settings → End forgotten workouts picks 15, 30 or 60
+  minutes, or Off. A rest, a hold or an interval running its clock is never cut short (#723).
 
 ---
 

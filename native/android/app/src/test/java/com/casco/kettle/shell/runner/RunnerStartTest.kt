@@ -56,6 +56,7 @@ class RunnerStartTest {
                 now = { loop.now },
                 effects = testEffects(stateFile, writeSession = { written += it }),
                 publish = RunnerHost.publisher({ current }) { stops++ },
+                idleEndMinutes = { 0 },
             )
         current = created
         return created.takeIf { RunnerHost.adopt(it) }

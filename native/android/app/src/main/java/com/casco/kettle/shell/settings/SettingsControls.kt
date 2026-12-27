@@ -90,6 +90,14 @@ internal fun <T> Segmented(
     options: List<Pair<T, Int>>,
     selected: T,
     onSelect: (T) -> Unit,
+) = SegmentedText(options.map { (value, label) -> value to stringResource(label) }, selected, onSelect)
+
+/** [Segmented] with its labels already worded, for one whose labels carry a value. */
+@Composable
+internal fun <T> SegmentedText(
+    options: List<Pair<T, String>>,
+    selected: T,
+    onSelect: (T) -> Unit,
 ) {
     val colors = KettleTheme.colors
     val outer = RoundedCornerShape(SEGMENTED_RADIUS)
@@ -116,7 +124,7 @@ internal fun <T> Segmented(
             ) {
                 // The page turned over on the chosen one; the rest in ink on the page itself.
                 Text(
-                    stringResource(label),
+                    label,
                     style =
                         if (active) {
                             KettleType.smallMedium.copy(

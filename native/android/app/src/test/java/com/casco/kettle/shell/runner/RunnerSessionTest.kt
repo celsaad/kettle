@@ -18,6 +18,7 @@ import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.WorkoutBlock
 import com.casco.kettle.domain.buildSteps
 import com.casco.kettle.domain.decodeRunnerSnapshot
+import com.casco.kettle.domain.isoInstant
 import com.casco.kettle.domain.resumeRunner
 import com.casco.kettle.domain.startRunner
 import org.junit.Assert.assertEquals
@@ -49,6 +50,9 @@ class RunnerSessionTest {
     private var failClock = false
     private val stateFile by lazy { RunnerStateFile(folder.root.resolve("runner"), loop) }
 
+    private var idleMinutes = 30
+    private var failLimit = false
+
     private fun session(
         plan: RunnerPlan.Runnable = planOf(PLANK, PULLUPS),
         start: RunnerStart? = null,
@@ -77,6 +81,10 @@ class RunnerSessionTest {
                 adopt = { id, kg -> adopted += id to kg },
             ),
         publish = { views += it },
+        idleEndMinutes = {
+            check(!failLimit) { "no preferences" }
+            idleMinutes
+        },
     )
 
     private val view get() = views.last()
@@ -393,8 +401,196 @@ class RunnerSessionTest {
         assertEquals(listOf("pullups" to 25.0), adopted)
     }
 
+    // A forgotten session (#723). The engine's rules for which steps wait on the user are `:shared`'s
+    // RunnerIdleTest; these are about the clock the session keeps for it.
+
+    /** A pull-ups session counted in and on its first set, which waits on the user. */
+    private fun waiting(): RunnerSession =
+        session(planOf(PULLUPS)).also {
+            it.setRunnerVisible(true)
+            it.begin()
+            loop.advanceBy(3000)
+        }
+
+    @Test
+    fun `ends a session waiting on the user once the runner has been hidden for the limit`() {
+        val session = waiting()
+        val lastActivity = (view as RunnerView.Running).snapshot.updatedAt
+        loop.advanceBy(5 * MINUTE)
+        session.setRunnerVisible(false)
+        loop.advanceBy(30 * MINUTE - 1)
+        assertTrue(view is RunnerView.Running)
+
+        loop.advanceBy(1)
+        val completed = view as RunnerView.Completed
+        assertEquals(isoInstant(lastActivity), completed.session.endedAt)
+        assertEquals(1, backups)
+        assertFalse(stateFile.written())
+        assertEquals(0, loop.scheduled)
+    }
+
+    @Test
+    fun `never ends one while the runner is on screen`() {
+        waiting()
+        loop.advanceBy(5 * 60 * MINUTE)
+
+        assertTrue(view is RunnerView.Running)
+        assertEquals(0, loop.scheduled)
+    }
+
+    @Test
+    fun `coming back cancels the clock, and leaving again starts it over`() {
+        val session = waiting()
+        session.setRunnerVisible(false)
+        loop.advanceBy(20 * MINUTE)
+        session.setRunnerVisible(true)
+        assertEquals(0, loop.scheduled)
+        loop.advanceBy(60 * MINUTE)
+        assertTrue(view is RunnerView.Running)
+
+        session.setRunnerVisible(false)
+        loop.advanceBy(30 * MINUTE - 1)
+        assertTrue(view is RunnerView.Running)
+        loop.advanceBy(1)
+        assertTrue(view is RunnerView.Completed)
+    }
+
+    @Test
+    fun `a second report of hidden doesn't restart the clock`() {
+        val session = waiting()
+        session.setRunnerVisible(false)
+        loop.advanceBy(20 * MINUTE)
+        session.setRunnerVisible(false)
+        loop.advanceBy(10 * MINUTE)
+
+        assertTrue(view is RunnerView.Completed)
+    }
+
+    @Test
+    fun `a tap on the session card counts as activity, even one that changes nothing`() {
+        val session = waiting()
+        session.setRunnerVisible(false)
+        loop.advanceBy(20 * MINUTE)
+        // Back on the first set, with nothing to take back: the engine leaves the state as it was.
+        session.send(RunnerCommand.Prev((view as RunnerView.Running).snapshot.visit))
+        loop.advanceBy(29 * MINUTE)
+        assertTrue(view is RunnerView.Running)
+
+        val running = view as RunnerView.Running
+        val aim = SessionAim(running.snapshot.sessionId, running.snapshot.visit)
+        assertTrue(sendSessionTap(sessionControlUri(aim, SessionControl.Advance), view, session::send))
+        // The tap logged the first set. Its rest runs its own clock, and the next set's clock starts as
+        // the rest ends by itself, 90 seconds on.
+        loop.advanceBy(REST + 30 * MINUTE - 1)
+        assertTrue(step is RunnerStep.Reps)
+        loop.advanceBy(1)
+        assertTrue(view is RunnerView.Completed)
+    }
+
+    @Test
+    fun `leaves a step running its own clock alone, however long the runner is hidden`() {
+        val session = session(planOf(WALK))
+        session.setRunnerVisible(true)
+        session.begin()
+        loop.advanceBy(3000)
+        session.setRunnerVisible(false)
+        loop.advanceBy(5 * 60 * MINUTE)
+
+        assertTrue(view is RunnerView.Running)
+    }
+
+    @Test
+    fun `ends a step paused off screen, at the moment it was paused`() {
+        val session = session(planOf(WALK))
+        session.setRunnerVisible(true)
+        session.begin()
+        loop.advanceBy(3000)
+        session.setRunnerVisible(false)
+        loop.advanceBy(10 * MINUTE)
+        session.send(RunnerCommand.TogglePause)
+        val paused = (view as RunnerView.Running).snapshot.updatedAt
+        loop.advanceBy(30 * MINUTE)
+
+        assertEquals(isoInstant(paused), (view as RunnerView.Completed).session.endedAt)
+    }
+
+    @Test
+    fun `never ends one with the setting Off`() {
+        idleMinutes = 0
+        val session = waiting()
+        session.setRunnerVisible(false)
+        loop.advanceBy(5 * 60 * MINUTE)
+
+        assertTrue(view is RunnerView.Running)
+        assertEquals(0, loop.scheduled)
+    }
+
+    @Test
+    fun `reads the limit as it stands, so a change in Settings applies to the session running`() {
+        val session = waiting()
+        idleMinutes = 15
+        session.setRunnerVisible(false)
+        loop.advanceBy(15 * MINUTE)
+
+        assertTrue(view is RunnerView.Completed)
+    }
+
+    // Settings changed while the runner is hidden (#725's review): the timer already set reads it again.
+    @Test
+    fun `holds Off chosen while hidden, against the timer already set`() {
+        val session = waiting()
+        session.setRunnerVisible(false)
+        loop.advanceBy(10 * MINUTE)
+        idleMinutes = 0
+        loop.advanceBy(5 * 60 * MINUTE)
+
+        assertTrue(view is RunnerView.Running)
+        assertEquals(0, loop.scheduled)
+    }
+
+    @Test
+    fun `waits out a longer limit chosen while hidden`() {
+        val session = waiting()
+        session.setRunnerVisible(false)
+        loop.advanceBy(10 * MINUTE)
+        idleMinutes = 60
+        loop.advanceBy(50 * MINUTE - 1)
+        assertTrue(view is RunnerView.Running)
+
+        loop.advanceBy(1)
+        assertTrue(view is RunnerView.Completed)
+    }
+
+    @Test
+    fun `starts the clock when Settings turns it on while hidden`() {
+        idleMinutes = 0
+        val session = waiting()
+        session.setRunnerVisible(false)
+        loop.advanceBy(10 * MINUTE)
+        idleMinutes = 15
+        session.limitChanged()
+        loop.advanceBy(5 * MINUTE - 1)
+        assertTrue(view is RunnerView.Running)
+
+        loop.advanceBy(1)
+        assertTrue(view is RunnerView.Completed)
+    }
+
+    @Test
+    fun `leaves the session open when the limit can't be read`() {
+        val session = waiting()
+        failLimit = true
+        session.setRunnerVisible(false)
+        loop.advanceBy(5 * 60 * MINUTE)
+
+        assertTrue(view is RunnerView.Running)
+    }
+
     private fun slot(
         week: Long,
         day: String?,
     ) = RunnerStart.Planned(SessionParams.ProgramSlot("p", week, day))
 }
+
+private const val MINUTE = 60_000L
+private const val REST = 90_000L // PULLUPS' rest

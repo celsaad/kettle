@@ -36,8 +36,8 @@ data class StepInputs(
  *   also how a command says which step it was aimed at.
  * - [droppedLastSet] holds the members whose last set was zero and so never written, which is how a
  *   rest after it knows not to write onto the set before. The file can't tell.
- * - [updatedAt] is the last transition's time, which a Finish from the recovery prompt stamps as the
- *   session's end.
+ * - [updatedAt] is the last transition's time, which a Finish from the recovery prompt and an idle
+ *   end ([RunnerCommand.EndIdle]) stamp as the session's end.
  *
  * The circuit position is on the step. Undo and the prior sessions are left out: a rebuild starts with
  * nothing to undo and re-reads the log.
@@ -106,7 +106,8 @@ data class RunnerState(
  * - [StepEnded] is a step that ended by itself, with the step it hands over to (null at the end),
  *   for the alert posted while the runner isn't visible (#296).
  * - [SaveSnapshot] writes the state file, at once or, for an input edit, debounced.
- * - [Completed] ends the session: the state file goes and the finish backup runs.
+ * - [Completed] ends the session: the state file goes and the finish backup runs. [Completed.idle]
+ *   is a session that ended by itself, forgotten (#723), which the user is told about.
  * - [AdoptLoad] is a picked load logged with its set: the library takes it as the exercise's target.
  */
 sealed interface RunnerEffect {
@@ -129,6 +130,7 @@ sealed interface RunnerEffect {
 
     data class Completed(
         val session: Session,
+        val idle: Boolean = false,
     ) : RunnerEffect
 
     data class AdoptLoad(
@@ -144,9 +146,9 @@ data class RunnerTransition(
 
 /**
  * What the UI and the service ask of the engine. [Advance], [TimeUpdate], [Prev], [AddRestSeconds],
- * [Finish], every [InputEdit] and every [ExerciseEdit] ([AddSet], [DropSet], [Swap], [MoveUp]) name the visit
- * they were aimed at. Any of them aimed at a step already left does nothing, except that a Finish
- * still ends the session but commits nothing for the step that replaced its own. A ticker and a
+ * [Finish], [EndIdle], every [InputEdit] and every [ExerciseEdit] ([AddSet], [DropSet], [Swap],
+ * [MoveUp]) name the visit they were aimed at. Any of them aimed at a step already left does nothing,
+ * except that a Finish still ends the session but commits nothing for the step that replaced its own. A ticker and a
  * resume can both land on a step that has just ended, and a tap can land just after a step ended by
  * itself; without that, the second of either commits a step nobody performed, a late Back throws away
  * the step just started, a late +30s stretches the round after a rest, a late round, stepper, load or
@@ -185,6 +187,19 @@ sealed interface RunnerCommand {
      */
     data class Finish(
         val visit: Long,
+    ) : RunnerCommand
+
+    /**
+     * A forgotten session's end (#723), sent by the host when [idleEndAt] comes round: the session ends
+     * at its last activity, with the step on screen not logged. [hiddenSince] and [limitMinutes] are
+     * what the host scheduled it from, and the engine checks the deadline again from them, so one
+     * landing after the user came back, or the step moved on, does nothing. Plain [Finish] won't do:
+     * it commits the step on screen and stamps the time it lands.
+     */
+    data class EndIdle(
+        val visit: Long,
+        val hiddenSince: Long,
+        val limitMinutes: Int,
     ) : RunnerCommand
 
     /**
@@ -379,8 +394,8 @@ fun reduceRunner(
                 if (aimed) addRestSeconds(state, command.seconds, now) else unchanged(state)
             }
 
-            is RunnerCommand.Finish -> {
-                finish(state, aimed = command.visit == state.snapshot.visit, now)
+            is RunnerCommand.Finish, is RunnerCommand.EndIdle -> {
+                ended(state, command, now)
             }
 
             is RunnerCommand.PickLoad -> {
@@ -487,7 +502,7 @@ private fun complete(
  * loaded-distance set in progress ends uncommitted too: its distance is the plan's, so a set cut short
  * would log the whole distance in part of the time, a false best (#675).
  */
-private fun finish(
+internal fun finish(
     state: RunnerState,
     aimed: Boolean,
     now: Long,

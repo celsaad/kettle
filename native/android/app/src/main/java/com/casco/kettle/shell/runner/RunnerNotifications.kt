@@ -114,6 +114,28 @@ fun stepEndNotification(
         .build()
 
 /**
+ * A forgotten session ended by itself (#723), in the step-end alert's place and on its channel: silent
+ * for the same reasons, and tapping it opens the completion screen.
+ */
+fun idleEndNotification(
+    context: Context,
+    open: PendingIntent,
+): Notification =
+    NotificationCompat
+        .Builder(context, CUES_CHANNEL)
+        .setSmallIcon(R.drawable.notification_icon)
+        .setColor(ContextCompat.getColor(context, R.color.notification_icon_color))
+        .setContentTitle(context.getString(R.string.session_notification_idleEndTitle))
+        .setContentText(context.getString(R.string.session_notification_idleEndBody))
+        .setStyle(
+            NotificationCompat.BigTextStyle().bigText(context.getString(R.string.session_notification_idleEndBody)),
+        ).setContentIntent(open)
+        .setAutoCancel(true)
+        .setSilent(true)
+        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+        .build()
+
+/**
  * Both channels, made or renamed. The cues' keeps the id expo-notifications' fallback channel has, which
  * RN's background cues went out on, so a user's settings for it carry over (#296); renaming it is how
  * "Workout cues" (or a new locale's name) reaches it, and the importance only takes on a fresh install,

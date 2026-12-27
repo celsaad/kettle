@@ -386,7 +386,9 @@
       "rest": "Rest",
       "intervalTitle": "Interval complete",
       "timeUpTitle": "Time's up",
-      "workoutComplete": "Workout complete"
+      "workoutComplete": "Workout complete",
+      "idleEndTitle": "Workout ended",
+      "idleEndBody": "Nothing happened for a while, so it ended. The sets you logged are saved."
     },
     "rest": {
       "add30": "+30s",
@@ -625,7 +627,12 @@
     "kettle": "Kettle",
     "backupWhat": "Kettle writes kettle-library.yaml and kettle-history.yaml into the folder you choose, at the end of every session and whenever you tap Back up now. It overwrites those two files and touches nothing else in there. Point it at a folder your sync app already watches and your log leaves the phone without Kettle ever sending anything.",
     "backupLimits": "The library file can be imported back into a fresh install. The session log can't — Kettle exports it to keep and read, but has nothing that reads one back in, so treat it as a record rather than as a restore.",
-    "filesLocal": "Your library and every session live in this app's own folder on this device. Nothing is uploaded and there's no account, so a backup is something you make rather than something that happens."
+    "filesLocal": "Your library and every session live in this app's own folder on this device. Nothing is uploaded and there's no account, so a backup is something you make rather than something that happens.",
+    "idleEnd": "End forgotten workouts",
+    "idleEndOff": "Off",
+    "idleEndMinutes": "{{minutes}} min",
+    "idleEndNote": "A workout left waiting on you while Kettle is in the background ends after this long with nothing happening. The sets you logged are kept.",
+    "idleEndOffNote": "A forgotten workout stays open until you end it."
   },
   "support": {
     "title": "Support Kettle",

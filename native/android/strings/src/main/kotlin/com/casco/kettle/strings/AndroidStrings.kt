@@ -316,12 +316,10 @@ private fun escapeForCompose(
     // What it can't say at all: the formatter would substitute a literal `%1$s` (or throw, in a string
     // with no arguments), the XML parser turns a carriage return into a newline, and XML 1.0 refuses
     // every other control character.
-    require(
-        !COMPOSE_SPECIFIER.containsMatchIn(value),
-    ) { "$language $key: a literal %N\$ reads as an argument in Compose" }
-    require(value.none { it < ' ' && it != '\n' && it != '\t' }) {
-        "$language $key: a control character Compose's strings.xml can't carry"
-    }
+    val specifier = COMPOSE_SPECIFIER.containsMatchIn(value)
+    require(!specifier) { "$language $key: a literal %N\$ reads as an argument in Compose" }
+    val control = value.any { it < ' ' && it != '\n' && it != '\t' }
+    require(!control) { "$language $key: a control character Compose's strings.xml can't carry" }
     return value.map { COMPOSE_ESCAPES[it] ?: it.toString() }.joinToString("")
 }
 

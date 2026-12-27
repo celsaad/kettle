@@ -126,36 +126,18 @@ internal fun FormField(
 internal fun unitSuffix(
     unit: FieldUnit?,
     units: UnitSystem,
-): String? =
-    when (unit) {
-        FieldUnit.Weight -> {
-            stringResource(
-                if (units ==
-                    UnitSystem.IMPERIAL
-                ) {
-                    Res.string.units_lb
-                } else {
-                    Res.string.units_kg
-                },
-            )
+): String? {
+    val weight = if (units == UnitSystem.IMPERIAL) Res.string.units_lb else Res.string.units_kg
+    val suffix =
+        when (unit) {
+            FieldUnit.Weight -> weight
+            FieldUnit.Seconds -> Res.string.units_seconds
+            FieldUnit.Minutes -> Res.string.units_minutes
+            FieldUnit.Metres -> Res.string.units_metres
+            null -> null
         }
-
-        FieldUnit.Seconds -> {
-            stringResource(Res.string.units_seconds)
-        }
-
-        FieldUnit.Minutes -> {
-            stringResource(Res.string.units_minutes)
-        }
-
-        FieldUnit.Metres -> {
-            stringResource(Res.string.units_metres)
-        }
-
-        null -> {
-            null
-        }
-    }
+    return suffix?.let { stringResource(it) }
+}
 
 /** [label] with [unit]'s suffix, "Weight (lb)", or alone for a field with no unit. */
 @Composable

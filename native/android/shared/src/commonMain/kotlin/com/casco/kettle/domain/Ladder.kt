@@ -48,3 +48,23 @@ fun nextChoices(
             (exercise == null || !reaches(candidate.id, exercise.id, byId))
     }
 }
+
+/**
+ * The ids on a `next:` loop among [byId] ([ladderProblem], #724): each exercise names at most one next,
+ * so following the links from every exercise once, marking where each walk has been, finds every loop
+ * in linear time.
+ */
+internal fun onLoops(byId: Map<String, Exercise>): Set<String> {
+    val done = HashSet<String>()
+    val looping = HashSet<String>()
+    for (start in byId.keys) {
+        val path = LinkedHashSet<String>()
+        var at: String? = start
+        // A walk ends at no next, a link to nothing, where an earlier walk went, or back on itself.
+        while (at != null && at !in done && path.add(at)) at = byId[at]?.next?.takeIf { it in byId }
+        // Stopped on its own path: from there to the end of the path is a loop.
+        if (at != null && at in path) looping += path.dropWhile { it != at }
+        done += path
+    }
+    return looping
+}

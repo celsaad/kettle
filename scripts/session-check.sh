@@ -27,9 +27,9 @@
 # On an emulator, doze is forced (`deviceidle force-idle`) and a PIN set for the timing check, each
 # confirmed before the rest is timed, and a call is rung (never answered) to check a cue is skipped.
 # On a phone the lock settings are left alone and the call check is skipped, saying so. So are the
-# kill-and-Resume checks that follow a screen-off when the phone has a PIN or biometrics: the script can't
-# get past that lock, and the recovery prompt only shows on an unlocked launch. Set the phone's lock to
-# None or Swipe to run them; the emulator runs them all.
+# kill-and-Resume checks that follow a screen-off when the lock screen is still up after a wake and a
+# dismiss, as a PIN or biometrics leave it: the recovery prompt only shows on an unlocked launch. Set the
+# phone's lock to None or Swipe to run them; the emulator runs them all.
 #
 # Leaves the target as it found it, a failing or interrupted run included: the .dev data folder
 # restored byte for byte (checked), POST_NOTIFICATIONS granted, and the emulator's PIN and doze
@@ -78,7 +78,10 @@ check() {
     failed=$((failed + 1)); printf '\033[31mFAIL\033[0m %s%s\n' "$1" "${3:+ ($3)}"
   fi
 }
-skip() { printf '\033[33mSKIP\033[0m %s\n' "$1"; }
+skips=0
+skip() {
+  skips=$((skips + 1)); printf '\033[33mSKIP\033[0m %s\n' "$1"
+}
 # A section's header. Waits up to 30 s for the target first: an adb server restarting mid-run marks it
 # offline for a few seconds. Polled, since stock macOS has no `timeout` to bound a wait-for-device.
 step() {
@@ -253,7 +256,8 @@ restore() {
       code=1
     fi
   fi
-  printf '\n%d passed, %d failed\n' "$passed" "$failed"
+  # Skips counted too: a phone run that skipped the Resume checks behind a lock isn't a full pass.
+  printf '\n%d passed, %d failed, %d skipped\n' "$passed" "$failed" "$skips"
   [ "$failed" -gt 0 ] && code=1
   if [ "$code" = 0 ]; then rm -rf "$work"; else echo "Kept $work for a look." >&2; fi
   exit "$code"
@@ -407,14 +411,22 @@ kill_app() { a shell "run-as $package kill -9 \$(pidof $package)"; }
 # Whether a relaunch now would land behind the lock screen (#724). After a screen-off, `wm
 # dismiss-keyguard` can't get past a PIN or biometrics, and the recovery prompt only shows on an unlocked
 # launch, so a phone with a secure lock failed every Resume check after the first screen-off for the
-# script's reason, not the app's. Only on a phone: an emulator sets and clears its own PIN, so a lock
-# showing there is a real failure, and its checks run and fail as they should.
+# script's reason, not the app's. Asked of the keyguard as it stands after a wake and a dismiss, not of
+# the lock settings: a Swipe lock dismisses, and its checks run. Waited on rather than read once: on API 37
+# a dismiss can take two seconds to land. Only on a phone: an emulator sets and clears its own PIN, so a
+# lock showing there is a real failure, and its checks run and fail as they should.
 locked_out() {
   [ "$emulator" = 0 ] || return 1
   a shell input keyevent KEYCODE_WAKEUP
   a shell wm dismiss-keyguard >/dev/null 2>&1
-  sleep 1
-  a shell dumpsys window | grep -qE 'isKeyguardShowing=true|mKeyguardShowing=true|mShowingLockscreen=true'
+  ! wait_for 5 keyguard_gone
+}
+# Both dumps, and every name the field goes by: API 37's window dump says isKeyguardShowing and
+# mDreamingLockscreen, its activity dump's KeyguardController mKeyguardShowing, and an OEM build may keep
+# only some of them. KeyguardServiceDelegate's own `showing=` is left out: it lags the others.
+keyguard_gone() {
+  ! { a shell dumpsys window; a shell dumpsys activity activities; } |
+    grep -qE 'isKeyguardShowing=true|mKeyguardShowing=true|mDreamingLockscreen=true|mShowingLockscreen=true'
 }
 # The checks a locked phone can't reach, named, with what to do about it. The session carries on
 # unkilled, so the checks after it still run.

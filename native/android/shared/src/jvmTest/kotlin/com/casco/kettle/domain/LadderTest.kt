@@ -86,7 +86,13 @@ class LadderTest {
         val random = Random(724)
         repeat(500) {
             val size = random.nextInt(1, 12)
-            val ids = (0 until size).map { "e$it" }
+            // Fewer ids than exercises now and then, so a duplicate id's other entry is asked too.
+            val ids =
+                (0 until size).map {
+                    "e${random.nextInt(
+                        if (random.nextInt(4) == 0) size / 2 + 1 else size * 4,
+                    )}"
+                }
             val exercises =
                 ids.map { id ->
                     // Mostly links among themselves, some to nothing, some to none: loops, chains and dangling links.
@@ -96,7 +102,8 @@ class LadderTest {
                             1 -> "gone"
                             else -> ids[random.nextInt(size)]
                         }
-                    reps(id, next)
+                    // A hold now and then, so a link to another type is refused first, as it is in the walk.
+                    if (random.nextInt(8) == 0) plank.copy(id = id, next = next) else reps(id, next)
                 }
             assertEquals(
                 walkedProblem(exercises),
@@ -109,7 +116,7 @@ class LadderTest {
     /** One chain the length of a big merged library (#724): a walk from every rung made this quadratic. */
     @Test
     fun `a long ladder is checked in one pass`() {
-        val rungs = (0 until 50_000).map { reps("r$it", next = "r${it + 1}".takeIf { _ -> it < 49_999 }) }
+        val rungs = (0 until 50_000).map { reps("r$it", next = if (it < 49_999) "r${it + 1}" else null) }
         assertTimeoutPreemptively(Duration.ofSeconds(2)) { assertEquals(null, ladderProblem(rungs)) }
     }
 }

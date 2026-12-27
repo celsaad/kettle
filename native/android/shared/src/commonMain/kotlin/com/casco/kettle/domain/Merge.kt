@@ -143,8 +143,8 @@ private fun blockExerciseIds(block: WorkoutBlock): List<String> =
  * The first exercise whose `next:` doesn't make a ladder, in file order (#715): it names nothing, an
  * exercise of another type, or a chain that comes back to where it started. Checked on the merged
  * whole for the reason the other references are: an import can satisfy a link with an exercise the
- * user already has, or break one by replacing it with another type. Also the editor's check
- * ([ladderProblem] on the library as Save would leave it).
+ * user already has, or break one by replacing it with another type. The editor asks the same of the one
+ * exercise it saves ([linkProblem], on the library as Save would leave it).
  */
 fun ladderProblem(exercises: List<Exercise>): MergeError? {
     val byId = exercises.associateBy { it.id }
@@ -152,28 +152,11 @@ fun ladderProblem(exercises: List<Exercise>): MergeError? {
     // that quadratic, and a merged library grows past the cap over repeated imports.
     val looping = onLoops(byId)
     return exercises.firstNotNullOfOrNull { exercise ->
-        // A duplicate id's other entry isn't the one the links reach, so it's asked the slow way.
+        // A duplicate id's other entry isn't the one the links reach, so it's asked the slow way. The merge
+        // never passes one (it keys by id), but this is public, and it has to answer for any list.
         val loops = { if (byId[exercise.id] === exercise) exercise.id in looping else loopsBack(exercise, byId) }
         linkProblem(exercise, byId, loops)
     }
-}
-
-/**
- * The ids on a `next:` loop among [byId]: each exercise names at most one next, so following the links
- * from every exercise once, marking where each walk has been, finds every loop in linear time.
- */
-private fun onLoops(byId: Map<String, Exercise>): Set<String> {
-    val done = HashSet<String>()
-    val looping = HashSet<String>()
-    for (start in byId.keys) {
-        val path = LinkedHashSet<String>()
-        var at: String? = start
-        while (at != null && at in byId && at !in done && path.add(at)) at = byId.getValue(at).next
-        // Stopped on its own path: from there to the end of the path is a loop.
-        if (at != null && at in path) looping += path.dropWhile { it != at }
-        done += path
-    }
-    return looping
 }
 
 /**

@@ -30,6 +30,7 @@ fun progressionLoadKg(
     val top = step.targetRepsMax
     val logged = setEntries(priorSessions, step.exerciseId).toList()
     // Last time as "Last time" reads it: a hold there, after a type change, leaves Try nothing to go on.
+    // So does a session that logged a hold before reps of the same exercise, as "Last time" reads it too.
     val last = logged.firstOrNull() as? SessionEntry.Reps
     val entries = logged.filterIsInstance<SessionEntry.Reps>()
     // Only the sets today plans, as the aim reads them (#724): a set added past them last session, a

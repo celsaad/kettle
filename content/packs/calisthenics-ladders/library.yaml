@@ -1,11 +1,13 @@
-# Calisthenics Ladders. Four ladders, each a chain of `next:` links from an easier variation to a
-# harder one: push-up, squat, pull-up and hip hinge. The workout starts every ladder on its first
-# rung; when every set of a rung reaches the top of its range, the session runner offers the rung's
-# `next:` by name, for that session. Moving a ladder up for good is an edit to the workout, which the
-# week's note says, since a pack never rewrites what the user trains.
+# Calisthenics Ladders. Five ladders, each a chain of `next:` links from an easier variation to a
+# harder one: push-up, squat, pull-up, hip hinge and plank. The workout starts every ladder on its
+# first rung; when every set of a rung reaches the top of its range, the session runner offers the
+# rung's `next:` by name, for that session. Moving a ladder up for good is an edit to the workout,
+# which the week's note says, since a pack never rewrites what the user trains.
 #
-# Every ladder runs 3 × 5–8, the strength range the calisthenics sources use for moving on to a
-# harder variation: an easy first rung tops out quickly, which is the point of starting there.
+# Every reps ladder runs 3 × 5–8, the strength range the calisthenics sources use for moving on to a
+# harder variation: an easy first rung tops out quickly, which is the point of starting there. The
+# plank ladder is timed holds, 3 × 20–40s: a hold ends itself at 40s, so every set lasting that long
+# is what readies it (#732).
 # Every link names one of the pack's own `cal-` ids, never the seed's or the user's.
 version: 1
 exercises:
@@ -158,6 +160,45 @@ exercises:
       target_reps_max: 8
       rest_sec: 75
     notes: Shoulders on a chair or a sofa's edge. Reps are per leg.
+  - id: cal-knee-plank
+    name: Knee Plank
+    type: timed_hold
+    next: cal-plank
+    config:
+      sets: 3
+      hold_sec_min: 20
+      hold_sec_max: 40
+      rest_sec: 60
+    notes: On your forearms and knees, in a straight line from head to knees.
+  - id: cal-plank
+    name: Plank
+    type: timed_hold
+    next: cal-long-lever-plank
+    config:
+      sets: 3
+      hold_sec_min: 20
+      hold_sec_max: 40
+      rest_sec: 60
+    notes: On your forearms and toes, in a straight line. Don't let the hips sag.
+  - id: cal-long-lever-plank
+    name: Long-lever Plank
+    type: timed_hold
+    next: cal-rkc-plank
+    config:
+      sets: 3
+      hold_sec_min: 20
+      hold_sec_max: 40
+      rest_sec: 60
+    notes: Elbows a hand's width further forward than the shoulders. The further forward, the harder it is.
+  - id: cal-rkc-plank
+    name: RKC Plank
+    type: timed_hold
+    config:
+      sets: 3
+      hold_sec_min: 20
+      hold_sec_max: 40
+      rest_sec: 60
+    notes: Squeeze everything, fists, glutes and thighs, and pull the elbows toward the toes.
 workouts:
   - id: cal-full-body
     name: Calisthenics · Full Body
@@ -176,6 +217,10 @@ workouts:
         exercise: cal-rest
       - type: exercise
         exercise: cal-glute-bridge
+      - type: exercise
+        exercise: cal-rest
+      - type: exercise
+        exercise: cal-knee-plank
 programs:
   - id: cal-three-days
     name: Calisthenics Ladders · 3 Days a Week

@@ -277,9 +277,13 @@
               </p>
               <p>
                 There is no <code class="inl">previous</code> key. The exercise before one is whichever names it as
-                <code class="inl">next</code>, shown only when exactly one does. When a bodyweight exercise is ready to
-                progress, with every set at the top of its rep range, the session runner offers its
-                <code class="inl">next</code> by name, as a swap for that session only.
+                <code class="inl">next</code>, shown only when exactly one does. When an exercise is ready to progress, the
+                session runner offers its <code class="inl">next</code> by name, as a swap for that session only. A
+                bodyweight <code class="inl">reps</code> exercise is ready once every set reached
+                <code class="inl">target_reps_max</code>; a <code class="inl">timed_hold</code> with a target is ready once
+                every set held to where it ends by itself, <code class="inl">hold_sec_max</code> on a range and
+                <code class="inl">hold_sec_min</code> on a fixed target. A max-effort hold, a fixed rep target and the other
+                types are never offered it, and nor is an exercise in a circuit.
               </p>
             </section>
 

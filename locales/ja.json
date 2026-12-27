@@ -399,10 +399,6 @@
       "repsLabel": "レップ",
       "repsDoneTarget": "完了レップ · 目標{{target}}",
       "repsDoneAimTarget": "完了レップ · 狙い{{aim}} · 目標{{target}}",
-      "readyToProgress": "次の段階へ",
-      "readyToProgressAction": "より難しい種目を選ぶ",
-      "ladderNext": "次へ: {{name}}",
-      "ladderNextAction": "このセッションで入れ替える",
       "effortLabel": "きつさ · 任意",
       "tryLoad": "{{weight}}に挑戦",
       "lastRound": "{{round}}ラウンド目：{{reps}}"
@@ -418,6 +414,12 @@
       "loadedDistance": "{{name}}、{{total}}セット中{{index}}セット目、{{distance}}",
       "interval": "{{name}}、{{total}}中{{index}}、{{seconds}}秒",
       "rest": "休憩、{{seconds}}秒"
+    },
+    "progress": {
+      "readyToProgress": "次の段階へ",
+      "readyToProgressAction": "より難しい種目を選ぶ",
+      "ladderNext": "次へ: {{name}}",
+      "ladderNextAction": "このセッションで入れ替える"
     },
     "recovery": {
       "title": "ワークアウトが中断されました",
@@ -648,7 +650,7 @@
       },
       "calisthenics-ladders": {
         "name": "自重ステップアップ",
-        "detail": "腕立て伏せ、スクワット、懸垂、ヒップのステップアップを自宅で。すべてのセットが上限に届くと、セッションが次のより難しいエクササイズを提案します。"
+        "detail": "腕立て伏せ、スクワット、懸垂、ヒップ、プランクのステップアップを自宅で。すべてのセットが上限に届くと、セッションが次のより難しいエクササイズを提案します。"
       }
     },
     "reviewPaste": "貼り付けた内容を確認",
@@ -883,7 +885,10 @@
     "cal-inverted-row": "インバーテッドロウ：バーの下にぶら下がり、かかとを床につけて体を一直線に保つ。",
     "cal-split-squat": "スプリットスクワット：片足を前に出し、後ろの膝を床に向けて下ろす。",
     "cal-glute-bridge": "ヒップリフト：仰向けで足を床につけ、腰を持ち上げる。",
-    "cal-pull-up": "懸垂：バーにぶら下がり、足を床から離して体を引き上げる。"
+    "cal-pull-up": "懸垂：バーにぶら下がり、足を床から離して体を引き上げる。",
+    "cal-plank": "プランク：前腕を床につけ、体を一直線に保つ。",
+    "cal-long-lever-plank": "ロングレバープランク：前腕を床につけ、体を一直線に保つ。",
+    "cal-rkc-plank": "RKCプランク：前腕を床につけ、体を一直線に保つ。"
   },
   "exerciseEditor": {
     "newTitle": "新しいエクササイズ",

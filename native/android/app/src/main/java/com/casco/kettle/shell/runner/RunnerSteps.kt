@@ -70,6 +70,29 @@ internal fun PreviousRow(
 }
 
 /**
+ * The ready-to-progress cue (#714, #732), beside last time's line on a reps set or a hold: the ladder's
+ * next (#715) by name, swapped in on a tap, or, with none, Swap opened over the step.
+ */
+@Composable
+internal fun ProgressCue(context: StepContext) {
+    val next = context.readings.ladderNext
+    if (next != null) {
+        // The name is the user's, verbatim; what a tap does is the action label, since the words don't say.
+        OutlinedPill(
+            stringResource(R.string.session_progress_ladderNext, next.name),
+            { context.swap(next) },
+            onClickLabel = stringResource(R.string.session_progress_ladderNextAction),
+        )
+    } else {
+        OutlinedPill(
+            stringResource(R.string.session_progress_readyToProgress),
+            { context.controls.open(Overlay.SWAP_PICKER) },
+            onClickLabel = stringResource(R.string.session_progress_readyToProgressAction),
+        )
+    }
+}
+
+/**
  * The bottom row on a screen the clock runs: Back, Pause or Resume in the middle, and [exit], the step's
  * Skip or Done, to the side, so the wide button a hand lands on from the floor is never the one that
  * ends the step.

@@ -13,6 +13,7 @@ import com.casco.kettle.domain.RunnerCommand
 import com.casco.kettle.domain.RunnerSnapshot
 import com.casco.kettle.domain.RunnerState
 import com.casco.kettle.domain.RunnerStep
+import com.casco.kettle.domain.Session
 import com.casco.kettle.domain.SessionEntry
 import com.casco.kettle.domain.StepPreview
 import com.casco.kettle.domain.UnitSystem
@@ -21,6 +22,7 @@ import com.casco.kettle.domain.canAddSet
 import com.casco.kettle.domain.canDropSet
 import com.casco.kettle.domain.carriesLoad
 import com.casco.kettle.domain.elapsedSec
+import com.casco.kettle.domain.holdReadyToProgress
 import com.casco.kettle.domain.lastRoundReps
 import com.casco.kettle.domain.nextExercise
 import com.casco.kettle.domain.offeredLoadKg
@@ -55,6 +57,11 @@ data class StepReadings(
      * exercise ready for something harder; null with neither.
      */
     val repProgression: RepProgression? = null,
+    /**
+     * A bodyweight reps set (#714) or a targeted hold (#732) that reached its top last session, where Swap
+     * is offered: the cue names the ladder's next, or opens Swap.
+     */
+    val readyToProgress: Boolean = false,
     /**
      * An AMRAP's or a for time's entry the last time it was run, for its pace line (#417, #650); null off
      * one, or with no history.
@@ -227,17 +234,35 @@ internal fun stepContext(
             canDropSet = canDropSet(state),
             canSwap = swapChoices(snapshot, view.plan.exercises) != null,
         )
-    val withLadder = readings.copy(ladderNext = ladderNext(snapshot, readings, view.plan.exercises))
+    val ready = readyToProgress(view, readings, prior)
+    val withLadder =
+        readings.copy(readyToProgress = ready, ladderNext = ladderNext(snapshot, ready, view.plan.exercises))
     return StepContext(snapshot, now, environment.units, withLadder, controls, view.logged)
 }
+
+/**
+ * Whether the ready-to-progress cue shows: a bodyweight reps set at the top of its range (#714) or a
+ * targeted hold held to its end (#732), and only where Swap is offered, since the cue's fallback opens it.
+ */
+private fun readyToProgress(
+    view: RunnerView.Running,
+    readings: StepReadings,
+    prior: List<Session>,
+): Boolean =
+    readings.canSwap &&
+        when (val step = view.snapshot.step) {
+            is RunnerStep.Reps -> readings.repProgression == RepProgression.ReadyToProgress
+            is RunnerStep.Hold -> holdReadyToProgress(step, prior, plannedSets(view, step) ?: step.setTotal)
+            else -> false
+        }
 
 /** The next rung (#715) of the exercise on screen, only where its ready-to-progress cue shows. */
 private fun ladderNext(
     snapshot: RunnerSnapshot,
-    readings: StepReadings,
+    ready: Boolean,
     exercises: List<Exercise>,
 ): Exercise? {
-    if (readings.repProgression != RepProgression.ReadyToProgress || !readings.canSwap) return null
+    if (!ready) return null
     return exercises.firstOrNull { it.id == snapshot.step?.exerciseId }?.let { nextExercise(it, exercises) }
 }
 

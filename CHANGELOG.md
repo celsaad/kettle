@@ -20,7 +20,15 @@ here, next to what it describes.
 
 ## Unreleased
 
-Nothing since 0.21.0.
+### What changed
+
+- **Holds climb ladders too**: a timed hold with a target now gets "Ready to progress" once every set
+  lasted to where it stops by itself, and names the next exercise in its ladder if it has one, as
+  bodyweight reps already did. A hold with no target never does (#732).
+- **Calisthenics Ladders gains a plank ladder**: knee plank → plank → long-lever plank → RKC plank,
+  3 holds of 20–40s, at the end of the full-body workout. If you already imported the pack and moved
+  a ladder up by editing the workout, importing it again replaces that workout: check your steps
+  afterwards (#732).
 
 ---
 

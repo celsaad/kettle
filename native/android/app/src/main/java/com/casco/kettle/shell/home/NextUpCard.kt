@@ -257,19 +257,6 @@ private fun WeekNotes(notes: String?) {
     )
 }
 
-/**
- * "Week 2 · Tuesday": the number translated, the day the user's own. An empty `day` is none, as RN
- * tested it for truth: the schema takes `day: ""`.
- */
-@Composable
-internal fun weekLabel(
-    number: Long,
-    day: String?,
-): String {
-    val week = stringResource(R.string.programs_week, number)
-    return if (day.isNullOrEmpty()) week else "$week · $day"
-}
-
 /** Decorative geometry, so a fixed size: the button around it is what grows. */
 @Composable
 private fun PlayTriangle() {

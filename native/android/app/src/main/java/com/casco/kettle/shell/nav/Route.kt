@@ -86,6 +86,9 @@ data class Route(
             return "${destination.path}?$query"
         }
 
+    /** This route as the `kettle://` link [fromLink] reads back to it: what the home-screen widget opens. */
+    val link: String get() = LINK_SCHEME + path
+
     companion object {
         /**
          * A `kettle://` link as a route, by the same rules as [parse]: `kettle://history` and

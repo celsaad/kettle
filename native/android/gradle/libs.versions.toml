@@ -39,6 +39,12 @@ espresso = "3.7.0"
 # Support moved to native. The ktx artifact (#360) is the same library plus its suspend functions,
 # which PlayTipBilling calls in place of wrapping the callbacks itself.
 billing = "9.1.0"
+# The home-screen widget (#703). Its updates run on WorkManager, which it brings with it.
+glance = "1.2.0"
+# Newer than the 2.7.1 Glance asks for, and not optional: that one's Room keeps its database class but not
+# the constructor it is made through, which R8's full mode then strips, and every launch of the minified
+# build crashes in WorkManager's initializer. No test sees it, since they run on debug.
+work = "2.12.0"
 # The workout editor's drag-to-reorder (#226, #242).
 reorderable = "3.1.0"
 # The JSON Schema validator `:shared`'s tests hold `library-schema.json` to the corpus with (#349).
@@ -81,6 +87,9 @@ benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4",
 uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
 androidx-test-junit = { module = "androidx.test.ext:junit", version.ref = "androidxTestJunit" }
 billing = { module = "com.android.billingclient:billing-ktx", version.ref = "billing" }
+glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
+work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
+glance-appwidget-testing = { module = "androidx.glance:glance-appwidget-testing", version.ref = "glance" }
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
 icu4j = { module = "com.ibm.icu:icu4j", version.ref = "icu4j" }

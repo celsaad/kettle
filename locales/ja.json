@@ -1196,6 +1196,15 @@
     "linkCopied": "開けるブラウザーがないため、リンクをコピーしました。",
     "shareCopied": "共有を開けなかったため、代わりにコピーしました。"
   },
+  "widget": {
+    "description": "次のワークアウトを表示します。タップで内容を確認、またはそのまま開始できます。",
+    "noWorkouts": "ワークアウトを追加するとここに表示されます",
+    "openKettle": "Kettle を開く",
+    "openPreview": "{{next}}。エクササイズを見る",
+    "openToday": "{{rest}}。「今日」を開く",
+    "openLibrary": "{{line}}。ライブラリを開く",
+    "sampleWorkout": "全身"
+  },
   "equipment": {
     "barbell": "バーベル",
     "dumbbell": "ダンベル",

@@ -41,6 +41,7 @@ import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.nav.routeParams
 import com.casco.kettle.shell.nav.runnerStartFrom
 import com.casco.kettle.shell.settings.backUpFinishedSession
+import com.casco.kettle.shell.widget.NextUpWidgetRefresh
 import com.casco.kettle.storage.writeSessionFile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -88,6 +89,8 @@ class RunnerService : Service() {
         loop = HandlerLoop(Handler(thread.looper))
         cues = RunnerCues(this, loop) { DiskFiles(paths).preferences()?.sessionSounds ?: true }
         anchor = ClockAnchor(System.currentTimeMillis(), SystemClock.elapsedRealtime())
+        // Not only the activity's: this service writes sessions with none alive.
+        NextUpWidgetRefresh.followWrites(this)
         RunnerHost.now = { anchor.wallAt(SystemClock.elapsedRealtime()) }
         scope.launch { RunnerHost.view.collect(::show) }
     }

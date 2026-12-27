@@ -1334,6 +1334,15 @@
     "linkCopied": "Nenhum navegador para abrir, então o link foi copiado.",
     "shareCopied": "Não foi possível abrir o compartilhamento, então foi copiado."
   },
+  "widget": {
+    "description": "Seu próximo treino. Toque para ver os exercícios ou comece direto.",
+    "noWorkouts": "Adicione um treino para vê-lo aqui",
+    "openKettle": "Abrir o Kettle",
+    "openPreview": "{{next}}. Ver os exercícios",
+    "openToday": "{{rest}}. Abrir Hoje",
+    "openLibrary": "{{line}}. Abrir a Biblioteca",
+    "sampleWorkout": "Corpo inteiro"
+  },
   "equipment": {
     "barbell": "Barra",
     "dumbbell": "Halter",

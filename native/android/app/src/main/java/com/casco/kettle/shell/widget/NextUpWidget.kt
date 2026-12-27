@@ -1,0 +1,296 @@
+package com.casco.kettle.shell.widget
+
+import android.content.Context
+import android.content.Intent
+import android.content.res.Resources
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
+import androidx.glance.Button
+import androidx.glance.ButtonDefaults
+import androidx.glance.GlanceId
+import androidx.glance.GlanceModifier
+import androidx.glance.LocalContext
+import androidx.glance.LocalSize
+import androidx.glance.action.Action
+import androidx.glance.action.clickable
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.action.actionStartActivity
+import androidx.glance.appwidget.appWidgetBackground
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.provideContent
+import androidx.glance.background
+import androidx.glance.color.ColorProvider
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
+import androidx.glance.layout.Column
+import androidx.glance.layout.Row
+import androidx.glance.layout.fillMaxHeight
+import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
+import androidx.glance.layout.padding
+import androidx.glance.semantics.contentDescription
+import androidx.glance.semantics.semantics
+import androidx.glance.text.FontWeight
+import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
+import com.casco.kettle.domain.RunnerStart
+import com.casco.kettle.shell.MainActivity
+import com.casco.kettle.shell.R
+import com.casco.kettle.shell.files.DiskFiles
+import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.home.weekLabel
+import com.casco.kettle.shell.i18n.equipmentText
+import com.casco.kettle.shell.nav.Destination
+import com.casco.kettle.shell.nav.Route
+import com.casco.kettle.shell.nav.Section
+import com.casco.kettle.shell.nav.routeParams
+import com.casco.kettle.shell.theme.DarkColors
+import com.casco.kettle.shell.theme.KettleColors
+import com.casco.kettle.shell.theme.LightColors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZone
+import kotlin.time.Clock
+
+/**
+ * The home-screen widget (#703): Today's Next up, which opens its preview or starts it. It says what's next
+ * and nothing about a session that's running: opening the app comes back to that.
+ *
+ * It keeps nothing of its own. What it shows is read from the files as it draws, and again on every
+ * [NextUpWidgetRefresh.requests].
+ */
+class NextUpWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Exact
+
+    override suspend fun provideGlance(
+        context: Context,
+        id: GlanceId,
+    ) {
+        // Counted before the read, so a refresh asked for while it runs reads again.
+        val counted = NextUpWidgetRefresh.requests.value
+        val first = context.readWidgetState()
+        provideContent {
+            val asked by NextUpWidgetRefresh.requests.collectAsState()
+            val state by produceState(first, asked) { if (asked != counted) value = context.readWidgetState() }
+            NextUpWidgetContent(state)
+        }
+    }
+}
+
+private suspend fun Context.readWidgetState(): WidgetState =
+    withContext(Dispatchers.IO) {
+        widgetState(DiskFiles(StoragePaths(filesDir)), Clock.System.now(), TimeZone.currentSystemDefault())
+    }
+
+/** The widget drawn for [state], at the size it's placed at. */
+@Composable
+internal fun NextUpWidgetContent(state: WidgetState) {
+    val context = LocalContext.current
+    val resources = context.resources
+    val layout = WidgetLayout.of(LocalSize.current, resources.configuration.fontScale)
+    Box(
+        GlanceModifier
+            .fillMaxSize()
+            .appWidgetBackground()
+            .background(widgetColor { backgroundElement })
+            .cornerRadius(20.dp),
+    ) {
+        when (state) {
+            is WidgetState.Queued -> {
+                Queued(state, layout)
+            }
+
+            is WidgetState.Rest -> {
+                val title = resources.getString(R.string.today_restDayTitle)
+                val week = resources.weekLabel(state.weekNumber, state.weekDay)
+                Words(
+                    title,
+                    listOf(week).filter { layout.showDetail },
+                    layout.copy(start = StartPlace.None),
+                    Tap(
+                        resources.getString(R.string.widget_openToday, "$title · $week"),
+                        context.open(Route(Destination.Today)),
+                    ),
+                )
+            }
+
+            WidgetState.NoWorkouts -> {
+                val line = resources.getString(R.string.widget_noWorkouts)
+                Message(
+                    line,
+                    Tap(
+                        resources.getString(R.string.widget_openLibrary, line),
+                        context.open(Route.of(Section.WORKOUTS)),
+                    ),
+                )
+            }
+
+            WidgetState.Unreadable -> {
+                val line = resources.getString(R.string.widget_openKettle)
+                Message(line, Tap(line, context.open(Route(Destination.Today))))
+            }
+        }
+    }
+}
+
+/** The words, which open the preview, and Start beside or under them: two targets, neither inside the other. */
+@Composable
+private fun Queued(
+    queued: WidgetState.Queued,
+    layout: WidgetLayout,
+) {
+    val context = LocalContext.current
+    val resources = context.resources
+    val start = RunnerStart.Planned(queued.start)
+    val week = queued.weekNumber?.let { resources.weekLabel(it, queued.weekDay) }
+    val words: @Composable (GlanceModifier) -> Unit = { modifier ->
+        Words(
+            queued.workout,
+            listOfNotNull(week?.takeIf { layout.showDetail }, resources.equipmentLine(queued, layout)),
+            layout,
+            Tap(
+                resources.getString(
+                    R.string.widget_openPreview,
+                    listOfNotNull(queued.workout, week).joinToString(" · "),
+                ),
+                context.open(Route(Destination.WorkoutPreview, start.routeParams())),
+            ),
+            modifier,
+        )
+    }
+    when (layout.start) {
+        StartPlace.None -> {
+            words(GlanceModifier.fillMaxSize())
+        }
+
+        StartPlace.Beside -> {
+            Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                words(GlanceModifier.defaultWeight().fillMaxHeight())
+                Box(GlanceModifier.padding(end = WidgetLayout.Padding)) { StartButton(queued) }
+            }
+        }
+
+        StartPlace.Below -> {
+            Column(GlanceModifier.fillMaxSize()) {
+                words(GlanceModifier.defaultWeight().fillMaxWidth())
+                Box(
+                    GlanceModifier
+                        .fillMaxWidth()
+                        .padding(horizontal = WidgetLayout.Padding)
+                        .padding(bottom = WidgetLayout.Padding),
+                ) { StartButton(queued, GlanceModifier.fillMaxWidth()) }
+            }
+        }
+    }
+}
+
+/** Starts [queued], as the card's Start does. A platform button, which is what gives it its role. */
+@Composable
+private fun StartButton(
+    queued: WidgetState.Queued,
+    modifier: GlanceModifier = GlanceModifier,
+) {
+    val context = LocalContext.current
+    val description = context.getString(R.string.build_startAccessibility, queued.workout)
+    Button(
+        text = context.getString(R.string.programDetail_start),
+        onClick = context.open(Route(Destination.Session, RunnerStart.Planned(queued.start).routeParams())),
+        modifier =
+            modifier
+                .height(WidgetLayout.StartTarget)
+                .cornerRadius(16.dp)
+                .semantics { contentDescription = description },
+        style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold),
+        colors =
+            ButtonDefaults.buttonColors(
+                backgroundColor = widgetColor { accent },
+                contentColor = widgetColor { onAccent },
+            ),
+        maxLines = 1,
+    )
+}
+
+/** "You'll need" as the preview names it, on one line, or null for a workout that lists none. */
+private fun Resources.equipmentLine(
+    queued: WidgetState.Queued,
+    layout: WidgetLayout,
+): String? {
+    // With no week line, the equipment has its room.
+    val shown = layout.showEquipment || (queued.weekNumber == null && layout.showDetail)
+    if (!shown || queued.equipment.isEmpty()) return null
+    return queued.equipment.joinToString(getString(R.string.format_listSeparator)) { equipmentText(it) }
+}
+
+/**
+ * What a tap on some words does, and [description], which stands for all of them to a reader: the words and then
+ * what a tap does, since a widget has no click label to put that in, nor a role to give.
+ */
+private class Tap(
+    val description: String,
+    val action: Action,
+)
+
+/** [title] over [details], one target. */
+@Composable
+private fun Words(
+    title: String,
+    details: List<String>,
+    layout: WidgetLayout,
+    tap: Tap,
+    modifier: GlanceModifier = GlanceModifier.fillMaxSize(),
+) {
+    Column(
+        modifier
+            .clickable(tap.action)
+            .semantics { contentDescription = tap.description }
+            .padding(horizontal = WidgetLayout.Padding, vertical = WidgetLayout.verticalPadding(LocalSize.current)),
+        verticalAlignment = if (layout.start == StartPlace.Below) Alignment.Top else Alignment.CenterVertically,
+    ) {
+        Text(
+            title,
+            style = TextStyle(widgetColor { text }, fontSize = 18.sp, fontWeight = FontWeight.Bold),
+            maxLines = layout.nameLines,
+        )
+        details.forEach {
+            Text(it, style = TextStyle(widgetColor { textSecondary }, fontSize = 13.sp), maxLines = 1)
+        }
+    }
+}
+
+/** One line in place of a workout, the whole widget its target. */
+@Composable
+private fun Message(
+    line: String,
+    tap: Tap,
+) {
+    Column(
+        GlanceModifier
+            .fillMaxSize()
+            .clickable(tap.action)
+            .semantics { contentDescription = tap.description }
+            .padding(horizontal = WidgetLayout.Padding, vertical = WidgetLayout.verticalPadding(LocalSize.current)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(line, style = TextStyle(widgetColor { text }, fontSize = 14.sp), maxLines = 3)
+    }
+}
+
+/**
+ * [token] of `theme.json`, by the phone's light or dark rather than the one pinned in Settings: the widget
+ * sits on the launcher, among others that follow the phone. The launcher resolves it from Android 12; before
+ * that it is settled as the widget draws, so a scheme changed since shows at the next refresh.
+ */
+private fun widgetColor(token: KettleColors.() -> Color) =
+    ColorProvider(day = LightColors.token(), night = DarkColors.token())
+
+/** [route] opened as its `kettle://` link, so the widget adds no way in of its own. */
+private fun Context.open(route: Route): Action =
+    actionStartActivity(Intent(Intent.ACTION_VIEW, route.link.toUri(), this, MainActivity::class.java))

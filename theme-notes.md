@@ -51,6 +51,11 @@ number here.
   5.56 and 5.53 light, 8.52 and 7.28 dark (#444).
 - The session editor's Undo bar turns the page over, `background` on a `text` pill: 15.47 light,
   16.13 dark (#442).
+- The home-screen widget (#703) is a `backgroundElement` card, so it brings no new pairing but one: `text`
+  on it is 17.12 light and 14.8 dark; `textSecondary` and Start's `onAccent` on `accent` are the ratios
+  above. It follows the phone's light or dark, not the one pinned in Settings. The widget picker's
+  preview is a plain layout, so `colors.xml` holds copies of the five colors, which `NextUpWidgetTest`
+  holds to the theme.
 
 Tokens whose name doesn't say it all:
 

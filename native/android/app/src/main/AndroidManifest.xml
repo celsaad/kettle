@@ -156,6 +156,25 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+
+        <!--
+          The home-screen widget (#703). Not exported: its broadcasts are the system's, which reach it anyway,
+          and its own alarm's. The clock and zone changes move the day it shows; a language change, its words.
+        -->
+        <receiver
+            android:name=".widget.NextUpWidgetReceiver"
+            android:exported="false"
+            android:label="@string/today_nextUp">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/next_up_widget" />
+        </receiver>
     </application>
 
 </manifest>

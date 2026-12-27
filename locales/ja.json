@@ -401,7 +401,11 @@
       "repsDoneAimTarget": "完了レップ · 狙い{{aim}} · 目標{{target}}",
       "effortLabel": "きつさ · 任意",
       "tryLoad": "{{weight}}に挑戦",
-      "lastRound": "{{round}}ラウンド目：{{reps}}"
+      "lastRound": "{{round}}ラウンド目：{{reps}}",
+      "readyToProgress": "次の段階へ",
+      "readyToProgressAction": "より難しい種目を選ぶ",
+      "ladderNext": "次へ: {{name}}",
+      "ladderNextAction": "このセッションで入れ替える"
     },
     "numberPad": {
       "dismiss": "キーパッドを閉じる",
@@ -888,7 +892,15 @@
     "cal-pull-up": "懸垂：バーにぶら下がり、足を床から離して体を引き上げる。",
     "cal-plank": "プランク：前腕を床につけ、体を一直線に保つ。",
     "cal-long-lever-plank": "ロングレバープランク：前腕を床につけ、体を一直線に保つ。",
-    "cal-rkc-plank": "RKCプランク：前腕を床につけ、体を一直線に保つ。"
+    "cal-rkc-plank": "RKCプランク：前腕を床につけ、体を一直線に保つ。",
+    "cal-incline-push-up": "インクラインプッシュアップ：高い台に手をつき、かかとから頭まで一直線の姿勢。",
+    "cal-diamond-push-up": "ダイヤモンドプッシュアップ：両手を胸の下で合わせ、体を一直線に保つ。",
+    "cal-archer-push-up": "アーチャープッシュアップ：体を低くし、片腕は胸の下で曲げ、もう片方は床に沿って伸ばす。",
+    "cal-bulgarian-split-squat": "ブルガリアンスクワット：片足を前に出し、後ろ足を後方のベンチに乗せる。",
+    "cal-shrimp-squat": "シュリンプスクワット：片脚でしゃがみ、もう片方の脚を後ろに曲げて足を手で持つ。",
+    "cal-negative-pull-up": "ネガティブ懸垂：バーにぶら下がり、足を床から離したままゆっくり体を下ろす。",
+    "cal-single-leg-bridge": "片脚ヒップリフト：仰向けで片足を床につけて腰を持ち上げ、もう片方の脚を伸ばす。",
+    "cal-single-leg-hip-thrust": "片脚ヒップスラスト：背中の上部をベンチに乗せ、片足を床につけて腰を上げ、もう片方の脚を上げる。"
   },
   "exerciseEditor": {
     "newTitle": "新しいエクササイズ",

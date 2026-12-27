@@ -451,7 +451,11 @@
       "repsDoneAimTarget": "Reps feitas · busque {{aim}} · meta {{target}}",
       "effortLabel": "Esforço · opcional",
       "tryLoad": "Tentar {{weight}}",
-      "lastRound": "Rodada {{round}}: {{reps}}"
+      "lastRound": "Rodada {{round}}: {{reps}}",
+      "readyToProgress": "Pronto para evoluir",
+      "readyToProgressAction": "Escolher um exercício mais difícil",
+      "ladderNext": "Próximo: {{name}}",
+      "ladderNextAction": "Trocar por ele nesta sessão"
     },
     "numberPad": {
       "dismiss": "Fechar teclado",
@@ -992,7 +996,15 @@
     "cal-pull-up": "Barra fixa: pendurado na barra, puxando para cima com os pés fora do chão.",
     "cal-plank": "Prancha: antebraços no chão, corpo mantido em linha reta.",
     "cal-long-lever-plank": "Prancha de alavanca longa: antebraços no chão, corpo mantido em linha reta.",
-    "cal-rkc-plank": "Prancha RKC: antebraços no chão, corpo mantido em linha reta."
+    "cal-rkc-plank": "Prancha RKC: antebraços no chão, corpo mantido em linha reta.",
+    "cal-incline-push-up": "Flexão inclinada: mãos apoiadas em uma borda elevada, corpo em linha reta do calcanhar à cabeça.",
+    "cal-diamond-push-up": "Flexão diamante: mãos juntas sob o peito, corpo em linha reta.",
+    "cal-archer-push-up": "Flexão arqueiro: corpo baixo, um braço dobrado sob o peito e o outro estendido no chão.",
+    "cal-bulgarian-split-squat": "Agachamento búlgaro: um pé à frente, o pé de trás apoiado em um banco.",
+    "cal-shrimp-squat": "Agachamento camarão: agachamento em uma perna, a outra dobrada para trás, o pé seguro pela mão.",
+    "cal-negative-pull-up": "Barra negativa: pendurado na barra, descendo devagar com os pés fora do chão.",
+    "cal-single-leg-bridge": "Elevação de quadril unilateral: deitado de costas, um pé apoiado, quadril elevado, a outra perna estendida.",
+    "cal-single-leg-hip-thrust": "Elevação pélvica unilateral: costas apoiadas em um banco, um pé no chão, quadril elevado, a outra perna erguida."
   },
   "exerciseEditor": {
     "newTitle": "Novo exercício",

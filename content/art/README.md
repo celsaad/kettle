@@ -93,6 +93,15 @@ a straight line, which is what these drawings exist to show.
   having the most strokes. Nothing here is drawn frail: same height, head and stroke as the barbell
   set, because the drawing describes a movement, not a person, and a hunched figure would be the app
   saying what it assumes about somebody.
+- **Calisthenics Ladders.** Each rung is drawn from the rung before it, so a ladder reads as one
+  movement getting harder: the incline, diamond and archer push-ups are the push-up's straight body,
+  the Bulgarian split squat is the split squat, the single-leg bridge is the bridge. **Three of them
+  hold furniture, by the bench-press argument**: without its counter the incline push-up is a push-up,
+  without its bench the Bulgarian split squat is a split squat and the single-leg hip thrust a bridge,
+  and each of those already has a drawing. Each support is a top and one leg, lighter than the barbell
+  bench's two, since it holds a hand, a foot or the shoulders rather than the whole figure. The
+  negative pull-up carries the set's one arrow: a hang caught halfway down is otherwise a pull-up
+  that's tired, and the arrow says it's on its way down without a numeral.
 
 ## Which exercise gets which drawing
 

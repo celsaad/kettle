@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" fill="none">
+  <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8,84 H112"/>
+    <!-- The split squat, with the rear foot up on a bench behind: the raised foot is the whole
+         difference, so the bench is drawn, held to a top and one leg. -->
+    <path d="M12,65 H34"/>
+    <path d="M14,65 V84"/>
+    <circle cx="58" cy="20" r="7.5"/>
+    <path d="M58,28 L58,52"/>
+    <path d="M58,52 L80,58"/>
+    <path d="M80,58 L79,82"/>
+    <path d="M73,82 H87"/>
+    <path d="M58,52 L46,72"/>
+    <path d="M46,72 L30,63"/>
+    <path d="M30,63 L22,63"/>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" fill="none">
+  <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8,84 H112"/>
+    <!-- The glute bridge on one planted foot, the free leg straight on from the torso's line: drawn
+         at any other angle it reads as a kick rather than a bridge held on one leg. -->
+    <circle cx="20" cy="74" r="7.5"/>
+    <path d="M28,78 L62,60"/>
+    <path d="M62,60 L88,58"/>
+    <path d="M88,58 L90,82"/>
+    <path d="M84,82 H96"/>
+    <path d="M62,60 L96,42"/>
+  </g>
+</svg>

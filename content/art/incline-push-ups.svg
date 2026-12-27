@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" fill="none">
   <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
     <path d="M8,84 H112"/>
-    <!-- The push-up's straight body, tipped up onto a counter's edge: the support is what makes it the
+    <!-- The push-up's straight body, tipped up onto a table's edge: the support is what makes it the
          easier rung, so it's drawn, as the wall push-up draws its wall, with one top and one leg so it
          can't close a box against the ground line. -->
     <path d="M72,68 H106"/>

@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" fill="none">
   <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-    <!-- The pull-up's bar and hang, caught on the way down: the arms are longer than the pull-up's,
-         chin below the bar, and the arrow says which way it moves. No ground line, as the pull-up has
-         none. -->
+    <!-- The pull-up exactly, with an arrow beside it: the arrow says the hang is being lowered rather
+         than pulled up. Lengthening the arms to show it caught lower changed the figure's proportions
+         between two rungs of one ladder. No ground line, as the pull-up has none. -->
     <path d="M24,16 H104"/>
     <path d="M56,12 V20"/>
     <path d="M70,12 V20"/>
-    <path d="M56,19 L60,52"/>
-    <path d="M70,19 L66,52"/>
-    <circle cx="46" cy="50" r="7.5"/>
-    <path d="M54,52 L61,53"/>
-    <path d="M62,53 L66,72"/>
-    <path d="M66,72 L52,80"/>
-    <path d="M52,80 L56,90"/>
+    <path d="M56,19 L60,46"/>
+    <path d="M70,19 L66,46"/>
+    <circle cx="46" cy="44" r="7.5"/>
+    <path d="M54,46 L61,47"/>
+    <path d="M62,47 L66,68"/>
+    <path d="M66,68 L52,76"/>
+    <path d="M52,76 L56,86"/>
     <path d="M92,34 V62"/>
     <path d="M86,56 L92,62 L98,56"/>
   </g>

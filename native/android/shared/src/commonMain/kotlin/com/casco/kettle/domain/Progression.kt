@@ -4,7 +4,7 @@ package com.casco.kettle.domain
 
 /**
  * The load to try on [step]: last session's working load plus a step, once last session logged at
- * least [plannedSets] sets and every one of them reached the top of the rep range. Null when there's
+ * least [plannedSets] sets and the first [plannedSets] of them all reached the top of the rep range. Null when there's
  * nothing to suggest: no range (no top to reach), too few sets or one short of the top, a bodyweight
  * session, no finished session to go on, or a program week that sets this exercise's load itself
  * ([loadsSetByProgram]), which wins over a suggestion.
@@ -28,8 +28,13 @@ fun progressionLoadKg(
     val top = step.targetRepsMax
     val entries = finishedEntries(priorSessions, step.exerciseId).toList()
     val last = entries.firstOrNull()
+    // Only the sets today plans, as the aim reads them (#724): a set added past them last session, a
+    // finisher of 6 after three 12s, mustn't leave the step with neither Try nor an aim.
     val reachedTop =
-        top != null && last != null && last.sets.size >= plannedSets && last.sets.all { it.reps >= top }
+        top != null &&
+            last != null &&
+            last.sets.size >= plannedSets &&
+            last.sets.take(plannedSets.toInt()).all { it.reps >= top }
     val lastKg = last?.let(::workingLoad)?.takeIf { it > 0 }
     if (step.exerciseId in loadsSetByProgram || !reachedTop || lastKg == null) return null
     return lastKg + (learnedStepKg(entries.mapNotNull(::workingLoad)) ?: fromDisplayWeight(weightStep(units), units))

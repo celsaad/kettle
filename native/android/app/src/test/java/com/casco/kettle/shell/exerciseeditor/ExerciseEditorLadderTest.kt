@@ -7,6 +7,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -91,6 +92,18 @@ class ExerciseEditorLadderTest {
                 .first { it.id == "push-up" }
                 .next,
         )
+    }
+
+    /** TalkBack heard "None, button, collapsed", with no word of which choice it was (#724). */
+    @Test
+    fun `the picker is named by its label, and says the pick as its state`() {
+        show("push-up", Files(pushUp.copy(next = "diamond")))
+
+        compose
+            .onNode(hasContentDescription("Próximo exercício (opcional)") and isButton)
+            .performScrollTo()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Diamante"))
+            .assert(expandable)
     }
 
     @Test

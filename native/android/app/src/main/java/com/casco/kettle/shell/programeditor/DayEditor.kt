@@ -20,7 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
-import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.DraftWeek
@@ -31,6 +30,7 @@ import com.casco.kettle.shell.R
 import com.casco.kettle.shell.form.FieldKind
 import com.casco.kettle.shell.form.FieldOptions
 import com.casco.kettle.shell.form.FormField
+import com.casco.kettle.shell.form.PickerButton
 import com.casco.kettle.shell.form.StepButton
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.list.TextAction
@@ -187,26 +187,13 @@ private fun WorkoutPicker(
 ) {
     val colors = KettleTheme.colors
     val shape = RoundedCornerShape(10.dp)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 44.dp)
-            .clip(shape)
-            .border(1.dp, colors.lineStrong, shape)
-            .clickable(role = Role.Button, onClick = onToggle)
-            .semantics {
-                if (open) collapse { true.also { onToggle() } } else expand { true.also { onToggle() } }
-            }.padding(horizontal = Spacing.two),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            context.workout(week.workoutId)?.name ?: stringResource(R.string.programEditor_selectWorkout),
-            Modifier.weight(1f),
-            style = KettleType.smallMedium,
-            color = colors.text,
-        )
-        Chevron(expanded = open)
-    }
+    PickerButton(
+        stringResource(R.string.programEditor_workout),
+        context.workout(week.workoutId)?.name ?: stringResource(R.string.programEditor_selectWorkout),
+        open,
+        onToggle,
+        minHeight = 44.dp,
+    )
     if (!open) return
     Column(Modifier.padding(top = Spacing.one), verticalArrangement = Arrangement.spacedBy(Spacing.one)) {
         for (workout in context.workouts) {

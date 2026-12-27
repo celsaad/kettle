@@ -76,11 +76,20 @@ internal fun RepsScreen(
                 step.exerciseName,
                 resources.circuitSpoken(step),
             )
-            ActionRow(context)
-            StepNotes(step.notes)
+            // In a short room the load comes straight after the name, ahead of Sets, Swap and the note
+            // (#721): at 320×480dp and 200% text, Log set on its own line over Back left the scroll room
+            // for those alone, and the load and its −/+ started under the bottom row.
+            val short = LocalShortStep.current
+            if (!short) {
+                ActionRow(context)
+                StepNotes(step.notes)
+            }
             // The canvas's order (#410): the load leads, as the larger number, with last time and the
             // next load to try right under it; the reps are counted below.
-            Column(Modifier.padding(top = Spacing.two), verticalArrangement = Arrangement.spacedBy(Spacing.one)) {
+            Column(
+                Modifier.padding(top = if (short) 0.dp else Spacing.two),
+                verticalArrangement = Arrangement.spacedBy(Spacing.one),
+            ) {
                 // A circuit's bodyweight member has no load row (#478), only a way to add one (#521); a
                 // weighted one keeps it.
                 val load = loadVisibility(step, context)
@@ -89,6 +98,10 @@ internal fun RepsScreen(
                     else -> OutlinedPill(stringResource(R.string.session_reps_addLoad), load.reveal)
                 }
                 LastTimeRow(step, context)
+            }
+            if (short) {
+                ActionRow(context)
+                StepNotes(step.notes)
             }
         },
         middle = {

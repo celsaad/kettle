@@ -2,8 +2,10 @@ package com.casco.kettle.shell.runner
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import com.casco.kettle.domain.Exercise
@@ -12,6 +14,7 @@ import com.casco.kettle.domain.RunnerPlan
 import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.WorkoutBlock
 import com.casco.kettle.domain.buildSteps
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -66,6 +69,25 @@ class RunnerShortWindowTest : RunnerScreenHarness() {
     }
 
     /**
+     * 320×480dp at 200% text, less the status and navigation bars (#721): Log set takes its own line over
+     * Back, and the name, Sets and Swap and the note filled the scroll, the load's −/+ starting under the
+     * bottom row. The load comes straight after the name in a short room, the note after it.
+     */
+    @Test
+    @Config(qualifiers = "pt-w320dp-h440dp")
+    fun `at 200 percent text on a small phone the load's minus and plus sit above Log set`() {
+        fontScale = 2f
+        show(running(pushPlan()))
+        val logSet = button("Registrar série").assertIsDisplayed().getUnclippedBoundsInRoot()
+        for (label in listOf("Diminuir carga", "Aumentar carga")) {
+            val bounds = button(label).assertIsDisplayed().getUnclippedBoundsInRoot()
+            assertTrue("$label ends at ${bounds.bottom}, Log set starts at ${logSet.top}", bounds.bottom <= logSet.top)
+        }
+        val note = compose.onNodeWithText("Pare duas", substring = true).getUnclippedBoundsInRoot()
+        assertTrue(note.top >= button("Aumentar carga").getUnclippedBoundsInRoot().bottom)
+    }
+
+    /**
      * The ticket's short desktop window, ~1067×293dp in freeform on a tablet: less room than any phone
      * case, so even the load is a scroll away, but Log set stays on screen and the scroll gets there.
      */
@@ -74,8 +96,9 @@ class RunnerShortWindowTest : RunnerScreenHarness() {
     fun `a short desktop window keeps Log set, and the load is a scroll away`() {
         show(running(pushPlan()))
         button("Registrar série").assertIsDisplayed()
-        compose.onRoot().performTouchInput { swipeUp(startY = centerY, endY = top) }
-        button("Aumentar carga").assertIsDisplayed()
+        // Scrolled to rather than swiped: the load sits right under the name in a short room (#721), so a
+        // fixed swipe overshoots it.
+        button("Aumentar carga").performScrollTo().assertIsDisplayed()
         button("Registrar série").assertIsDisplayed()
     }
 

@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.OverrideValue
@@ -270,6 +271,18 @@ class ProgramEditorScreenTest : ProgramEditorHarness() {
         compose
             .onAllNodes(hasText("Pull day") and SemanticsMatcher.expectValue(SemanticsProperties.Selected, false))
             .assertCountEquals(1)
+    }
+
+    /** Named by its label as the exercise editor's Next exercise is, not only by the pick on it (#724). */
+    @Test
+    fun `names the workout picker by its label, with the workout as its state`() {
+        draftWith(1)
+        val picker = compose.onNode(hasContentDescription("Treino") and isControl)
+
+        picker.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Push day"))
+        picker.performClick()
+        press("Pull day")
+        picker.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Pull day"))
     }
 
     @Test

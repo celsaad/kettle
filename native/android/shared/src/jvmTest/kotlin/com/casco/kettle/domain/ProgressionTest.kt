@@ -85,6 +85,17 @@ class ProgressionTest {
     }
 
     @Test
+    fun `a set past the planned ones doesn't hide Try, as it doesn't move the aim`() {
+        // Two planned sets at the top, then an extra one well short of it (#724).
+        val sets = listOf(12L, 12L, 6L).map { RepsSetLog(it, 20.0, restTakenSec = 90.0) }
+        val prior = listOf(finishedSession("extra", SessionEntry.Reps("squat", sets)))
+
+        assertEquals(22.5, progressionLoadKg(squat, prior, UnitSystem.METRIC))
+        // The aim reads the same two sets, finds them at the top, and leaves the step to Try.
+        assertNull(repProgression(squat, prior))
+    }
+
+    @Test
     fun `a session that logged fewer sets than planned suggests nothing`() {
         // One of two sets, at the top: it didn't reach the top on every set the step plans.
         assertNull(progressionLoadKg(squat, listOf(session("short", 12, 20.0)), UnitSystem.METRIC))

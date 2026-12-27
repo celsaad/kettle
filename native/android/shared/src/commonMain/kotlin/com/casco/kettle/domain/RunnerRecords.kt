@@ -40,12 +40,7 @@ fun previousSetFor(
     exerciseId: String,
     setIndex: Long,
 ): PreviousSet? {
-    val entry =
-        sessions
-            .asSequence()
-            .filter { it.endedAt != null }
-            .flatMap { it.entries }
-            .firstOrNull { it.exercise == exerciseId && (it is SessionEntry.Reps || it is SessionEntry.TimedHold) }
+    val entry = setEntries(sessions, exerciseId).firstOrNull()
     val at = (setIndex - 1).toInt()
     return when (entry) {
         is SessionEntry.Reps -> {
@@ -67,6 +62,24 @@ fun previousSetFor(
         }
     }
 }
+
+/**
+ * [exerciseId]'s set-by-set entries, newest first, one per finished session that logged it as reps or
+ * a hold: the sessions "Last time" reads ([previousSetFor]), and the ones Try and the aim read too, so
+ * after a type change the two can't read different sessions (#724).
+ */
+internal fun setEntries(
+    sessions: List<Session>,
+    exerciseId: String,
+): Sequence<SessionEntry> =
+    sessions
+        .asSequence()
+        .filter { it.endedAt != null }
+        .mapNotNull { session ->
+            session.entries.firstOrNull {
+                it.exercise == exerciseId && (it is SessionEntry.Reps || it is SessionEntry.TimedHold)
+            }
+        }
 
 /**
  * [exerciseId]'s AMRAP or for time the last time it was run, for the pace line's "last time 7 · 16 kg"

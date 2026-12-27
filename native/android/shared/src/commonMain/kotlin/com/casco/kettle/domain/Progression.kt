@@ -28,8 +28,11 @@ fun progressionLoadKg(
     plannedSets: Long = step.setTotal,
 ): Double? {
     val top = step.targetRepsMax
-    val entries = finishedEntries(priorSessions, step.exerciseId).toList()
-    val last = entries.firstOrNull()
+    val logged = setEntries(priorSessions, step.exerciseId).toList()
+    // Last time as "Last time" reads it: a hold there, after a type change, leaves Try nothing to go on.
+    // So does a session that logged a hold before reps of the same exercise, as "Last time" reads it too.
+    val last = logged.firstOrNull() as? SessionEntry.Reps
+    val entries = logged.filterIsInstance<SessionEntry.Reps>()
     // Only the sets today plans, as the aim reads them (#724): a set added past them last session, a
     // finisher of 6 after three 12s, mustn't leave the step with neither Try nor an aim.
     val reachedTop =
@@ -106,8 +109,7 @@ fun repProgression(
     // A circuit member moves by its last round (#478), which this would contradict.
     val top = step.targetRepsMax?.takeIf { step.circuit == null }
     val last =
-        finishedEntries(priorSessions, step.exerciseId)
-            .firstOrNull()
+        (setEntries(priorSessions, step.exerciseId).firstOrNull() as? SessionEntry.Reps)
             ?.takeIf { it.sets.isNotEmpty() && it.sets.size >= plannedSets }
     if (top == null || last == null) return null
     // Only the sets today plans: a set added past them last session has no set today to aim.
@@ -132,17 +134,3 @@ private fun workingLoad(
     entry: SessionEntry.Reps,
     plannedSets: Long,
 ): Double? = entry.planned(plannedSets).mapNotNull { it.weightKg }.maxOrNull()
-
-private fun finishedEntries(
-    sessions: List<Session>,
-    exerciseId: String,
-): Sequence<SessionEntry.Reps> =
-    sessions
-        .asSequence()
-        .filter { it.endedAt != null }
-        .mapNotNull { session ->
-            session.entries.filterIsInstance<SessionEntry.Reps>().firstOrNull {
-                it.exercise ==
-                    exerciseId
-            }
-        }

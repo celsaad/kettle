@@ -143,12 +143,20 @@ private fun blockExerciseIds(block: WorkoutBlock): List<String> =
  * The first exercise whose `next:` doesn't make a ladder, in file order (#715): it names nothing, an
  * exercise of another type, or a chain that comes back to where it started. Checked on the merged
  * whole for the reason the other references are: an import can satisfy a link with an exercise the
- * user already has, or break one by replacing it with another type. Also the editor's check
- * ([ladderProblem] on the library as Save would leave it).
+ * user already has, or break one by replacing it with another type. The editor asks the same of the one
+ * exercise it saves ([linkProblem], on the library as Save would leave it).
  */
 fun ladderProblem(exercises: List<Exercise>): MergeError? {
     val byId = exercises.associateBy { it.id }
-    return exercises.firstNotNullOfOrNull { linkProblem(it, byId) }
+    // One pass over the links, not a walk from every exercise (#724): at the import cap a long chain made
+    // that quadratic, and a merged library grows past the cap over repeated imports.
+    val looping = onLoops(byId)
+    return exercises.firstNotNullOfOrNull { exercise ->
+        // A duplicate id's other entry isn't the one the links reach, so it's asked the slow way. The merge
+        // never passes one (it keys by id), but this is public, and it has to answer for any list.
+        val loops = { if (byId[exercise.id] === exercise) exercise.id in looping else loopsBack(exercise, byId) }
+        linkProblem(exercise, byId, loops)
+    }
 }
 
 /**
@@ -158,13 +166,14 @@ fun ladderProblem(exercises: List<Exercise>): MergeError? {
 internal fun linkProblem(
     exercise: Exercise,
     byId: Map<String, Exercise>,
+    loops: () -> Boolean = { loopsBack(exercise, byId) },
 ): MergeError? {
     val nextId = exercise.next ?: return null
     val next = byId[nextId]
     return when {
         next == null -> MergeError.UnknownNext(exercise.id, nextId)
         next.config.type != exercise.config.type -> MergeError.NextOfOtherType(exercise.id, nextId)
-        loopsBack(exercise, byId) -> MergeError.NextLoops(exercise.id)
+        loops() -> MergeError.NextLoops(exercise.id)
         else -> null
     }
 }

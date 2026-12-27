@@ -1,7 +1,10 @@
 package com.casco.kettle.domain
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTimeoutPreemptively
 import org.junit.jupiter.api.Test
+import java.time.Duration
+import kotlin.random.Random
 
 /** Exercise ladders (#715): the next and previous rungs as the app reads them, and edits that keep links whole. */
 class LadderTest {
@@ -70,5 +73,50 @@ class LadderTest {
         val draft = ExerciseDraft.New.withDefaults().copy(next = "push")
         assertEquals(null, draft.switchingTo(ExerciseType.TimedHold).next)
         assertEquals("push", draft.switchingTo(ExerciseType.Reps).next)
+    }
+
+    /** The loop check as it was: a walk from every exercise, which [ladderProblem] has to agree with. */
+    private fun walkedProblem(exercises: List<Exercise>): MergeError? {
+        val byId = exercises.associateBy { it.id }
+        return exercises.firstNotNullOfOrNull { linkProblem(it, byId) }
+    }
+
+    @Test
+    fun `the one-pass loop check finds what a walk from every exercise finds`() {
+        val random = Random(724)
+        repeat(500) {
+            val size = random.nextInt(1, 12)
+            // Fewer ids than exercises now and then, so a duplicate id's other entry is asked too.
+            val ids =
+                (0 until size).map {
+                    "e${random.nextInt(
+                        if (random.nextInt(4) == 0) size / 2 + 1 else size * 4,
+                    )}"
+                }
+            val exercises =
+                ids.map { id ->
+                    // Mostly links among themselves, some to nothing, some to none: loops, chains and dangling links.
+                    val next =
+                        when (random.nextInt(6)) {
+                            0 -> null
+                            1 -> "gone"
+                            else -> ids[random.nextInt(size)]
+                        }
+                    // A hold now and then, so a link to another type is refused first, as it is in the walk.
+                    if (random.nextInt(8) == 0) plank.copy(id = id, next = next) else reps(id, next)
+                }
+            assertEquals(
+                walkedProblem(exercises),
+                ladderProblem(exercises),
+                exercises.joinToString { "${it.id}→${it.next}" },
+            )
+        }
+    }
+
+    /** One chain the length of a big merged library (#724): a walk from every rung made this quadratic. */
+    @Test
+    fun `a long ladder is checked in one pass`() {
+        val rungs = (0 until 50_000).map { reps("r$it", next = if (it < 49_999) "r${it + 1}" else null) }
+        assertTimeoutPreemptively(Duration.ofSeconds(2)) { assertEquals(null, ladderProblem(rungs)) }
     }
 }

@@ -91,7 +91,7 @@ x-library: &library |
     - id: circuit
       name: Circuit
       blocks:
-        - { type: circuit, rounds: 3, rest_between_exercises_sec: 15, rest_between_rounds_sec: 60, exercises: [{ exercise: pullups }, { exercise: pushups }, { exercise: lsit }] }
+        - { type: circuit, name: Finisher, rounds: 3, rest_between_exercises_sec: 15, rest_between_rounds_sec: 60, exercises: [{ exercise: pullups }, { exercise: pushups }, { exercise: lsit }] }
     - id: circuit-no-rest
       name: Circuit, no rest
       blocks:

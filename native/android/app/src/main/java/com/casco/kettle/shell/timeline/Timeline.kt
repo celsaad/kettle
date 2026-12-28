@@ -118,6 +118,7 @@ private fun UpcomingEntry(
                     Res.plurals.session_upcoming_circuitRounds,
                     Res.string.session_upcoming_circuitRounds_zero,
                     item.rounds,
+                    circuitWord(item.name),
                 ),
                 item.names,
                 colors,
@@ -141,6 +142,7 @@ private fun roundKicker(
                 Res.plurals.session_upcoming_circuitRounds,
                 Res.string.session_upcoming_circuitRounds_zero,
                 item.rounds.toInt(),
+                circuitWord(item.name),
             )
         }
 
@@ -149,11 +151,12 @@ private fun roundKicker(
                 Res.plurals.session_upcoming_circuitLeft,
                 Res.string.session_upcoming_circuitLeft_zero,
                 item.members.size,
+                circuitWord(item.name),
             )
         }
 
         else -> {
-            stringResource(Res.string.session_circuit_crumb, "${item.round}", "${item.rounds}")
+            stringResource(Res.string.session_circuit_crumb, circuitWord(item.name), "${item.round}", "${item.rounds}")
         }
     }
 

@@ -136,13 +136,17 @@ sealed interface WorkoutBlock {
         val configOverride: BlockConfigOverride? = null,
     ) : WorkoutBlock
 
-    /** [id] is only there so a program week's overrides can target this circuit's own params. */
+    /**
+     * [id] is only there so a program week's overrides can target this circuit's own params. [name] is the
+     * user's, shown verbatim wherever a circuit is labelled, in the word "Circuit"'s place (#699).
+     */
     data class Circuit(
         val id: String? = null,
         val rounds: Long,
         val restBetweenExercisesSec: Double? = null,
         val restBetweenRoundsSec: Double? = null,
         val members: List<CircuitMember>,
+        val name: String? = null,
     ) : WorkoutBlock
 }
 

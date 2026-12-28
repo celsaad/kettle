@@ -296,8 +296,9 @@
       "otherMeta": "{{type}} · {{summary}}"
     },
     "circuit": {
-      "crumb": "Circuit · round {{index}} of {{total}}",
-      "accessibility": "Circuit, round {{index}} of {{total}}, exercise {{member}} of {{memberTotal}}"
+      "crumb": "{{circuit}} · round {{index}} of {{total}}",
+      "accessibility": "{{circuit}}, round {{index}} of {{total}}, exercise {{member}} of {{memberTotal}}",
+      "word": "Circuit"
     },
     "upcoming": {
       "hint": "Shows what's left in this workout",
@@ -323,10 +324,10 @@
       "intervals_other": "{{count}} intervals",
       "moreIntervals_one": "{{count}} more interval",
       "moreIntervals_other": "{{count}} more intervals",
-      "circuitRounds_one": "Circuit · {{count}} round",
-      "circuitRounds_other": "Circuit · {{count}} rounds",
-      "circuitLeft_one": "Circuit · {{count}} left",
-      "circuitLeft_other": "Circuit · {{count}} left",
+      "circuitRounds_one": "{{circuit}} · {{count}} round",
+      "circuitRounds_other": "{{circuit}} · {{count}} rounds",
+      "circuitLeft_one": "{{circuit}} · {{count}} left",
+      "circuitLeft_other": "{{circuit}} · {{count}} left",
       "roundsAfter_one": "{{count}} more round",
       "roundsAfter_other": "{{count}} more rounds",
       "restBetween": "rest {{time}}"
@@ -482,7 +483,7 @@
       "forTime": "For time · round {{index}} of {{total}}",
       "forTimeFinished": "For time · finished",
       "cardio": "Cardio",
-      "circuit": "Circuit · round {{index}} of {{total}}",
+      "circuit": "{{circuit}} · round {{index}} of {{total}}",
       "rest": "Rest",
       "next": "Next: {{name}}",
       "sets": "Sets"
@@ -548,9 +549,9 @@
       "now": "Now",
       "done": "Done",
       "rest": "Rest {{time}}",
-      "circuitRound": "Circuit · round {{index}} of {{total}}",
-      "circuitRounds_one": "Circuit · {{count}} round",
-      "circuitRounds_other": "Circuit · {{count}} rounds",
+      "circuitRound": "{{circuit}} · round {{index}} of {{total}}",
+      "circuitRounds_one": "{{circuit}} · {{count}} round",
+      "circuitRounds_other": "{{circuit}} · {{count}} rounds",
       "noRestBetween": "No rest between moves",
       "restBetween": "{{time}} between moves",
       "afterRound": "{{time}} after each round",
@@ -1032,7 +1033,9 @@
     "restSuffix": "rest {{time}}",
     "idField": "Circuit id",
     "nameTaken": "You already have a workout called {{name}}.",
-    "useExisting": "Use the existing {{name}}"
+    "useExisting": "Use the existing {{name}}",
+    "circuitName": "Circuit name",
+    "circuitNamePlaceholder": "Optional, e.g. Finisher"
   },
   "programEditor": {
     "editTitle": "Edit program",
@@ -1089,7 +1092,7 @@
     "nothingToOverride": "This workout has nothing to change for one day yet.",
     "exercise": "Exercise",
     "circuit": "Circuit",
-    "circuitTitle": "Circuit ({{id}})",
+    "circuitTitle": "{{circuit}} ({{id}})",
     "restPerExercise": "Rest/exercise (sec)",
     "restPerRound": "Rest/round (sec)",
     "saveOverride": "Save change",

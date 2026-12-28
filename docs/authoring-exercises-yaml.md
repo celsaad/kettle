@@ -177,6 +177,7 @@ workouts:
     blocks:
       - type: circuit
         id: finisher-rounds
+        name: Finisher
         rounds: 3
         rest_between_exercises_sec: 15
         rest_between_rounds_sec: 60
@@ -202,7 +203,11 @@ workouts:
   `rest_between_exercises_sec` is the rest between consecutive members within a round (omit it, or
   set it to `0`, for back-to-back work with no rest). `rest_between_rounds_sec` is the rest taken
   after finishing all members of a round, before the next round starts; both rest fields are
-  optional. A superset is a circuit — see "Supersets" below.
+  optional. A circuit may also carry a `name`, a non-empty string shown verbatim wherever the app
+  labels the circuit (Coming up, the runner's round line, the program editor) in place of the word
+  "Circuit": a workout of four circuits then reads as a warm-up, two series and a finisher rather
+  than four "Circuit"s. It is never translated and needn't be unique; leave it out and the label
+  says "Circuit". A superset is a circuit — see "Supersets" below.
 - **A circuit member contributes exactly one visit per round, regardless of its own config.** The
   circuit's `rounds` is the only thing that repeats a member — a `reps` member's own `sets` (or a
   `timed_hold` member's own `sets`) is ignored inside a circuit, and no inter-set rest from the

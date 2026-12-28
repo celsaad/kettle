@@ -238,6 +238,47 @@ class WorkoutEditorScreenTest : WorkoutEditorHarness() {
         named("Adicionar circuito (0)").assertExists()
     }
 
+    /** A circuit's name (#699): typed as is, its header showing it in "Circuito"'s place, trimmed at Save. */
+    @Test
+    fun `names a new circuit, its header showing the name, trimmed at Save`() {
+        val files = show()
+        type("Nome", "Push day")
+        buildCircuit("Pull-ups", "Dips")
+
+        type("Nome do circuito", "  Finalizador ")
+        named("Finalizador").assertExists()
+        press("Salvar")
+
+        assertEquals("Finalizador", (files.savedWorkout("push-day").blocks.single() as WorkoutBlock.Circuit).name)
+    }
+
+    @Test
+    fun `renames a named circuit`() {
+        val files = show("push-day", Files(workouts = listOf(pushDay(namedCircuit))))
+        type("Nome do circuito", "Aquecimento")
+        press("Salvar")
+
+        assertEquals("Aquecimento", (files.savedWorkout("push-day").blocks.single() as WorkoutBlock.Circuit).name)
+    }
+
+    /** Cleared, the name goes: no `name: ""` in the file, and the header says "Circuito" again. */
+    @Test
+    fun `clears a circuit's name to none`() {
+        val files = show("push-day", Files(workouts = listOf(pushDay(namedCircuit))))
+        type("Nome do circuito", "")
+        named("Circuito").assertExists()
+        press("Salvar")
+
+        assertEquals(null, (files.savedWorkout("push-day").blocks.single() as WorkoutBlock.Circuit).name)
+    }
+
+    private val namedCircuit =
+        WorkoutBlock.Circuit(
+            rounds = 2,
+            members = listOf(CircuitMember(pullUps.id), CircuitMember(dips.id)),
+            name = "Finalizador",
+        )
+
     @Test
     fun `deselects a member that is tapped twice`() {
         show()

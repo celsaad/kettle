@@ -19,6 +19,16 @@ fun WorkoutBlock.Circuit.withRounds(rounds: Long): WorkoutBlock.Circuit =
 /** [id] trimmed, or none for a blank one. */
 fun WorkoutBlock.Circuit.withId(id: String): WorkoutBlock.Circuit = copy(id = id.trim().ifEmpty { null })
 
+/**
+ * [name] as typed, or none for a blank one (#699): trimmed at Save ([trimmedName]), not here, where a
+ * trailing space is the one between two words still being typed.
+ */
+fun WorkoutBlock.Circuit.withName(name: String): WorkoutBlock.Circuit = copy(name = name.ifBlank { null })
+
+/** The circuit as Save writes it: its name trimmed, and a blank one gone, so the file never holds `name: ""`. */
+internal fun WorkoutBlock.trimmedName(): WorkoutBlock =
+    if (this is WorkoutBlock.Circuit) copy(name = name?.trim()?.ifEmpty { null }) else this
+
 /** Whether a member can go: not from two, since the schema needs two and one isn't a circuit. */
 val WorkoutBlock.Circuit.canRemoveMember: Boolean get() = members.size > 2
 

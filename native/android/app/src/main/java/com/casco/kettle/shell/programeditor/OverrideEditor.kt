@@ -48,6 +48,7 @@ import com.casco.kettle.shell.list.TextAction
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.shell.timeline.circuitWord
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.common_cancel
 import com.casco.kettle.ui.res.common_decrease
@@ -242,12 +243,7 @@ private fun FieldsPanel(
             .padding(Spacing.two - 2.dp),
         verticalArrangement = Arrangement.spacedBy(Spacing.one),
     ) {
-        val title =
-            when (val target = form.target) {
-                is OverrideEditTarget.Exercise -> target.exercise.name
-                is OverrideEditTarget.Circuit -> stringResource(Res.string.overrideEditor_circuitTitle, target.id)
-            }
-        Text(title, style = KettleType.smallMedium, color = colors.text)
+        Text(targetTitle(form.target), style = KettleType.smallMedium, color = colors.text)
         for (field in form.fields) {
             if (field.key == ConfigKey.Rounds && form.target is OverrideEditTarget.Circuit) {
                 RoundsStepper(form.values[ConfigKey.Rounds].orEmpty()) {
@@ -326,3 +322,16 @@ private fun ConfigInput(
     Text(withOptional(field, named), style = KettleType.small, color = KettleTheme.colors.textSecondary)
     FormField(value, onChange, name = named, placeholder = "", FieldOptions(minHeight = 44.dp))
 }
+
+/** An exercise by its name; a circuit by its own name, or "Circuit", and the id an override targets it by (#699). */
+@Composable
+private fun targetTitle(target: OverrideEditTarget): String =
+    when (target) {
+        is OverrideEditTarget.Exercise -> {
+            target.exercise.name
+        }
+
+        is OverrideEditTarget.Circuit -> {
+            stringResource(Res.string.overrideEditor_circuitTitle, circuitWord(target.circuit.name), target.id)
+        }
+    }

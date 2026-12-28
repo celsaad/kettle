@@ -688,6 +688,7 @@
         <span class="y-k">config</span><span class="y-p">:</span> <span class="y-p">{</span> <span class="y-k">duration_sec</span><span class="y-p">:</span> <span class="y-n">120</span> <span class="y-p">}</span>   <span class="y-c"># this rest only</span>
       <span class="y-p">-</span> <span class="y-k">type</span><span class="y-p">:</span> <span class="y-s">circuit</span>
         <span class="y-k">id</span><span class="y-p">:</span> <span class="y-s">finisher-rounds</span>     <span class="y-c"># only needed if a program overrides it</span>
+        <span class="y-k">name</span><span class="y-p">:</span> <span class="y-s">Finisher</span>            <span class="y-c"># optional, shown in place of "Circuit"</span>
         <span class="y-k">rounds</span><span class="y-p">:</span> <span class="y-n">3</span>
         <span class="y-k">rest_between_exercises_sec</span><span class="y-p">:</span> <span class="y-n">15</span>
         <span class="y-k">rest_between_rounds_sec</span><span class="y-p">:</span> <span class="y-n">60</span>
@@ -738,6 +739,15 @@
                       <td>int 1–500</td>
                       <td>circuit blocks</td>
                       <td>How many times the circuit cycles its members.</td>
+                    </tr>
+                    <tr>
+                      <td><code>blocks[].name</code></td>
+                      <td>string · optional</td>
+                      <td>—</td>
+                      <td>
+                        A circuit's own name, shown verbatim wherever the app labels it, in place of the word "Circuit".
+                        Never translated, and needn't be unique.
+                      </td>
                     </tr>
                     <tr>
                       <td><code>blocks[].exercises</code></td>

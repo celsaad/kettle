@@ -48,6 +48,8 @@ sealed interface UpcomingItem {
         val round: Long,
         val rounds: Long,
         val members: List<UpcomingMember>,
+        /** The circuit's own name (#699), or null for the word "Circuit". */
+        val name: String? = null,
     ) : UpcomingItem
 
     /** The rounds after that one, collapsed. */
@@ -55,6 +57,8 @@ sealed interface UpcomingItem {
         val blockIndex: Int,
         val count: Int,
         val names: List<String>,
+        /** The circuit's own name (#699), or null for the word "Circuit". */
+        val name: String? = null,
     ) : UpcomingItem
 
     /** A circuit you haven't reached, collapsed to one item. */
@@ -62,6 +66,8 @@ sealed interface UpcomingItem {
         val blockIndex: Int,
         val rounds: Int,
         val names: List<String>,
+        /** The circuit's own name (#699), or null for the word "Circuit". */
+        val name: String? = null,
     ) : UpcomingItem
 }
 
@@ -137,7 +143,7 @@ private fun circuitItems(
         }
 
         visit == null -> {
-            listOf(UpcomingItem.Circuit(blockIndex, rounds.size, namesIn(rounds.first())))
+            listOf(UpcomingItem.Circuit(blockIndex, rounds.size, namesIn(rounds.first()), work.first().circuit?.name))
         }
 
         // "First round with work left", not "the current round": on the last member of a round, or
@@ -150,9 +156,19 @@ private fun circuitItems(
                         rounds.first(),
                         checkNotNull(work.first().circuit).rounds,
                         distinctMembers(inRound(rounds.first())),
+                        work.first().circuit?.name,
                     ),
                 )
-                if (rounds.size > 1) add(UpcomingItem.MoreRounds(blockIndex, rounds.size - 1, namesIn(rounds[1])))
+                if (rounds.size > 1) {
+                    add(
+                        UpcomingItem.MoreRounds(
+                            blockIndex,
+                            rounds.size - 1,
+                            namesIn(rounds[1]),
+                            work.first().circuit?.name,
+                        ),
+                    )
+                }
             }
         }
     }
@@ -214,6 +230,7 @@ private fun firstRound(
         circuit.round,
         circuit.rounds,
         distinctMembers(work.filter { it.round == circuit.round }),
+        circuit.name,
     )
 }
 

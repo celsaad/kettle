@@ -60,6 +60,23 @@ class RunnerRecoveryTest {
         }
 
         @Test
+        fun `round-trips a circuit's name, and reads a file from before circuits had one as unnamed`() {
+            // #699: the runner's labels show the circuit's own name, so the state file carries it.
+            val named = workoutOf(single("lsit"), circuitOf("pullups", "burpees").copy(name = "Finisher"))
+            val snapshot = Runner(named).snapshot
+            val circuitSteps = snapshot.steps.filter { it.circuit != null }
+
+            assertTrue(circuitSteps.isNotEmpty())
+            assertTrue(circuitSteps.all { it.circuit?.name == "Finisher" })
+            assertEquals(snapshot.steps, roundTrip(snapshot).steps)
+
+            val unnamed = Runner(workoutOf(single("lsit"), circuitOf("pullups", "burpees"))).snapshot
+            val written = encodeRunnerSnapshot(unnamed)
+            assertFalse(written.contains("\"name\""))
+            assertTrue(roundTrip(unnamed).steps.filter { it.circuit != null }.all { it.circuit?.name == null })
+        }
+
+        @Test
         fun `round-trips an ad-hoc session parked past its last step`() {
             val runner = Runner(null)
             runner.send(RunnerCommand.AddExercise(runner.exercise("dips")))

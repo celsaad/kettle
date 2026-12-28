@@ -146,7 +146,8 @@ private fun blockFields(block: WorkoutBlock): List<Pair<String, Any?>> =
                 "restBetweenExercisesSec" to block.restBetweenExercisesSec,
                 "restBetweenRoundsSec" to block.restBetweenRoundsSec,
                 "members" to block.members.map(::memberJson),
-            )
+                // Only when set (#699), so an unnamed circuit's golden reads as it always has.
+            ) + listOfNotNull(block.name?.let { "name" to it })
         }
     }
 

@@ -5,6 +5,7 @@ import com.casco.kettle.domain.OverrideNote
 import com.casco.kettle.domain.OverrideTarget
 import com.casco.kettle.domain.OverrideValue
 import com.casco.kettle.domain.jsNumber
+import com.casco.kettle.shell.timeline.circuitWord
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.overrideEditor_circuitTitle
 import com.casco.kettle.ui.res.programs_overrideIgnoredInvalid
@@ -23,9 +24,21 @@ import org.jetbrains.compose.resources.stringResource
 internal fun overrideLines(note: OverrideNote): List<String> {
     val name =
         when (val target = note.target) {
-            is OverrideTarget.Exercise -> target.name
-            is OverrideTarget.Circuit -> stringResource(Res.string.overrideEditor_circuitTitle, target.id)
-            is OverrideTarget.Missing -> target.id
+            is OverrideTarget.Exercise -> {
+                target.name
+            }
+
+            is OverrideTarget.Circuit -> {
+                stringResource(
+                    Res.string.overrideEditor_circuitTitle,
+                    circuitWord(target.name),
+                    target.id,
+                )
+            }
+
+            is OverrideTarget.Missing -> {
+                target.id
+            }
         }
     val unknown = stringResource(Res.string.programs_overrideIgnoredUnknownKey)
     val lines =

@@ -42,7 +42,7 @@ fun submitWorkout(
         draft.name.isBlank() -> WorkoutSubmit.Refused(WorkoutProblem.NameRequired)
         id.isEmpty() -> WorkoutSubmit.Refused(WorkoutProblem.NoId)
         taken != null -> WorkoutSubmit.Refused(WorkoutProblem.NameTaken(taken))
-        else -> WorkoutSubmit.Built(Workout(id, draft.name.trim(), draft.blocks.map { it.block }))
+        else -> WorkoutSubmit.Built(Workout(id, draft.name.trim(), draft.blocks.map { it.block.trimmedName() }))
     }
 }
 

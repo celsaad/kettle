@@ -77,6 +77,24 @@ class RunnerComingUpTest : RunnerScreenHarness() {
         compose.onNodeWithText("Após a rodada 3").assertExists()
     }
 
+    /**
+     * A circuit's own name in the word "Circuito"'s place (#699), verbatim and untranslated, and an unnamed
+     * one as it always read: the loop you're in, and a circuit ahead.
+     */
+    @Test
+    fun `a named circuit reads its name where an unnamed one reads Circuito`() {
+        val members = listOf(CircuitMember(squat.id), CircuitMember(plank.id))
+        val loop =
+            plan(
+                WorkoutBlock.Circuit(rounds = 2, members = members),
+                WorkoutBlock.Circuit(rounds = 2, members = members, name = "Finisher"),
+            )
+        show(running(loop, started(loop).advanced()))
+        button("Pernas").performClick()
+        compose.onNodeWithText("Circuito · rodada 1 de 2").assertExists()
+        compose.onNodeWithText("Finisher · 2 rodadas · Agachamento · Prancha").assertExists()
+    }
+
     /** From round 2 the stop on screen adds last round's reps, as its screen does; what's ahead has no "alvo". */
     @Test
     fun `a circuit's second round says last round's reps on Now, and the stops ahead their numbers alone`() {

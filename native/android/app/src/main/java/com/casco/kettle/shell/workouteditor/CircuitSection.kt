@@ -35,6 +35,7 @@ import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.WorkoutBlock
 import com.casco.kettle.domain.canRemoveMember
 import com.casco.kettle.domain.withId
+import com.casco.kettle.domain.withName
 import com.casco.kettle.domain.withRounds
 import com.casco.kettle.domain.withoutMember
 import com.casco.kettle.shell.R
@@ -60,6 +61,8 @@ import com.casco.kettle.ui.res.workoutEditor_addToCircuit
 import com.casco.kettle.ui.res.workoutEditor_blockIdInputPlaceholder
 import com.casco.kettle.ui.res.workoutEditor_circuit
 import com.casco.kettle.ui.res.workoutEditor_circuitHelp
+import com.casco.kettle.ui.res.workoutEditor_circuitName
+import com.casco.kettle.ui.res.workoutEditor_circuitNamePlaceholder
 import com.casco.kettle.ui.res.workoutEditor_circuitSubtitle
 import com.casco.kettle.ui.res.workoutEditor_idField
 import com.casco.kettle.ui.res.workoutEditor_idLabel
@@ -87,13 +90,29 @@ internal fun CircuitSection(
 ) {
     val colors = KettleTheme.colors
     Column {
-        Header(place)
+        Header(place, circuit.name)
         Column(
             Modifier
                 .padding(start = Spacing.one)
                 .drawBehind { drawRect(colors.textSecondary, size = Size(RULE.toPx(), size.height)) }
                 .padding(start = Spacing.two),
         ) {
+            // The user's own word for it (#699), shown verbatim wherever the circuit is labelled. Optional:
+            // a blank field writes no `name`, trimmed at Save. Labelled above, as the workout's own name is:
+            // filled in, the placeholder that said what it was is gone.
+            Text(
+                stringResource(Res.string.workoutEditor_circuitName),
+                Modifier.padding(top = Spacing.two, bottom = Spacing.one),
+                style = KettleType.small,
+                color = colors.textSecondary,
+            )
+            FormField(
+                circuit.name.orEmpty(),
+                { actions.change(circuit.withName(it)) },
+                name = stringResource(Res.string.workoutEditor_circuitName),
+                placeholder = stringResource(Res.string.workoutEditor_circuitNamePlaceholder),
+                FieldOptions(kind = FieldKind.Text, minHeight = 44.dp),
+            )
             circuit.members.forEachIndexed { index, member ->
                 // A member whose exercise is gone draws nothing, as RN did; it stays in the circuit.
                 val exercise = context.exercise(member.exerciseId) ?: return@forEachIndexed
@@ -131,11 +150,14 @@ internal fun CircuitSection(
     }
 }
 
-/** The circuit's own row: its grip, "Circuit", and "Each exercise once per round". */
+/** The circuit's own row: its grip, its name or "Circuit" (#699), and "Each exercise once per round". */
 @Composable
-private fun Header(place: BlockPlace) {
+private fun Header(
+    place: BlockPlace,
+    circuitName: String?,
+) {
     val colors = KettleTheme.colors
-    val name = stringResource(Res.string.workoutEditor_circuit)
+    val name = circuitName?.trim()?.ifEmpty { null } ?: stringResource(Res.string.workoutEditor_circuit)
     ListRowSeparator()
     Row(
         Modifier.fillMaxWidth().heightIn(min = ListRowMinHeight),

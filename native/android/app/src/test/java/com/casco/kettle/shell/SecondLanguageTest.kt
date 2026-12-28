@@ -3,8 +3,11 @@ package com.casco.kettle.shell
 import android.app.Application
 import android.content.res.Configuration
 import android.os.LocaleList
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -65,5 +68,36 @@ class SecondLanguageTest {
         activity.configurationChange(changed)
 
         assertGearReads("Configurações")
+    }
+
+    /** What Android does to the default list, unheard here, before it tells the app anything. */
+    private fun restorePhoneOrder() = LocaleList.setDefault(LocaleList.forLanguageTags("eo,pt-BR"))
+
+    /** Library composes for the first time, so it reads the default list as it now is: its button is `Res`'s. */
+    private fun assertLibraryOpensInPortuguese() {
+        compose.onNodeWithText("Biblioteca").performClick()
+        compose.onNodeWithText("Importar e exportar").assertExists()
+    }
+
+    @Test
+    fun `it is still read after a change the activity never hears of`() {
+        val changed = setPhoneLanguages("eo,pt-BR")
+        open()
+
+        restorePhoneOrder()
+        app.onConfigurationChanged(changed) // Dark mode on and off again in the background: only the app is told.
+
+        assertLibraryOpensInPortuguese()
+    }
+
+    @Test
+    fun `it is still read after another activity opens in the process`() {
+        setPhoneLanguages("eo,pt-BR")
+        open()
+
+        restorePhoneOrder()
+        Robolectric.buildActivity(ComponentActivity::class.java).create() // As Play's purchase screen does.
+
+        assertLibraryOpensInPortuguese()
     }
 }

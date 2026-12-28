@@ -164,11 +164,22 @@ class RunnerShortWindowTest : RunnerScreenHarness() {
     // At 320×480dp and 200% text, less the bars (#730): the main action takes its own line over Back, and what
     // the step logs came a scroll below the clock. In a short room it leads the clock now.
 
+    /** The seed's EMOM, whose two-line note is what filled the scroll on the device (#730). */
+    private val emomWithNote =
+        Exercise(
+            "emom-note",
+            "Flexões EMOM",
+            ExerciseConfig.Emom(60.0, 5.0, 10),
+            notes = "A cada minuto no minuto: 8 flexões, depois descanse até o próximo minuto começar.",
+        )
+
     @Test
     @Config(qualifiers = "pt-w320dp-h440dp")
-    fun `at 200 percent text on a small phone an EMOM's reps this minute sit above Pause`() {
+    fun `at 200 percent text on a small phone an EMOM's reps this minute sit above Pause, note and all`() {
         fontScale = 2f
-        show(running(plan(block(everyMinute))))
+        val all = exercises + emomWithNote
+        val workout = Workout("w", "Pernas", listOf(block(emomWithNote)))
+        show(running(RunnerPlan.Runnable(workout, all, buildSteps(workout, all))))
         assertAbove("Diminuir Reps neste minuto", "Pausar")
         assertAbove("Aumentar Reps neste minuto", "Pausar")
     }

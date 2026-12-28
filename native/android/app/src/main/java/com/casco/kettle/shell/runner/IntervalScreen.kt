@@ -70,6 +70,9 @@ private fun ClockScreen(
                 step.exerciseName,
                 resources.circuitSpoken(step),
             )
+            // Logged, so in a short room it comes straight after the name (#730), ahead of the note: at 200% text
+            // the label, the name and a two-line note filled the scroll, and the stepper was a scroll away.
+            RepsThisMinute(emom, context, inTop = true)
             // Off while the minute rests out (#477): the countdown to the next one is what matters then.
             if (!resting) StepNotes(step.notes)
         },
@@ -93,17 +96,7 @@ private fun ClockScreen(
                 )
             }
         },
-        // Logged, so it leads in a short room (#730).
-        leads = {
-            if (emom) {
-                Stepper(
-                    stringResource(R.string.session_interval_repsThisMinute),
-                    context.snapshot.inputs.reps,
-                    context,
-                    onSet = context::setReps,
-                )
-            }
-        },
+        under = { RepsThisMinute(emom, context, inTop = false) },
         bottom = {
             val exit =
                 when {
@@ -113,6 +106,25 @@ private fun ClockScreen(
                 }
             ClockRow(context, exit)
         },
+    )
+}
+
+/**
+ * An EMOM minute's reps, the count the minute logs: drawn in the top when [inTop] and the room is short, and
+ * under the clock when not (#730). Nothing for a HIIT or cardio step.
+ */
+@Composable
+private fun RepsThisMinute(
+    emom: Boolean,
+    context: StepContext,
+    inTop: Boolean,
+) {
+    if (!emom || LocalShortStep.current != inTop) return
+    Stepper(
+        stringResource(R.string.session_interval_repsThisMinute),
+        context.snapshot.inputs.reps,
+        context,
+        onSet = context::setReps,
     )
 }
 

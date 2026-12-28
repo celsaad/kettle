@@ -55,27 +55,25 @@ import com.casco.kettle.shell.theme.Spacing
  * the controls that read with the number (a rest's −15s and +30s, a reps stepper, a load), which a phone
  * draws in the middle's column right under it and a wider window under the fitted region.
  *
- * In the fitted layout [under], [leads] and [controls] scroll with the rest, at its foot, and only [bottom] is
- * pinned.
+ * In the fitted layout [under] and [controls] scroll with the rest, at its foot, and only [bottom] is pinned.
  *
- * [leads] is what the step logs that the number doesn't show, an EMOM's reps this minute (#730). It reads
- * after [under] everywhere but a short room, where it comes before the middle, so at 200% text on a small
- * phone it isn't a scroll below the clock. What only adjusts the clock, a rest's −15s and +30s, stays in
- * [under]: the clock is what those steps are for. A step whose top alone fills a short room's scroll puts
- * its logged control in [top] instead, after the name (the reps and loaded-distance steps' load, #721).
+ * In a short room what the step logs reads straight after the exercise's name, in [top] (#721, #730): the reps
+ * and loaded-distance load, an EMOM's reps this minute, a loaded distance's next load on its rest. At 200% text
+ * on a small phone the top alone filled the scroll, so under the number, or even ahead of it, was a scroll
+ * away. Such a control is drawn in [top] when [LocalShortStep] says so and in [under] otherwise, a new one on
+ * each side of the cut-off, which is safe only because none of them remembers anything. What only adjusts the
+ * clock, a rest's −15s and +30s, stays under it: the clock is what those steps are for.
  *
  * The slots are movable, so a step whose room crosses the cut-off or a width class (a window dragged, the
- * keyboard up, a foldable opened) keeps what top, middle, under, leads and bottom remember: a load row a tap
- * revealed, an interval's load kept on screen at 0. [controls] don't, crossing short or 600dp: they move in or
- * out of a scroll's own subcomposition, which doesn't carry state across. Nothing there remembers anything
- * today (the effort track, a logged panel); keep it that way, or hoist it. The same holds for a load that a
- * short room moves from [under] into [top] (#721, #730): it is a new LoadControl on the far side of the cut-off,
- * which is safe only because LoadControl remembers nothing; its weight is the session's.
+ * keyboard up, a foldable opened) keeps what top, middle, under and bottom remember: a load row a tap revealed,
+ * an interval's load kept on screen at 0. [controls] don't, crossing short or 600dp: they move in or out of a
+ * scroll's own subcomposition, which doesn't carry state across. Nothing there remembers anything today (the
+ * effort track, a logged panel); keep it that way, or hoist it.
  *
  * The top block is RN's 4dp rhythm, the name and last time's row taking a step more. The controls sit 8dp
  * apart, as RN's Done under Pause.
  */
-@Suppress("LongParameterList") // Six slots each placed apart, and the split: a holder only renames them.
+@Suppress("LongParameterList") // Five slots each placed apart, and the split: a holder only renames them.
 @Composable
 internal fun StepLayout(
     top: @Composable ColumnScope.() -> Unit,
@@ -83,17 +81,35 @@ internal fun StepLayout(
     bottom: @Composable () -> Unit,
     controls: @Composable ColumnScope.() -> Unit = {},
     under: @Composable ColumnScope.() -> Unit = {},
-    leads: @Composable ColumnScope.() -> Unit = {},
     split: Boolean = false,
 ) {
     val topNow by rememberUpdatedState(top)
+    val middleNow by rememberUpdatedState(middle)
+    val underNow by rememberUpdatedState(under)
     val controlsNow by rememberUpdatedState(controls)
     val bottomNow by rememberUpdatedState(bottom)
     val topSlot =
         remember { movableContentOf { Column(verticalArrangement = Arrangement.spacedBy(Spacing.one)) { topNow() } } }
-    val middleSlot = rememberCentredSlot(middle, Arrangement.spacedBy(Spacing.two, Alignment.CenterVertically))
-    val underSlot = rememberCentredSlot(under)
-    val leadsSlot = rememberCentredSlot(leads)
+    val middleSlot =
+        remember {
+            movableContentOf {
+                Column(
+                    Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Spacing.two, Alignment.CenterVertically),
+                ) { middleNow() }
+            }
+        }
+    val underSlot =
+        remember {
+            movableContentOf {
+                Column(
+                    Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Spacing.two),
+                ) { underNow() }
+            }
+        }
     val controlsSlot =
         remember {
             movableContentOf {
@@ -103,8 +119,6 @@ internal fun StepLayout(
             }
         }
     val bottomSlot = remember { movableContentOf { bottomNow() } }
-    // Past the short cut-off [leads] reads where it always has, under the number after [under].
-    val underAndLeads = @Composable { Stacked(Modifier.fillMaxWidth(), listOf(underSlot, leadsSlot)) }
     val fit = LocalRunnerFit.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val short = maxHeight < SHORT_STEP
@@ -115,47 +129,18 @@ internal fun StepLayout(
                 // A short window keeps #654's rule at any width: the room is the height's, and there's none to fit.
                 fit == RunnerFit.Compact || short -> {
                     // One column, so a phone's middle reads as it always has: the number, then what sets it.
-                    // In a short room what gets logged leads it (#730), as the reps step's load does (#721).
-                    val order =
-                        if (short) {
-                            listOf(
-                                leadsSlot,
-                                middleSlot,
-                                underSlot,
-                            )
-                        } else {
-                            listOf(middleSlot, underSlot, leadsSlot)
-                        }
-                    val middleAndUnder = @Composable { Stacked(Modifier.fillMaxWidth(), order) }
+                    val middleAndUnder = @Composable { Stacked(Modifier.fillMaxWidth(), listOf(middleSlot, underSlot)) }
                     PhoneStep(topSlot, middleAndUnder, controlsSlot, bottomSlot, short)
                 }
 
                 split && fit == RunnerFit.Wide -> {
-                    SplitStep(topSlot, middleSlot, underAndLeads, controlsSlot, bottomSlot)
+                    SplitStep(topSlot, middleSlot, underSlot, controlsSlot, bottomSlot)
                 }
 
                 else -> {
-                    FittedStep(topSlot, middleSlot, underAndLeads, controlsSlot, bottomSlot)
+                    FittedStep(topSlot, middleSlot, underSlot, controlsSlot, bottomSlot)
                 }
             }
-        }
-    }
-}
-
-/** [content] in a centred column the width of the slot, movable so it keeps its state across the layouts. */
-@Composable
-private fun rememberCentredSlot(
-    content: @Composable ColumnScope.() -> Unit,
-    arrangement: Arrangement.Vertical = Arrangement.spacedBy(Spacing.two),
-): @Composable () -> Unit {
-    val latest by rememberUpdatedState(content)
-    return remember {
-        movableContentOf {
-            Column(
-                Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = arrangement,
-            ) { latest() }
         }
     }
 }

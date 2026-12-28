@@ -18,6 +18,7 @@ import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.WorkoutBlock
 import com.casco.kettle.domain.buildSteps
 import com.casco.kettle.domain.decodeRunnerSnapshot
+import com.casco.kettle.domain.idleLimitMs
 import com.casco.kettle.domain.isoInstant
 import com.casco.kettle.domain.resumeRunner
 import com.casco.kettle.domain.startRunner
@@ -81,9 +82,9 @@ class RunnerSessionTest {
                 adopt = { id, kg -> adopted += id to kg },
             ),
         publish = { views += it },
-        idleEndMinutes = {
+        idleLimitMs = {
             check(!failLimit) { "no preferences" }
-            idleMinutes
+            idleLimitMs(idleMinutes)
         },
     )
 

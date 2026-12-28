@@ -8,18 +8,24 @@ import kotlin.math.max
 
 /**
  * When a session left at [snapshot] ends by itself, or null when it won't: the runner is on screen
- * ([hiddenSince] null), the setting is Off ([limitMinutes] 0), or the step on screen isn't waiting on
+ * ([hiddenSince] null), the setting is Off ([limitMs] 0), or the step on screen isn't waiting on
  * the user. The clock runs from the later of the last activity ([RunnerSnapshot.updatedAt]) and the
  * moment the runner left the screen, so a session forgotten on screen isn't ended the moment it goes.
+ *
+ * The limit is in milliseconds, though Settings offers whole minutes ([idleLimitMs]): a debug build's
+ * session-check sets seconds, so its check of this end needn't wait out a real 15 minutes (#744).
  */
 fun idleEndAt(
     snapshot: RunnerSnapshot,
     hiddenSince: Long?,
-    limitMinutes: Int,
+    limitMs: Long,
 ): Long? {
-    if (hiddenSince == null || limitMinutes <= 0 || !waitingOnUser(snapshot)) return null
-    return max(snapshot.updatedAt, hiddenSince) + limitMinutes * MS_PER_MINUTE
+    if (hiddenSince == null || limitMs <= 0 || !waitingOnUser(snapshot)) return null
+    return max(snapshot.updatedAt, hiddenSince) + limitMs
 }
+
+/** Settings' limit, in whole minutes with 0 for Off, as [idleEndAt] takes it. */
+fun idleLimitMs(minutes: Int): Long = minutes.coerceAtLeast(0) * MS_PER_MINUTE
 
 /**
  * Whether nothing will happen on the step on screen until the user acts: a reps set, a parked ad-hoc
@@ -57,7 +63,7 @@ private fun endIdle(
     now: Long,
 ): RunnerTransition {
     val snapshot = state.snapshot
-    val deadline = idleEndAt(snapshot, command.hiddenSince, command.limitMinutes)
+    val deadline = idleEndAt(snapshot, command.hiddenSince, command.limitMs)
     if (command.visit != snapshot.visit || deadline == null || now < deadline) return unchanged(state)
     val session = state.session.copy(endedAt = isoInstant(snapshot.updatedAt))
     return RunnerTransition(

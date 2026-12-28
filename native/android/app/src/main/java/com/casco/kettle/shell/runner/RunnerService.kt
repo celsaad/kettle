@@ -27,6 +27,7 @@ import com.casco.kettle.domain.RunnerPlan
 import com.casco.kettle.domain.RunnerRecovery
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.RunnerTransition
+import com.casco.kettle.domain.idleLimitMs
 import com.casco.kettle.domain.preferencesOrDefault
 import com.casco.kettle.domain.recoveredStart
 import com.casco.kettle.domain.resolveRunnerPlan
@@ -187,7 +188,11 @@ class RunnerService : Service() {
                 context = opening.context,
                 // Read when it's needed: as a deadline is worked out, off screen on a step waiting on
                 // the user, and again as it fires, so a change in Settings applies to the running session.
-                idleEndMinutes = { DiskFiles(paths).preferences()?.idleEndMinutes ?: IDLE_END_DEFAULT_MINUTES },
+                // A debug build's session-check can set seconds instead (#744); nothing sets it otherwise.
+                idleLimitMs = {
+                    RunnerHost.idleLimitOverrideMs
+                        ?: idleLimitMs(DiskFiles(paths).preferences()?.idleEndMinutes ?: IDLE_END_DEFAULT_MINUTES)
+                },
             )
         current = created
         // Refused by the one thread that adopts while this service already holds a session: not this

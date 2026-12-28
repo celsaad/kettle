@@ -14,8 +14,11 @@ import org.json.JSONObject
  *     adb shell am broadcast --es cmd report \
  *         -n com.casco.kettle.dev/com.casco.kettle.shell.runner.RunnerCommandReceiver
  *
- * `cmd` is one of advance, prev, pause, add30, finish, tap (with `--es uri`), visible (with `--ez value`)
- * or report. `tap` hands a session-control URI to what the notification's buttons reach
+ * `cmd` is one of advance, prev, pause, add30, finish, tap (with `--es uri`), visible (with `--ez value`),
+ * idle-seconds (with `--ei value`) or report. `idle-seconds` sets a forgotten session's limit in seconds
+ * over Settings' minutes, and 0 clears it (#744): session-check's check of the idle end then takes
+ * seconds, not a real 15 minutes. It reschedules a running session's deadline at once, as a change in
+ * Settings does. `tap` hands a session-control URI to what the notification's buttons reach
  * ([sendSessionTap]), answering ok or dropped, so the script can fire the URI a superseded card would
  * carry and check the session doesn't move: a non-exported receiver can't be reached from adb. A stale
  * "Round N done" answers ok all the same: it goes, and the engine refuses it (#614). So a check on one
@@ -67,6 +70,13 @@ class RunnerCommandReceiver : BroadcastReceiver() {
 
                 "visible" -> {
                     RunnerHost.setRunnerVisible(intent.getBooleanExtra("value", true))
+                    "ok"
+                }
+
+                "idle-seconds" -> {
+                    val seconds = intent.getIntExtra("value", 0)
+                    RunnerHost.idleLimitOverrideMs = seconds.takeIf { it > 0 }?.let { it * MS_PER_SECOND }
+                    RunnerHost.session?.limitChanged()
                     "ok"
                 }
 

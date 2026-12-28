@@ -33,6 +33,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(libs.cmp.runtime)
+            implementation(libs.kotlinx.coroutines.core)
             // `api`: `Res` and `pluralText` hand out its `StringResource`s, and `:app` renders them.
             api(libs.cmp.components.resources)
         }

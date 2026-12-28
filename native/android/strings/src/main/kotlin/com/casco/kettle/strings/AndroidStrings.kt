@@ -230,6 +230,11 @@ private fun render(
                     val note = if (zero == null) " Empty: this bundle has no _zero." else ""
                     appendLine("    <!-- What pluralText shows for a count of 0, ahead of the plural rule.$note -->")
                     appendLine("""    <string name="${entry.zeroName}">${zero?.let(::format).orEmpty()}</string>""")
+                    if (dialect == ResourceDialect.COMPOSE && language == ENGLISH) {
+                        appendLine("    <!-- What pluralText shows where Compose has no plural rules. -->")
+                        val other = format(entry.forms.getValue(OTHER))
+                        appendLine("""    <string name="${entry.otherName}">$other</string>""")
+                    }
                 }
             }
         }
@@ -244,16 +249,34 @@ private fun render(
  */
 internal const val ZERO = "zero"
 
+/**
+ * Compose Multiplatform throws on a plural in a language it has no rules for, which Android files under
+ * `other`. No language we ship is one, so such a phone reads English, and English alone writes its
+ * `other` forms as strings too, for `pluralText` to fall back to.
+ */
+private const val OTHER = "other"
+
 // CLDR's order, `zero` left out for the reason above.
-private val CATEGORIES = listOf("one", "two", "few", "many", "other")
+private val CATEGORIES = listOf("one", "two", "few", "many", OTHER)
 
 private val PluralEntry.zeroName get() = "${name}_$ZERO"
+
+private val PluralEntry.otherName get() = "${name}_$OTHER"
 
 /** Flattening joins with `_`, which keys use too, so two keys can land on one name; aapt2 would keep either. */
 private fun checkNames(entries: List<Entry>) {
     val seen = HashMap<String, String>()
     for (entry in entries) {
-        val names = if (entry is PluralEntry) listOf(entry.name, entry.zeroName) else listOf(entry.name)
+        val names =
+            if (entry is PluralEntry) {
+                listOf(
+                    entry.name,
+                    entry.zeroName,
+                    entry.otherName,
+                )
+            } else {
+                listOf(entry.name)
+            }
         for (name in names) {
             require(IDENTIFIER.matches(name)) { "${entry.key}: $name isn't a valid resource name" }
             val other = seen.put(name, entry.key)

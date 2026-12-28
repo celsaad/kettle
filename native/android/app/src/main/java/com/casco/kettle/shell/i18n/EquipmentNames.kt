@@ -63,9 +63,7 @@ import com.casco.kettle.ui.res.equipment_wall_ball
 import com.casco.kettle.ui.res.equipment_weight_vest
 import com.casco.kettle.ui.res.equipment_yoga_block
 import com.casco.kettle.ui.res.equipment_yoga_strap
-import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -91,7 +89,7 @@ fun equipmentText(item: String): String = equipmentName(equipmentMatchKey(item))
  * own read, and a workout can list several, so call it where the files are read, off the main thread.
  */
 fun equipmentTextBlocking(item: String): String =
-    equipmentName(equipmentMatchKey(item))?.let { runBlocking { getString(it) } } ?: item
+    equipmentName(equipmentMatchKey(item))?.let { Strings().getString(it) } ?: item
 
 /**
  * Every known item's key and its name in the reader's language, in the vocabulary's order: what the

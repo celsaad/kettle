@@ -38,6 +38,14 @@ class StringsTest {
         assertEquals("1 session", sessions(1))
     }
 
+    // Kinyarwanda, which Compose has no plural rules for and threw on.
+    @Test
+    @Config(qualifiers = "rw")
+    fun `a count in a language with no plural rules reads as English's other form`() {
+        assertEquals("0 sessions", sessions(0))
+        assertEquals("2 sessions", sessions(2))
+    }
+
     @Test
     @Config(qualifiers = "ja")
     fun `user data is interpolated verbatim, untranslated and unformatted`() {

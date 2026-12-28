@@ -19,7 +19,6 @@ import com.casco.kettle.ui.res.settings_backupWriteFailed
 internal suspend fun choose(
     backup: BackupActions,
     save: PreferencesSaver,
-    strings: Strings,
 ): BackupMessage? =
     when (val pick = backup.pickFolder()) {
         FolderPick.Cancelled -> {
@@ -27,7 +26,7 @@ internal suspend fun choose(
         }
 
         FolderPick.Unavailable -> {
-            BackupMessage(false, strings.getString(Res.string.settings_backupUnsupported))
+            BackupMessage(false, Strings().getString(Res.string.settings_backupUnsupported))
         }
 
         is FolderPick.Picked -> {
@@ -37,7 +36,7 @@ internal suspend fun choose(
             ) {
                 null
             } else {
-                BackupMessage(false, strings.getString(Res.string.settings_backupFolderNotSaved))
+                BackupMessage(false, Strings().getString(Res.string.settings_backupFolderNotSaved))
             }
         }
     }
@@ -47,10 +46,9 @@ internal suspend fun backUpNow(
     backup: BackupActions,
     folderUri: String,
     sessions: List<Session>,
-    strings: Strings,
 ): BackupMessage =
-    backup.backUp(folderUri, sessions)?.let { BackupMessage(false, strings.describe(it)) }
-        ?: BackupMessage(true, strings.getString(Res.string.settings_backupDone))
+    backup.backUp(folderUri, sessions)?.let { BackupMessage(false, Strings().describe(it)) }
+        ?: BackupMessage(true, Strings().getString(Res.string.settings_backupDone))
 
 /** Only a refused write carries the platform's own reason, inside a translated sentence. */
 private fun Strings.describe(failure: BackupFailure) =

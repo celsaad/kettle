@@ -14,7 +14,7 @@ import com.casco.kettle.domain.Preferences
 import com.casco.kettle.domain.REST_DAY_REMINDER_DAYS
 import com.casco.kettle.domain.ThemePreference
 import com.casco.kettle.domain.UnitSystem
-import com.casco.kettle.shell.i18n.strings
+import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.shell.nav.LocalUncovered
 import com.casco.kettle.shell.support.SupporterFile
 import com.casco.kettle.ui.i18n.pluralText
@@ -192,13 +192,12 @@ private fun Contact(
     contact: ContactActions,
 ) {
     var message by remember { mutableStateOf<String?>(null) }
-    val strings = strings()
     val openOrCopy = { url: String, fallback: String ->
         message =
             when {
                 contact.openLink(url) -> null
-                contact.copy(fallback) -> strings.getString(Res.string.settings_contactCopied, fallback)
-                else -> strings.getString(Res.string.settings_contactNoApp)
+                contact.copy(fallback) -> Strings().getString(Res.string.settings_contactCopied, fallback)
+                else -> Strings().getString(Res.string.settings_contactNoApp)
             }
     }
     // Subject only: no body, no device, no logs, or a mail handoff becomes data collection.

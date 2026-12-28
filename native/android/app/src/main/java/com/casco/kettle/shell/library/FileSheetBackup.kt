@@ -25,7 +25,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Session
 import com.casco.kettle.domain.backupFolderLabel
-import com.casco.kettle.shell.i18n.strings
 import com.casco.kettle.shell.list.ListRowMinHeight
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.settings.BackupActions
@@ -68,13 +67,12 @@ internal fun BackupRow(
     backup: BackupActions,
 ) {
     val colors = KettleTheme.colors
-    val strings = strings()
     var message by remember { mutableStateOf<BackupMessage?>(null) }
     var backingUp by remember { mutableStateOf(false) }
     var asking by remember { mutableStateOf(false) }
     val chooseFolder = {
         message = null
-        scope.launch { message = choose(backup, save, strings) }
+        scope.launch { message = choose(backup, save) }
     }
     val label = folderUri?.let(::backupFolderLabel)
     ListRowSeparator()
@@ -88,7 +86,7 @@ internal fun BackupRow(
             message = null
             backingUp = true
             scope.launch {
-                message = backUpNow(backup, uri, log, strings)
+                message = backUpNow(backup, uri, log)
                 backingUp = false
             }
         }

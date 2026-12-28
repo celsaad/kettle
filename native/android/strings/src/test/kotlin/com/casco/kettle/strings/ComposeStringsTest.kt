@@ -2,6 +2,8 @@ package com.casco.kettle.strings
 
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
@@ -57,5 +59,17 @@ class ComposeStringsTest {
     @Test
     fun `the checks are the same as Android's`() {
         assertThrows<IllegalArgumentException> { line("{{- name}}") }
+    }
+
+    @Test
+    fun `English alone writes a plural's other form as a string too, and only for Compose`() {
+        val json = """{ "k_one": "{{count}} set", "k_other": "{{count}} sets" }"""
+        val bundles = mapOf("en" to json, "pt" to json.replace("{ ", """{ "k_zero": "none", """))
+        val fallback = """<string name="k_other">%1${'$'}s sets</string>"""
+
+        val compose = generateResources(bundles, ResourceDialect.COMPOSE)
+        assertTrue(fallback in compose.getValue("values"))
+        assertFalse("k_other" in compose.getValue("values-pt"))
+        assertFalse("k_other" in generateResources(bundles, ResourceDialect.ANDROID).getValue("values"))
     }
 }

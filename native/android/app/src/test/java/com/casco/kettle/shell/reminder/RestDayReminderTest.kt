@@ -103,6 +103,19 @@ class RestDayReminderTest {
         assertEquals("Quando você quiser", posted.extras.getString("android.title"))
     }
 
+    // Kinyarwanda: Compose has no plural rules for it, and its count of days threw there.
+    @Test
+    @Config(qualifiers = "rw")
+    fun `posts the nudge in English on a phone set to a language Compose has no plural rules for`() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+
+        RestDayReminderReceiver().onReceive(context, Intent())
+
+        val posted = notifications.allNotifications.single()
+        val words = "Your last session was 2 days ago. No pressure — Kettle is here when you want it."
+        assertEquals(words, posted.extras.getString("android.text"))
+    }
+
     // As RN's best effort: a denial costs the nudge and nothing else, and nothing here asks again.
     @Test
     fun `posts nothing when notifications are denied`() {

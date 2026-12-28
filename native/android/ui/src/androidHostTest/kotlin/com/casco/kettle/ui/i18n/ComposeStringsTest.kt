@@ -78,6 +78,17 @@ class ComposeStringsTest {
         shows("0 sessions", "1 session")
     }
 
+    // Kinyarwanda, which Compose has no plural rules for and threw on.
+    @Test
+    @Config(qualifiers = "rw")
+    fun `a count in a language with no plural rules reads as English's other form`() {
+        render(
+            { pluralText(Res.plurals.format_session, Res.string.format_session_zero, 0) },
+            { pluralText(Res.plurals.format_session, Res.string.format_session_zero, 2) },
+        )
+        shows("0 sessions", "2 sessions")
+    }
+
     @Test
     @Config(qualifiers = "ja")
     fun `user data is interpolated verbatim, untranslated and unformatted`() {

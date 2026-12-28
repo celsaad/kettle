@@ -7,10 +7,14 @@ import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.shell.R
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.units_kg
+import com.casco.kettle.ui.res.units_lb
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import org.jetbrains.compose.resources.StringResource
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -108,5 +112,9 @@ fun deviceUnitSystem(locale: Locale): UnitSystem {
 private val US_UNIT_REGIONS = setOf("US", "LR", "MM")
 
 /** The short unit a weight in [units] is written with, as RN's `units.lb`/`units.kg`. */
+fun weightUnitName(units: UnitSystem): StringResource =
+    if (units == UnitSystem.IMPERIAL) Res.string.units_lb else Res.string.units_kg
+
+/** [weightUnitName]'s `R` twin, for the callers that haven't moved to `Res` yet (#592, #593). */
 @StringRes
 fun weightUnit(units: UnitSystem): Int = if (units == UnitSystem.IMPERIAL) R.string.units_lb else R.string.units_kg

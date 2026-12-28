@@ -3,11 +3,11 @@ package com.casco.kettle.shell.programeditor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.test.core.app.ApplicationProvider
 import com.casco.kettle.domain.Program
 import com.casco.kettle.domain.ProgramWeek
 import com.casco.kettle.domain.Session
 import com.casco.kettle.domain.Slot
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -200,15 +200,14 @@ class ProgramEditorLogTest : ProgramEditorHarness() {
 
     @Test
     fun `words the notice in the reader's language, a plural`() {
-        val resources = ApplicationProvider.getApplicationContext<android.content.Context>().resources
         assertEquals(
             "Programa salvo, mas 1 sessão registrada não pôde acompanhar o dia. Ela mantém a semana e o dia antigos.",
-            resources.sessionsNotMovedText(1),
+            runBlocking { sessionsNotMovedText(1) },
         )
         assertEquals(
             "Programa salvo, mas 3 sessões registradas não puderam acompanhar o dia. " +
                 "Elas mantêm a semana e o dia antigos.",
-            resources.sessionsNotMovedText(3),
+            runBlocking { sessionsNotMovedText(3) },
         )
     }
 }

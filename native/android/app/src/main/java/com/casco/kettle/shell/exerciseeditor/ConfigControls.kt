@@ -20,7 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.ConfigField
 import com.casco.kettle.domain.ConfigKey
@@ -40,6 +39,14 @@ import com.casco.kettle.shell.form.StepButton
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_decrease
+import com.casco.kettle.ui.res.common_increase
+import com.casco.kettle.ui.res.exerciseEditor_repsHint
+import com.casco.kettle.ui.res.exerciseEditor_repsTo
+import com.casco.kettle.ui.res.exerciseEditor_storedAs
+import com.casco.kettle.ui.res.library_targetReps
+import org.jetbrains.compose.resources.stringResource
 
 // The exercise editor's controls (#441): a count on a stepper, a required time on #440's picker, and
 // everything that can be blank, where blank means something, as the typed field it was.
@@ -112,7 +119,7 @@ private fun RepsRow(context: FieldContext) {
         ) {
             Stepper(min, fieldName(min, context.units), context)
             Text(
-                stringResource(R.string.exerciseEditor_repsTo),
+                stringResource(Res.string.exerciseEditor_repsTo),
                 style = KettleType.default,
                 color = colors.textSecondary,
             )
@@ -135,10 +142,10 @@ private fun repsHint(
     val bottom = draft.shownText(min)
     val top = draft.shownText(max)
     // The library's own "3 × 8–12", so the shape reads as every row that shows a reps target does.
-    val fixed = stringResource(R.string.library_targetReps, bottom, count, "")
+    val fixed = stringResource(Res.string.library_targetReps, bottom, count, "")
     val range = if (countAbove(top, bottom)) "$bottom–$top" else bottom
-    val shape = stringResource(R.string.library_targetReps, range, count, "")
-    return stringResource(R.string.exerciseEditor_repsHint, fixed, shape)
+    val shape = stringResource(Res.string.library_targetReps, range, count, "")
+    return stringResource(Res.string.exerciseEditor_repsHint, fixed, shape)
 }
 
 /** Whether the digits [a] count more than [b]'s, compared as written: neither need fit a Long. */
@@ -171,7 +178,7 @@ private fun Stepper(
         val shown = draft.shownText(field)
         StepButton(
             R.drawable.icon_remove,
-            stringResource(R.string.common_decrease, label),
+            stringResource(Res.string.common_decrease, label),
             draft.canStep(field, -1),
             shown,
         ) {
@@ -192,7 +199,7 @@ private fun Stepper(
         }
         StepButton(
             R.drawable.icon_add,
-            stringResource(R.string.common_increase, label),
+            stringResource(Res.string.common_increase, label),
             draft.canStep(field, +1),
             shown,
         ) {
@@ -236,7 +243,7 @@ private fun WeightField(
     if (context.units != UnitSystem.IMPERIAL) return
     context.draft.storedWeightKg(context.units, context.previousWeightKg)?.let {
         Text(
-            stringResource(R.string.exerciseEditor_storedAs, jsNumber(it)),
+            stringResource(Res.string.exerciseEditor_storedAs, jsNumber(it)),
             Modifier.padding(top = Spacing.one),
             style = KettleType.small,
             color = KettleTheme.colors.textSecondary,

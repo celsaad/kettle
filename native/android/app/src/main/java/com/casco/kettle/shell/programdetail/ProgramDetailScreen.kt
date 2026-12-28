@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.casco.kettle.domain.Library
@@ -28,11 +27,9 @@ import com.casco.kettle.domain.SessionParams
 import com.casco.kettle.domain.programSessionsPerWeek
 import com.casco.kettle.domain.programWeekNumbers
 import com.casco.kettle.domain.programWorkoutIds
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.form.EditIconButton
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.library.rememberProgramPlaces
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.nav.BackRow
@@ -44,6 +41,19 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.programDetail_edit
+import com.casco.kettle.ui.res.programDetail_notFound
+import com.casco.kettle.ui.res.programDetail_workoutCount
+import com.casco.kettle.ui.res.programDetail_workoutCount_zero
+import com.casco.kettle.ui.res.programs_active
+import com.casco.kettle.ui.res.programs_noWeeks
+import com.casco.kettle.ui.res.programs_sessionsPerWeek
+import com.casco.kettle.ui.res.programs_sessionsPerWeek_zero
+import com.casco.kettle.ui.res.programs_weekCount
+import com.casco.kettle.ui.res.programs_weekCount_zero
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 
 /** The param that names Program detail's program, as Programs pushes it. */
@@ -103,7 +113,7 @@ fun ProgramDetailScreen(
             BackRow {
                 if (program != null) {
                     Spacer(Modifier.weight(1f))
-                    EditIconButton(stringResource(R.string.programDetail_edit)) {
+                    EditIconButton(stringResource(Res.string.programDetail_edit)) {
                         open(Route(Destination.ProgramEditor, mapOf("id" to program.id)))
                     }
                 }
@@ -114,7 +124,7 @@ fun ProgramDetailScreen(
 
                 program == null -> {
                     Text(
-                        stringResource(R.string.programDetail_notFound),
+                        stringResource(Res.string.programDetail_notFound),
                         style = KettleType.small,
                         color = KettleTheme.colors.textSecondary,
                     )
@@ -177,15 +187,15 @@ private fun Header(
         val weeks = programWeekNumbers(program).size
         val parts =
             listOfNotNull(
-                active?.let { stringResource(R.string.programs_active, it.weekNumber) },
+                active?.let { stringResource(Res.string.programs_active, it.weekNumber) },
                 // "No weeks", not "0 weeks", as the programs list says it.
                 if (weeks == 0) {
-                    stringResource(R.string.programs_noWeeks)
+                    stringResource(Res.string.programs_noWeeks)
                 } else {
-                    pluralText(R.plurals.programs_weekCount, R.string.programs_weekCount_zero, weeks)
+                    pluralText(Res.plurals.programs_weekCount, Res.string.programs_weekCount_zero, weeks)
                 },
                 programSessionsPerWeek(program)?.let {
-                    pluralText(R.plurals.programs_sessionsPerWeek, R.string.programs_sessionsPerWeek_zero, it)
+                    pluralText(Res.plurals.programs_sessionsPerWeek, Res.string.programs_sessionsPerWeek_zero, it)
                 },
             )
         Text(parts.joinToString(" · "), style = KettleType.default, color = colors.textSecondary)
@@ -199,7 +209,7 @@ private fun WorkoutCount(program: Program) {
     if (count == 0) return
     ListRowSeparator()
     Text(
-        pluralText(R.plurals.programDetail_workoutCount, R.string.programDetail_workoutCount_zero, count),
+        pluralText(Res.plurals.programDetail_workoutCount, Res.string.programDetail_workoutCount_zero, count),
         style = KettleType.small,
         color = KettleTheme.colors.textSecondary,
     )

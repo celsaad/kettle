@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.programeditor
 
-import android.content.res.Resources
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -32,8 +31,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.font.FontFamily
@@ -58,7 +55,6 @@ import com.casco.kettle.domain.slotMoves
 import com.casco.kettle.domain.togglingRest
 import com.casco.kettle.domain.weekNumbers
 import com.casco.kettle.domain.withOverrides
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LibraryItemEditor
 import com.casco.kettle.shell.files.LibraryItemOutcome
@@ -73,7 +69,6 @@ import com.casco.kettle.shell.form.RefusalAction
 import com.casco.kettle.shell.form.SheetColumn
 import com.casco.kettle.shell.form.dashedBorder
 import com.casco.kettle.shell.i18n.deviceUnitSystem
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.list.AsideHeading
 import com.casco.kettle.shell.list.TextAction
 import com.casco.kettle.shell.nav.Destination
@@ -92,7 +87,37 @@ import com.casco.kettle.shell.theme.KettleAlertDialog
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_cancel
+import com.casco.kettle.ui.res.common_couldNotDeriveId
+import com.casco.kettle.ui.res.common_delete
+import com.casco.kettle.ui.res.common_deleteConfirmBody
+import com.casco.kettle.ui.res.common_name
+import com.casco.kettle.ui.res.common_nameRequired
+import com.casco.kettle.ui.res.common_openIt
+import com.casco.kettle.ui.res.programEditor_addAtLeastOneWeek
+import com.casco.kettle.ui.res.programEditor_addWeek
+import com.casco.kettle.ui.res.programEditor_deleteConfirmTitle
+import com.casco.kettle.ui.res.programEditor_deleteProgram
+import com.casco.kettle.ui.res.programEditor_duplicateWeek
+import com.casco.kettle.ui.res.programEditor_editTitle
+import com.casco.kettle.ui.res.programEditor_everyWeekNeedsWorkout
+import com.casco.kettle.ui.res.programEditor_id
+import com.casco.kettle.ui.res.programEditor_namePlaceholder
+import com.casco.kettle.ui.res.programEditor_nameTaken
+import com.casco.kettle.ui.res.programEditor_needsOneWorkoutWeek
+import com.casco.kettle.ui.res.programEditor_newTitle
+import com.casco.kettle.ui.res.programEditor_noWorkoutsHint
+import com.casco.kettle.ui.res.programEditor_runsTopToBottom
+import com.casco.kettle.ui.res.programEditor_sessionsNotMoved
+import com.casco.kettle.ui.res.programEditor_sessionsNotMoved_zero
+import com.casco.kettle.ui.res.programEditor_unlabelledDay
+import com.casco.kettle.ui.res.programEditor_weekCount
+import com.casco.kettle.ui.res.programEditor_weekCount_zero
 import kotlinx.coroutines.CoroutineScope
+import org.jetbrains.compose.resources.getSystemResourceEnvironment
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * What the route table draws at `Destination.ProgramEditor`, as Program detail and Programs push it:
@@ -104,7 +129,6 @@ fun ProgramEditorRoute(params: Map<String, String>) {
     val entry = LocalStackEntry.current
     val close = rememberCloseThis()
     val context = LocalContext.current
-    val resources = LocalResources.current
     ProgramEditorScreen(
         params["id"],
         LocalLatestFiles.current,
@@ -118,7 +142,7 @@ fun ProgramEditorRoute(params: Map<String, String>) {
             close = close,
             // A toast, since the sheet has closed by then and the notice isn't worth stopping anyone for.
             sessionsNotMoved = { count ->
-                Toast.makeText(context, resources.sessionsNotMovedText(count), Toast.LENGTH_LONG).show()
+                Toast.makeText(context, sessionsNotMovedText(count), Toast.LENGTH_LONG).show()
             },
             // The editor goes with the Program detail it opened from, which would open on the gone id, and
             // nothing else does (#569): a link that pushed the editor over another editor leaves that one
@@ -141,8 +165,13 @@ fun ProgramEditorRoute(params: Map<String, String>) {
 }
 
 /** What a Save says when [count] logged sessions couldn't move with their slot (#461). */
-internal fun Resources.sessionsNotMovedText(count: Int): String =
-    pluralText(R.plurals.programEditor_sessionsNotMoved, R.string.programEditor_sessionsNotMoved_zero, count)
+internal suspend fun sessionsNotMovedText(count: Int): String =
+    pluralText(
+        getSystemResourceEnvironment(),
+        Res.plurals.programEditor_sessionsNotMoved,
+        Res.string.programEditor_sessionsNotMoved_zero,
+        count,
+    )
 
 /**
  * What the editor asks of the shell, as parameters so a test hears each one. [deleted] is the close
@@ -160,7 +189,7 @@ class ProgramEditorActions(
     val open: (Route) -> Unit,
     val close: () -> Unit,
     val deleted: () -> Unit,
-    val sessionsNotMoved: (Int) -> Unit = {},
+    val sessionsNotMoved: suspend (Int) -> Unit = {},
     val running: () -> String? = { RunnerHost.runningSessionId },
     val reslotRunning: (Reslot) -> Unit = { RunnerHost.session?.reslot(it) },
 )
@@ -408,8 +437,8 @@ private fun Editing(
 /** "Edit program" and Save, the one place Save is (Cancel is the sheet's ×), and why it refused. */
 @Composable
 private fun TitleBar(editor: Editor) {
-    val title = if (editor.existing == null) R.string.programEditor_newTitle else R.string.programEditor_editTitle
-    val openIt = editor.openTaken?.let { RefusalAction(stringResource(R.string.common_openIt), it) }
+    val title = if (editor.existing == null) Res.string.programEditor_newTitle else Res.string.programEditor_editTitle
+    val openIt = editor.openTaken?.let { RefusalAction(stringResource(Res.string.common_openIt), it) }
     EditorTitleBar(stringResource(title), editor.item::save, refusalText(editor), openIt)
 }
 
@@ -421,7 +450,7 @@ private fun NameAndCount(
 ) {
     val colors = KettleTheme.colors
     Text(
-        stringResource(R.string.common_name),
+        stringResource(Res.string.common_name),
         Modifier.padding(bottom = Spacing.one),
         style = KettleType.small,
         color = colors.textSecondary,
@@ -429,18 +458,22 @@ private fun NameAndCount(
     FormField(
         editor.draft.name,
         { name -> editor.edit { it.copy(name = name) } },
-        name = stringResource(R.string.common_name),
-        placeholder = stringResource(R.string.programEditor_namePlaceholder),
+        name = stringResource(Res.string.common_name),
+        placeholder = stringResource(Res.string.programEditor_namePlaceholder),
         FieldOptions(kind = FieldKind.Text, fill = colors.backgroundElement),
     )
     AsideHeading(
-        pluralText(R.plurals.programEditor_weekCount, R.string.programEditor_weekCount_zero, editor.draft.weekCount),
-        stringResource(R.string.programEditor_runsTopToBottom),
+        pluralText(
+            Res.plurals.programEditor_weekCount,
+            Res.string.programEditor_weekCount_zero,
+            editor.draft.weekCount,
+        ),
+        stringResource(Res.string.programEditor_runsTopToBottom),
         Modifier.padding(top = Spacing.three, bottom = Spacing.one),
     )
     if (context.workouts.isEmpty()) {
         Text(
-            stringResource(R.string.programEditor_noWorkoutsHint),
+            stringResource(Res.string.programEditor_noWorkoutsHint),
             Modifier.padding(top = Spacing.one),
             style = KettleType.small,
             color = colors.textSecondary,
@@ -471,19 +504,19 @@ private fun Footer(
             .padding(Spacing.two),
         contentAlignment = Alignment.Center,
     ) {
-        Text(stringResource(R.string.programEditor_addWeek), style = KettleType.heading, color = colors.textSecondary)
+        Text(stringResource(Res.string.programEditor_addWeek), style = KettleType.heading, color = colors.textSecondary)
     }
     val existing = editor.existing ?: return
     Row(Modifier.fillMaxWidth().padding(top = Spacing.three), verticalAlignment = Alignment.CenterVertically) {
         // The id the file keys it by, which a renamed program keeps.
         Text(
-            stringResource(R.string.programEditor_id, existing.id),
+            stringResource(Res.string.programEditor_id, existing.id),
             Modifier.weight(1f),
             style = KettleType.small.copy(fontFamily = FontFamily.Monospace),
             color = colors.textSecondary,
         )
         TextAction(
-            stringResource(R.string.programEditor_deleteProgram),
+            stringResource(Res.string.programEditor_deleteProgram),
             KettleType.smallMedium,
             colors.textSecondary,
             onClick = editor.item::askToDelete,
@@ -491,12 +524,12 @@ private fun Footer(
     }
     if (editor.item.confirmingDelete) {
         KettleAlertDialog(
-            title = stringResource(R.string.programEditor_deleteConfirmTitle),
+            title = stringResource(Res.string.programEditor_deleteConfirmTitle),
             // The name is the user's, interpolated verbatim.
-            body = stringResource(R.string.common_deleteConfirmBody, existing.name),
+            body = stringResource(Res.string.common_deleteConfirmBody, existing.name),
             onDismissRequest = editor.item::dismissDelete,
-            confirm = DialogAction(stringResource(R.string.common_delete), editor.item::delete),
-            dismiss = DialogAction(stringResource(R.string.common_cancel), editor.item::dismissDelete),
+            confirm = DialogAction(stringResource(Res.string.common_delete), editor.item::delete),
+            dismiss = DialogAction(stringResource(Res.string.common_cancel), editor.item::dismissDelete),
         )
     }
 }
@@ -509,39 +542,39 @@ private fun refusalText(editor: Editor): String? =
 private fun problemText(problem: ProgramProblem): String =
     when (problem) {
         ProgramProblem.NameRequired -> {
-            stringResource(R.string.common_nameRequired)
+            stringResource(Res.string.common_nameRequired)
         }
 
         ProgramProblem.NoWeeks -> {
-            stringResource(R.string.programEditor_addAtLeastOneWeek)
+            stringResource(Res.string.programEditor_addAtLeastOneWeek)
         }
 
         ProgramProblem.WeekNeedsWorkout -> {
-            stringResource(R.string.programEditor_everyWeekNeedsWorkout)
+            stringResource(Res.string.programEditor_everyWeekNeedsWorkout)
         }
 
         ProgramProblem.NoTrainingWeek -> {
-            stringResource(R.string.programEditor_needsOneWorkoutWeek)
+            stringResource(Res.string.programEditor_needsOneWorkoutWeek)
         }
 
         is ProgramProblem.UnlabelledDay -> {
-            stringResource(R.string.programEditor_unlabelledDay, "${problem.week}")
+            stringResource(Res.string.programEditor_unlabelledDay, "${problem.week}")
         }
 
         // RN's label: the number, and the day in brackets when there is one. The day is the user's.
         is ProgramProblem.DuplicateWeek -> {
             stringResource(
-                R.string.programEditor_duplicateWeek,
+                Res.string.programEditor_duplicateWeek,
                 "${problem.week}" + problem.day?.let { " ($it)" }.orEmpty(),
             )
         }
 
         ProgramProblem.NoId -> {
-            stringResource(R.string.common_couldNotDeriveId)
+            stringResource(Res.string.common_couldNotDeriveId)
         }
 
         is ProgramProblem.NameTaken -> {
-            stringResource(R.string.programEditor_nameTaken, problem.existing.name)
+            stringResource(Res.string.programEditor_nameTaken, problem.existing.name)
         }
     }
 

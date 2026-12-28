@@ -23,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -33,10 +32,8 @@ import com.casco.kettle.domain.Program
 import com.casco.kettle.domain.leadingFirst
 import com.casco.kettle.domain.programSessionsPerWeek
 import com.casco.kettle.domain.programWeekNumbers
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.library.rememberProgramPlaces
 import com.casco.kettle.shell.list.ListRow
 import com.casco.kettle.shell.list.ListRowSeparator
@@ -55,7 +52,21 @@ import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.emptyStateCard
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.programs_active
+import com.casco.kettle.ui.res.programs_emptyBody
+import com.casco.kettle.ui.res.programs_emptyTitle
+import com.casco.kettle.ui.res.programs_emptyYamlLink
+import com.casco.kettle.ui.res.programs_guideLink
+import com.casco.kettle.ui.res.programs_noWeeks
+import com.casco.kettle.ui.res.programs_rowDetail
+import com.casco.kettle.ui.res.programs_sessionsPerWeek
+import com.casco.kettle.ui.res.programs_sessionsPerWeek_zero
+import com.casco.kettle.ui.res.programs_weekCount
+import com.casco.kettle.ui.res.programs_weekCount_zero
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 
 /** What the Library tab draws in its Programs section (#411). */
@@ -140,7 +151,7 @@ fun ProgramsScreen(
 @Composable
 private fun GuideLink(onClick: () -> Unit) {
     Text(
-        stringResource(R.string.programs_guideLink),
+        stringResource(Res.string.programs_guideLink),
         Modifier
             .padding(top = Spacing.two)
             .heightIn(min = 48.dp)
@@ -166,15 +177,15 @@ private fun ProgramRow(
     val weeks = programWeekNumbers(program).size
     val lead =
         when {
-            activeWeek != null -> stringResource(R.string.programs_active, activeWeek)
-            weeks == 0 -> stringResource(R.string.programs_noWeeks)
-            else -> pluralText(R.plurals.programs_weekCount, R.string.programs_weekCount_zero, weeks)
+            activeWeek != null -> stringResource(Res.string.programs_active, activeWeek)
+            weeks == 0 -> stringResource(Res.string.programs_noWeeks)
+            else -> pluralText(Res.plurals.programs_weekCount, Res.string.programs_weekCount_zero, weeks)
         }
     val sessions =
         programSessionsPerWeek(program)?.let {
-            pluralText(R.plurals.programs_sessionsPerWeek, R.string.programs_sessionsPerWeek_zero, it)
+            pluralText(Res.plurals.programs_sessionsPerWeek, Res.string.programs_sessionsPerWeek_zero, it)
         }
-    val line = sessions?.let { stringResource(R.string.programs_rowDetail, LEAD_MARK, it) } ?: LEAD_MARK
+    val line = sessions?.let { stringResource(Res.string.programs_rowDetail, LEAD_MARK, it) } ?: LEAD_MARK
     val at = line.indexOf(LEAD_MARK)
     Box(Modifier.selectedRow(selected, colors.backgroundSelected).clickable(role = Role.Button, onClick = onClick)) {
         ListRow {
@@ -205,10 +216,10 @@ private fun ProgramRow(
 private fun FirstRun(onYaml: () -> Unit) {
     val colors = KettleTheme.colors
     Column(Modifier.emptyStateCard(), verticalArrangement = Arrangement.spacedBy(FirstRunGap)) {
-        Text(stringResource(R.string.programs_emptyTitle), style = KettleType.heading, color = colors.text)
-        Text(stringResource(R.string.programs_emptyBody), style = KettleType.small, color = colors.textSecondary)
+        Text(stringResource(Res.string.programs_emptyTitle), style = KettleType.heading, color = colors.text)
+        Text(stringResource(Res.string.programs_emptyBody), style = KettleType.small, color = colors.textSecondary)
         Text(
-            stringResource(R.string.programs_emptyYamlLink),
+            stringResource(Res.string.programs_emptyYamlLink),
             Modifier
                 .padding(top = 2.dp)
                 .heightIn(min = 48.dp)

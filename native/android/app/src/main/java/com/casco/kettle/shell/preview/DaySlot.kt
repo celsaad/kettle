@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.casco.kettle.domain.Library
@@ -15,11 +14,14 @@ import com.casco.kettle.domain.ProgramWeek
 import com.casco.kettle.domain.SessionParams
 import com.casco.kettle.domain.findProgramWeek
 import com.casco.kettle.domain.overrideNote
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.describe.overrideLines
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.workoutPreview_changesHint
+import com.casco.kettle.ui.res.workoutPreview_changesTitle
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The program day a preview is for (#439): its program, found or not, and its week as the file has
@@ -67,7 +69,7 @@ internal fun DayNotes(
     if (overrides.isEmpty()) return
     Column(Modifier.padding(top = Spacing.three), verticalArrangement = Arrangement.spacedBy(Spacing.half)) {
         Text(
-            stringResource(R.string.workoutPreview_changesTitle),
+            stringResource(Res.string.workoutPreview_changesTitle),
             Modifier.semantics { heading() },
             style = KettleType.heading,
             color = colors.text,
@@ -80,7 +82,7 @@ internal fun DayNotes(
             }
         }
         Text(
-            stringResource(R.string.workoutPreview_changesHint),
+            stringResource(Res.string.workoutPreview_changesHint),
             Modifier.padding(top = Spacing.half),
             style = KettleType.small,
             color = colors.textSecondary,

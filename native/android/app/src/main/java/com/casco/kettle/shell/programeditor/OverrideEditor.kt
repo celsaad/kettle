@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -49,6 +48,20 @@ import com.casco.kettle.shell.list.TextAction
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_cancel
+import com.casco.kettle.ui.res.common_decrease
+import com.casco.kettle.ui.res.common_increase
+import com.casco.kettle.ui.res.exerciseForm_field_rounds
+import com.casco.kettle.ui.res.overrideEditor_addOverride
+import com.casco.kettle.ui.res.overrideEditor_circuit
+import com.casco.kettle.ui.res.overrideEditor_circuitTitle
+import com.casco.kettle.ui.res.overrideEditor_confirmAdd
+import com.casco.kettle.ui.res.overrideEditor_exercise
+import com.casco.kettle.ui.res.overrideEditor_nothingToOverride
+import com.casco.kettle.ui.res.overrideEditor_removeAccessibility
+import com.casco.kettle.ui.res.overrideEditor_saveOverride
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * A training week's overrides (#243), as RN's `ProgramOverrideEditor`: a row per override, and an
@@ -117,7 +130,11 @@ private fun OverrideRow(
         ) {
             for (line in lines) Text(line, style = KettleType.small, color = colors.textSecondary)
         }
-        RemoveButton(stringResource(R.string.overrideEditor_removeAccessibility), enabled = removes, onClick = onRemove)
+        RemoveButton(
+            stringResource(Res.string.overrideEditor_removeAccessibility),
+            enabled = removes,
+            onClick = onRemove,
+        )
     }
 }
 
@@ -145,14 +162,14 @@ private fun AddOverride(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            stringResource(R.string.overrideEditor_addOverride),
+            stringResource(Res.string.overrideEditor_addOverride),
             style = KettleType.small,
             color = colors.textSecondary,
         )
     }
     if (workout != null && nothing) {
         Text(
-            stringResource(R.string.overrideEditor_nothingToOverride),
+            stringResource(Res.string.overrideEditor_nothingToOverride),
             style = KettleType.small,
             color = colors.textSecondary,
         )
@@ -171,8 +188,8 @@ private fun TargetPicker(
     for (target in targets) {
         val (name, kind) =
             when (target) {
-                is OverrideEditTarget.Exercise -> target.exercise.name to R.string.overrideEditor_exercise
-                is OverrideEditTarget.Circuit -> target.id to R.string.overrideEditor_circuit
+                is OverrideEditTarget.Exercise -> target.exercise.name to Res.string.overrideEditor_exercise
+                is OverrideEditTarget.Circuit -> target.id to Res.string.overrideEditor_circuit
             }
         Row(
             Modifier
@@ -193,7 +210,7 @@ private fun TargetPicker(
     }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         TextAction(
-            stringResource(R.string.common_cancel),
+            stringResource(Res.string.common_cancel),
             KettleType.small,
             colors.textSecondary,
             onClick = { onPanel(null) },
@@ -228,7 +245,7 @@ private fun FieldsPanel(
         val title =
             when (val target = form.target) {
                 is OverrideEditTarget.Exercise -> target.exercise.name
-                is OverrideEditTarget.Circuit -> stringResource(R.string.overrideEditor_circuitTitle, target.id)
+                is OverrideEditTarget.Circuit -> stringResource(Res.string.overrideEditor_circuitTitle, target.id)
             }
         Text(title, style = KettleType.smallMedium, color = colors.text)
         for (field in form.fields) {
@@ -246,9 +263,9 @@ private fun FieldsPanel(
                 if (form.opened ==
                     null
                 ) {
-                    R.string.overrideEditor_confirmAdd
+                    Res.string.overrideEditor_confirmAdd
                 } else {
-                    R.string.overrideEditor_saveOverride
+                    Res.string.overrideEditor_saveOverride
                 },
             ),
             onCancel = { onPanel(null) },
@@ -277,13 +294,13 @@ private fun RoundsStepper(
 ) {
     val colors = KettleTheme.colors
     // One name for the field, its buttons and its refusal, which names it as `FieldName.Rounds`.
-    val label = stringResource(R.string.exerciseForm_field_rounds)
+    val label = stringResource(Res.string.exerciseForm_field_rounds)
     Text(label, style = KettleType.small, color = colors.textSecondary)
     val shown = text.ifEmpty { "1" }
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.one), verticalAlignment = Alignment.CenterVertically) {
         StepButton(
             R.drawable.icon_remove,
-            stringResource(R.string.common_decrease, label),
+            stringResource(Res.string.common_decrease, label),
             value = shown,
         ) { onStep(-1) }
         Text(
@@ -293,7 +310,7 @@ private fun RoundsStepper(
             color = colors.text,
             textAlign = TextAlign.Center,
         )
-        StepButton(R.drawable.icon_add, stringResource(R.string.common_increase, label), value = shown) { onStep(1) }
+        StepButton(R.drawable.icon_add, stringResource(Res.string.common_increase, label), value = shown) { onStep(1) }
     }
 }
 

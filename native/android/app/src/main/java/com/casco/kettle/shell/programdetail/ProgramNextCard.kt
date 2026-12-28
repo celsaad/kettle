@@ -16,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -24,12 +23,17 @@ import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.ProgramPosition
 import com.casco.kettle.domain.ProgramWeek
 import com.casco.kettle.domain.rotation
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.home.weekLabel
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.card
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.programDetail_nextSlot
+import com.casco.kettle.ui.res.programDetail_preview
+import com.casco.kettle.ui.res.programDetail_restDay
+import com.casco.kettle.ui.res.programDetail_start
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The program's next slot (#437), the one Today would show for it: "Next · Week 3 · Wednesday", its
@@ -48,7 +52,7 @@ internal fun NextCard(
         verticalArrangement = Arrangement.spacedBy(Spacing.two),
     ) {
         Text(
-            stringResource(R.string.programDetail_nextSlot, weekLabel(next.week, next.day)),
+            stringResource(Res.string.programDetail_nextSlot, weekLabel(next.week, next.day)),
             style = KettleType.smallMedium,
             color = colors.textSecondary,
         )
@@ -56,7 +60,7 @@ internal fun NextCard(
         Text(
             when (next) {
                 is ProgramWeek.Training -> slot.workoutName(next)
-                is ProgramWeek.RestDay -> stringResource(R.string.programDetail_restDay)
+                is ProgramWeek.RestDay -> stringResource(Res.string.programDetail_restDay)
             },
             style = KettleType.heading,
             color = colors.text,
@@ -72,8 +76,8 @@ internal fun NextCard(
         }
         if (next is ProgramWeek.Training) {
             HalvesOrStacked {
-                CardButton(stringResource(R.string.programDetail_start), filled = true) { slot.run(next) }
-                CardButton(stringResource(R.string.programDetail_preview), filled = false) { slot.preview(next) }
+                CardButton(stringResource(Res.string.programDetail_start), filled = true) { slot.run(next) }
+                CardButton(stringResource(Res.string.programDetail_preview), filled = false) { slot.preview(next) }
             }
         }
     }

@@ -21,7 +21,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
@@ -39,7 +38,6 @@ import com.casco.kettle.domain.nextExercise
 import com.casco.kettle.domain.ownEquipment
 import com.casco.kettle.domain.targetWeightKg
 import com.casco.kettle.domain.withDefaults
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.art.ExerciseArt
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LibraryItemEditor
@@ -64,7 +62,21 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_cancel
+import com.casco.kettle.ui.res.common_delete
+import com.casco.kettle.ui.res.common_deleteConfirmBody
+import com.casco.kettle.ui.res.common_openIt
+import com.casco.kettle.ui.res.exerciseEditor_deleteConfirmTitle
+import com.casco.kettle.ui.res.exerciseEditor_deleteExercise
+import com.casco.kettle.ui.res.exerciseEditor_editTitle
+import com.casco.kettle.ui.res.exerciseEditor_equipmentAddIt
+import com.casco.kettle.ui.res.exerciseEditor_idLabel
+import com.casco.kettle.ui.res.exerciseEditor_inUseReason
+import com.casco.kettle.ui.res.exerciseEditor_newTitle
+import com.casco.kettle.ui.res.format_listSeparator
 import kotlinx.coroutines.CoroutineScope
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * What the route table draws at `Destination.ExerciseEditor`, as Library pushes it: with an `id` to edit,
@@ -128,7 +140,7 @@ fun ExerciseEditorScreen(
     val editor =
         remember(id) { Editor(library.exercises.firstOrNull { it.id == id }, units, known, files, scope, actions) }
     UnsavedChanges { if (editor.unsaved) Unsaved(editor.item.name) else null }
-    val title = if (editor.existing == null) R.string.exerciseEditor_newTitle else R.string.exerciseEditor_editTitle
+    val title = if (editor.existing == null) Res.string.exerciseEditor_newTitle else Res.string.exerciseEditor_editTitle
     Column(Modifier.fillMaxSize().imePadding()) {
         // Save pinned above what scrolls, as the program and workout editors' (#438, #440): the × is the cancel.
         Box(Modifier.fillMaxWidth().padding(horizontal = Spacing.three), contentAlignment = Alignment.TopCenter) {
@@ -273,11 +285,11 @@ private fun Editing(editor: Editor) {
 private fun refusalAction(editor: Editor): RefusalAction? =
     when (val problem = editor.item.problem) {
         is ExerciseProblem.NameTaken -> {
-            RefusalAction(stringResource(R.string.common_openIt)) { editor.openTaken(problem.existing) }
+            RefusalAction(stringResource(Res.string.common_openIt)) { editor.openTaken(problem.existing) }
         }
 
         is ExerciseProblem.EquipmentPending -> {
-            RefusalAction(stringResource(R.string.exerciseEditor_equipmentAddIt)) { editor.addPending() }
+            RefusalAction(stringResource(Res.string.exerciseEditor_equipmentAddIt)) { editor.addPending() }
         }
 
         else -> {
@@ -304,21 +316,21 @@ private fun IdAndDelete(
     val reason =
         usedBy.takeIf { it.isNotEmpty() }?.let {
             stringResource(
-                R.string.exerciseEditor_inUseReason,
-                it.joinToString(stringResource(R.string.format_listSeparator)),
+                Res.string.exerciseEditor_inUseReason,
+                it.joinToString(stringResource(Res.string.format_listSeparator)),
             )
         }
     ListRowSeparator(Modifier.padding(top = Spacing.four))
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            stringResource(R.string.exerciseEditor_idLabel, exercise.id),
+            stringResource(Res.string.exerciseEditor_idLabel, exercise.id),
             Modifier.weight(1f),
             style = KettleType.code,
             color = colors.textSecondary,
         )
         val enabled = usedBy.isEmpty()
         Text(
-            stringResource(R.string.exerciseEditor_deleteExercise),
+            stringResource(Res.string.exerciseEditor_deleteExercise),
             Modifier
                 .heightIn(min = 48.dp)
                 // Disabled rather than refusing after the tap: TalkBack says it's unavailable, and why.
@@ -334,11 +346,11 @@ private fun IdAndDelete(
     reason?.let { Text(it, Modifier.clearAndSetSemantics {}, style = KettleType.small, color = colors.textSecondary) }
     if (editor.item.confirmingDelete) {
         KettleAlertDialog(
-            title = stringResource(R.string.exerciseEditor_deleteConfirmTitle),
-            body = stringResource(R.string.common_deleteConfirmBody, exercise.name),
+            title = stringResource(Res.string.exerciseEditor_deleteConfirmTitle),
+            body = stringResource(Res.string.common_deleteConfirmBody, exercise.name),
             onDismissRequest = editor.item::dismissDelete,
-            confirm = DialogAction(stringResource(R.string.common_delete), editor.item::delete),
-            dismiss = DialogAction(stringResource(R.string.common_cancel), editor.item::dismissDelete),
+            confirm = DialogAction(stringResource(Res.string.common_delete), editor.item::delete),
+            dismiss = DialogAction(stringResource(Res.string.common_cancel), editor.item::dismissDelete),
         )
     }
 }

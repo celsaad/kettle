@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
@@ -39,6 +38,11 @@ import com.casco.kettle.shell.library.ExerciseBadge
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.workoutEditor_addCircuitCount
+import com.casco.kettle.ui.res.workoutEditor_newExercise
+import com.casco.kettle.ui.res.workoutEditor_selectAtLeast2
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * What a picker is open for: one exercise to add as a block, the exercises of a new circuit, or one
@@ -135,7 +139,7 @@ internal fun ExercisePicker(
         }
         if (mode == PickerMode.Circuit) {
             Text(
-                stringResource(R.string.workoutEditor_selectAtLeast2),
+                stringResource(Res.string.workoutEditor_selectAtLeast2),
                 style = KettleType.small,
                 color = colors.textSecondary,
             )
@@ -175,7 +179,7 @@ private fun NewExerciseButton(onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            stringResource(R.string.workoutEditor_newExercise),
+            stringResource(Res.string.workoutEditor_newExercise),
             style = KettleType.smallMedium,
             color = colors.textSecondary,
         )
@@ -202,7 +206,7 @@ private fun ConfirmCircuitButton(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            stringResource(R.string.workoutEditor_addCircuitCount, count),
+            stringResource(Res.string.workoutEditor_addCircuitCount, count),
             style = KettleType.heading,
             color = colors.onAccent,
         )

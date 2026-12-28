@@ -12,13 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.serializeLibraryYaml
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.unitsOrDevice
@@ -26,6 +24,13 @@ import com.casco.kettle.shell.form.SheetColumn
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.exerciseDetail_missing
+import com.casco.kettle.ui.res.yamlView_asYaml
+import com.casco.kettle.ui.res.yamlView_fresh
+import com.casco.kettle.ui.res.yamlView_unitsImperial
+import com.casco.kettle.ui.res.yamlView_unitsMetric
+import org.jetbrains.compose.resources.stringResource
 
 /** What the route table draws at `Destination.LibraryYaml`: one exercise of the library, as YAML. */
 @Composable
@@ -64,7 +69,7 @@ fun LibraryYamlScreen(
             ExerciseHeader(exercise?.name, files)
             if (yaml == null && library != null) {
                 Text(
-                    stringResource(R.string.exerciseDetail_missing),
+                    stringResource(Res.string.exerciseDetail_missing),
                     Modifier.padding(top = Spacing.three),
                     style = KettleType.default,
                     color = colors.textSecondary,
@@ -91,12 +96,17 @@ private fun ExerciseHeader(
     val units = files.unitsOrDevice()
     name?.let { Text(it, style = KettleType.smallMedium, color = colors.textSecondary) }
     Text(
-        stringResource(R.string.yamlView_asYaml),
+        stringResource(Res.string.yamlView_asYaml),
         Modifier.padding(top = Spacing.half).semantics { heading() },
         style = KettleType.subtitle,
         color = colors.text,
     )
-    val weights = if (units == UnitSystem.IMPERIAL) R.string.yamlView_unitsImperial else R.string.yamlView_unitsMetric
+    val weights =
+        if (units == UnitSystem.IMPERIAL) {
+            Res.string.yamlView_unitsImperial
+        } else {
+            Res.string.yamlView_unitsMetric
+        }
     // Two texts, not one joined with a space: ja ends a sentence with 。 and wants no space after it.
     Text(
         stringResource(weights),
@@ -104,5 +114,5 @@ private fun ExerciseHeader(
         style = KettleType.small,
         color = colors.textSecondary,
     )
-    Text(stringResource(R.string.yamlView_fresh), style = KettleType.small, color = colors.textSecondary)
+    Text(stringResource(Res.string.yamlView_fresh), style = KettleType.small, color = colors.textSecondary)
 }

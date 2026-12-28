@@ -9,7 +9,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
@@ -32,13 +31,27 @@ import com.casco.kettle.shell.form.FieldOptions
 import com.casco.kettle.shell.form.FormField
 import com.casco.kettle.shell.form.RemoveButton
 import com.casco.kettle.shell.i18n.equipmentText
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.list.ListRow
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.exerciseEditor_equipmentAdd
+import com.casco.kettle.ui.res.exerciseEditor_equipmentAddTyped
+import com.casco.kettle.ui.res.exerciseEditor_equipmentAsTyped
+import com.casco.kettle.ui.res.exerciseEditor_equipmentKnown
+import com.casco.kettle.ui.res.exerciseEditor_equipmentOptional
+import com.casco.kettle.ui.res.exerciseEditor_equipmentPlaceholder
+import com.casco.kettle.ui.res.exerciseEditor_equipmentRemove
+import com.casco.kettle.ui.res.exerciseEditor_equipmentTooLong
+import com.casco.kettle.ui.res.exerciseEditor_equipmentTooLong_zero
+import com.casco.kettle.ui.res.exerciseEditor_equipmentTooMany
+import com.casco.kettle.ui.res.exerciseEditor_equipmentTooMany_zero
+import com.casco.kettle.ui.res.exerciseEditor_equipmentYours
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The exercise's equipment (#395), as rows rather than chips, as the design session chose: each item a
@@ -58,7 +71,7 @@ internal fun EquipmentField(
 ) {
     val draft = context.draft
     val add = { text: String -> entry.add(text, context, known, own) }
-    Label(stringResource(R.string.exerciseEditor_equipmentOptional), compact = false)
+    Label(stringResource(Res.string.exerciseEditor_equipmentOptional), compact = false)
     draft.equipment.forEach { item ->
         ItemRow(item) {
             context.onChange(draft.copy(equipment = draft.equipment - item))
@@ -70,8 +83,8 @@ internal fun EquipmentField(
         FormField(
             entry.typed,
             { entry.typed = it },
-            name = stringResource(R.string.exerciseEditor_equipmentPlaceholder),
-            placeholder = stringResource(R.string.exerciseEditor_equipmentPlaceholder),
+            name = stringResource(Res.string.exerciseEditor_equipmentPlaceholder),
+            placeholder = stringResource(Res.string.exerciseEditor_equipmentPlaceholder),
             FieldOptions(kind = FieldKind.Text, onDone = { add(entry.typed) }),
         )
     }
@@ -87,8 +100,8 @@ internal fun EquipmentField(
         if (suggestions.isNotEmpty()) ListRowSeparator()
         val text = typed.trim()
         SuggestionRow(
-            stringResource(R.string.exerciseEditor_equipmentAddTyped, text),
-            stringResource(R.string.exerciseEditor_equipmentAsTyped),
+            stringResource(Res.string.exerciseEditor_equipmentAddTyped, text),
+            stringResource(Res.string.exerciseEditor_equipmentAsTyped),
         ) { add(typed) }
     }
 }
@@ -167,9 +180,9 @@ private fun offersTyped(
 private fun sourceText(suggestion: EquipmentSuggestion): String =
     stringResource(
         if (suggestion.source == EquipmentSource.Known) {
-            R.string.exerciseEditor_equipmentKnown
+            Res.string.exerciseEditor_equipmentKnown
         } else {
-            R.string.exerciseEditor_equipmentYours
+            Res.string.exerciseEditor_equipmentYours
         },
     )
 
@@ -181,7 +194,7 @@ private fun ItemRow(
 ) = ListRow {
     val shown = equipmentText(item)
     Text(shown, Modifier.weight(1f), style = KettleType.rowLabel, color = KettleTheme.colors.text)
-    RemoveButton(stringResource(R.string.exerciseEditor_equipmentRemove, shown), onClick = onRemove)
+    RemoveButton(stringResource(Res.string.exerciseEditor_equipmentRemove, shown), onClick = onRemove)
 }
 
 /** A row that adds an item: its +, its name, and where the item comes from under it. */
@@ -192,7 +205,7 @@ private fun SuggestionRow(
     onAdd: () -> Unit,
 ) = Column(
     Modifier.clickable(
-        onClickLabel = stringResource(R.string.exerciseEditor_equipmentAdd),
+        onClickLabel = stringResource(Res.string.exerciseEditor_equipmentAdd),
         role = Role.Button,
         onClick = onAdd,
     ),
@@ -222,16 +235,16 @@ internal fun equipmentProblemText(problem: EquipmentProblem): String =
     when (problem) {
         EquipmentProblem.TooMany -> {
             pluralText(
-                R.plurals.exerciseEditor_equipmentTooMany,
-                R.string.exerciseEditor_equipmentTooMany_zero,
+                Res.plurals.exerciseEditor_equipmentTooMany,
+                Res.string.exerciseEditor_equipmentTooMany_zero,
                 MAX_EQUIPMENT_ITEMS,
             )
         }
 
         EquipmentProblem.TooLong -> {
             pluralText(
-                R.plurals.exerciseEditor_equipmentTooLong,
-                R.string.exerciseEditor_equipmentTooLong_zero,
+                Res.plurals.exerciseEditor_equipmentTooLong,
+                Res.string.exerciseEditor_equipmentTooLong_zero,
                 MAX_EQUIPMENT_LENGTH,
             )
         }

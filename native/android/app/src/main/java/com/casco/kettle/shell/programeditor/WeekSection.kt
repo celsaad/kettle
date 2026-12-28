@@ -18,8 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
@@ -28,9 +26,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.DraftWeek
 import com.casco.kettle.domain.ProgramWeek
+import com.casco.kettle.domain.daysOf
 import com.casco.kettle.domain.freeDayLabel
 import com.casco.kettle.shell.R
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.list.ListRowMinHeight
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.list.ListRowVerticalPadding
@@ -41,6 +39,28 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.programEditor_addDay
+import com.casco.kettle.ui.res.programEditor_changeCount
+import com.casco.kettle.ui.res.programEditor_changeCount_zero
+import com.casco.kettle.ui.res.programEditor_changedCount
+import com.casco.kettle.ui.res.programEditor_changedCount_zero
+import com.casco.kettle.ui.res.programEditor_dayCount
+import com.casco.kettle.ui.res.programEditor_dayCount_zero
+import com.casco.kettle.ui.res.programEditor_dayN
+import com.casco.kettle.ui.res.programEditor_deleteWeek
+import com.casco.kettle.ui.res.programEditor_duplicate
+import com.casco.kettle.ui.res.programEditor_duplicateThisWeek
+import com.casco.kettle.ui.res.programEditor_moveDown
+import com.casco.kettle.ui.res.programEditor_moveUp
+import com.casco.kettle.ui.res.programEditor_noteTag
+import com.casco.kettle.ui.res.programEditor_restDay
+import com.casco.kettle.ui.res.programEditor_selectWorkout
+import com.casco.kettle.ui.res.programEditor_weekActions
+import com.casco.kettle.ui.res.programs_week
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * One week's row (#438): a chevron, "Week 3", "7 days · 3 changed", opening and closing the week, and a
@@ -69,7 +89,7 @@ internal fun WeekRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Chevron(expanded = open)
-            Text(stringResource(R.string.programs_week, week), style = KettleType.heading, color = colors.text)
+            Text(stringResource(Res.string.programs_week, week), style = KettleType.heading, color = colors.text)
             Text(summary(days), style = KettleType.small, color = colors.textSecondary)
         }
         WeekMenu(week, position, outline)
@@ -86,12 +106,12 @@ internal data class WeekPosition(
 @Composable
 private fun summary(days: List<DraftWeek>): String {
     val changed = days.count { (it.week as? ProgramWeek.Training)?.overrides?.isNotEmpty() == true }
-    val count = pluralText(R.plurals.programEditor_dayCount, R.string.programEditor_dayCount_zero, days.size)
+    val count = pluralText(Res.plurals.programEditor_dayCount, Res.string.programEditor_dayCount_zero, days.size)
     return if (changed == 0) {
         count
     } else {
         "$count · " +
-            pluralText(R.plurals.programEditor_changedCount, R.string.programEditor_changedCount_zero, changed)
+            pluralText(Res.plurals.programEditor_changedCount, Res.string.programEditor_changedCount_zero, changed)
     }
 }
 
@@ -103,7 +123,7 @@ private fun WeekMenu(
     outline: EditorOutline,
 ) {
     var open by remember { mutableStateOf(false) }
-    val label = stringResource(R.string.programEditor_weekActions, week)
+    val label = stringResource(Res.string.programEditor_weekActions, week)
     Box {
         Box(
             Modifier
@@ -115,7 +135,7 @@ private fun WeekMenu(
             TypeIcon(R.drawable.icon_more, KettleType.heading, KettleTheme.colors.textSecondary)
         }
         KettleDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            val item = @Composable { text: Int, enabled: Boolean, action: () -> Unit ->
+            val item = @Composable { text: StringResource, enabled: Boolean, action: () -> Unit ->
                 DropdownMenuItem(
                     text = { Text(stringResource(text), style = KettleType.default) },
                     onClick = {
@@ -125,10 +145,10 @@ private fun WeekMenu(
                     enabled = enabled,
                 )
             }
-            item(R.string.programEditor_moveUp, !position.first) { outline.moveWeek(week, -1) }
-            item(R.string.programEditor_moveDown, !position.last) { outline.moveWeek(week, +1) }
-            item(R.string.programEditor_duplicate, true) { outline.duplicateWeek(week) }
-            item(R.string.programEditor_deleteWeek, true) { outline.deleteWeek(week) }
+            item(Res.string.programEditor_moveUp, !position.first) { outline.moveWeek(week, -1) }
+            item(Res.string.programEditor_moveDown, !position.last) { outline.moveWeek(week, +1) }
+            item(Res.string.programEditor_duplicate, true) { outline.duplicateWeek(week) }
+            item(Res.string.programEditor_deleteWeek, true) { outline.deleteWeek(week) }
         }
     }
 }
@@ -147,10 +167,10 @@ internal fun DayRow(
     val colors = KettleTheme.colors
     val week = day.week
     val training = week as? ProgramWeek.Training
-    val note = stringResource(R.string.programEditor_noteTag).takeIf { !week.notes.isNullOrBlank() }
+    val note = stringResource(Res.string.programEditor_noteTag).takeIf { !week.notes.isNullOrBlank() }
     val changes =
         training?.overrides?.size?.takeIf { it > 0 }?.let {
-            pluralText(R.plurals.programEditor_changeCount, R.string.programEditor_changeCount_zero, it)
+            pluralText(Res.plurals.programEditor_changeCount, Res.string.programEditor_changeCount_zero, it)
         }
     ListRowSeparator()
     Row(
@@ -167,12 +187,10 @@ internal fun DayRow(
             Text(
                 training?.let { context.workout(it.workoutId)?.name ?: it.workoutId.ifEmpty { null } }
                     ?: stringResource(
-                        if (training ==
-                            null
-                        ) {
-                            R.string.programEditor_restDay
+                        if (training == null) {
+                            Res.string.programEditor_restDay
                         } else {
-                            R.string.programEditor_selectWorkout
+                            Res.string.programEditor_selectWorkout
                         },
                     ),
                 style = KettleType.rowTitle,
@@ -191,7 +209,7 @@ internal fun DayRow(
 internal fun dayLabel(
     week: ProgramWeek,
     number: Int,
-): String = week.day?.takeIf { it.isNotBlank() } ?: stringResource(R.string.programEditor_dayN, number)
+): String = week.day?.takeIf { it.isNotBlank() } ?: stringResource(Res.string.programEditor_dayN, number)
 
 /**
  * Under an open week's days: a day more, labelled with the first "Day N" the week doesn't have, or the
@@ -204,20 +222,21 @@ internal fun WeekFooter(
     context: WeekContext,
     outline: EditorOutline,
 ) {
-    val resources = LocalResources.current
-    val newLabel = editor.draft.freeDayLabel(week) { resources.getString(R.string.programEditor_dayN, "$it") }
+    // The first free "Day N" is at most one past the days there are, so these are all it can ask for.
+    val labels = List(editor.draft.daysOf(week).size + 1) { stringResource(Res.string.programEditor_dayN, "${it + 1}") }
+    val newLabel = editor.draft.freeDayLabel(week) { labels[it - 1] }
     ListRowSeparator()
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.four)) {
         if (context.workouts.isNotEmpty()) {
             TextAction(
-                stringResource(R.string.programEditor_addDay),
+                stringResource(Res.string.programEditor_addDay),
                 KettleType.smallMedium,
                 KettleTheme.colors.text,
                 onClick = { outline.addDay(week, newLabel, context.workouts) },
             )
         }
         TextAction(
-            stringResource(R.string.programEditor_duplicateThisWeek, week),
+            stringResource(Res.string.programEditor_duplicateThisWeek, week),
             KettleType.smallMedium,
             KettleTheme.colors.text,
             onClick = { outline.duplicateWeek(week) },

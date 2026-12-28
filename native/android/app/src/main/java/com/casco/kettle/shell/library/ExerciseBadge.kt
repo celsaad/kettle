@@ -7,13 +7,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.SessionEntry
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.library_badge_cardio
+import com.casco.kettle.ui.res.library_badge_forTime
+import com.casco.kettle.ui.res.library_badge_hold
+import com.casco.kettle.ui.res.library_badge_loaded
+import com.casco.kettle.ui.res.library_badge_reps
+import com.casco.kettle.ui.res.library_badge_rest
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * An exercise's type as a tag. HIIT, EMOM and AMRAP are acronyms, the same in
@@ -81,12 +87,12 @@ private fun label(kind: BadgeKind): String =
         BadgeKind.Hiit -> "HIIT"
         BadgeKind.Emom -> "EMOM"
         BadgeKind.Amrap -> "AMRAP"
-        BadgeKind.Hold -> stringResource(R.string.library_badge_hold)
-        BadgeKind.ForTime -> stringResource(R.string.library_badge_forTime)
-        BadgeKind.Loaded -> stringResource(R.string.library_badge_loaded)
-        BadgeKind.Reps -> stringResource(R.string.library_badge_reps)
-        BadgeKind.Cardio -> stringResource(R.string.library_badge_cardio)
-        BadgeKind.Rest -> stringResource(R.string.library_badge_rest)
+        BadgeKind.Hold -> stringResource(Res.string.library_badge_hold)
+        BadgeKind.ForTime -> stringResource(Res.string.library_badge_forTime)
+        BadgeKind.Loaded -> stringResource(Res.string.library_badge_loaded)
+        BadgeKind.Reps -> stringResource(Res.string.library_badge_reps)
+        BadgeKind.Cardio -> stringResource(Res.string.library_badge_cardio)
+        BadgeKind.Rest -> stringResource(Res.string.library_badge_rest)
     }.uppercase()
 
 @Composable

@@ -34,7 +34,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
@@ -59,7 +58,6 @@ import com.casco.kettle.domain.withExercise
 import com.casco.kettle.domain.withMember
 import com.casco.kettle.domain.withRestLength
 import com.casco.kettle.domain.workoutDraftOf
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LibraryItemEditor
 import com.casco.kettle.shell.files.LocalLatestFiles
@@ -84,7 +82,31 @@ import com.casco.kettle.shell.theme.KettleAlertDialog
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_cancel
+import com.casco.kettle.ui.res.common_close
+import com.casco.kettle.ui.res.common_couldNotDeriveId
+import com.casco.kettle.ui.res.common_delete
+import com.casco.kettle.ui.res.common_deleteConfirmBody
+import com.casco.kettle.ui.res.common_name
+import com.casco.kettle.ui.res.common_nameRequired
+import com.casco.kettle.ui.res.common_openIt
+import com.casco.kettle.ui.res.format_listSeparator
+import com.casco.kettle.ui.res.workoutEditor_addCircuit
+import com.casco.kettle.ui.res.workoutEditor_addExercise
+import com.casco.kettle.ui.res.workoutEditor_deleteConfirmTitle
+import com.casco.kettle.ui.res.workoutEditor_deleteWorkout
+import com.casco.kettle.ui.res.workoutEditor_editTitle
+import com.casco.kettle.ui.res.workoutEditor_idLabel
+import com.casco.kettle.ui.res.workoutEditor_inThisWorkout
+import com.casco.kettle.ui.res.workoutEditor_inUseReason
+import com.casco.kettle.ui.res.workoutEditor_namePlaceholder
+import com.casco.kettle.ui.res.workoutEditor_nameTaken
+import com.casco.kettle.ui.res.workoutEditor_newTitle
+import com.casco.kettle.ui.res.workoutEditor_restHint
+import com.casco.kettle.ui.res.workoutEditor_runsTopToBottom
 import kotlinx.coroutines.CoroutineScope
+import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -258,7 +280,7 @@ private fun Editing(
     val listState = rememberLazyListState()
     val reorder = rememberReorderableLazyListState(listState) { from, to -> editor.move(from.key, to.key) }
     val blocks = editor.item.draft.blocks
-    val title = if (editor.existing == null) R.string.workoutEditor_newTitle else R.string.workoutEditor_editTitle
+    val title = if (editor.existing == null) Res.string.workoutEditor_newTitle else Res.string.workoutEditor_editTitle
     LazyColumn(
         Modifier
             .fillMaxSize()
@@ -271,7 +293,7 @@ private fun Editing(
         // Save pinned at the top, as the program editor's (#438): the × is the cancel.
         stickyHeader(key = HEADER_KEY) {
             Column(SheetColumn.background(colors.background)) {
-                val openIt = editor.openTaken?.let { RefusalAction(stringResource(R.string.common_openIt), it) }
+                val openIt = editor.openTaken?.let { RefusalAction(stringResource(Res.string.common_openIt), it) }
                 EditorTitleBar(stringResource(title), editor.item::save, refusalText(editor), openIt)
             }
         }
@@ -306,7 +328,7 @@ private fun Editing(
 private fun NameAndSection(editor: Editor) {
     val colors = KettleTheme.colors
     Text(
-        stringResource(R.string.common_name),
+        stringResource(Res.string.common_name),
         Modifier.padding(bottom = Spacing.one),
         style = KettleType.small,
         color = colors.textSecondary,
@@ -314,13 +336,13 @@ private fun NameAndSection(editor: Editor) {
     FormField(
         editor.item.draft.name,
         { editor.item.draft = editor.item.draft.copy(name = it) },
-        name = stringResource(R.string.common_name),
-        placeholder = stringResource(R.string.workoutEditor_namePlaceholder),
+        name = stringResource(Res.string.common_name),
+        placeholder = stringResource(Res.string.workoutEditor_namePlaceholder),
         FieldOptions(kind = FieldKind.Text, fill = colors.backgroundElement),
     )
     AsideHeading(
-        stringResource(R.string.workoutEditor_inThisWorkout),
-        stringResource(R.string.workoutEditor_runsTopToBottom),
+        stringResource(Res.string.workoutEditor_inThisWorkout),
+        stringResource(Res.string.workoutEditor_runsTopToBottom),
         Modifier.padding(top = Spacing.four, bottom = Spacing.one),
     )
 }
@@ -383,7 +405,7 @@ private fun LazyListScope.footer(
             ExercisePicker(pickers, mode, context, editor.pickerActions)
         }
         Text(
-            stringResource(R.string.workoutEditor_restHint),
+            stringResource(Res.string.workoutEditor_restHint),
             Modifier.padding(top = Spacing.two),
             style = KettleType.small,
             color = colors.textSecondary,
@@ -424,9 +446,9 @@ private fun RowScope.AddButton(
         Text(
             stringResource(
                 when {
-                    open -> R.string.common_close
-                    mode == PickerMode.Block -> R.string.workoutEditor_addExercise
-                    else -> R.string.workoutEditor_addCircuit
+                    open -> Res.string.common_close
+                    mode == PickerMode.Block -> Res.string.workoutEditor_addExercise
+                    else -> Res.string.workoutEditor_addCircuit
                 },
             ),
             style = KettleType.smallMedium,
@@ -451,20 +473,20 @@ private fun IdAndDelete(
     val reason =
         usedBy.takeIf { it.isNotEmpty() }?.let {
             stringResource(
-                R.string.workoutEditor_inUseReason,
-                it.joinToString(stringResource(R.string.format_listSeparator)),
+                Res.string.workoutEditor_inUseReason,
+                it.joinToString(stringResource(Res.string.format_listSeparator)),
             )
         }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            stringResource(R.string.workoutEditor_idLabel, workout.id),
+            stringResource(Res.string.workoutEditor_idLabel, workout.id),
             Modifier.weight(1f),
             style = KettleType.code,
             color = colors.textSecondary,
         )
         val enabled = usedBy.isEmpty()
         Text(
-            stringResource(R.string.workoutEditor_deleteWorkout),
+            stringResource(Res.string.workoutEditor_deleteWorkout),
             Modifier
                 .heightIn(min = 48.dp)
                 // Disabled rather than refusing after the tap: TalkBack says it's unavailable.
@@ -481,11 +503,11 @@ private fun IdAndDelete(
     reason?.let { Text(it, Modifier.clearAndSetSemantics {}, style = KettleType.small, color = colors.textSecondary) }
     if (editor.item.confirmingDelete) {
         KettleAlertDialog(
-            title = stringResource(R.string.workoutEditor_deleteConfirmTitle),
-            body = stringResource(R.string.common_deleteConfirmBody, workout.name),
+            title = stringResource(Res.string.workoutEditor_deleteConfirmTitle),
+            body = stringResource(Res.string.common_deleteConfirmBody, workout.name),
             onDismissRequest = editor.item::dismissDelete,
-            confirm = DialogAction(stringResource(R.string.common_delete), editor.item::delete),
-            dismiss = DialogAction(stringResource(R.string.common_cancel), editor.item::dismissDelete),
+            confirm = DialogAction(stringResource(Res.string.common_delete), editor.item::delete),
+            dismiss = DialogAction(stringResource(Res.string.common_cancel), editor.item::dismissDelete),
         )
     }
 }
@@ -493,9 +515,9 @@ private fun IdAndDelete(
 @Composable
 private fun refusalText(editor: Editor): String? =
     when (val problem = editor.item.problem) {
-        WorkoutProblem.NameRequired -> stringResource(R.string.common_nameRequired)
-        WorkoutProblem.NoId -> stringResource(R.string.common_couldNotDeriveId)
-        is WorkoutProblem.NameTaken -> stringResource(R.string.workoutEditor_nameTaken, problem.existing.name)
+        WorkoutProblem.NameRequired -> stringResource(Res.string.common_nameRequired)
+        WorkoutProblem.NoId -> stringResource(Res.string.common_couldNotDeriveId)
+        is WorkoutProblem.NameTaken -> stringResource(Res.string.workoutEditor_nameTaken, problem.existing.name)
         null -> null
     } ?: editor.item.failure?.text()
 

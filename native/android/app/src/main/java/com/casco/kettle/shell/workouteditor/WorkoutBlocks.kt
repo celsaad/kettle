@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -20,6 +19,12 @@ import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.TypeIcon
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.workoutEditor_moveDown
+import com.casco.kettle.ui.res.workoutEditor_moveUp
+import com.casco.kettle.ui.res.workoutEditor_positionOf
+import com.casco.kettle.ui.res.workoutEditor_reorderAccessibility
+import org.jetbrains.compose.resources.stringResource
 
 /** The library's exercises, to draw each block's by its id, and the reader's units to show them in. */
 internal class BlockContext(
@@ -57,10 +62,10 @@ internal fun Grip(
     name: String,
     place: BlockPlace,
 ) {
-    val label = stringResource(R.string.workoutEditor_reorderAccessibility, name)
-    val position = stringResource(R.string.workoutEditor_positionOf, place.index + 1, place.total)
-    val moveUp = stringResource(R.string.workoutEditor_moveUp)
-    val moveDown = stringResource(R.string.workoutEditor_moveDown)
+    val label = stringResource(Res.string.workoutEditor_reorderAccessibility, name)
+    val position = stringResource(Res.string.workoutEditor_positionOf, place.index + 1, place.total)
+    val moveUp = stringResource(Res.string.workoutEditor_moveUp)
+    val moveDown = stringResource(Res.string.workoutEditor_moveDown)
     Box(
         place.handle
             .sizeIn(minWidth = GripSize, minHeight = GripSize)

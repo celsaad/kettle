@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.exerciseeditor
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -36,7 +34,6 @@ import com.casco.kettle.domain.FieldName
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.configFields
 import com.casco.kettle.domain.jsNumber
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.form.FieldKind
 import com.casco.kettle.shell.form.FieldOptions
 import com.casco.kettle.shell.form.FormField
@@ -44,6 +41,55 @@ import com.casco.kettle.shell.form.withUnit
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_couldNotDeriveId
+import com.casco.kettle.ui.res.common_name
+import com.casco.kettle.ui.res.common_nameRequired
+import com.casco.kettle.ui.res.exerciseEditor_equipmentPending
+import com.casco.kettle.ui.res.exerciseEditor_namePlaceholder
+import com.casco.kettle.ui.res.exerciseEditor_nameTaken
+import com.casco.kettle.ui.res.exerciseEditor_nextUnavailable
+import com.casco.kettle.ui.res.exerciseEditor_notesOptional
+import com.casco.kettle.ui.res.exerciseEditor_notesPlaceholder
+import com.casco.kettle.ui.res.exerciseEditor_optional
+import com.casco.kettle.ui.res.exerciseEditor_type
+import com.casco.kettle.ui.res.exerciseForm_error_holdMaxBelowMin
+import com.casco.kettle.ui.res.exerciseForm_error_holdMaxNeedsMin
+import com.casco.kettle.ui.res.exerciseForm_error_mustBeAtLeast
+import com.casco.kettle.ui.res.exerciseForm_error_mustBeAtMost
+import com.casco.kettle.ui.res.exerciseForm_error_mustBeNumber
+import com.casco.kettle.ui.res.exerciseForm_error_mustBeWhole
+import com.casco.kettle.ui.res.exerciseForm_error_repsMaxBelowMin
+import com.casco.kettle.ui.res.exerciseForm_error_required
+import com.casco.kettle.ui.res.exerciseForm_error_tooManyIntervals
+import com.casco.kettle.ui.res.exerciseForm_field_distance
+import com.casco.kettle.ui.res.exerciseForm_field_duration
+import com.casco.kettle.ui.res.exerciseForm_field_hold
+import com.casco.kettle.ui.res.exerciseForm_field_holdMax
+import com.casco.kettle.ui.res.exerciseForm_field_interval
+import com.casco.kettle.ui.res.exerciseForm_field_rest
+import com.casco.kettle.ui.res.exerciseForm_field_rounds
+import com.casco.kettle.ui.res.exerciseForm_field_sets
+import com.casco.kettle.ui.res.exerciseForm_field_targetReps
+import com.casco.kettle.ui.res.exerciseForm_field_targetRepsMax
+import com.casco.kettle.ui.res.exerciseForm_field_timeCap
+import com.casco.kettle.ui.res.exerciseForm_field_total
+import com.casco.kettle.ui.res.exerciseForm_field_weight
+import com.casco.kettle.ui.res.exerciseForm_field_work
+import com.casco.kettle.ui.res.exerciseForm_optionalField
+import com.casco.kettle.ui.res.exerciseForm_type_amrap
+import com.casco.kettle.ui.res.exerciseForm_type_cardio
+import com.casco.kettle.ui.res.exerciseForm_type_emom
+import com.casco.kettle.ui.res.exerciseForm_type_forTime
+import com.casco.kettle.ui.res.exerciseForm_type_hiit
+import com.casco.kettle.ui.res.exerciseForm_type_hold
+import com.casco.kettle.ui.res.exerciseForm_type_loadedDistance
+import com.casco.kettle.ui.res.exerciseForm_type_reps
+import com.casco.kettle.ui.res.exerciseForm_type_rest
+import com.casco.kettle.ui.res.overrideEditor_restPerExercise
+import com.casco.kettle.ui.res.overrideEditor_restPerRound
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * An exercise's name, type and config, as one form both the editor (#241) and the workout
@@ -67,16 +113,16 @@ fun ExerciseFormFields(
     if (compact) LaunchedEffect(Unit) { nameFocus.requestFocus() }
 
     Column {
-        Label(stringResource(R.string.common_name), compact)
+        Label(stringResource(Res.string.common_name), compact)
         FormField(
             draft.name,
             { onChange(draft.copy(name = it)) },
-            name = stringResource(R.string.common_name),
-            placeholder = stringResource(R.string.exerciseEditor_namePlaceholder),
+            name = stringResource(Res.string.common_name),
+            placeholder = stringResource(Res.string.exerciseEditor_namePlaceholder),
             look.copy(kind = FieldKind.Text, focus = nameFocus),
         )
 
-        Label(stringResource(R.string.exerciseEditor_type), compact)
+        Label(stringResource(Res.string.exerciseEditor_type), compact)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(if (compact) Spacing.one else Spacing.two - 2.dp),
         ) {
@@ -103,12 +149,12 @@ fun ExerciseNotesField(
     compact: Boolean = false,
 ) {
     val look = fieldLook(compact)
-    Label(stringResource(R.string.exerciseEditor_notesOptional), compact)
+    Label(stringResource(Res.string.exerciseEditor_notesOptional), compact)
     FormField(
         draft.notes,
         { onChange(draft.copy(notes = it)) },
-        name = stringResource(R.string.exerciseEditor_notesOptional),
-        placeholder = stringResource(R.string.exerciseEditor_notesPlaceholder),
+        name = stringResource(Res.string.exerciseEditor_notesOptional),
+        placeholder = stringResource(Res.string.exerciseEditor_notesPlaceholder),
         if (compact) look.copy(kind = FieldKind.Text) else look.copy(kind = FieldKind.Notes, minHeight = NOTES_HEIGHT),
     )
 }
@@ -203,7 +249,7 @@ internal fun withOptional(
     named: String,
 ): String =
     if (field.optional) {
-        stringResource(R.string.exerciseForm_optionalField, named, stringResource(R.string.exerciseEditor_optional))
+        stringResource(Res.string.exerciseForm_optionalField, named, stringResource(Res.string.exerciseEditor_optional))
     } else {
         named
     }
@@ -226,20 +272,20 @@ internal fun Label(
 @Composable
 fun exerciseProblemText(problem: ExerciseProblem): String =
     when (problem) {
-        ExerciseProblem.NameRequired -> stringResource(R.string.common_nameRequired)
+        ExerciseProblem.NameRequired -> stringResource(Res.string.common_nameRequired)
 
-        ExerciseProblem.NoId -> stringResource(R.string.common_couldNotDeriveId)
+        ExerciseProblem.NoId -> stringResource(Res.string.common_couldNotDeriveId)
 
         is ExerciseProblem.Config -> configProblemText(problem.problem)
 
-        is ExerciseProblem.NameTaken -> stringResource(R.string.exerciseEditor_nameTaken, problem.existing.name)
+        is ExerciseProblem.NameTaken -> stringResource(Res.string.exerciseEditor_nameTaken, problem.existing.name)
 
         is ExerciseProblem.Equipment -> equipmentProblemText(problem.problem)
 
-        is ExerciseProblem.EquipmentPending -> stringResource(R.string.exerciseEditor_equipmentPending, problem.text)
+        is ExerciseProblem.EquipmentPending -> stringResource(Res.string.exerciseEditor_equipmentPending, problem.text)
 
         // The picker offers only links that Save takes, so this is a link the library changed under it.
-        is ExerciseProblem.Ladder -> stringResource(R.string.exerciseEditor_nextUnavailable)
+        is ExerciseProblem.Ladder -> stringResource(Res.string.exerciseEditor_nextUnavailable)
     }
 
 /** Why a config can't be saved, in words: the exercise form's, and the override panel's (#243). */
@@ -247,16 +293,16 @@ fun exerciseProblemText(problem: ExerciseProblem): String =
 internal fun configProblemText(problem: ConfigProblem): String =
     when (problem) {
         is ConfigProblem.Required -> {
-            stringResource(R.string.exerciseForm_error_required, stringResource(problem.field.label))
+            stringResource(Res.string.exerciseForm_error_required, stringResource(problem.field.label))
         }
 
         is ConfigProblem.MustBeNumber -> {
-            stringResource(R.string.exerciseForm_error_mustBeNumber, stringResource(problem.field.label))
+            stringResource(Res.string.exerciseForm_error_mustBeNumber, stringResource(problem.field.label))
         }
 
         is ConfigProblem.MustBeAtLeast -> {
             stringResource(
-                R.string.exerciseForm_error_mustBeAtLeast,
+                Res.string.exerciseForm_error_mustBeAtLeast,
                 stringResource(problem.field.label),
                 jsNumber(problem.min),
             )
@@ -264,84 +310,82 @@ internal fun configProblemText(problem: ConfigProblem): String =
 
         is ConfigProblem.MustBeAtMost -> {
             stringResource(
-                R.string.exerciseForm_error_mustBeAtMost,
+                Res.string.exerciseForm_error_mustBeAtMost,
                 stringResource(problem.field.label),
                 jsNumber(problem.max),
             )
         }
 
         is ConfigProblem.MustBeWhole -> {
-            stringResource(R.string.exerciseForm_error_mustBeWhole, stringResource(problem.field.label))
+            stringResource(Res.string.exerciseForm_error_mustBeWhole, stringResource(problem.field.label))
         }
 
         is ConfigProblem.TooManyIntervals -> {
-            stringResource(R.string.exerciseForm_error_tooManyIntervals, problem.max)
+            stringResource(Res.string.exerciseForm_error_tooManyIntervals, problem.max)
         }
 
         ConfigProblem.RepsMaxBelowMin -> {
-            stringResource(R.string.exerciseForm_error_repsMaxBelowMin)
+            stringResource(Res.string.exerciseForm_error_repsMaxBelowMin)
         }
 
         ConfigProblem.HoldMaxNeedsMin -> {
-            stringResource(R.string.exerciseForm_error_holdMaxNeedsMin)
+            stringResource(Res.string.exerciseForm_error_holdMaxNeedsMin)
         }
 
         ConfigProblem.HoldMaxBelowMin -> {
-            stringResource(R.string.exerciseForm_error_holdMaxBelowMin)
+            stringResource(Res.string.exerciseForm_error_holdMaxBelowMin)
         }
     }
 
-@get:StringRes
-internal val ExerciseType.label: Int
+internal val ExerciseType.label: StringResource
     get() =
         when (this) {
-            ExerciseType.Reps -> R.string.exerciseForm_type_reps
-            ExerciseType.TimedHold -> R.string.exerciseForm_type_hold
-            ExerciseType.LoadedDistance -> R.string.exerciseForm_type_loadedDistance
-            ExerciseType.Hiit -> R.string.exerciseForm_type_hiit
-            ExerciseType.Emom -> R.string.exerciseForm_type_emom
-            ExerciseType.Amrap -> R.string.exerciseForm_type_amrap
-            ExerciseType.ForTime -> R.string.exerciseForm_type_forTime
-            ExerciseType.Cardio -> R.string.exerciseForm_type_cardio
-            ExerciseType.Rest -> R.string.exerciseForm_type_rest
+            ExerciseType.Reps -> Res.string.exerciseForm_type_reps
+            ExerciseType.TimedHold -> Res.string.exerciseForm_type_hold
+            ExerciseType.LoadedDistance -> Res.string.exerciseForm_type_loadedDistance
+            ExerciseType.Hiit -> Res.string.exerciseForm_type_hiit
+            ExerciseType.Emom -> Res.string.exerciseForm_type_emom
+            ExerciseType.Amrap -> Res.string.exerciseForm_type_amrap
+            ExerciseType.ForTime -> Res.string.exerciseForm_type_forTime
+            ExerciseType.Cardio -> Res.string.exerciseForm_type_cardio
+            ExerciseType.Rest -> Res.string.exerciseForm_type_rest
         }
 
-@get:StringRes
-internal val FieldName.label: Int
+internal val FieldName.label: StringResource
     get() =
         when (this) {
-            FieldName.Work -> R.string.exerciseForm_field_work
+            FieldName.Work -> Res.string.exerciseForm_field_work
 
-            FieldName.Rest -> R.string.exerciseForm_field_rest
+            FieldName.Rest -> Res.string.exerciseForm_field_rest
 
-            FieldName.Rounds -> R.string.exerciseForm_field_rounds
+            FieldName.Rounds -> Res.string.exerciseForm_field_rounds
 
-            FieldName.Interval -> R.string.exerciseForm_field_interval
+            FieldName.Interval -> Res.string.exerciseForm_field_interval
 
-            FieldName.Total -> R.string.exerciseForm_field_total
+            FieldName.Total -> Res.string.exerciseForm_field_total
 
-            FieldName.TargetReps -> R.string.exerciseForm_field_targetReps
+            FieldName.TargetReps -> Res.string.exerciseForm_field_targetReps
 
-            FieldName.TargetRepsMax -> R.string.exerciseForm_field_targetRepsMax
+            FieldName.TargetRepsMax -> Res.string.exerciseForm_field_targetRepsMax
 
-            FieldName.TimeCap -> R.string.exerciseForm_field_timeCap
+            FieldName.TimeCap -> Res.string.exerciseForm_field_timeCap
 
-            FieldName.Sets -> R.string.exerciseForm_field_sets
+            FieldName.Sets -> Res.string.exerciseForm_field_sets
 
-            FieldName.Weight -> R.string.exerciseForm_field_weight
+            FieldName.Weight -> Res.string.exerciseForm_field_weight
 
-            FieldName.Hold -> R.string.exerciseForm_field_hold
+            FieldName.Hold -> Res.string.exerciseForm_field_hold
 
-            FieldName.HoldMax -> R.string.exerciseForm_field_holdMax
+            FieldName.HoldMax -> Res.string.exerciseForm_field_holdMax
 
-            FieldName.Duration -> R.string.exerciseForm_field_duration
+            FieldName.Duration -> Res.string.exerciseForm_field_duration
 
-            FieldName.Distance -> R.string.exerciseForm_field_distance
+            FieldName.Distance -> Res.string.exerciseForm_field_distance
 
             // These two carry their unit in the label, so a problem names them as the panel shows them.
-            FieldName.RestPerExercise -> R.string.overrideEditor_restPerExercise
+            FieldName.RestPerExercise -> Res.string.overrideEditor_restPerExercise
 
-            FieldName.RestPerRound -> R.string.overrideEditor_restPerRound
+            FieldName.RestPerRound -> Res.string.overrideEditor_restPerRound
         }
 
 private val PillShape = RoundedCornerShape(percent = 50)

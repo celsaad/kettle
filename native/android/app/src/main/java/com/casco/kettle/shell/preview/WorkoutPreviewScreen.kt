@@ -16,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.casco.kettle.domain.Exercise
@@ -32,7 +31,6 @@ import com.casco.kettle.domain.resolveRunnerPlan
 import com.casco.kettle.domain.restsBetweenSets
 import com.casco.kettle.domain.sessionOutline
 import com.casco.kettle.domain.workoutEquipment
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.describe.EquipmentList
 import com.casco.kettle.shell.describe.contentsText
 import com.casco.kettle.shell.files.LatestFiles
@@ -53,6 +51,16 @@ import com.casco.kettle.shell.timeline.OutlineItem
 import com.casco.kettle.shell.timeline.OutlineMode
 import com.casco.kettle.shell.timeline.TimelineColors
 import com.casco.kettle.shell.timeline.TimelineItem
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.session_nothingToRun_body
+import com.casco.kettle.ui.res.session_restDay_body
+import com.casco.kettle.ui.res.session_tooLong_body
+import com.casco.kettle.ui.res.session_upcoming_end
+import com.casco.kettle.ui.res.today_nextUp
+import com.casco.kettle.ui.res.workoutPreview_edit
+import com.casco.kettle.ui.res.workoutPreview_equipment
+import com.casco.kettle.ui.res.workoutPreview_notFound
+import org.jetbrains.compose.resources.stringResource
 
 /** What the route table draws at `Destination.WorkoutPreview`, opened from Home's card and Program detail. */
 @Composable
@@ -111,17 +119,17 @@ fun WorkoutPreviewScreen(
                 null -> {}
 
                 RunnerPlan.Missing -> {
-                    Message(stringResource(R.string.workoutPreview_notFound))
+                    Message(stringResource(Res.string.workoutPreview_notFound))
                 }
 
                 RunnerPlan.RestWeek -> {
-                    Message(stringResource(R.string.session_restDay_body))
+                    Message(stringResource(Res.string.session_restDay_body))
                 }
 
                 is RunnerPlan.NoSteps -> {
                     Header(plan.workout, emptyList(), library, header)
                     header.slot?.let { DayNotes(it, plan.workout.id) }
-                    Message(stringResource(R.string.session_nothingToRun_body, plan.workout.name))
+                    Message(stringResource(Res.string.session_nothingToRun_body, plan.workout.name))
                 }
 
                 // A truncated workout previews the steps that will run, which is what TooLong carries.
@@ -129,7 +137,7 @@ fun WorkoutPreviewScreen(
                     Preview(plan.plan, library, header, units) {
                         Message(
                             stringResource(
-                                R.string.session_tooLong_body,
+                                Res.string.session_tooLong_body,
                                 plan.plan.workout
                                     ?.name
                                     .orEmpty(),
@@ -157,7 +165,7 @@ private fun Preview(
     // Only an ad-hoc plan has no workout, and no route here names one; said rather than left blank.
     val workout = plan.workout
     if (workout == null) {
-        Message(stringResource(R.string.workoutPreview_notFound))
+        Message(stringResource(Res.string.workoutPreview_notFound))
         return
     }
     Header(workout, plan.exercises, library, header)
@@ -187,7 +195,11 @@ private fun Header(
     // A program day says whose day it is, "Dumbbell Strength · Week 3 · Day 1", not "Next up": Program
     // detail opens any day here, earlier ones too. The program's name is user data, verbatim.
     val context = slot?.let { listOfNotNull(it.program?.name, weekLabel(it.week, it.day)).joinToString(" · ") }
-    Text(context ?: stringResource(R.string.today_nextUp), style = KettleType.smallMedium, color = colors.textSecondary)
+    Text(
+        context ?: stringResource(Res.string.today_nextUp),
+        style = KettleType.smallMedium,
+        color = colors.textSecondary,
+    )
     Row(Modifier.padding(top = Spacing.one), verticalAlignment = Alignment.CenterVertically) {
         // User data, verbatim. No line cap: this is the one screen whose job is to show all of it.
         Text(
@@ -196,7 +208,7 @@ private fun Header(
             style = KettleType.subtitle,
             color = colors.text,
         )
-        EditIconButton(stringResource(R.string.workoutPreview_edit)) { actions.onEdit(workout.id) }
+        EditIconButton(stringResource(Res.string.workoutPreview_edit)) { actions.onEdit(workout.id) }
     }
     // What it holds, as Today's card counts it (#439): "3 exercises, 12 sets".
     val summary = remember(workout, exercises) { planSummary(workout, exercises) }
@@ -206,7 +218,7 @@ private fun Header(
     // What to get out before Start (#394), in the order the workout first reaches it; no line at all
     // when nothing is tagged.
     val equipment = remember(workout, library) { library?.let { workoutEquipment(it, workout) }.orEmpty() }
-    EquipmentList(stringResource(R.string.workoutPreview_equipment), equipment, Modifier.padding(top = Spacing.three))
+    EquipmentList(stringResource(Res.string.workoutPreview_equipment), equipment, Modifier.padding(top = Spacing.three))
 }
 
 /** The whole session on the runner's timeline, in Home's colours, ending where the runner's does. */
@@ -229,7 +241,7 @@ private fun Outline(
     Column(Modifier.padding(top = Spacing.three)) {
         items.forEach { item -> OutlineItem(item, timeline, last = false, mode) }
         TimelineItem(timeline, colors.textSecondary, last = true) {
-            Text(stringResource(R.string.session_upcoming_end), style = KettleType.code, color = colors.textSecondary)
+            Text(stringResource(Res.string.session_upcoming_end), style = KettleType.code, color = colors.textSecondary)
         }
     }
 }

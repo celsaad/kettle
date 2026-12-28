@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.library
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
@@ -55,7 +53,6 @@ import com.casco.kettle.shell.describe.equipmentListText
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.i18n.deviceUnitSystem
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.list.FieldShape
 import com.casco.kettle.shell.list.ListHeaderRule
 import com.casco.kettle.shell.list.ListRow
@@ -78,7 +75,26 @@ import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.library_filterAll
+import com.casco.kettle.ui.res.library_filterAllTypes
+import com.casco.kettle.ui.res.library_filterAmrap
+import com.casco.kettle.ui.res.library_filterCardio
+import com.casco.kettle.ui.res.library_filterEmom
+import com.casco.kettle.ui.res.library_filterForTime
+import com.casco.kettle.ui.res.library_filterHiit
+import com.casco.kettle.ui.res.library_filterHold
+import com.casco.kettle.ui.res.library_filterLoaded
+import com.casco.kettle.ui.res.library_filterReps
+import com.casco.kettle.ui.res.library_filterType
+import com.casco.kettle.ui.res.library_searchPlaceholder
+import com.casco.kettle.ui.res.library_searchPlaceholder_zero
+import com.casco.kettle.ui.res.library_typedSummary
+import com.casco.kettle.ui.res.library_withEquipment
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.reflect.KClass
 
 /** What the Library tab draws in its Exercises section. */
@@ -183,7 +199,7 @@ private fun SearchAndFilter(
         SearchBar(
             query,
             onQuery,
-            pluralText(R.plurals.library_searchPlaceholder, R.string.library_searchPlaceholder_zero, found),
+            pluralText(Res.plurals.library_searchPlaceholder, Res.string.library_searchPlaceholder_zero, found),
             Modifier.weight(1f),
         )
         TypeFilter(filter, onFilter)
@@ -193,7 +209,7 @@ private fun SearchAndFilter(
 
 /** A type chip: its label and the config class it keeps, null for All. */
 private class Filter(
-    @StringRes val label: Int,
+    val label: StringResource,
     val type: KClass<out ExerciseConfig>?,
 )
 
@@ -203,15 +219,15 @@ private class Filter(
  */
 private val Filters =
     listOf(
-        Filter(R.string.library_filterAll, null),
-        Filter(R.string.library_filterHiit, ExerciseConfig.Hiit::class),
-        Filter(R.string.library_filterReps, ExerciseConfig.Reps::class),
-        Filter(R.string.library_filterHold, ExerciseConfig.TimedHold::class),
-        Filter(R.string.library_filterLoaded, ExerciseConfig.LoadedDistance::class),
-        Filter(R.string.library_filterEmom, ExerciseConfig.Emom::class),
-        Filter(R.string.library_filterAmrap, ExerciseConfig.Amrap::class),
-        Filter(R.string.library_filterForTime, ExerciseConfig.ForTime::class),
-        Filter(R.string.library_filterCardio, ExerciseConfig.Cardio::class),
+        Filter(Res.string.library_filterAll, null),
+        Filter(Res.string.library_filterHiit, ExerciseConfig.Hiit::class),
+        Filter(Res.string.library_filterReps, ExerciseConfig.Reps::class),
+        Filter(Res.string.library_filterHold, ExerciseConfig.TimedHold::class),
+        Filter(Res.string.library_filterLoaded, ExerciseConfig.LoadedDistance::class),
+        Filter(Res.string.library_filterEmom, ExerciseConfig.Emom::class),
+        Filter(Res.string.library_filterAmrap, ExerciseConfig.Amrap::class),
+        Filter(Res.string.library_filterForTime, ExerciseConfig.ForTime::class),
+        Filter(Res.string.library_filterCardio, ExerciseConfig.Cardio::class),
     )
 
 /**
@@ -229,7 +245,7 @@ private fun TypeFilter(
     var open by remember { mutableStateOf(false) }
     val all = selected == ALL
     val chosen = stringResource(Filters[selected].label)
-    val state = if (all) stringResource(R.string.library_filterAllTypes) else chosen
+    val state = if (all) stringResource(Res.string.library_filterAllTypes) else chosen
     Box(Modifier.padding(top = Spacing.three)) {
         Row(
             Modifier
@@ -257,7 +273,7 @@ private fun TypeFilter(
             // Decorative: the button is named by its words and its state; the icon says filter (#486).
             TypeIcon(R.drawable.icon_filter, KettleType.smallMedium, colors.text)
             Text(
-                if (all) stringResource(R.string.library_filterType) else chosen,
+                if (all) stringResource(Res.string.library_filterType) else chosen,
                 style = KettleType.smallMedium,
                 color = colors.text,
             )
@@ -328,8 +344,8 @@ private fun ExerciseRow(
     val type = typeLabel(exercise.config)
     val summary = exerciseTarget(exercise.config, units)
     // Placeholders are numbered alphabetically: summary, then type; equipment, then summary.
-    val typed = type?.let { stringResource(R.string.library_typedSummary, summary, stringResource(it)) } ?: summary
-    val line = if (equipment.isEmpty()) typed else stringResource(R.string.library_withEquipment, equipment, typed)
+    val typed = type?.let { stringResource(Res.string.library_typedSummary, summary, stringResource(it)) } ?: summary
+    val line = if (equipment.isEmpty()) typed else stringResource(Res.string.library_withEquipment, equipment, typed)
     Box(modifier) {
         ListRow {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -370,8 +386,7 @@ private fun marked(
     }
 
 /** A type's short name, "Reps" or "Hold", as the filter and the rows name it; null for rest, never listed. */
-@StringRes
-internal fun typeLabel(config: ExerciseConfig): Int? =
+internal fun typeLabel(config: ExerciseConfig): StringResource? =
     Filters.firstOrNull { it.type?.isInstance(config) == true }?.label
 
 /** [Filters]' index for All, the filter that keeps everything. */

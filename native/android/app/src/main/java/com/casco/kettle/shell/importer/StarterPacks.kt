@@ -108,6 +108,10 @@ internal class PackStrings(
     @param:StringRes val detail: Int,
 )
 
+/** Pack [id]'s name, worded here so the file sheet needn't know where its string comes from. */
+@Composable
+internal fun packName(id: String): String = stringResource(packStrings(id).name)
+
 /**
  * Pack [id]'s strings, spelled out rather than looked up by name, which lint refuses. A pack added to
  * `packs.json` without a line here fails `ImportScreenTest`, which lists every pack.

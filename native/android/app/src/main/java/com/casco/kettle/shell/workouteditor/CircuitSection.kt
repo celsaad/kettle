@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
@@ -52,6 +51,24 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_close
+import com.casco.kettle.ui.res.common_decrease
+import com.casco.kettle.ui.res.common_increase
+import com.casco.kettle.ui.res.workoutEditor_addId
+import com.casco.kettle.ui.res.workoutEditor_addToCircuit
+import com.casco.kettle.ui.res.workoutEditor_blockIdInputPlaceholder
+import com.casco.kettle.ui.res.workoutEditor_circuit
+import com.casco.kettle.ui.res.workoutEditor_circuitHelp
+import com.casco.kettle.ui.res.workoutEditor_circuitSubtitle
+import com.casco.kettle.ui.res.workoutEditor_idField
+import com.casco.kettle.ui.res.workoutEditor_idLabel
+import com.casco.kettle.ui.res.workoutEditor_removeCircuit
+import com.casco.kettle.ui.res.workoutEditor_removeFromCircuitAccessibility
+import com.casco.kettle.ui.res.workoutEditor_restBetweenExercises
+import com.casco.kettle.ui.res.workoutEditor_restBetweenRounds
+import com.casco.kettle.ui.res.workoutEditor_rounds
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * One circuit (#440), flat as the other blocks: its grip and "Each exercise once per round", then,
@@ -91,12 +108,12 @@ internal fun CircuitSection(
             if (actions.picking) picker()
             ListRowSeparator()
             Rounds(circuit, actions.change)
-            Setting(stringResource(R.string.workoutEditor_restBetweenExercises)) { label ->
+            Setting(stringResource(Res.string.workoutEditor_restBetweenExercises)) { label ->
                 DurationButton(label, circuit.restBetweenExercisesSec ?: 0.0) {
                     actions.change(circuit.copy(restBetweenExercisesSec = it))
                 }
             }
-            Setting(stringResource(R.string.workoutEditor_restBetweenRounds)) { label ->
+            Setting(stringResource(Res.string.workoutEditor_restBetweenRounds)) { label ->
                 DurationButton(
                     label,
                     circuit.restBetweenRoundsSec ?: 0.0,
@@ -105,7 +122,7 @@ internal fun CircuitSection(
             ListRowSeparator()
             IdAndRemove(circuit, actions)
             Text(
-                stringResource(R.string.workoutEditor_circuitHelp),
+                stringResource(Res.string.workoutEditor_circuitHelp),
                 Modifier.padding(bottom = Spacing.two),
                 style = KettleType.small,
                 color = colors.textSecondary,
@@ -118,7 +135,7 @@ internal fun CircuitSection(
 @Composable
 private fun Header(place: BlockPlace) {
     val colors = KettleTheme.colors
-    val name = stringResource(R.string.workoutEditor_circuit)
+    val name = stringResource(Res.string.workoutEditor_circuit)
     ListRowSeparator()
     Row(
         Modifier.fillMaxWidth().heightIn(min = ListRowMinHeight),
@@ -129,7 +146,7 @@ private fun Header(place: BlockPlace) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(name, style = KettleType.rowTitle, color = colors.text)
             Text(
-                stringResource(R.string.workoutEditor_circuitSubtitle),
+                stringResource(Res.string.workoutEditor_circuitSubtitle),
                 style = KettleType.small,
                 color = colors.textSecondary,
             )
@@ -156,7 +173,7 @@ private fun MemberRow(
             Text(memberTarget(exercise.config, units), style = KettleType.small, color = colors.textSecondary)
         }
         RemoveButton(
-            stringResource(R.string.workoutEditor_removeFromCircuitAccessibility, exercise.name),
+            stringResource(Res.string.workoutEditor_removeFromCircuitAccessibility, exercise.name),
             enabled = enabled,
             onClick = onRemove,
         )
@@ -169,7 +186,7 @@ private fun AddToCircuit(actions: CircuitActions) {
     val toggle = actions.togglePicker
     // Its own control rather than a TextAction, so the expanded state sits on what TalkBack focuses.
     Text(
-        stringResource(if (actions.picking) R.string.common_close else R.string.workoutEditor_addToCircuit),
+        stringResource(if (actions.picking) Res.string.common_close else Res.string.workoutEditor_addToCircuit),
         Modifier
             .heightIn(min = 48.dp)
             .clickable(role = Role.Button, onClick = toggle)
@@ -186,12 +203,12 @@ private fun AddToCircuit(actions: CircuitActions) {
 private fun Rounds(
     circuit: WorkoutBlock.Circuit,
     onChange: (WorkoutBlock.Circuit) -> Unit,
-) = Setting(stringResource(R.string.workoutEditor_rounds)) { label ->
+) = Setting(stringResource(Res.string.workoutEditor_rounds)) { label ->
     // The buttons draw their own outlines, as everywhere else they step; a box round them doubled it.
     Row(verticalAlignment = Alignment.CenterVertically) {
         StepButton(
             R.drawable.icon_remove,
-            stringResource(R.string.common_decrease, label),
+            stringResource(Res.string.common_decrease, label),
             circuit.rounds > 1,
             "${circuit.rounds}",
         ) {
@@ -206,7 +223,7 @@ private fun Rounds(
         )
         StepButton(
             R.drawable.icon_add,
-            stringResource(R.string.common_increase, label),
+            stringResource(Res.string.common_increase, label),
             circuit.rounds < MAX_ROUNDS,
             "${circuit.rounds}",
         ) {
@@ -254,8 +271,8 @@ private fun IdAndRemove(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                id?.let { stringResource(R.string.workoutEditor_idLabel, it) }
-                    ?: stringResource(R.string.workoutEditor_addId),
+                id?.let { stringResource(Res.string.workoutEditor_idLabel, it) }
+                    ?: stringResource(Res.string.workoutEditor_addId),
                 Modifier.weight(1f, fill = false),
                 style = KettleType.code,
                 color = colors.textSecondary,
@@ -265,7 +282,7 @@ private fun IdAndRemove(
             TypeIcon(R.drawable.icon_edit, KettleType.small, colors.textSecondary)
         }
         TextAction(
-            stringResource(R.string.workoutEditor_removeCircuit),
+            stringResource(Res.string.workoutEditor_removeCircuit),
             KettleType.smallMedium,
             colors.text,
             onClick = actions.remove,
@@ -277,8 +294,8 @@ private fun IdAndRemove(
         FormField(
             id.orEmpty(),
             { actions.change(circuit.withId(it)) },
-            name = stringResource(R.string.workoutEditor_idField),
-            placeholder = stringResource(R.string.workoutEditor_blockIdInputPlaceholder),
+            name = stringResource(Res.string.workoutEditor_idField),
+            placeholder = stringResource(Res.string.workoutEditor_blockIdInputPlaceholder),
             FieldOptions(kind = FieldKind.Text, minHeight = 44.dp, focus = focus),
         )
     }

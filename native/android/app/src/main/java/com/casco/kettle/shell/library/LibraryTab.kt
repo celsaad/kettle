@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.library
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -15,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -35,6 +33,14 @@ import com.casco.kettle.shell.theme.Chevron
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.TypeIcon
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.build_newWorkout
+import com.casco.kettle.ui.res.file_title
+import com.casco.kettle.ui.res.library_newExercise
+import com.casco.kettle.ui.res.library_title
+import com.casco.kettle.ui.res.programs_newProgram
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** The Library tab (#413): "Library" and a + that makes whatever the section shows, over its sections. */
 @Composable
@@ -75,7 +81,7 @@ private fun Header(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(
-                stringResource(R.string.library_title),
+                stringResource(Res.string.library_title),
                 Modifier.semantics { heading() },
                 style = KettleType.subtitle,
                 color = colors.text,
@@ -85,7 +91,7 @@ private fun Header(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    stringResource(R.string.file_title),
+                    stringResource(Res.string.file_title),
                     style = KettleType.small,
                     color = colors.textSecondary,
                 )
@@ -122,13 +128,13 @@ private fun NewButton(
 
 /** What the + makes on a section: its name, and the editor it opens empty. */
 private class NewItem(
-    @StringRes val label: Int,
+    val label: StringResource,
     val editor: Destination,
 )
 
 private val NEW =
     mapOf(
-        Section.WORKOUTS to NewItem(R.string.build_newWorkout, Destination.WorkoutEditor),
-        Section.PROGRAMS to NewItem(R.string.programs_newProgram, Destination.ProgramEditor),
-        Section.EXERCISES to NewItem(R.string.library_newExercise, Destination.ExerciseEditor),
+        Section.WORKOUTS to NewItem(Res.string.build_newWorkout, Destination.WorkoutEditor),
+        Section.PROGRAMS to NewItem(Res.string.programs_newProgram, Destination.ProgramEditor),
+        Section.EXERCISES to NewItem(Res.string.library_newExercise, Destination.ExerciseEditor),
     )

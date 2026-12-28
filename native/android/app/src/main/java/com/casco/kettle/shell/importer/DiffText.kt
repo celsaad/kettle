@@ -11,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
@@ -29,6 +28,30 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_name
+import com.casco.kettle.ui.res.format_metres
+import com.casco.kettle.ui.res.format_minutes
+import com.casco.kettle.ui.res.format_seconds
+import com.casco.kettle.ui.res.format_weight
+import com.casco.kettle.ui.res.import_diff_blocks
+import com.casco.kettle.ui.res.import_diff_blocksEdited
+import com.casco.kettle.ui.res.import_diff_cleared
+import com.casco.kettle.ui.res.import_diff_equipmentAdded
+import com.casco.kettle.ui.res.import_diff_equipmentRemoved
+import com.casco.kettle.ui.res.import_diff_exercises
+import com.casco.kettle.ui.res.import_diff_next
+import com.casco.kettle.ui.res.import_diff_notes
+import com.casco.kettle.ui.res.import_diff_rowAccessibility
+import com.casco.kettle.ui.res.import_diff_sameValues
+import com.casco.kettle.ui.res.import_diff_type
+import com.casco.kettle.ui.res.import_diff_unset
+import com.casco.kettle.ui.res.import_diff_weeks
+import com.casco.kettle.ui.res.import_diff_weeksAdded
+import com.casco.kettle.ui.res.import_diff_weeksChanged
+import com.casco.kettle.ui.res.import_diff_weeksLosing
+import com.casco.kettle.ui.res.import_diff_weeksRemoved
+import org.jetbrains.compose.resources.stringResource
 
 // What an updated item's diff says (#443): a row per field, "Most reps 12 → 15", and a field the update
 // leaves out as "cleared", marked with the warning glyph so it reads with a shape and not only words.
@@ -48,7 +71,7 @@ internal fun DiffRows(
         // Merge classifies by id, so re-importing your own export lands every item here, unchanged.
         if (changes.isEmpty()) {
             Text(
-                stringResource(R.string.import_diff_sameValues),
+                stringResource(Res.string.import_diff_sameValues),
                 style = KettleType.small,
                 color = colors.textSecondary,
             )
@@ -66,7 +89,7 @@ private fun DiffRow(
     val label = labelText(change.label)
     val was = valueText(change.from, units)
     val cleared = change.clears
-    val clearedWord = stringResource(R.string.import_diff_cleared)
+    val clearedWord = stringResource(Res.string.import_diff_cleared)
     // "cleared" where a value goes; a list that goes keeps its — on screen, the warning mark saying
     // the rest. TalkBack can't hear the mark, so it hears "cleared" for both.
     val now =
@@ -75,7 +98,7 @@ private fun DiffRow(
             else -> valueText(change.to, units)
         }
     val spoken = if (cleared) clearedWord else now
-    val description = stringResource(R.string.import_diff_rowAccessibility, label, spoken, was)
+    val description = stringResource(Res.string.import_diff_rowAccessibility, label, spoken, was)
     DiffRowLayout(
         Modifier.clearAndSetSemantics { contentDescription = description },
         label = { Text(label, it, style = KettleType.small, color = colors.textSecondary) },
@@ -122,20 +145,20 @@ private const val VALUE_SHARE = 0.6f
 internal fun labelText(label: DiffLabel): String =
     stringResource(
         when (label) {
-            DiffLabel.Name -> R.string.common_name
-            DiffLabel.Type -> R.string.import_diff_type
-            DiffLabel.Notes -> R.string.import_diff_notes
-            DiffLabel.Next -> R.string.import_diff_next
-            DiffLabel.EquipmentRemoved -> R.string.import_diff_equipmentRemoved
-            DiffLabel.EquipmentAdded -> R.string.import_diff_equipmentAdded
-            DiffLabel.Blocks -> R.string.import_diff_blocks
-            DiffLabel.Exercises -> R.string.import_diff_exercises
-            DiffLabel.Weeks -> R.string.import_diff_weeks
-            DiffLabel.WeeksEdited -> R.string.import_diff_weeksChanged
-            DiffLabel.BlocksEdited -> R.string.import_diff_blocksEdited
-            DiffLabel.WeeksAdded -> R.string.import_diff_weeksAdded
-            DiffLabel.WeeksRemoved -> R.string.import_diff_weeksRemoved
-            DiffLabel.WeeksLosing -> R.string.import_diff_weeksLosing
+            DiffLabel.Name -> Res.string.common_name
+            DiffLabel.Type -> Res.string.import_diff_type
+            DiffLabel.Notes -> Res.string.import_diff_notes
+            DiffLabel.Next -> Res.string.import_diff_next
+            DiffLabel.EquipmentRemoved -> Res.string.import_diff_equipmentRemoved
+            DiffLabel.EquipmentAdded -> Res.string.import_diff_equipmentAdded
+            DiffLabel.Blocks -> Res.string.import_diff_blocks
+            DiffLabel.Exercises -> Res.string.import_diff_exercises
+            DiffLabel.Weeks -> Res.string.import_diff_weeks
+            DiffLabel.WeeksEdited -> Res.string.import_diff_weeksChanged
+            DiffLabel.BlocksEdited -> Res.string.import_diff_blocksEdited
+            DiffLabel.WeeksAdded -> Res.string.import_diff_weeksAdded
+            DiffLabel.WeeksRemoved -> Res.string.import_diff_weeksRemoved
+            DiffLabel.WeeksLosing -> Res.string.import_diff_weeksLosing
             is DiffLabel.Field -> label.name.label
         },
     )
@@ -146,7 +169,7 @@ internal fun valueText(
     units: UnitSystem,
 ): String =
     when (value) {
-        DiffValue.Unset -> stringResource(R.string.import_diff_unset)
+        DiffValue.Unset -> stringResource(Res.string.import_diff_unset)
         is DiffValue.Text -> value.text
         is DiffValue.Type -> stringResource(value.type.label)
         is DiffValue.Measured -> measuredText(value.number, value.unit, units)
@@ -164,8 +187,8 @@ internal fun measuredText(
     units: UnitSystem,
 ): String =
     when (unit) {
-        FieldUnit.Weight -> stringResource(R.string.format_weight, unitSuffix(unit, units).orEmpty(), number)
-        FieldUnit.Seconds -> stringResource(R.string.format_seconds, number)
-        FieldUnit.Minutes -> stringResource(R.string.format_minutes, number)
-        FieldUnit.Metres -> stringResource(R.string.format_metres, number)
+        FieldUnit.Weight -> stringResource(Res.string.format_weight, unitSuffix(unit, units).orEmpty(), number)
+        FieldUnit.Seconds -> stringResource(Res.string.format_seconds, number)
+        FieldUnit.Minutes -> stringResource(Res.string.format_minutes, number)
+        FieldUnit.Metres -> stringResource(Res.string.format_metres, number)
     }

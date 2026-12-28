@@ -14,11 +14,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.form.SmallButton
 import com.casco.kettle.shell.list.TextAction
 import com.casco.kettle.shell.system.confirmCopy
@@ -28,7 +26,18 @@ import com.casco.kettle.shell.system.shareText
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_copied
+import com.casco.kettle.ui.res.yamlView_copy
+import com.casco.kettle.ui.res.yamlView_copyFailed
+import com.casco.kettle.ui.res.yamlView_formatLink
+import com.casco.kettle.ui.res.yamlView_linkCopied
+import com.casco.kettle.ui.res.yamlView_sendNote
+import com.casco.kettle.ui.res.yamlView_share
+import com.casco.kettle.ui.res.yamlView_shareCopied
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * What the last Copy, Share or link did, said under the buttons; nothing before any. Only a failure is
@@ -36,13 +45,13 @@ import kotlinx.coroutines.delay
  * "Copied" doubled it on a device, as Import's own button found.
  */
 private enum class SendOutcome(
-    val message: Int,
+    val message: StringResource,
     val failure: Boolean,
 ) {
-    Copied(R.string.common_copied, failure = false),
-    CopyFailed(R.string.yamlView_copyFailed, failure = true),
-    ShareCopied(R.string.yamlView_shareCopied, failure = false),
-    LinkCopied(R.string.yamlView_linkCopied, failure = false),
+    Copied(Res.string.common_copied, failure = false),
+    CopyFailed(Res.string.yamlView_copyFailed, failure = true),
+    ShareCopied(Res.string.yamlView_shareCopied, failure = false),
+    LinkCopied(Res.string.yamlView_linkCopied, failure = false),
 }
 
 /**
@@ -58,10 +67,10 @@ internal fun SendActions(yaml: String) {
     var outcome by remember { mutableStateOf<SendOutcome?>(null) }
     // Bumped by every outcome, so a second Copy inside two seconds restarts the timer, not inherits it.
     var said by remember { mutableIntStateOf(0) }
-    val copied = stringResource(R.string.common_copied)
+    val copied = stringResource(Res.string.common_copied)
     // Where the app announces a copy (12L and lower), a share's fallback says why it copied.
-    val shareCopied = stringResource(R.string.yamlView_shareCopied)
-    val linkCopied = stringResource(R.string.yamlView_linkCopied)
+    val shareCopied = stringResource(Res.string.yamlView_shareCopied)
+    val linkCopied = stringResource(Res.string.yamlView_linkCopied)
     val copy = { landed: SendOutcome ->
         val took = context.copyToClipboard(yaml)
         if (took) view.confirmCopy(if (landed == SendOutcome.ShareCopied) shareCopied else copied)
@@ -70,12 +79,12 @@ internal fun SendActions(yaml: String) {
     }
     Row(Modifier.padding(top = Spacing.three), horizontalArrangement = Arrangement.spacedBy(Spacing.two)) {
         SmallButton(
-            stringResource(R.string.yamlView_copy),
+            stringResource(Res.string.yamlView_copy),
             colors.text,
             Modifier.weight(1f),
         ) { copy(SendOutcome.Copied) }
         // A sheet that won't open copies instead, and says so: the document still leaves.
-        SmallButton(stringResource(R.string.yamlView_share), colors.text, Modifier.weight(1f)) {
+        SmallButton(stringResource(Res.string.yamlView_share), colors.text, Modifier.weight(1f)) {
             if (context.shareText(yaml)) outcome = null else copy(SendOutcome.ShareCopied)
         }
     }
@@ -95,12 +104,12 @@ internal fun SendActions(yaml: String) {
         outcome = null
     }
     Text(
-        stringResource(R.string.yamlView_sendNote),
+        stringResource(Res.string.yamlView_sendNote),
         Modifier.padding(top = Spacing.two),
         style = KettleType.small,
         color = colors.textSecondary,
     )
-    TextAction(stringResource(R.string.yamlView_formatLink), KettleType.smallMedium, colors.text, onClick = {
+    TextAction(stringResource(Res.string.yamlView_formatLink), KettleType.smallMedium, colors.text, onClick = {
         if (!context.openLink(FORMAT_URL)) {
             val took = context.copyToClipboard(FORMAT_URL)
             if (took) view.confirmCopy(linkCopied)

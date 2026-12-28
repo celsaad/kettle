@@ -21,8 +21,8 @@ data class WidgetLayout(
 ) {
     companion object {
         /**
-         * The layout for [size], with text drawn at [fontScale]: at a large text size the lines are what
-         * give way, never Start's target.
+         * The layout for [size], with text drawn at [fontScale]. Start is never drawn under its target: at a
+         * large text size lines give way to it, and a row too narrow for the name and Start drops Start.
          */
         fun of(
             size: DpSize,

@@ -14,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -32,7 +31,6 @@ import com.casco.kettle.domain.previousExercise
 import com.casco.kettle.domain.programWorkoutIds
 import com.casco.kettle.domain.trendWindowStart
 import com.casco.kettle.domain.workoutsUsing
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.unitsOrDevice
 import com.casco.kettle.shell.history.entryResultText
@@ -50,7 +48,32 @@ import com.casco.kettle.shell.theme.Chevron
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.exerciseDetail_chartPoint
+import com.casco.kettle.ui.res.exerciseDetail_fixed
+import com.casco.kettle.ui.res.exerciseDetail_ladder
+import com.casco.kettle.ui.res.exerciseDetail_ladderNext
+import com.casco.kettle.ui.res.exerciseDetail_ladderPrevious
+import com.casco.kettle.ui.res.exerciseDetail_notTrained
+import com.casco.kettle.ui.res.exerciseDetail_notUsed
+import com.casco.kettle.ui.res.exerciseDetail_programThrough
+import com.casco.kettle.ui.res.exerciseDetail_progress
+import com.casco.kettle.ui.res.exerciseDetail_recent
+import com.casco.kettle.ui.res.exerciseDetail_tooFew
+import com.casco.kettle.ui.res.exerciseDetail_unmeasured
+import com.casco.kettle.ui.res.exerciseDetail_usedIn
+import com.casco.kettle.ui.res.exerciseDetail_window
+import com.casco.kettle.ui.res.exerciseDetail_windowForTime
+import com.casco.kettle.ui.res.exerciseDetail_windowHeaviest
+import com.casco.kettle.ui.res.exerciseDetail_windowLoad
+import com.casco.kettle.ui.res.exerciseDetail_windowLongestHold
+import com.casco.kettle.ui.res.exerciseDetail_windowMostReps
+import com.casco.kettle.ui.res.exerciseDetail_windowMostRounds
+import com.casco.kettle.ui.res.exerciseDetail_workout
+import com.casco.kettle.ui.res.exerciseProgress_newBestTag
 import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 /**
@@ -79,7 +102,7 @@ internal fun ProgressSection(
         horizontalArrangement = Arrangement.spacedBy(Spacing.two),
     ) {
         Text(
-            stringResource(R.string.exerciseDetail_progress),
+            stringResource(Res.string.exerciseDetail_progress),
             Modifier.alignByBaseline().semantics { heading() },
             style = KettleType.heading,
             color = colors.text,
@@ -95,10 +118,10 @@ internal fun ProgressSection(
     if (trend !is ExerciseTrend.Charted) {
         Text(
             when (trend) {
-                ExerciseTrend.Fixed -> stringResource(R.string.exerciseDetail_fixed)
-                ExerciseTrend.Unmeasured -> stringResource(R.string.exerciseDetail_unmeasured)
-                ExerciseTrend.TooFew -> stringResource(R.string.exerciseDetail_tooFew, TREND_WEEKS)
-                else -> stringResource(R.string.exerciseDetail_notTrained, TREND_WEEKS)
+                ExerciseTrend.Fixed -> stringResource(Res.string.exerciseDetail_fixed)
+                ExerciseTrend.Unmeasured -> stringResource(Res.string.exerciseDetail_unmeasured)
+                ExerciseTrend.TooFew -> stringResource(Res.string.exerciseDetail_tooFew, TREND_WEEKS)
+                else -> stringResource(Res.string.exerciseDetail_notTrained, TREND_WEEKS)
             },
             Modifier.padding(top = Spacing.two),
             style = KettleType.small,
@@ -123,34 +146,38 @@ internal fun ProgressSection(
  * What the headline measures, over the window: the kind it's read as, since "Top set" would misname a
  * hold or a bodyweight exercise. Uncharted, there's no kind to name, only the window.
  */
-private fun windowLabel(trend: ExerciseTrend): Int =
+private fun windowLabel(trend: ExerciseTrend): StringResource =
     when ((trend as? ExerciseTrend.Charted)?.progress?.kind) {
         RecordKind.HeaviestSet -> {
-            R.string.exerciseDetail_windowHeaviest
+            Res.string.exerciseDetail_windowHeaviest
         }
 
         RecordKind.MostReps -> {
-            R.string.exerciseDetail_windowMostReps
+            Res.string.exerciseDetail_windowMostReps
         }
 
         RecordKind.LongestHold -> {
-            R.string.exerciseDetail_windowLongestHold
+            Res.string.exerciseDetail_windowLongestHold
         }
 
         RecordKind.MostRounds -> {
-            R.string.exerciseDetail_windowMostRounds
+            Res.string.exerciseDetail_windowMostRounds
         }
 
         RecordKind.ForTimeScore -> {
-            R.string.exerciseDetail_windowForTime
+            Res.string.exerciseDetail_windowForTime
         }
 
         RecordKind.LoadedDistance -> {
-            if (trend.progress.timeLine) R.string.exerciseDetail_windowForTime else R.string.exerciseDetail_windowLoad
+            if (trend.progress.timeLine) {
+                Res.string.exerciseDetail_windowForTime
+            } else {
+                Res.string.exerciseDetail_windowLoad
+            }
         }
 
         null -> {
-            R.string.exerciseDetail_window
+            Res.string.exerciseDetail_window
         }
     }
 
@@ -164,13 +191,14 @@ private fun chartDescription(
     readings: Readings,
     dates: Dates,
 ): String {
-    val resources = LocalResources.current
-    val newBest = stringResource(R.string.exerciseProgress_newBestTag)
-    return progress.sessions.asReversed().joinToString("\n") { session ->
-        val value = readings.reading(session.value) + if (session.newBest) " $newBest" else ""
-        // Placeholders numbered alphabetically: date, then value.
-        resources.getString(R.string.exerciseDetail_chartPoint, dates.fullDate(session.at), value)
-    }
+    val newBest = stringResource(Res.string.exerciseProgress_newBestTag)
+    return progress.sessions
+        .asReversed()
+        .map { session ->
+            val value = readings.reading(session.value) + if (session.newBest) " $newBest" else ""
+            // Placeholders numbered alphabetically: date, then value.
+            stringResource(Res.string.exerciseDetail_chartPoint, dates.fullDate(session.at), value)
+        }.joinToString("\n")
 }
 
 /** The last few times it was logged, newest first, as the editor's Recent listed them. None, no heading. */
@@ -187,7 +215,7 @@ internal fun RecentSessions(
     val colors = KettleTheme.colors
     val resources = LocalResources.current
     val locale = LocalConfiguration.current.locales[0]
-    SectionHeading(stringResource(R.string.exerciseDetail_recent))
+    SectionHeading(stringResource(Res.string.exerciseDetail_recent))
     history.forEach { entry ->
         ListRowSeparator()
         ListRow {
@@ -225,22 +253,22 @@ internal fun UsedIn(
                 workouts.firstOrNull { it.id in trains }?.let { program to it }
             }
         }
-    SectionHeading(stringResource(R.string.exerciseDetail_usedIn))
+    SectionHeading(stringResource(Res.string.exerciseDetail_usedIn))
     if (workouts.isEmpty()) {
         Text(
-            stringResource(R.string.exerciseDetail_notUsed),
+            stringResource(Res.string.exerciseDetail_notUsed),
             style = KettleType.small,
             color = KettleTheme.colors.textSecondary,
         )
         return
     }
     workouts.forEach { workout ->
-        LinkRow(workout.name, stringResource(R.string.exerciseDetail_workout)) {
+        LinkRow(workout.name, stringResource(Res.string.exerciseDetail_workout)) {
             open(Route(Destination.WorkoutEditor, mapOf("id" to workout.id)))
         }
     }
     programs.forEach { (program, through) ->
-        LinkRow(program.name, stringResource(R.string.exerciseDetail_programThrough, through.name)) {
+        LinkRow(program.name, stringResource(Res.string.exerciseDetail_programThrough, through.name)) {
             open(Route(Destination.ProgramDetail, mapOf(PROGRAM_ID_PARAM to program.id)))
         }
     }
@@ -260,14 +288,14 @@ internal fun Ladder(
     val previous = remember(library, exercise) { previousExercise(exercise, library.exercises) }
     val next = remember(library, exercise) { nextExercise(exercise, library.exercises) }
     if (previous == null && next == null) return
-    SectionHeading(stringResource(R.string.exerciseDetail_ladder))
+    SectionHeading(stringResource(Res.string.exerciseDetail_ladder))
     previous?.let {
-        LinkRow(it.name, stringResource(R.string.exerciseDetail_ladderPrevious)) {
+        LinkRow(it.name, stringResource(Res.string.exerciseDetail_ladderPrevious)) {
             open(Route(Destination.ExerciseDetail, mapOf(EXERCISE_PARAM to it.id)))
         }
     }
     next?.let {
-        LinkRow(it.name, stringResource(R.string.exerciseDetail_ladderNext)) {
+        LinkRow(it.name, stringResource(Res.string.exerciseDetail_ladderNext)) {
             open(Route(Destination.ExerciseDetail, mapOf(EXERCISE_PARAM to it.id)))
         }
     }

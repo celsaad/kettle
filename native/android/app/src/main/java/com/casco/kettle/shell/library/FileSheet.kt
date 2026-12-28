@@ -27,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -42,7 +41,6 @@ import com.casco.kettle.domain.AssistantBrief
 import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.Session
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.export.FileShare
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
@@ -50,12 +48,11 @@ import com.casco.kettle.shell.files.ShippedContent
 import com.casco.kettle.shell.files.StoragePaths
 import com.casco.kettle.shell.form.SheetColumn
 import com.casco.kettle.shell.i18n.deviceUnitSystem
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.importer.IMPORT_SHARE_FAILED_PARAM
 import com.casco.kettle.shell.importer.IMPORT_SOURCE_PARAM
 import com.casco.kettle.shell.importer.ImportStart
 import com.casco.kettle.shell.importer.briefWords
-import com.casco.kettle.shell.importer.packStrings
+import com.casco.kettle.shell.importer.packName
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.LocalNavigator
 import com.casco.kettle.shell.nav.Route
@@ -71,7 +68,38 @@ import com.casco.kettle.shell.system.shareText
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.build_workoutCount
+import com.casco.kettle.ui.res.build_workoutCount_zero
+import com.casco.kettle.ui.res.file_assistantBody
+import com.casco.kettle.ui.res.file_assistantTitle
+import com.casco.kettle.ui.res.file_counts
+import com.casco.kettle.ui.res.file_exportLog
+import com.casco.kettle.ui.res.file_openFile
+import com.casco.kettle.ui.res.file_openFileDetail
+import com.casco.kettle.ui.res.file_packs
+import com.casco.kettle.ui.res.file_paste
+import com.casco.kettle.ui.res.file_pasteDetail
+import com.casco.kettle.ui.res.file_shareBrief
+import com.casco.kettle.ui.res.file_shareFile
+import com.casco.kettle.ui.res.file_summary
+import com.casco.kettle.ui.res.file_takeItWithYou
+import com.casco.kettle.ui.res.file_title
+import com.casco.kettle.ui.res.library_exerciseCount
+import com.casco.kettle.ui.res.library_exerciseCount_zero
+import com.casco.kettle.ui.res.programs_count
+import com.casco.kettle.ui.res.programs_count_zero
+import com.casco.kettle.ui.res.settings_backupLimits
+import com.casco.kettle.ui.res.settings_backupWhat
+import com.casco.kettle.ui.res.settings_exportFailed
+import com.casco.kettle.ui.res.settings_exportHistoryDetail
+import com.casco.kettle.ui.res.settings_exportHistoryDetail_zero
+import com.casco.kettle.ui.res.settings_exportHistoryEmpty
+import com.casco.kettle.ui.res.settings_exportLibraryDetail
+import com.casco.kettle.ui.res.settings_filesLocal
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 /** The library's file name on disk, shown under the sheet's title so the sheet still says it is one file. */
 const val LIBRARY_FILE_NAME = "exercises.yaml"
@@ -143,7 +171,7 @@ fun FileSheetScreen(
                 .navigationBarsPadding(),
         ) {
             Text(
-                stringResource(R.string.file_title),
+                stringResource(Res.string.file_title),
                 Modifier.semantics { heading() },
                 style = KettleType.subtitle,
                 color = colors.text,
@@ -159,7 +187,7 @@ fun FileSheetScreen(
             }
             WaysIn(packIds, importOn)
             WaysOut(sessions, actions, share)
-            failure?.let { Outcome(stringResource(R.string.settings_exportFailed, it), accent = true) }
+            failure?.let { Outcome(stringResource(Res.string.settings_exportFailed, it), accent = true) }
             // What a backup is here: with a picker, what the folder gets; without one, that the files stay in
             // the app until shared. Either way, that the log is a record and not a restore, which someone
             // reinstalling needs to know before, not after.
@@ -168,11 +196,11 @@ fun FileSheetScreen(
                 val units = deviceUnitSystem(LocalConfiguration.current.locales[0])
                 val save = remember(files, units) { PreferencesSaver(files, units, scope) }
                 BackupRow(files.preferences?.backupFolderUri, files.sessionLog?.sessions, save, scope, backup)
-                Caption(stringResource(R.string.settings_backupWhat))
+                Caption(stringResource(Res.string.settings_backupWhat))
             } else {
-                Caption(stringResource(R.string.settings_filesLocal))
+                Caption(stringResource(Res.string.settings_filesLocal))
             }
-            Caption(stringResource(R.string.settings_backupLimits))
+            Caption(stringResource(Res.string.settings_backupLimits))
         }
     }
 }
@@ -183,15 +211,15 @@ private fun WaysIn(
     packIds: List<String>,
     importOn: (ImportStart) -> Unit,
 ) = Column(Modifier.padding(top = Spacing.two)) {
-    ActionRow(stringResource(R.string.file_openFile), stringResource(R.string.file_openFileDetail)) {
+    ActionRow(stringResource(Res.string.file_openFile), stringResource(Res.string.file_openFileDetail)) {
         importOn(ImportStart.File)
     }
-    ActionRow(stringResource(R.string.file_paste), stringResource(R.string.file_pasteDetail)) {
+    ActionRow(stringResource(Res.string.file_paste), stringResource(Res.string.file_pasteDetail)) {
         importOn(ImportStart.Paste)
     }
     ActionRow(
-        stringResource(R.string.file_packs),
-        packIds.map { stringResource(packStrings(it).name) }.joinToString(" · "),
+        stringResource(Res.string.file_packs),
+        packIds.map { packName(it) }.joinToString(" · "),
     ) { importOn(ImportStart.Packs) }
 }
 
@@ -207,24 +235,24 @@ private fun WaysOut(
     share: (suspend () -> String?) -> Unit,
 ) {
     Text(
-        stringResource(R.string.file_takeItWithYou),
+        stringResource(Res.string.file_takeItWithYou),
         Modifier.padding(top = Spacing.four, bottom = Spacing.one).semantics { heading() },
         style = KettleType.heading,
         color = KettleTheme.colors.text,
     )
-    ActionRow(stringResource(R.string.file_shareFile), stringResource(R.string.settings_exportLibraryDetail)) {
+    ActionRow(stringResource(Res.string.file_shareFile), stringResource(Res.string.settings_exportLibraryDetail)) {
         share(actions.export.library)
     }
     // Disabled rather than hidden with nothing logged, as Settings' row: it answers "is my log
     // exportable?" for someone asking before they start.
     ActionRow(
-        stringResource(R.string.file_exportLog),
+        stringResource(Res.string.file_exportLog),
         if (sessions.isEmpty()) {
-            stringResource(R.string.settings_exportHistoryEmpty)
+            stringResource(Res.string.settings_exportHistoryEmpty)
         } else {
             pluralText(
-                R.plurals.settings_exportHistoryDetail,
-                R.string.settings_exportHistoryDetail_zero,
+                Res.plurals.settings_exportHistoryDetail,
+                Res.string.settings_exportHistoryDetail_zero,
                 sessions.size,
             )
         },
@@ -238,10 +266,10 @@ private fun counts(library: Library): String {
     val exercises = library.exercises.count { it.config !is ExerciseConfig.Rest }
     // Placeholders are numbered alphabetically: exercises, programs, workouts.
     return stringResource(
-        R.string.file_counts,
-        pluralText(R.plurals.library_exerciseCount, R.string.library_exerciseCount_zero, exercises),
-        pluralText(R.plurals.programs_count, R.string.programs_count_zero, library.programs.size),
-        pluralText(R.plurals.build_workoutCount, R.string.build_workoutCount_zero, library.workouts.size),
+        Res.string.file_counts,
+        pluralText(Res.plurals.library_exerciseCount, Res.string.library_exerciseCount_zero, exercises),
+        pluralText(Res.plurals.programs_count, Res.string.programs_count_zero, library.programs.size),
+        pluralText(Res.plurals.build_workoutCount, Res.string.build_workoutCount_zero, library.workouts.size),
     )
 }
 
@@ -253,7 +281,7 @@ private fun counts(library: Library): String {
 @Composable
 private fun summary(library: Library?): AnnotatedString {
     val text =
-        library?.let { stringResource(R.string.file_summary, counts(it), LIBRARY_FILE_NAME) } ?: LIBRARY_FILE_NAME
+        library?.let { stringResource(Res.string.file_summary, counts(it), LIBRARY_FILE_NAME) } ?: LIBRARY_FILE_NAME
     val nameStart = text.indexOf(LIBRARY_FILE_NAME)
     return buildAnnotatedString {
         append(text)
@@ -298,12 +326,12 @@ private fun AssistantCard(
         verticalArrangement = Arrangement.spacedBy(Spacing.two),
     ) {
         Text(
-            stringResource(R.string.file_assistantTitle),
+            stringResource(Res.string.file_assistantTitle),
             Modifier.semantics { heading() },
             style = KettleType.heading,
             color = colors.text,
         )
-        Text(stringResource(R.string.file_assistantBody), style = KettleType.small, color = colors.textSecondary)
+        Text(stringResource(Res.string.file_assistantBody), style = KettleType.small, color = colors.textSecondary)
         // White on `accent`, 4.99:1 (theme-notes.md).
         // A Box, so the label sits in the middle of the 48dp minimum: a Text given the height draws its
         // line at the top. Dimmed whole while the library loads, fill and label alike.
@@ -319,7 +347,7 @@ private fun AssistantCard(
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                stringResource(R.string.file_shareBrief),
+                stringResource(Res.string.file_shareBrief),
                 style = KettleType.heading.copy(fontWeight = FontWeight.SemiBold),
                 color = colors.onAccent,
                 textAlign = TextAlign.Center,

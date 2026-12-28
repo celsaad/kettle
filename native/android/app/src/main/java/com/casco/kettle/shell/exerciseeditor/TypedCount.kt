@@ -12,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -24,10 +23,13 @@ import com.casco.kettle.domain.ConfigField
 import com.casco.kettle.domain.ConfigKey
 import com.casco.kettle.domain.configFields
 import com.casco.kettle.domain.typing
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.form.InlineField
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.exerciseEditor_countValue
+import com.casco.kettle.ui.res.exerciseEditor_typeCount
+import org.jetbrains.compose.resources.stringResource
 
 // A stepper's count, tapped to type (#463): the value as a button, the field it opens, and how each
 // keystroke reaches the draft.
@@ -79,8 +81,8 @@ internal fun CountValue(
     label: String,
     onTap: () -> Unit,
 ) {
-    val name = stringResource(R.string.exerciseEditor_countValue, label, shown)
-    val action = stringResource(R.string.exerciseEditor_typeCount)
+    val name = stringResource(Res.string.exerciseEditor_countValue, label, shown)
+    val action = stringResource(Res.string.exerciseEditor_typeCount)
     Box(
         Modifier
             .widthIn(min = COUNT_WIDTH)

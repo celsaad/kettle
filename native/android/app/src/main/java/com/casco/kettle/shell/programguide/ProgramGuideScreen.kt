@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.programguide
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -33,7 +31,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.LocalNavigator
 import com.casco.kettle.shell.nav.Route
@@ -41,6 +38,29 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_done
+import com.casco.kettle.ui.res.programGuide_fields_body
+import com.casco.kettle.ui.res.programGuide_fields_title
+import com.casco.kettle.ui.res.programGuide_ids_body
+import com.casco.kettle.ui.res.programGuide_ids_title
+import com.casco.kettle.ui.res.programGuide_importIt_body
+import com.casco.kettle.ui.res.programGuide_importIt_title
+import com.casco.kettle.ui.res.programGuide_intro
+import com.casco.kettle.ui.res.programGuide_multiDay_body
+import com.casco.kettle.ui.res.programGuide_multiDay_title
+import com.casco.kettle.ui.res.programGuide_openImport
+import com.casco.kettle.ui.res.programGuide_overrides_body
+import com.casco.kettle.ui.res.programGuide_overrides_intro
+import com.casco.kettle.ui.res.programGuide_overrides_title
+import com.casco.kettle.ui.res.programGuide_restDays_body
+import com.casco.kettle.ui.res.programGuide_restDays_tail
+import com.casco.kettle.ui.res.programGuide_restDays_title
+import com.casco.kettle.ui.res.programGuide_title
+import com.casco.kettle.ui.res.programGuide_write_body
+import com.casco.kettle.ui.res.programGuide_write_title
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** What the route table draws at `Destination.ProgramGuide`. */
 @Composable
@@ -74,35 +94,35 @@ fun ProgramGuideScreen(
                 .navigationBarsPadding(),
         ) {
             Text(
-                stringResource(R.string.programGuide_title),
+                stringResource(Res.string.programGuide_title),
                 Modifier.semantics { heading() },
                 style = KettleType.subtitle,
                 color = colors.text,
             )
-            Body(R.string.programGuide_intro, PaddingValues(top = TitleGap))
+            Body(Res.string.programGuide_intro, PaddingValues(top = TitleGap))
 
-            Section(R.string.programGuide_ids_title) { Body(R.string.programGuide_ids_body) }
-            Section(R.string.programGuide_write_title) {
-                Body(R.string.programGuide_write_body)
+            Section(Res.string.programGuide_ids_title) { Body(Res.string.programGuide_ids_body) }
+            Section(Res.string.programGuide_write_title) {
+                Body(Res.string.programGuide_write_body)
                 CodeBlock(PROGRAM_SAMPLE)
             }
-            Section(R.string.programGuide_fields_title) { Body(R.string.programGuide_fields_body) }
-            Section(R.string.programGuide_overrides_title) {
-                Body(R.string.programGuide_overrides_intro)
+            Section(Res.string.programGuide_fields_title) { Body(Res.string.programGuide_fields_body) }
+            Section(Res.string.programGuide_overrides_title) {
+                Body(Res.string.programGuide_overrides_intro)
                 CodeBlock(OVERRIDES_SAMPLE)
-                Body(R.string.programGuide_overrides_body)
+                Body(Res.string.programGuide_overrides_body)
             }
-            Section(R.string.programGuide_multiDay_title) {
-                Body(R.string.programGuide_multiDay_body)
+            Section(Res.string.programGuide_multiDay_title) {
+                Body(Res.string.programGuide_multiDay_body)
                 CodeBlock(MULTI_DAY_SAMPLE)
             }
-            Section(R.string.programGuide_restDays_title) {
-                Body(R.string.programGuide_restDays_body)
+            Section(Res.string.programGuide_restDays_title) {
+                Body(Res.string.programGuide_restDays_body)
                 CodeBlock(REST_DAYS_SAMPLE)
-                Body(R.string.programGuide_restDays_tail)
+                Body(Res.string.programGuide_restDays_tail)
             }
-            Section(R.string.programGuide_importIt_title) {
-                Body(R.string.programGuide_importIt_body)
+            Section(Res.string.programGuide_importIt_title) {
+                Body(Res.string.programGuide_importIt_body)
                 // Replace, not push: both are sheets, so a push would leave the reader two deep and drop
                 // them back mid-scroll into a guide they're done with. Replacing means dismissing Import
                 // lands on Programs, which is where the imported program has appeared.
@@ -130,7 +150,7 @@ private fun OpenImport(onClick: () -> Unit) =
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            stringResource(R.string.programGuide_openImport),
+            stringResource(Res.string.programGuide_openImport),
             style = KettleType.smallMedium,
             color = KettleTheme.colors.text,
         )
@@ -149,12 +169,12 @@ private fun Done(onClick: () -> Unit) =
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(stringResource(R.string.common_done), style = KettleType.heading, color = KettleTheme.colors.onAccent)
+        Text(stringResource(Res.string.common_done), style = KettleType.heading, color = KettleTheme.colors.onAccent)
     }
 
 @Composable
 private fun Section(
-    @StringRes title: Int,
+    title: StringResource,
     content: @Composable ColumnScope.() -> Unit,
 ) = Column(Modifier.padding(top = SectionGap)) {
     Text(
@@ -174,7 +194,7 @@ private fun Section(
  */
 @Composable
 private fun Body(
-    @StringRes id: Int,
+    id: StringResource,
     padding: PaddingValues = PaddingValues(bottom = ParagraphGap),
 ) = Text(
     codeSpans(stringResource(id)),

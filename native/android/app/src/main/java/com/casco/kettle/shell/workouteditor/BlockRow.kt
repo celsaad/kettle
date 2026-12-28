@@ -9,13 +9,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.WorkoutBlock
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.form.DurationButton
 import com.casco.kettle.shell.form.RemoveButton
 import com.casco.kettle.shell.list.ListRowMinHeight
@@ -23,6 +21,10 @@ import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.workoutEditor_removeAccessibility
+import com.casco.kettle.ui.res.workoutEditor_restLength
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * One plain block (#440), a flat row: its grip, its name and target ("3 × 6–12 · rest 1:15"), and ×. A
@@ -55,12 +57,12 @@ internal fun BlockRow(
             }
             rest?.let {
                 DurationButton(
-                    stringResource(R.string.workoutEditor_restLength),
+                    stringResource(Res.string.workoutEditor_restLength),
                     block.configOverride?.durationSec ?: it.durationSec,
                 ) { seconds -> actions.restLength(seconds, it.durationSec) }
             }
             RemoveButton(
-                stringResource(R.string.workoutEditor_removeAccessibility, exercise.name),
+                stringResource(Res.string.workoutEditor_removeAccessibility, exercise.name),
                 onClick = actions.remove,
             )
         }

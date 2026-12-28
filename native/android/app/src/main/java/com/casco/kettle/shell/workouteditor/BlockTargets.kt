@@ -1,16 +1,22 @@
 package com.casco.kettle.shell.workouteditor
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.UnitSystem
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.timeRange
 import com.casco.kettle.shell.i18n.timeText
 import com.casco.kettle.shell.library.exerciseSummary
 import com.casco.kettle.shell.library.exerciseTarget
 import com.casco.kettle.shell.library.rangeLabel
 import com.casco.kettle.shell.library.weightSuffix
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.format_repsList
+import com.casco.kettle.ui.res.workoutEditor_memberHold
+import com.casco.kettle.ui.res.workoutEditor_memberHoldOpen
+import com.casco.kettle.ui.res.workoutEditor_restSuffix
+import com.casco.kettle.ui.res.workoutEditor_targetHold
+import com.casco.kettle.ui.res.workoutEditor_targetHoldOpen
+import org.jetbrains.compose.resources.stringResource
 
 // What a block's row says under its name (#440), in m:ss where it's a time, as every timed line is
 // (#462). Reps and holds are written here; the timed types take the library's own line.
@@ -31,9 +37,9 @@ internal fun blockTarget(
             val min = config.holdSecMin
             val hold =
                 if (min == null) {
-                    stringResource(R.string.workoutEditor_targetHoldOpen, config.sets)
+                    stringResource(Res.string.workoutEditor_targetHoldOpen, config.sets)
                 } else {
-                    stringResource(R.string.workoutEditor_targetHold, timeRange(min, config.holdSecMax), config.sets)
+                    stringResource(Res.string.workoutEditor_targetHold, timeRange(min, config.holdSecMax), config.sets)
                 }
             hold + restSuffix(config.restSec)
         }
@@ -55,7 +61,7 @@ internal fun memberTarget(
     when (config) {
         is ExerciseConfig.Reps -> {
             stringResource(
-                R.string.format_repsList,
+                Res.string.format_repsList,
                 rangeLabel(config.targetRepsMin.toDouble(), config.targetRepsMax?.toDouble()),
             ) + weightSuffix(config.targetWeightKg, units)
         }
@@ -63,11 +69,11 @@ internal fun memberTarget(
         is ExerciseConfig.TimedHold -> {
             config.holdSecMin?.let {
                 stringResource(
-                    R.string.workoutEditor_memberHold,
+                    Res.string.workoutEditor_memberHold,
                     timeRange(it, config.holdSecMax),
                 )
             }
-                ?: stringResource(R.string.workoutEditor_memberHoldOpen)
+                ?: stringResource(Res.string.workoutEditor_memberHoldOpen)
         }
 
         else -> {
@@ -78,4 +84,4 @@ internal fun memberTarget(
 /** " · rest 1:15", or nothing for no rest. */
 @Composable
 private fun restSuffix(seconds: Double): String =
-    if (seconds > 0) " · " + stringResource(R.string.workoutEditor_restSuffix, timeText(seconds)) else ""
+    if (seconds > 0) " · " + stringResource(Res.string.workoutEditor_restSuffix, timeText(seconds)) else ""

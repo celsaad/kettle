@@ -29,13 +29,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.casco.kettle.domain.FieldUnit
 import com.casco.kettle.domain.UnitSystem
+import com.casco.kettle.shell.i18n.weightUnitName
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.exerciseForm_fieldWithUnit
-import com.casco.kettle.ui.res.units_kg
-import com.casco.kettle.ui.res.units_lb
 import com.casco.kettle.ui.res.units_metres
 import com.casco.kettle.ui.res.units_minutes
 import com.casco.kettle.ui.res.units_seconds
@@ -127,10 +126,9 @@ internal fun unitSuffix(
     unit: FieldUnit?,
     units: UnitSystem,
 ): String? {
-    val weight = if (units == UnitSystem.IMPERIAL) Res.string.units_lb else Res.string.units_kg
     val suffix =
         when (unit) {
-            FieldUnit.Weight -> weight
+            FieldUnit.Weight -> weightUnitName(units)
             FieldUnit.Seconds -> Res.string.units_seconds
             FieldUnit.Minutes -> Res.string.units_minutes
             FieldUnit.Metres -> Res.string.units_metres

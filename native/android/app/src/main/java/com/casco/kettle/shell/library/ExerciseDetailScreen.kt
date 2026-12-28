@@ -22,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -47,7 +46,13 @@ import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
 import com.casco.kettle.shell.theme.card
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.exerciseDetail_edit
+import com.casco.kettle.ui.res.exerciseDetail_equipment
+import com.casco.kettle.ui.res.exerciseDetail_missing
+import com.casco.kettle.ui.res.exerciseDetail_yaml
 import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -117,7 +122,7 @@ fun ExerciseDetailScreen(
                     )
                 }
                 Text(
-                    stringResource(R.string.exerciseDetail_missing),
+                    stringResource(Res.string.exerciseDetail_missing),
                     Modifier.padding(top = Spacing.one),
                     style = KettleType.default,
                     color = KettleTheme.colors.textSecondary,
@@ -149,8 +154,8 @@ private fun Actions(
 ) = BackRow {
     Spacer(Modifier.weight(1f))
     // The file's own name for it, in the file's face, with "</>" (#486), as the board draws it.
-    OutlinedPill(stringResource(R.string.exerciseDetail_yaml), onYaml, code = true)
-    OutlinedPill(stringResource(R.string.exerciseDetail_edit), onEdit)
+    OutlinedPill(stringResource(Res.string.exerciseDetail_yaml), onYaml, code = true)
+    OutlinedPill(stringResource(Res.string.exerciseDetail_edit), onEdit)
 }
 
 /** Its type, its name, its target with the rest between sets, its drawing and its notes. */
@@ -187,7 +192,7 @@ private fun Identity(
     )
     // The place a long list shows whole (#394): Library's row cuts it to one line.
     EquipmentList(
-        stringResource(R.string.exerciseDetail_equipment),
+        stringResource(Res.string.exerciseDetail_equipment),
         exercise.equipment,
         Modifier.padding(top = Spacing.three),
     )

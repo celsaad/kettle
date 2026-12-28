@@ -10,7 +10,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -19,7 +18,6 @@ import com.casco.kettle.domain.GridWeek
 import com.casco.kettle.domain.ProgramWeek
 import com.casco.kettle.domain.SlotPlace
 import com.casco.kettle.domain.overrideNote
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.describe.overrideLines
 import com.casco.kettle.shell.home.weekLabel
 import com.casco.kettle.shell.list.ListHeaderRule
@@ -29,6 +27,16 @@ import com.casco.kettle.shell.list.RowStartButton
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.programDetail_dayN
+import com.casco.kettle.ui.res.programDetail_dayOfNext
+import com.casco.kettle.ui.res.programDetail_earlier
+import com.casco.kettle.ui.res.programDetail_nextTag
+import com.casco.kettle.ui.res.programDetail_restDay
+import com.casco.kettle.ui.res.programDetail_rowPreview
+import com.casco.kettle.ui.res.programDetail_startAccessibility
+import com.casco.kettle.ui.res.programs_week
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The selected week's days (#437): each its label, its workout, where it stands ("Earlier", or a Next
@@ -45,8 +53,8 @@ internal fun DayList(
     // Its own column, so the screen's spacing between sections doesn't land between the rows too.
     Column {
         Heading(
-            stringResource(R.string.programs_week, week.week),
-            stringResource(R.string.programDetail_dayOfNext, week.slots.size, next + 1).takeIf {
+            stringResource(Res.string.programs_week, week.week),
+            stringResource(Res.string.programDetail_dayOfNext, week.slots.size, next + 1).takeIf {
                 week.week == current &&
                     next >= 0
             },
@@ -67,9 +75,9 @@ private fun DayRow(
 ) {
     val colors = KettleTheme.colors
     // User data, verbatim; an empty `day` is none, as the schema takes `day: ""`.
-    val label = day.slot.day?.takeIf { it.isNotEmpty() } ?: stringResource(R.string.programDetail_dayN, number)
+    val label = day.slot.day?.takeIf { it.isNotEmpty() } ?: stringResource(Res.string.programDetail_dayN, number)
     val training = day.slot as? ProgramWeek.Training
-    val preview = stringResource(R.string.programDetail_rowPreview)
+    val preview = stringResource(Res.string.programDetail_rowPreview)
     Box(
         if (training !=
             null
@@ -83,7 +91,7 @@ private fun DayRow(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.half)) {
                 Text(label, style = KettleType.smallMedium, color = colors.textSecondary)
                 Text(
-                    training?.let(slot::workoutName) ?: stringResource(R.string.programDetail_restDay),
+                    training?.let(slot::workoutName) ?: stringResource(Res.string.programDetail_restDay),
                     style = KettleType.rowTitle,
                     color = if (training != null) colors.text else colors.textSecondary,
                 )
@@ -104,7 +112,9 @@ private fun DayRow(
             Place(day.place)
             training?.let {
                 // Named by week and day, as the Next card's label is: a bare "Start Monday" says which Monday.
-                RowStartButton(stringResource(R.string.programDetail_startAccessibility, weekLabel(it.week, it.day))) {
+                RowStartButton(
+                    stringResource(Res.string.programDetail_startAccessibility, weekLabel(it.week, it.day)),
+                ) {
                     slot.run(it)
                 }
             }
@@ -138,12 +148,16 @@ private fun Place(place: SlotPlace) {
     val colors = KettleTheme.colors
     when (place) {
         SlotPlace.Behind -> {
-            Text(stringResource(R.string.programDetail_earlier), style = KettleType.small, color = colors.textSecondary)
+            Text(
+                stringResource(Res.string.programDetail_earlier),
+                style = KettleType.small,
+                color = colors.textSecondary,
+            )
         }
 
         SlotPlace.Current -> {
             Text(
-                stringResource(R.string.programDetail_nextTag),
+                stringResource(Res.string.programDetail_nextTag),
                 Modifier
                     .background(
                         colors.accentText,

@@ -20,17 +20,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.ExerciseDraft
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.form.PickerButton
 import com.casco.kettle.shell.library.ExerciseBadge
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.exerciseEditor_nextHint
+import com.casco.kettle.ui.res.exerciseEditor_nextLabel
+import com.casco.kettle.ui.res.exerciseEditor_nextNone
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The exercise's `next:` (#715): the harder exercise to move on to, picked from [choices] (`nextChoices`,
@@ -47,13 +50,13 @@ internal fun NextExerciseField(
     val colors = KettleTheme.colors
     var open by rememberSaveable { mutableStateOf(false) }
     val toggle = { open = !open }
-    val none = stringResource(R.string.exerciseEditor_nextNone)
+    val none = stringResource(Res.string.exerciseEditor_nextNone)
     val chosen = draft.next?.let { id -> choices.firstOrNull { it.id == id }?.name ?: id }
-    val label = stringResource(R.string.exerciseEditor_nextLabel)
+    val label = stringResource(Res.string.exerciseEditor_nextLabel)
     Label(label, compact = false)
     PickerButton(label, chosen ?: none, open, toggle)
     Text(
-        stringResource(R.string.exerciseEditor_nextHint),
+        stringResource(Res.string.exerciseEditor_nextHint),
         Modifier.padding(top = Spacing.one),
         style = KettleType.small,
         color = colors.textSecondary,

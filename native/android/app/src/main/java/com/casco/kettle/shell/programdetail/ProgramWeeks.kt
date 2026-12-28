@@ -37,7 +37,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -47,14 +46,26 @@ import com.casco.kettle.domain.GridWeek
 import com.casco.kettle.domain.ProgramPosition
 import com.casco.kettle.domain.SlotPlace
 import com.casco.kettle.domain.programGrid
-import com.casco.kettle.shell.R
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.list.AsideHeading
 import com.casco.kettle.shell.list.fieldFill
 import com.casco.kettle.shell.theme.KettleColors
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.programDetail_changed
+import com.casco.kettle.ui.res.programDetail_changedDays
+import com.casco.kettle.ui.res.programDetail_changedDays_zero
+import com.casco.kettle.ui.res.programDetail_earlier
+import com.casco.kettle.ui.res.programDetail_later
+import com.casco.kettle.ui.res.programDetail_nextTag
+import com.casco.kettle.ui.res.programDetail_rest
+import com.casco.kettle.ui.res.programDetail_thisWeek
+import com.casco.kettle.ui.res.programDetail_weeks
+import com.casco.kettle.ui.res.programDetail_weeksHint
+import com.casco.kettle.ui.res.programs_week
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The program's weeks (#437): a tab per week, each slot a square placed by position, not completion,
@@ -80,7 +91,7 @@ internal fun ProgramWeeks(
     val selected = picked?.takeIf { pick -> grid.any { it.week == pick } } ?: current
     val colors = KettleTheme.colors
     Column {
-        Heading(stringResource(R.string.programDetail_weeks), stringResource(R.string.programDetail_weeksHint))
+        Heading(stringResource(Res.string.programDetail_weeks), stringResource(Res.string.programDetail_weeksHint))
         Column(Modifier.selectableGroup()) {
             grid.forEach { week ->
                 WeekTab(week, current, week.week == selected) {
@@ -117,16 +128,16 @@ private fun WeekTab(
     onSelect: () -> Unit,
 ) {
     val colors = KettleTheme.colors
-    val label = stringResource(R.string.programs_week, week.week)
+    val label = stringResource(Res.string.programs_week, week.week)
     val status =
         when {
-            week.week < current -> stringResource(R.string.programDetail_earlier)
-            week.week == current -> stringResource(R.string.programDetail_thisWeek)
+            week.week < current -> stringResource(Res.string.programDetail_earlier)
+            week.week == current -> stringResource(Res.string.programDetail_thisWeek)
             else -> null
         }
     val changed = week.slots.count { it.changed }
     val changedText =
-        pluralText(R.plurals.programDetail_changedDays, R.string.programDetail_changedDays_zero, changed).takeIf {
+        pluralText(Res.plurals.programDetail_changedDays, Res.string.programDetail_changedDays_zero, changed).takeIf {
             changed >
                 0
         }
@@ -232,9 +243,9 @@ private fun DrawScope.ring(
 private fun Legend(colors: KettleColors) {
     val items =
         listOf(
-            SlotPlace.Behind to R.string.programDetail_earlier,
-            SlotPlace.Current to R.string.programDetail_nextTag,
-            SlotPlace.Ahead to R.string.programDetail_later,
+            SlotPlace.Behind to Res.string.programDetail_earlier,
+            SlotPlace.Current to Res.string.programDetail_nextTag,
+            SlotPlace.Ahead to Res.string.programDetail_later,
         )
     FlowRow(
         Modifier.padding(top = Spacing.two).clearAndSetSemantics {},
@@ -244,10 +255,10 @@ private fun Legend(colors: KettleColors) {
         items.forEach { (place, label) ->
             LegendItem(stringResource(label)) { drawSlot(GridSlot(0, LegendSlot, place), Offset.Zero, colors) }
         }
-        LegendItem(stringResource(R.string.programDetail_rest)) {
+        LegendItem(stringResource(Res.string.programDetail_rest)) {
             drawSlot(GridSlot(0, LegendRest, SlotPlace.Ahead), Offset.Zero, colors)
         }
-        LegendItem(stringResource(R.string.programDetail_changed)) {
+        LegendItem(stringResource(Res.string.programDetail_changed)) {
             drawCircle(colors.text, DOT.toPx() / 2, Offset(SQUARE.toPx() / 2, SQUARE.toPx() / 2))
         }
     }

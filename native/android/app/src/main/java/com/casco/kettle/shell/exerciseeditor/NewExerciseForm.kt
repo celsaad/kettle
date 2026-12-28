@@ -12,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.ExerciseDraft
@@ -20,13 +19,16 @@ import com.casco.kettle.domain.ExerciseProblem
 import com.casco.kettle.domain.ExerciseSubmit
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.submitExercise
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.ItemDraft
 import com.casco.kettle.shell.form.EditorButtons
 import com.casco.kettle.shell.form.SmallButton
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.workoutEditor_createAndAdd
+import com.casco.kettle.ui.res.workoutEditor_useExisting
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The exercise form's mini version, as RN's new-exercise form was: embedded in the workout editor's
@@ -70,14 +72,14 @@ fun NewExerciseForm(
             )
             (it as? ExerciseProblem.NameTaken)?.let { taken ->
                 SmallButton(
-                    stringResource(R.string.workoutEditor_useExisting, taken.existing.name),
+                    stringResource(Res.string.workoutEditor_useExisting, taken.existing.name),
                     colors.accentText,
                     Modifier.padding(top = Spacing.two - 2.dp),
                 ) { actions.useExisting(taken.existing) }
             }
         }
         EditorButtons(
-            stringResource(R.string.workoutEditor_createAndAdd),
+            stringResource(Res.string.workoutEditor_createAndAdd),
             onCancel = actions.cancel,
             onPrimary = {
                 when (val submitted = submitExercise(draft, null, units, exercises)) {

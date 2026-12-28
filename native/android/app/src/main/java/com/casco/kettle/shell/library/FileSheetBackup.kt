@@ -22,12 +22,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Session
 import com.casco.kettle.domain.backupFolderLabel
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.list.ListRowMinHeight
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.settings.BackupActions
@@ -42,8 +40,17 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.rememberWidestText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.file_backupChange
+import com.casco.kettle.ui.res.settings_backupFolder
+import com.casco.kettle.ui.res.settings_backupFolderNone
+import com.casco.kettle.ui.res.settings_backupForget
+import com.casco.kettle.ui.res.settings_backupForgetDetail
+import com.casco.kettle.ui.res.settings_backupInProgress
+import com.casco.kettle.ui.res.settings_backupNow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The backup folder as one row (#413): the folder, and Back up now beside it once there is one. With
@@ -125,13 +132,13 @@ private fun FolderLine(
 ) {
     val pill =
         rememberWidestText(
-            listOf(stringResource(R.string.settings_backupNow), stringResource(R.string.settings_backupInProgress)),
+            listOf(stringResource(Res.string.settings_backupNow), stringResource(Res.string.settings_backupInProgress)),
             KettleType.smallMedium,
         ) + PILL_INSET * 2
     val folderWords =
         maxOf(
-            rememberWidestText(words(stringResource(R.string.settings_backupFolder)), KettleType.rowLabel),
-            rememberWidestText(words(label ?: stringResource(R.string.settings_backupFolderNone)), KettleType.small),
+            rememberWidestText(words(stringResource(Res.string.settings_backupFolder)), KettleType.rowLabel),
+            rememberWidestText(words(label ?: stringResource(Res.string.settings_backupFolderNone)), KettleType.small),
         )
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         if (button == null || folderWords + Spacing.two + pill <= maxWidth) {
@@ -167,9 +174,9 @@ private fun Folder(
             .padding(vertical = Spacing.two),
         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
     ) {
-        Text(stringResource(R.string.settings_backupFolder), style = KettleType.rowLabel, color = colors.text)
+        Text(stringResource(Res.string.settings_backupFolder), style = KettleType.rowLabel, color = colors.text)
         Text(
-            label ?: stringResource(R.string.settings_backupFolderNone),
+            label ?: stringResource(Res.string.settings_backupFolderNone),
             style = KettleType.small,
             color = colors.textSecondary,
         )
@@ -197,7 +204,7 @@ private fun BackUpNow(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            stringResource(if (running) R.string.settings_backupInProgress else R.string.settings_backupNow),
+            stringResource(if (running) Res.string.settings_backupInProgress else Res.string.settings_backupNow),
             style = KettleType.smallMedium,
             color = colors.text,
         )
@@ -217,10 +224,10 @@ private fun FolderDialog(
     onForget: () -> Unit,
 ) = KettleAlertDialog(
     title = label,
-    body = stringResource(R.string.settings_backupForgetDetail),
+    body = stringResource(Res.string.settings_backupForgetDetail),
     onDismissRequest = onDismiss,
-    confirm = DialogAction(stringResource(R.string.file_backupChange), onChange),
-    dismiss = DialogAction(stringResource(R.string.settings_backupForget), onForget),
+    confirm = DialogAction(stringResource(Res.string.file_backupChange), onChange),
+    dismiss = DialogAction(stringResource(Res.string.settings_backupForget), onForget),
 )
 
 private val PillShape = RoundedCornerShape(percent = 50)

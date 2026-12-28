@@ -208,7 +208,7 @@ private fun SourceCard(source: ImportSource) {
             }
 
             is ImportSource.Pack -> {
-                stringResource(packStrings(source.id).name) to
+                packName(source.id) to
                     stringResource(R.string.import_packs_sourceDetail)
             }
         }

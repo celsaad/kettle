@@ -67,6 +67,10 @@ fun ProgressChart(
     val to = window.endInclusive
     val middle = from + (to - from) / 2
 
+    // Worded here, since drawing can't read a string. The axis's values don't depend on the width, so 0 does.
+    val axis = progressChartLayout(sessions, window, width = 0f, readings::display, readings.minStep).ticks
+    val axisLabels = axis.mapIndexed { index, tick -> readings.axis(tick.value, top = index == axis.lastIndex) }
+
     Canvas(
         Modifier
             .fillMaxWidth()
@@ -76,7 +80,7 @@ fun ProgressChart(
         // The layout works in dp, the units its paddings are written in.
         val layout = progressChartLayout(sessions, window, size.width / density, readings::display, readings.minStep)
         if (layout.points.isEmpty()) return@Canvas
-        drawTicks(layout, colors) { tick, top -> measurer.measure(readings.axis(tick, top), secondary) }
+        drawTicks(layout, colors) { index -> measurer.measure(axisLabels[index], secondary) }
         drawSeries(layout, colors)
 
         val dateBaseline = (CHART_HEIGHT - DATE_DROP).dp.toPx()
@@ -95,14 +99,14 @@ fun ProgressChart(
 private fun DrawScope.drawTicks(
     layout: ChartLayout,
     colors: KettleColors,
-    measure: (Double, Boolean) -> TextLayoutResult,
+    measure: (Int) -> TextLayoutResult,
 ) {
     val dash = PathEffect.dashPathEffect(floatArrayOf(DASH.dp.toPx(), GAP.dp.toPx()))
     layout.ticks.forEachIndexed { index, tick ->
         val y = tick.y.dp.toPx()
         if (index > 0) drawLine(colors.border, Offset(0f, y), Offset(size.width, y), 1.dp.toPx(), pathEffect = dash)
         drawAnchored(
-            measure(tick.value, index == layout.ticks.lastIndex),
+            measure(index),
             Anchor.End,
             size.width,
             y - TICK_RISE.dp.toPx(),

@@ -26,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.HistorySessionView
 import com.casco.kettle.domain.HistoryStats
@@ -43,7 +42,6 @@ import com.casco.kettle.domain.historyStats
 import com.casco.kettle.domain.historyWeeks
 import com.casco.kettle.domain.recordsAtTheTime
 import com.casco.kettle.domain.startOfWeek
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.export.logShareRefused
 import com.casco.kettle.shell.export.rememberFileShare
 import com.casco.kettle.shell.files.LatestFiles
@@ -52,7 +50,6 @@ import com.casco.kettle.shell.files.unitsOrDevice
 import com.casco.kettle.shell.files.writeOrRefusal
 import com.casco.kettle.shell.i18n.firstWeekday
 import com.casco.kettle.shell.i18n.formatDayRange
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.list.AsideHeading
 import com.casco.kettle.shell.list.ListHeaderRule
 import com.casco.kettle.shell.list.ListRowSeparator
@@ -73,6 +70,27 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.analytics_hoursMinutes
+import com.casco.kettle.ui.res.common_cancel
+import com.casco.kettle.ui.res.common_delete
+import com.casco.kettle.ui.res.format_adHocSession
+import com.casco.kettle.ui.res.format_session
+import com.casco.kettle.ui.res.format_session_zero
+import com.casco.kettle.ui.res.format_set
+import com.casco.kettle.ui.res.format_set_zero
+import com.casco.kettle.ui.res.history_deleteConfirmBody
+import com.casco.kettle.ui.res.history_deleteConfirmTitle
+import com.casco.kettle.ui.res.history_empty
+import com.casco.kettle.ui.res.history_matchCount
+import com.casco.kettle.ui.res.history_problemsTitle
+import com.casco.kettle.ui.res.history_problemsTitle_zero
+import com.casco.kettle.ui.res.history_searchPlaceholder
+import com.casco.kettle.ui.res.history_summaryLine
+import com.casco.kettle.ui.res.history_thisWeek
+import com.casco.kettle.ui.res.history_undated
+import com.casco.kettle.ui.res.history_weekSummary
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -84,6 +102,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 /** What the Progress tab draws in its Sessions section (#411). */
@@ -182,7 +201,7 @@ fun HistoryScreen(
     val logged = log?.logged.orEmpty()
     val rows = remember(logged, library, time.now, time.zone) { historyRows(logged, library, time) }
     val records = remember(logged) { recordsAtTheTime(logged) }
-    val adHoc = stringResource(R.string.format_adHocSession)
+    val adHoc = stringResource(Res.string.format_adHocSession)
     val listing =
         remember(logged, rows, query, adHoc, time.firstWeekday) {
             Listing(logged, rows, query, adHoc, time.firstWeekday)
@@ -367,13 +386,13 @@ private fun ListTop(
     if (errors.isNotEmpty()) Problems(errors)
     if (empty) {
         Text(
-            stringResource(R.string.history_empty),
+            stringResource(Res.string.history_empty),
             Modifier.padding(top = Spacing.three),
             style = KettleType.default,
             color = KettleTheme.colors.textSecondary,
         )
     } else {
-        SearchBar(query, onQuery, stringResource(R.string.history_searchPlaceholder))
+        SearchBar(query, onQuery, stringResource(Res.string.history_searchPlaceholder))
     }
 }
 
@@ -384,8 +403,8 @@ private fun ListTop(
 @Composable
 private fun weekTitles(time: HistoryTime): (LocalDate?) -> String {
     val locale = LocalConfiguration.current.locales[0]
-    val thisWeek = stringResource(R.string.history_thisWeek)
-    val undated = stringResource(R.string.history_undated)
+    val thisWeek = stringResource(Res.string.history_thisWeek)
+    val undated = stringResource(Res.string.history_undated)
     val today = time.now.toLocalDateTime(time.zone).date
     val current = startOfWeek(today, time.firstWeekday)
     return { start ->
@@ -417,9 +436,9 @@ private fun WeekHeader(
     AsideHeading(
         title,
         stringResource(
-            R.string.history_weekSummary,
-            pluralText(R.plurals.format_session, R.string.format_session_zero, stats.sessions),
-            stringResource(R.string.analytics_hoursMinutes, stats.hours, stats.minutes),
+            Res.string.history_weekSummary,
+            pluralText(Res.plurals.format_session, Res.string.format_session_zero, stats.sessions),
+            stringResource(Res.string.analytics_hoursMinutes, stats.hours, stats.minutes),
         ),
         Modifier.padding(top = Spacing.four, bottom = Spacing.one),
     )
@@ -440,13 +459,13 @@ private fun SummaryLine(
 ) {
     val totals =
         stringResource(
-            R.string.history_summaryLine,
-            pluralText(R.plurals.format_session, R.string.format_session_zero, stats.sessions),
-            pluralText(R.plurals.format_set, R.string.format_set_zero, stats.sets),
+            Res.string.history_summaryLine,
+            pluralText(Res.plurals.format_session, Res.string.format_session_zero, stats.sessions),
+            pluralText(Res.plurals.format_set, Res.string.format_set_zero, stats.sets),
             // Stats' reading of a time, so the two screens say one total in one form.
-            stringResource(R.string.analytics_hoursMinutes, stats.hours, stats.minutes),
+            stringResource(Res.string.analytics_hoursMinutes, stats.hours, stats.minutes),
         )
-    val line = "${stringResource(R.string.history_matchCount, matched.shown, matched.total)} · $totals"
+    val line = "${stringResource(Res.string.history_matchCount, matched.shown, matched.total)} · $totals"
     Text(
         line,
         Modifier.padding(top = 2.dp, bottom = Spacing.two),
@@ -471,7 +490,7 @@ private fun Problems(errors: List<String>) {
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(
-            pluralText(R.plurals.history_problemsTitle, R.string.history_problemsTitle_zero, errors.size),
+            pluralText(Res.plurals.history_problemsTitle, Res.string.history_problemsTitle_zero, errors.size),
             style = KettleType.smallMedium,
             color = colors.accentText,
         )
@@ -488,10 +507,10 @@ private fun DeleteDialog(
 ) {
     val date = sessionDate(row)
     KettleAlertDialog(
-        title = stringResource(R.string.history_deleteConfirmTitle),
-        body = stringResource(R.string.history_deleteConfirmBody, date, name),
+        title = stringResource(Res.string.history_deleteConfirmTitle),
+        body = stringResource(Res.string.history_deleteConfirmBody, date, name),
         onDismissRequest = onDismiss,
-        confirm = DialogAction(stringResource(R.string.common_delete), onConfirm),
-        dismiss = DialogAction(stringResource(R.string.common_cancel), onDismiss),
+        confirm = DialogAction(stringResource(Res.string.common_delete), onConfirm),
+        dismiss = DialogAction(stringResource(Res.string.common_cancel), onDismiss),
     )
 }

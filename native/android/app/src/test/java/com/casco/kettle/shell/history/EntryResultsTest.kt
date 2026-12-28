@@ -1,8 +1,8 @@
 package com.casco.kettle.shell.history
 
-import androidx.test.core.app.ApplicationProvider
 import com.casco.kettle.domain.EntryResult
 import com.casco.kettle.domain.UnitSystem
+import com.casco.kettle.shell.i18n.composed
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,12 +17,10 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "pt")
 class EntryResultsTest {
-    private val resources = ApplicationProvider.getApplicationContext<android.content.Context>().resources
-
     private fun text(
         result: EntryResult,
         units: UnitSystem = UnitSystem.METRIC,
-    ) = resources.entryResultText(result, units)
+    ) = composed { entryResultText(result, units) }
 
     // As every time reads (#462), m:ss to the whole second: a half rounds up.
     @Test

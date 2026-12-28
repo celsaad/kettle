@@ -3,10 +3,8 @@ package com.casco.kettle.shell.progress
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.history.HistoryRoute
 import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.Section
@@ -16,6 +14,9 @@ import com.casco.kettle.shell.nav.section
 import com.casco.kettle.shell.stats.StatsRoute
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.tabs_progress
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The Progress tab (#414): "Progress" over Overview and Sessions, as tabs, or side by side when the window
@@ -32,7 +33,7 @@ internal fun ProgressTab(
         sideBySide = true,
         header = {
             Text(
-                stringResource(R.string.tabs_progress),
+                stringResource(Res.string.tabs_progress),
                 Modifier.semantics { heading() },
                 style = KettleType.subtitle,
                 color = KettleTheme.colors.text,

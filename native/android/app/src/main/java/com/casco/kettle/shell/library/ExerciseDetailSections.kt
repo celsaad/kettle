@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -130,7 +129,7 @@ internal fun ProgressSection(
         return
     }
     val progress = trend.progress
-    val readings = Readings(LocalResources.current, progress.kind, files.unitsOrDevice(), progress.timeLine)
+    val readings = Readings(progress.kind, files.unitsOrDevice(), progress.timeLine)
     val dates = Dates(LocalConfiguration.current.locales[0], zone)
     Headline(progress, readings, dates)
     ChartCard(
@@ -213,7 +212,6 @@ internal fun RecentSessions(
     val history = remember(log, exerciseId) { exerciseHistory(log.logged, exerciseId) }
     if (history.isEmpty()) return
     val colors = KettleTheme.colors
-    val resources = LocalResources.current
     val locale = LocalConfiguration.current.locales[0]
     SectionHeading(stringResource(Res.string.exerciseDetail_recent))
     history.forEach { entry ->
@@ -227,7 +225,7 @@ internal fun RecentSessions(
                 color = colors.text,
             )
             Text(
-                resources.entryResultText(entry.result, units),
+                entryResultText(entry.result, units),
                 style = KettleType.smallMedium,
                 color = colors.textSecondary,
             )

@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.home
 
-import android.content.Context
 import androidx.activity.FullyDrawnReporter
 import androidx.activity.FullyDrawnReporterOwner
 import androidx.activity.compose.LocalFullyDrawnReporterOwner
@@ -28,7 +27,6 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.test.core.app.ApplicationProvider
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.Library
@@ -47,10 +45,10 @@ import com.casco.kettle.domain.ThemePreference
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.WorkoutBlock
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.FakeStoredFiles
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.SessionWrites
+import com.casco.kettle.shell.i18n.composed
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.Section
@@ -58,10 +56,13 @@ import com.casco.kettle.shell.nav.Tab
 import com.casco.kettle.shell.nav.routeParams
 import com.casco.kettle.shell.programdetail.PROGRAM_ID_PARAM
 import com.casco.kettle.shell.theme.KettleTheme
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.today_previewAction
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.stringResource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -135,10 +136,11 @@ class HomeScreenTest {
      */
     private fun row(name: String) = compose.onNode(hasText(name) and isButton and !opensPreview)
 
+    private val previewAction by lazy { composed { stringResource(Res.string.today_previewAction) } }
+
     private val opensPreview =
         SemanticsMatcher("opens the workout preview") {
-            it.config.getOrNull(SemanticsActions.OnClick)?.label ==
-                ApplicationProvider.getApplicationContext<Context>().getString(R.string.today_previewAction)
+            it.config.getOrNull(SemanticsActions.OnClick)?.label == previewAction
         }
 
     private fun button(text: String) = compose.onNode(hasText(text) and isButton)

@@ -2,11 +2,11 @@ package com.casco.kettle.shell.progress
 
 import com.casco.kettle.domain.RecordKind
 import com.casco.kettle.domain.UnitSystem
+import com.casco.kettle.shell.i18n.composed
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
@@ -19,23 +19,23 @@ class ReadingsTest {
     private fun readings(
         kind: RecordKind,
         units: UnitSystem = UnitSystem.METRIC,
-    ) = Readings(RuntimeEnvironment.getApplication().resources, kind, units)
+    ) = Readings(kind, units)
 
     @Test
     fun `the top line carries the unit, and the lines under it are bare numbers`() {
         val weight = readings(RecordKind.HeaviestSet, UnitSystem.IMPERIAL)
 
-        assertEquals("60 lb", weight.axis(60.0, top = true))
-        assertEquals("40", weight.axis(40.0, top = false))
-        assertEquals("0", weight.axis(0.0, top = false))
+        assertEquals("60 lb", composed { weight.axis(60.0, top = true) })
+        assertEquals("40", composed { weight.axis(40.0, top = false) })
+        assertEquals("0", composed { weight.axis(0.0, top = false) })
     }
 
     /** A hold's every line is m:ss (#462): "1:30" over a bare "60" read as minutes over seconds. */
     @Test
     fun `a hold's lines are all minutes and seconds, and reps' top in reps`() {
-        assertEquals("1:00", readings(RecordKind.LongestHold).axis(60.0, top = true))
-        assertEquals("0:30", readings(RecordKind.LongestHold).axis(30.0, top = false))
-        assertEquals("15 repetições", readings(RecordKind.MostReps).axis(15.0, top = true))
+        assertEquals("1:00", composed { readings(RecordKind.LongestHold).axis(60.0, top = true) })
+        assertEquals("0:30", composed { readings(RecordKind.LongestHold).axis(30.0, top = false) })
+        assertEquals("15 repetições", composed { readings(RecordKind.MostReps).axis(15.0, top = true) })
     }
 
     /**
@@ -46,12 +46,12 @@ class ReadingsTest {
     fun `an AMRAP's record reads in rounds, and its change pluralises on one`() {
         val rounds = readings(RecordKind.MostRounds)
 
-        assertEquals("7 rodadas", rounds.reading(7.0))
-        assertEquals("12 rodadas", rounds.axis(12.0, top = true))
-        assertEquals("▲ 1 rodada", rounds.change(1.0))
-        assertEquals("+1 rodada", rounds.delta(1.0))
-        assertEquals("−2 rodadas", rounds.delta(-2.0))
-        assertEquals("0 rodadas", rounds.reading(0.0))
+        assertEquals("7 rodadas", composed { rounds.reading(7.0) })
+        assertEquals("12 rodadas", composed { rounds.axis(12.0, top = true) })
+        assertEquals("▲ 1 rodada", composed { rounds.change(1.0) })
+        assertEquals("+1 rodada", composed { rounds.delta(1.0) })
+        assertEquals("−2 rodadas", composed { rounds.delta(-2.0) })
+        assertEquals("0 rodadas", composed { rounds.reading(0.0) })
         assertEquals(1.0, rounds.minStep, 0.0)
     }
 

@@ -14,19 +14,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.ExerciseProgress
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.formatFullDate
 import com.casco.kettle.shell.i18n.formatMonthDay
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.card
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.exerciseProgress_newBest
+import com.casco.kettle.ui.res.exerciseProgress_since
 import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.stringResource
 import java.util.Locale
 import kotlin.time.Instant
 
@@ -59,7 +61,7 @@ internal fun Headline(
         color = if (row.delta == 0.0) colors.textSecondary else colors.text,
     )
     Text(
-        stringResource(R.string.exerciseProgress_since, dates.monthDay(row.sessions.first().at)),
+        stringResource(Res.string.exerciseProgress_since, dates.monthDay(row.sessions.first().at)),
         Modifier.alignByBaseline(),
         style = KettleType.small,
         color = colors.textSecondary,
@@ -101,7 +103,7 @@ internal fun ChartCard(
                         .background(colors.accent, CircleShape),
                 )
                 Text(
-                    stringResource(R.string.exerciseProgress_newBest),
+                    stringResource(Res.string.exerciseProgress_newBest),
                     style = KettleType.small,
                     color = colors.textSecondary,
                 )

@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -32,7 +31,16 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_settings
+import com.casco.kettle.ui.res.today_allWorkouts
+import com.casco.kettle.ui.res.today_emptySession
+import com.casco.kettle.ui.res.today_emptySessionDetail
+import com.casco.kettle.ui.res.today_offThePlan
+import com.casco.kettle.ui.res.today_startEmpty
+import com.casco.kettle.ui.res.today_title
 import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 // Today's own pieces (#412): the date over the title, "Off the plan"'s heading and its empty session.
@@ -47,7 +55,7 @@ internal fun TitleRow(
     onSettings: () -> Unit,
 ) {
     val colors = KettleTheme.colors
-    val settings = stringResource(R.string.common_settings)
+    val settings = stringResource(Res.string.common_settings)
     val locale = LocalConfiguration.current.locales[0]
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
@@ -57,7 +65,7 @@ internal fun TitleRow(
                 color = colors.textSecondary,
             )
             Text(
-                stringResource(R.string.today_title),
+                stringResource(Res.string.today_title),
                 Modifier.semantics { heading() },
                 style = KettleType.subtitle,
                 color = colors.text,
@@ -94,12 +102,12 @@ internal fun OffThePlanHeader(
 ) {
     Row(Modifier.padding(top = Spacing.four), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            stringResource(R.string.today_offThePlan),
+            stringResource(Res.string.today_offThePlan),
             Modifier.weight(1f).semantics { heading() },
             style = KettleType.heading,
             color = KettleTheme.colors.text,
         )
-        if (hasWorkouts) HomeLink(stringResource(R.string.today_allWorkouts), Modifier, onAllWorkouts)
+        if (hasWorkouts) HomeLink(stringResource(Res.string.today_allWorkouts), Modifier, onAllWorkouts)
     }
 }
 
@@ -112,14 +120,14 @@ internal fun EmptySessionRow(onStart: () -> Unit) {
             Modifier.weight(1f).heightIn(min = 48.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text(stringResource(R.string.today_emptySession), style = KettleType.rowTitle, color = colors.text)
+            Text(stringResource(Res.string.today_emptySession), style = KettleType.rowTitle, color = colors.text)
             Text(
-                stringResource(R.string.today_emptySessionDetail),
+                stringResource(Res.string.today_emptySessionDetail),
                 style = KettleType.small,
                 color = colors.textSecondary,
             )
         }
-        RowStartButton(stringResource(R.string.today_startEmpty), StartGlyph.Plus, onStart)
+        RowStartButton(stringResource(Res.string.today_startEmpty), StartGlyph.Plus, onStart)
     }
 }
 

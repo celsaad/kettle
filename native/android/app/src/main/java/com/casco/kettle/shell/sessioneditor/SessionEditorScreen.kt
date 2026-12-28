@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.sessioneditor
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,8 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -51,7 +48,6 @@ import com.casco.kettle.domain.sessionStartDay
 import com.casco.kettle.domain.wholeSeconds
 import com.casco.kettle.domain.withFinished
 import com.casco.kettle.domain.workoutNameFor
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.EditorWrites
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
@@ -69,8 +65,24 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.format_adHocSession
+import com.casco.kettle.ui.res.sessionEditor_emptyBody
+import com.casco.kettle.ui.res.sessionEditor_emptyTitle
+import com.casco.kettle.ui.res.sessionEditor_hint
+import com.casco.kettle.ui.res.sessionEditor_notFoundBody
+import com.casco.kettle.ui.res.sessionEditor_notFoundTitle
+import com.casco.kettle.ui.res.sessionEditor_readOnlyNote
+import com.casco.kettle.ui.res.sessionEditor_restLine
+import com.casco.kettle.ui.res.sessionEditor_restNote
+import com.casco.kettle.ui.res.sessionEditor_runningBody
+import com.casco.kettle.ui.res.sessionEditor_runningTitle
+import com.casco.kettle.ui.res.sessionEditor_subtitle
+import com.casco.kettle.ui.res.sessionEditor_title
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** What the route table draws at `Destination.SessionEditor`, as History's Edit pushes it, with an `id`. */
 @Composable
@@ -129,7 +141,7 @@ fun SessionEditorScreen(
     Column(Modifier.fillMaxSize().imePadding()) {
         Sheet {
             EditorTitleBar(
-                stringResource(R.string.sessionEditor_title),
+                stringResource(Res.string.sessionEditor_title),
                 editor?.let { it::save },
                 editor?.let { refusalText(it, library) },
             )
@@ -159,9 +171,9 @@ private fun Body(
     library: Library,
     units: UnitSystem,
 ) = when (editing) {
-    SessionEditing.NotFound -> Notice(R.string.sessionEditor_notFoundTitle, R.string.sessionEditor_notFoundBody)
-    SessionEditing.Running -> Notice(R.string.sessionEditor_runningTitle, R.string.sessionEditor_runningBody)
-    SessionEditing.NothingToEdit -> Notice(R.string.sessionEditor_emptyTitle, R.string.sessionEditor_emptyBody)
+    SessionEditing.NotFound -> Notice(Res.string.sessionEditor_notFoundTitle, Res.string.sessionEditor_notFoundBody)
+    SessionEditing.Running -> Notice(Res.string.sessionEditor_runningTitle, Res.string.sessionEditor_runningBody)
+    SessionEditing.NothingToEdit -> Notice(Res.string.sessionEditor_emptyTitle, Res.string.sessionEditor_emptyBody)
     is SessionEditing.Editable -> editor?.let { Editing(it, library, units) }
 }
 
@@ -184,9 +196,9 @@ private fun Subtitle(
     val day = sessionStartDay(session, zone) ?: return
     val locale = LocalConfiguration.current.locales[0]
     // The workout's own name, interpolated rather than translated.
-    val name = workoutNameFor(session, library) ?: stringResource(R.string.format_adHocSession)
+    val name = workoutNameFor(session, library) ?: stringResource(Res.string.format_adHocSession)
     Secondary(
-        stringResource(R.string.sessionEditor_subtitle, formatMonthDay(day, locale), name),
+        stringResource(Res.string.sessionEditor_subtitle, formatMonthDay(day, locale), name),
         Modifier.padding(top = 2.dp),
     )
 }
@@ -340,8 +352,7 @@ private fun Editing(
     library: Library,
     units: UnitSystem,
 ) {
-    val resources = LocalResources.current
-    Secondary(stringResource(R.string.sessionEditor_hint), Modifier.padding(top = Spacing.two))
+    Secondary(stringResource(Res.string.sessionEditor_hint), Modifier.padding(top = Spacing.two))
     val byIndex = editor.drafts.withIndex().associateBy { it.value.index }
     var rests = false
     editor.session.entries.forEachIndexed { at, entry ->
@@ -366,7 +377,7 @@ private fun Editing(
                 rests = true
                 Secondary(
                     stringResource(
-                        R.string.sessionEditor_restLine,
+                        Res.string.sessionEditor_restLine,
                         formatClock(wholeSeconds(entry.restTakenSec).toDouble()),
                     ),
                     Modifier.padding(top = Spacing.two),
@@ -377,12 +388,12 @@ private fun Editing(
                 ReadOnlyEntry(
                     exerciseName(library.exercises, entry.exercise),
                     entry,
-                    resources.entryResultText(sessionEntryResult(entry), units),
+                    entryResultText(sessionEntryResult(entry), units),
                 )
             }
         }
     }
-    if (rests) Secondary(stringResource(R.string.sessionEditor_restNote), Modifier.padding(top = Spacing.three))
+    if (rests) Secondary(stringResource(Res.string.sessionEditor_restNote), Modifier.padding(top = Spacing.three))
 }
 
 /** An entry the editor can't rewrite, an EMOM's minute-by-minute log: its name, its result, and why. */
@@ -397,7 +408,7 @@ private fun ReadOnlyEntry(
         ExerciseBadge(entry)
     }
     Text(result, style = KettleType.smallMedium, color = KettleTheme.colors.text)
-    Secondary(stringResource(R.string.sessionEditor_readOnlyNote))
+    Secondary(stringResource(Res.string.sessionEditor_readOnlyNote))
 }
 
 /** Which cell is being edited: an entry's draft, a row of it, and a field of the row. */
@@ -410,8 +421,8 @@ internal data class CellKey(
 /** Why the editor offers nothing to edit. */
 @Composable
 private fun Notice(
-    @StringRes title: Int,
-    @StringRes body: Int,
+    title: StringResource,
+    body: StringResource,
 ) = Column(Modifier.padding(top = Spacing.three), verticalArrangement = Arrangement.spacedBy(Spacing.one)) {
     Text(
         stringResource(title),

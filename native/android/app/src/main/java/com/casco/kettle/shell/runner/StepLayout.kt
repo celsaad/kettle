@@ -55,7 +55,8 @@ import com.casco.kettle.shell.theme.Spacing
  * the controls that read with the number (a rest's −15s and +30s, a reps stepper, a load), which a phone
  * draws in the middle's column right under it and a wider window under the fitted region.
  *
- * In the fitted layout [under] and [controls] scroll with the rest, at its foot, and only [bottom] is pinned.
+ * In the fitted layout [under], [leads] and [controls] scroll with the rest, at its foot, and only [bottom] is
+ * pinned.
  *
  * [leads] is what the step logs that the number doesn't show, an EMOM's reps this minute (#730). It reads
  * after [under] everywhere but a short room, where it comes before the middle, so at 200% text on a small
@@ -64,10 +65,12 @@ import com.casco.kettle.shell.theme.Spacing
  * its logged control in [top] instead, after the name (the reps and loaded-distance steps' load, #721).
  *
  * The slots are movable, so a step whose room crosses the cut-off or a width class (a window dragged, the
- * keyboard up, a foldable opened) keeps what top, middle, under and bottom remember: a load row a tap revealed,
- * an interval's load kept on screen at 0. [controls] don't, crossing short or 600dp: they move in or out of a
- * scroll's own subcomposition, which doesn't carry state across. Nothing there remembers anything today (the
- * effort track, a logged panel); keep it that way, or hoist it.
+ * keyboard up, a foldable opened) keeps what top, middle, under, leads and bottom remember: a load row a tap
+ * revealed, an interval's load kept on screen at 0. [controls] don't, crossing short or 600dp: they move in or
+ * out of a scroll's own subcomposition, which doesn't carry state across. Nothing there remembers anything
+ * today (the effort track, a logged panel); keep it that way, or hoist it. The same holds for a load that a
+ * short room moves from [under] into [top] (#721, #730): it is a new LoadControl on the far side of the cut-off,
+ * which is safe only because LoadControl remembers nothing; its weight is the session's.
  *
  * The top block is RN's 4dp rhythm, the name and last time's row taking a step more. The controls sit 8dp
  * apart, as RN's Done under Pause.

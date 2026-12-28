@@ -184,12 +184,12 @@ class RunnerShortWindowTest : RunnerScreenHarness() {
     }
 
     // A loaded distance's top alone, a two-line step label at 200% text, the name and Sets and Swap, filled a
-    // short room's scroll, so its load comes straight after the name (#730). On a 480dp room it fits whole;
+    // short room's scroll, so its load comes straight after the name (#730). In a 480dp window it fits whole;
     // at 440dp, a 480dp phone less its bars, it's on screen and starts above Pause, its −/+ cut by the edge.
 
     @Test
     @Config(qualifiers = "pt-w320dp-h480dp")
-    fun `at 200 percent text in a 480dp room a loaded distance's load sits above Pause`() {
+    fun `at 200 percent text in a 480dp window a loaded distance's load sits above Pause`() {
         fontScale = 2f
         show(running(sledPlan()))
         assertAbove("Diminuir carga", "Pausar")
@@ -207,7 +207,7 @@ class RunnerShortWindowTest : RunnerScreenHarness() {
 
     @Test
     @Config(qualifiers = "pt-w320dp-h480dp")
-    fun `at 200 percent text in a 480dp room the next set's load sits above Skip rest`() {
+    fun `at 200 percent text in a 480dp window the next set's load sits above Skip rest`() {
         fontScale = 2f
         val plan = sledPlan()
         show(running(plan, started(plan).advanced()))
@@ -237,13 +237,19 @@ class RunnerShortWindowTest : RunnerScreenHarness() {
         assertTrue("the clock ends at ${clock.bottom}, −15s starts at ${cut.top}", clock.bottom <= cut.top)
     }
 
-    /** A guard: past the short cut-off the load reads under the clock, as it always has, and so does the next one. */
+    /** A guard: past the short cut-off each load reads under its clock, as it always has, and is drawn once. */
     @Test
     @Config(qualifiers = "pt-w411dp-h800dp")
-    fun `in a room past the cut-off a loaded distance's load stays under the clock`() {
-        show(running(sledPlan()))
+    fun `in a room past the cut-off a loaded distance's loads stay under their clocks`() {
+        val plan = sledPlan()
+        show(running(plan))
         val clock = compose.onNodeWithText("0:00").getUnclippedBoundsInRoot()
         val load = button("Aumentar carga").getUnclippedBoundsInRoot()
         assertTrue("the clock ends at ${clock.bottom}, the load starts at ${load.top}", clock.bottom <= load.top)
+
+        show(running(plan, started(plan).advanced()))
+        val rest = compose.onNodeWithText("1:30").getUnclippedBoundsInRoot()
+        val next = button("Aumentar carga").getUnclippedBoundsInRoot()
+        assertTrue("the rest ends at ${rest.bottom}, the next load starts at ${next.top}", rest.bottom <= next.top)
     }
 }

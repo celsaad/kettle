@@ -5,6 +5,8 @@ import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.os.Looper
 import com.casco.kettle.shell.MainActivity
@@ -15,6 +17,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.TimeZone
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -86,6 +89,21 @@ class NextUpWidgetRefreshTest {
         }
 
         assertEquals(listOf(7, 8), drawn.sorted())
+    }
+
+    // Nothing catches past this job: what escaped it would end the process, a running workout with it.
+    @Test
+    fun `a system that won't say what's placed costs the refresh and nothing else`() {
+        val refusing =
+            object : ContextWrapper(context) {
+                override fun getApplicationContext(): Context = this
+
+                override fun getSystemService(name: String): Any = error("refused")
+            }
+        val refresh = NextUpWidgetRefresh.request(refusing) { _, _ -> }
+        runBlocking { refresh.join() }
+
+        assertFalse(refresh.isCancelled)
     }
 
     // As the app opens after a force-stop, which cancelled it.

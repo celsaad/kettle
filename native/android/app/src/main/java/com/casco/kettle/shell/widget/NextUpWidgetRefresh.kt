@@ -67,9 +67,12 @@ object NextUpWidgetRefresh {
         val app = context.applicationContext
         count()
         return scope.launch {
-            val placed = placed(app)
-            if (placed.isNotEmpty()) attempt { scheduleDayTurn(app) }
-            for (id in placed) attempt { draw(app, id) }
+            // The question too: nothing else catches in this scope, and what escaped would end a running workout.
+            attempt {
+                val placed = placed(app)
+                if (placed.isNotEmpty()) attempt { scheduleDayTurn(app) }
+                for (id in placed) attempt { draw(app, id) }
+            }
         }
     }
 

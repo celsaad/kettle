@@ -313,9 +313,7 @@ private fun Message(
             line,
             style =
                 TextStyle(
-                    widgetColor {
-                        text
-                    },
+                    widgetColor { text },
                     fontSize = KettleType.small.fontSize,
                 ),
             maxLines = layout.messageLines,

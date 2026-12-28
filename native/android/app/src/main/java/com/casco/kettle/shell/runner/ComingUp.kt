@@ -32,8 +32,8 @@ import com.casco.kettle.shell.i18n.formatClock
 import com.casco.kettle.shell.i18n.strings
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
-import com.casco.kettle.ui.i18n.pluralText
 import com.casco.kettle.shell.timeline.circuitWord
+import com.casco.kettle.ui.i18n.pluralText
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.common_close
 import com.casco.kettle.ui.res.session_comingUp_circuitRounds

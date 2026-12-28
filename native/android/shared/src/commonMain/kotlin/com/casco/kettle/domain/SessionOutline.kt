@@ -136,6 +136,7 @@ private fun circuitItems(
     val rounds = work.map { it.round }.distinct()
     val inRound = { round: Long -> work.filter { it.round == round } }
     val namesIn = { round: Long -> distinctMembers(inRound(round)).map { it.step.exerciseName } }
+    val name = work.firstOrNull()?.circuit?.name
 
     return when {
         work.isEmpty() -> {
@@ -143,7 +144,7 @@ private fun circuitItems(
         }
 
         visit == null -> {
-            listOf(UpcomingItem.Circuit(blockIndex, rounds.size, namesIn(rounds.first()), work.first().circuit?.name))
+            listOf(UpcomingItem.Circuit(blockIndex, rounds.size, namesIn(rounds.first()), name))
         }
 
         // "First round with work left", not "the current round": on the last member of a round, or
@@ -156,7 +157,7 @@ private fun circuitItems(
                         rounds.first(),
                         checkNotNull(work.first().circuit).rounds,
                         distinctMembers(inRound(rounds.first())),
-                        work.first().circuit?.name,
+                        name,
                     ),
                 )
                 if (rounds.size > 1) {
@@ -165,7 +166,7 @@ private fun circuitItems(
                             blockIndex,
                             rounds.size - 1,
                             namesIn(rounds[1]),
-                            work.first().circuit?.name,
+                            name,
                         ),
                     )
                 }

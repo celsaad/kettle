@@ -39,6 +39,7 @@ workouts:
         config: { duration_sec: <n> }   # optional, rest-block override only
       - type: circuit
         id: <optional slug>        # only needed if a program override targets this circuit
+        name: <optional name>      # shown in place of "Circuit"
         rounds: <n>
         exercises:
           - exercise: <exercise id>

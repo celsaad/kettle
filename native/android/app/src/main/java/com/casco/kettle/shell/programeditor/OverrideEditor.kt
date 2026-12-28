@@ -189,8 +189,16 @@ private fun TargetPicker(
     for (target in targets) {
         val (name, kind) =
             when (target) {
-                is OverrideEditTarget.Exercise -> target.exercise.name to Res.string.overrideEditor_exercise
-                is OverrideEditTarget.Circuit -> target.id to Res.string.overrideEditor_circuit
+                is OverrideEditTarget.Exercise -> {
+                    target.exercise.name to Res.string.overrideEditor_exercise
+                }
+
+                // A named circuit by its name and id (#699), as the panel's title reads; an unnamed one by its id.
+                is OverrideEditTarget.Circuit -> {
+                    val named = target.circuit.name?.takeIf { it.isNotBlank() }
+                    val label = named?.let { stringResource(Res.string.overrideEditor_circuitTitle, it, target.id) }
+                    (label ?: target.id) to Res.string.overrideEditor_circuit
+                }
             }
         Row(
             Modifier

@@ -55,6 +55,21 @@ class OverrideNotesTest {
         val note = overrideNote(block("finisher", "rounds" to num(2.0)), library, workout)
 
         assertEquals(OverrideTarget.Circuit("finisher"), note.target)
+    }
+
+    /** A named circuit's note carries its name (#699), for the week's line and the editor's title. */
+    @Test
+    fun `names a named circuit by its id and its own name`() {
+        val named =
+            workout.copy(
+                blocks =
+                    workout.blocks.map {
+                        if (it is WorkoutBlock.Circuit) it.copy(name = "Finisher") else it
+                    },
+            )
+        val note = overrideNote(block("finisher", "rounds" to num(2.0)), library.copy(workouts = listOf(named)), named)
+
+        assertEquals(OverrideTarget.Circuit("finisher", "Finisher"), note.target)
         assertEquals(listOf(OverrideKey("rounds", num(2.0), unknown = false)), note.keys)
     }
 

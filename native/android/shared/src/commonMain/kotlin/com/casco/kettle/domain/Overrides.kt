@@ -89,7 +89,7 @@ private fun <T> overrideMerge(
 
 /**
  * The keys a block override may set, spelled out rather than read off the block, which also carries
- * `type`, `id` and `exercises`. A patch is a free record, so `config: { exercises: 2 }` imports
+ * `type`, `id`, `name` and `exercises`. A patch is a free record, so `config: { exercises: 2 }` imports
  * cleanly; laid over the raw block it would replace the member list with a number.
  */
 private val BLOCK_OVERRIDE_KEYS =

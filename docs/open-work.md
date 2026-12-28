@@ -210,14 +210,6 @@ wanting states and assignees, it wants GitHub issues instead.
   Nothing built for the bundled set gets thrown away if it comes back: a user's own image overrides the
   drawing and the drawing becomes the fallback.
 
-- **Name circuit blocks** (#699). A circuit has no name in the YAML, only an optional `id`. So a
-  workout of four circuits (a warm-up, two series and a finisher) shows four "CIRCUIT · N ROUNDS" in
-  the runner's Coming up sheet, and only the member names tell them apart. An optional `name`, shown
-  verbatim, is the fix the sheet was designed around. It is a format change, so the schema readers,
-  a conformance case, `library-schema.json` and all three mirrors land in one PR (see `AGENTS.md`,
-  "Changing the YAML format"). Numbering the circuits was drawn and rejected; the reasons are in
-  [`up-next-plan.md`](up-next-plan.md).
-
 - **More languages.** Japanese shipped; the procedure and the two wrinkles it turned up are in
   [`adding-a-language.md`](adding-a-language.md).
 

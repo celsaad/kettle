@@ -108,5 +108,10 @@ fun Resources.circuitSpoken(step: RunnerStep): String? =
         )
     }
 
-/** A circuit's own name, verbatim (#699), or the word "Circuit" where it has none: what its labels open with. */
-fun Resources.circuitWord(name: String?): String = name ?: getString(R.string.session_circuit_word)
+/**
+ * A circuit's own name, verbatim (#699), or the word "Circuit" where it has none or only spaces: what its
+ * labels open with. The runner's screens still read R through Resources; the Res twin is
+ * `shell/timeline/CircuitWord.kt`'s, and the two merge when the runner moves to Res (#593).
+ */
+fun Resources.circuitWord(name: String?): String =
+    name?.takeIf { it.isNotBlank() } ?: getString(R.string.session_circuit_word)

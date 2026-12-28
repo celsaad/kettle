@@ -93,7 +93,8 @@ private fun ClockScreen(
                 )
             }
         },
-        under = {
+        // Logged, so it leads in a short room (#730).
+        leads = {
             if (emom) {
                 Stepper(
                     stringResource(R.string.session_interval_repsThisMinute),

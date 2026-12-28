@@ -29,6 +29,10 @@ internal fun LoadedDistanceScreen(
                 step.exerciseName,
                 resources.circuitSpoken(step),
             )
+            // In a short room the load comes straight after the name (#730), as the reps step's does (#721):
+            // at 200% text the two-line step label, the name and Sets and Swap filled the scroll on their own,
+            // so ahead of the clock wasn't high enough.
+            if (LocalShortStep.current) LoadControl(context)
             ActionRow(context)
             StepNotes(step.notes)
             PreviousRow(
@@ -42,7 +46,7 @@ internal fun LoadedDistanceScreen(
             PausedLine(context.paused)
             Numeral(formatClock(context.elapsed.toDouble()), CLOCK_NUMERAL, color = clockInk(context.paused))
         },
-        under = { Box(Modifier.padding(top = Spacing.three)) { LoadControl(context) } },
+        under = { if (!LocalShortStep.current) Box(Modifier.padding(top = Spacing.three)) { LoadControl(context) } },
         bottom = { ClockRow(context, doneAction(context)) },
     )
 }

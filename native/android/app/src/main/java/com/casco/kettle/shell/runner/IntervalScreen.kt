@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -22,6 +23,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.casco.kettle.domain.IntervalVariant
 import com.casco.kettle.domain.RunnerStep
@@ -311,32 +313,56 @@ internal fun Stepper(
 ) {
     val set = { next: Long -> onSet(maxOf(0, next)) }
     val description = stringResource(R.string.session_stepperAccessibility, name, "$value")
-    Row(
-        Modifier.fillMaxWidth().padding(top = Spacing.three),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.two),
-    ) {
-        SymbolButton(R.drawable.icon_remove, stringResource(R.string.common_decrease, name), {
-            set(value - 1)
-        }, look = SymbolLook.Load)
-        Column(
-            Modifier
-                .weight(1f)
-                .heightIn(min = MinTarget)
-                .clickable(role = Role.Button) {
-                    context.controls.openPad(PadRequest(name, value.toDouble(), false, null) { set(Math.round(it)) })
-                }.semantics(mergeDescendants = true) { contentDescription = description },
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            // Centred like the value under it, should the name wrap at large text.
-            Text(name, style = KettleType.small, color = runnerColors.textSecondary, textAlign = TextAlign.Center)
-            // A Numeral, so its size stops at 1.3× the text size: at 200% the full-size value made the middle
-            // scroll on a short screen, the clock out of sight.
-            Numeral("$value", STEPPER_VALUE, color = runnerColors.text)
+    // In a short room the name spans the full width above the row (#741): squeezed between − and + it wrapped
+    // to two lines at 200% text, and pushed the number under the fade above the bottom row. It's hidden from
+    // TalkBack there, since the value's own description says it ("Reps this minute: 8").
+    val short = LocalShortStep.current
+    Column(Modifier.fillMaxWidth().padding(top = if (short) 0.dp else Spacing.three)) {
+        if (short) {
+            Text(
+                name,
+                Modifier.fillMaxWidth().clearAndSetSemantics {},
+                style = KettleType.small,
+                color = runnerColors.textSecondary,
+                textAlign = TextAlign.Center,
+            )
         }
-        SymbolButton(R.drawable.icon_add, stringResource(R.string.common_increase, name), {
-            set(value + 1)
-        }, look = SymbolLook.Load)
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.two),
+        ) {
+            SymbolButton(R.drawable.icon_remove, stringResource(R.string.common_decrease, name), {
+                set(value - 1)
+            }, look = SymbolLook.Load)
+            Column(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = MinTarget)
+                    .clickable(role = Role.Button) {
+                        context.controls.openPad(
+                            PadRequest(name, value.toDouble(), false, null) { set(Math.round(it)) },
+                        )
+                    }.semantics(mergeDescendants = true) { contentDescription = description },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                // Centred like the value under it, should the name wrap at large text.
+                if (!short) {
+                    Text(
+                        name,
+                        style = KettleType.small,
+                        color = runnerColors.textSecondary,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                // A Numeral, so its size stops at 1.3× the text size: at 200% the full-size value made the middle
+                // scroll on a short screen, the clock out of sight.
+                Numeral("$value", STEPPER_VALUE, color = runnerColors.text)
+            }
+            SymbolButton(R.drawable.icon_add, stringResource(R.string.common_increase, name), {
+                set(value + 1)
+            }, look = SymbolLook.Load)
+        }
     }
 }
 

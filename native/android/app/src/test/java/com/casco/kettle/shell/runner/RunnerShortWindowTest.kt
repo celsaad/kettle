@@ -1,8 +1,11 @@
 package com.casco.kettle.shell.runner
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
@@ -182,6 +185,16 @@ class RunnerShortWindowTest : RunnerScreenHarness() {
         show(running(RunnerPlan.Runnable(workout, all, buildSteps(workout, all))))
         assertAbove("Diminuir Reps neste minuto", "Pausar")
         assertAbove("Aumentar Reps neste minuto", "Pausar")
+        // The number itself, not just −/+ (#741): the name squeezed between them wrapped to two lines at 200%
+        // and pushed the value under the fade. It reads above the row now, said once, by the value's button.
+        val value =
+            compose
+                .onNode(
+                    hasContentDescription("Reps neste minuto: 10", substring = true),
+                ).getUnclippedBoundsInRoot()
+        val main = button("Pausar").getUnclippedBoundsInRoot()
+        assertTrue("the value ends at ${value.bottom}, Pause starts at ${main.top}", value.bottom <= main.top)
+        compose.onAllNodesWithText("Reps neste minuto").assertCountEquals(0)
     }
 
     /** [label]'s control is on screen and starts above where the bottom row does, at [main]. */

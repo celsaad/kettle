@@ -55,6 +55,7 @@ class OverrideNotesTest {
         val note = overrideNote(block("finisher", "rounds" to num(2.0)), library, workout)
 
         assertEquals(OverrideTarget.Circuit("finisher"), note.target)
+        assertEquals(listOf(OverrideKey("rounds", num(2.0), unknown = false)), note.keys)
     }
 
     /** A named circuit's note carries its name (#699), for the week's line and the editor's title. */

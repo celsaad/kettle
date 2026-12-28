@@ -22,6 +22,7 @@ import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.Stamped
 import com.casco.kettle.shell.files.StoragePaths
 import com.casco.kettle.shell.files.adoptTargetWeight
+import com.casco.kettle.shell.i18n.followResolvedLanguage
 import com.casco.kettle.shell.importer.SharedOpener
 import com.casco.kettle.shell.importer.forgetSharedLibrary
 import com.casco.kettle.shell.importer.sharedLibrary
@@ -93,6 +94,8 @@ class MainActivity : ComponentActivity() {
         // it the window isn't edge to edge below API 35, and every statusBarsPadding() and the sheet's
         // status-bar inset would read a different window.
         enableEdgeToEdge()
+        // Before anything composes: the first frame reads its strings by it.
+        followResolvedLanguage()
         connectAdoptToLibrary()
         NextUpWidgetRefresh.followWrites(this)
         // The runner's recovery reads the library, so the launch's seed and repair come first (#221).

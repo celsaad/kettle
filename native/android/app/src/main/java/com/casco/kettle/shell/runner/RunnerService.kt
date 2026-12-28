@@ -27,6 +27,7 @@ import com.casco.kettle.domain.RunnerPlan
 import com.casco.kettle.domain.RunnerRecovery
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.RunnerTransition
+import com.casco.kettle.domain.idleLimitMsOf
 import com.casco.kettle.domain.preferencesOrDefault
 import com.casco.kettle.domain.recoveredStart
 import com.casco.kettle.domain.resolveRunnerPlan
@@ -187,7 +188,12 @@ class RunnerService : Service() {
                 context = opening.context,
                 // Read when it's needed: as a deadline is worked out, off screen on a step waiting on
                 // the user, and again as it fires, so a change in Settings applies to the running session.
-                idleEndMinutes = { DiskFiles(paths).preferences()?.idleEndMinutes ?: IDLE_END_DEFAULT_MINUTES },
+                // A debug build's session-check can set seconds instead (#744); nothing sets it otherwise.
+                idleLimitMs = {
+                    idleLimitMs(
+                        RunnerHost.idleLimitOverrideMs,
+                    ) { DiskFiles(paths).preferences()?.idleEndMinutes }
+                },
             )
         current = created
         // Refused by the one thread that adopts while this service already holds a session: not this
@@ -453,3 +459,12 @@ private const val SOUNDS_TIMEOUT_MS = 1000L
 private val NO_LIBRARY = Library(1, emptyList(), emptyList(), emptyList())
 private const val WAKE_LOCK_CEILING_MS = 6 * 60 * 60 * 1000L
 private const val TAG = "RunnerService"
+
+/**
+ * A forgotten session's limit in ms: the debug build's [override] while set (#744), which beats Settings'
+ * Off too, else Settings' minutes, read only then, else the default where there's no preferences file.
+ */
+internal fun idleLimitMs(
+    override: Long?,
+    minutes: () -> Int?,
+): Long = override ?: idleLimitMsOf(minutes() ?: IDLE_END_DEFAULT_MINUTES)

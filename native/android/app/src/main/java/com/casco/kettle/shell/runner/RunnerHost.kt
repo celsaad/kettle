@@ -39,6 +39,14 @@ object RunnerHost {
     @Volatile private var runnerVisible = false
 
     /**
+     * A forgotten session's limit in ms, over Settings' minutes, while set: only the debug build's
+     * RunnerCommandReceiver sets it, for session-check's check of the idle end (#744), so that check takes
+     * seconds rather than a real 15 minutes. Held in memory, so a process death clears it. Null in a
+     * release build, which has no receiver to set it.
+     */
+    @Volatile var idleLimitOverrideMs: Long? = null
+
+    /**
      * The service wrote the running session, on the main thread, handed over as written so native
      * screens show it without reading the log again (#324): Home's next-up and History follow (#297).
      * The current activity's, like `LibraryAdopt.onLibraryWritten`.

@@ -28,11 +28,12 @@ import java.util.concurrent.atomic.AtomicReference
  * - The timer isn't a 1 Hz poll: it sleeps until the engine's next moment ([nextTimeUpdateAt]), which
  *   lands on the step's own second boundaries, so it can't drift from the floor RN ticked on.
  * - [publish] gets a new view only when the snapshot or the session changed, not for a cue alone.
- * - Off screen, a step waiting on the user ends the session once [idleEndMinutes] have passed with
+ * - Off screen, a step waiting on the user ends the session once [idleLimitMs] have passed with
  *   nothing happening (#723): the same one timer sleeps until [idleEndAt], which a step's own wake and
  *   an idle deadline never both have. Coming back cancels it, and a command from the session card or
  *   the watch counts as activity, restarting it. The limit is read again as the timer fires and when
- *   Settings changes it ([limitChanged]), so Off, chosen while hidden, holds.
+ *   Settings or the debug build's session-check changes it ([limitChanged], #744), so Off, chosen while
+ *   hidden, holds.
  * - A command that throws is logged and the last good state kept (#297).
  *
  * Everything a caller calls posts to the loop, so state is only ever read and written there.
@@ -50,8 +51,8 @@ class RunnerSession(
     private val publish: (RunnerView) -> Unit,
     /** The log, the units and the program's loads the sets open from, read once as the session opens. */
     private val context: RunnerContext = RunnerContext(),
-    /** Settings' limit for a forgotten session, 0 for Off, asked each time a deadline is worked out. */
-    private val idleEndMinutes: () -> Int,
+    /** The limit for a forgotten session in ms, 0 for Off, asked each time a deadline is worked out. */
+    private val idleLimitMs: () -> Long,
 ) {
     private var countIn: CountIn? = null
     private var state: RunnerState? = null
@@ -308,10 +309,10 @@ class RunnerSession(
      * Settings' limit, or Off where reading it throws: a session left open beats one ended on a guess. A
      * file that's missing or refused reads as the default, which the service supplies.
      */
-    private fun idleLimit(): Int =
-        runCatching(idleEndMinutes)
+    private fun idleLimit(): Long =
+        runCatching(idleLimitMs)
             .onFailure { Log.w(TAG, "Couldn't read the idle limit; leaving the session open", it) }
-            .getOrDefault(0)
+            .getOrDefault(0L)
 
     private fun show(view: RunnerView) {
         shown = view

@@ -4,8 +4,8 @@
 # alert's gating and content, the sounds preference, notifications denied, process death, a for
 # time's cap with the screen off and its time across process death (#649), a loaded distance's set
 # counting up with the screen off, its card and process death mid-set and mid-rest, a forgotten
-# session ending by itself with the screen off (#723, a real 15-minute wait), and a rest's timing with
-# the screen off, then the finish path. Each check prints PASS or FAIL on its own
+# session ending by itself with the screen off (#723, under a 20-second debug-only limit, #744), and a
+# rest's timing with the screen off, then the finish path. Each check prints PASS or FAIL on its own
 # line. The test library it plants is session-check-library.yaml.
 #
 # Needs the .dev APK built (scripts/native-dev.sh, or `gradlew :app:assembleDebug`), and a target
@@ -53,6 +53,8 @@ receiver="$package/com.casco.kettle.shell.runner.RunnerCommandReceiver"
 navigator="$package/com.casco.kettle.shell.nav.NavigateReceiver"
 apk="$root/native/android/app/build/outputs/apk/debug/app-debug.apk"
 pin=1234
+# The forgotten-session check's limit, set over Settings' minutes through the debug receiver (#744).
+idle_seconds=20
 # The HIIT work's cues, midpoint to change, end by here (ms after its start), with room for a late one.
 work_end=11400
 
@@ -675,9 +677,15 @@ logged=$(printf '%s\n' "$written" | sed -n 's/.*duration_sec: \([0-9]*\).*/\1/p'
 [ -n "$logged" ] && [ "$logged" -ge 5 ] && [ "$logged" -le 9 ]; check 'the first set logs the time it ran, screen off included' $? "duration_sec '$logged'"
 close_session
 
-step "A forgotten session ending by itself, screen off (a 15-minute wait)"
+step "A forgotten session ending by itself, screen off (a 20-second limit)"
 write_preferences true 15
 open_session zz-check-rest && wait_running
+# Settings' shortest limit is 15 minutes; the debug receiver sets seconds over it, held in the app's memory
+# (#744), so the end is checked in under a minute. It beats Settings, Off included. Set once the session runs:
+# opening one can force-stop the app on a retry, which would drop it. The runner is on screen, so there's no
+# deadline yet to move. A stale APK answers "unknown cmd", and the check below would wait for nothing.
+idle_reply=$(rc idle-seconds --ei value "$idle_seconds")
+[ "$idle_reply" = ok ]; check 'the debug build takes the short idle limit' $? "answered '$idle_reply'"
 id=$(field "$(report)" sessionId)
 rc visible --ez value false >/dev/null
 a shell input keyevent KEYCODE_SLEEP
@@ -689,7 +697,7 @@ if [ "$emulator" = 1 ]; then
   [ "$(a shell dumpsys deviceidle get deep | tr -d '\r')" = IDLE ]; check 'the device is in deep doze' $?
 fi
 # Waited out, not polled, as the rest's timing below is: nothing may wake the app before the deadline.
-sleep $((15 * 60 + 20))
+sleep $((idle_seconds + 20))
 # Read while the target is surely online, so an adb restart can't pass the check below by listing nothing.
 wait_for 30 target_online || true
 ended_files=$(state_files)
@@ -699,7 +707,7 @@ idle_alert=$(alert)
 a shell input keyevent KEYCODE_WAKEUP
 a shell wm dismiss-keyguard >/dev/null 2>&1
 [ "$online" = up ] && [ -z "$ended_files" ]
-check 'a set left waiting ends the session by itself after 15 minutes, screen off' $? "state files: $ended_files, adb '$online'"
+check "a set left waiting ends the session by itself after its limit, screen off" $? "state files: $ended_files, adb '$online'"
 # The service's view, not the screen's: what a runner opened now would show.
 wait_for 5 is_view Completed; check 'the session reads as completed' $? "$(view)"
 written=$(session_file "$id")
@@ -711,6 +719,7 @@ check "the set on screen isn't logged" $ok "$(printf '%s' "$written" | grep -A4 
 case "$idle_alert" in *"channel=$cues_channel"*'title=Workout ended'*) ok=0 ;; *) ok=1 ;; esac
 check 'it posts the "Workout ended" alert, on the cues channel' $ok "$idle_alert"
 close_session
+rc idle-seconds --ei value 0 >/dev/null
 write_preferences true
 
 step "A rest's timing with the screen off, then the finish path"

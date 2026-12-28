@@ -63,6 +63,11 @@ tasks.test {
             fileTree(root.dir("native/android/app/src")) {
                 include("*/AndroidManifest.xml", "*/res/xml*/**")
             },
+            // The app's Kotlin, held by DebugOnlyIdleLimitTest (#744): without it a stray assignment of the
+            // debug-only idle override in main left this task up to date, and green from the build cache.
+            fileTree(root.dir("native/android/app/src")) {
+                include("**/*.kt")
+            },
         )
     jvmArgumentProviders.add(RepoFiles(objects.fileCollection().from(read), root))
     testLogging {

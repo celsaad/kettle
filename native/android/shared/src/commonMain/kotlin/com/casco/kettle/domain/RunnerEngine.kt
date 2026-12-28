@@ -191,7 +191,7 @@ sealed interface RunnerCommand {
 
     /**
      * A forgotten session's end (#723), sent by the host when [idleEndAt] comes round: the session ends
-     * at its last activity, with the step on screen not logged. [hiddenSince] and [limitMinutes] are
+     * at its last activity, with the step on screen not logged. [hiddenSince] and [limitMs] are
      * what the host scheduled it from, and the engine checks the deadline again from them, so one
      * landing after the user came back, or the step moved on, does nothing. Plain [Finish] won't do:
      * it commits the step on screen and stamps the time it lands.
@@ -199,7 +199,7 @@ sealed interface RunnerCommand {
     data class EndIdle(
         val visit: Long,
         val hiddenSince: Long,
-        val limitMinutes: Int,
+        val limitMs: Long,
     ) : RunnerCommand
 
     /**

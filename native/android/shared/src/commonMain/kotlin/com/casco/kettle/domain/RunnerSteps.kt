@@ -30,6 +30,8 @@ data class CircuitPosition(
     val rounds: Long,
     val member: Int,
     val memberTotal: Int,
+    /** The circuit's own name (#699), which the runner's labels show in the word "Circuit"'s place. */
+    val name: String? = null,
 )
 
 /**
@@ -242,7 +244,9 @@ private fun expandCircuit(
     val steps = mutableListOf<RunnerStep>()
     var truncated = false
     val full = { before + steps.size >= MAX_STEPS_PER_WORKOUT }
-    val positionAt = { round: Long, slot: Int -> CircuitPosition(round + 1, block.rounds, slot + 1, members.size) }
+    val positionAt = { round: Long, slot: Int ->
+        CircuitPosition(round + 1, block.rounds, slot + 1, members.size, block.name)
+    }
     val circuitRest = { seconds: Double, exerciseId: String, position: CircuitPosition ->
         RunnerStep.Rest(blockIndex, "$blockIndex:circuit-rest", exerciseId, standalone = false, seconds, position)
     }

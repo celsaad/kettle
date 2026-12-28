@@ -96,7 +96,10 @@ private fun circuitJson(position: CircuitPosition): Map<String, Any> =
         "rounds" to position.rounds,
         "member" to position.member,
         "memberTotal" to position.memberTotal,
-    )
+    ) + named(position.name)
+
+/** A circuit's name (#699), only when it has one, so an unnamed circuit's golden reads as it always has. */
+private fun named(name: String?): Map<String, String> = name?.let { mapOf("name" to it) }.orEmpty()
 
 private fun MutableMap<String, Any?>.putPresent(
     key: String,
@@ -151,15 +154,27 @@ internal fun upcomingJson(item: UpcomingItem): Map<String, Any?> =
                 "round" to item.round,
                 "rounds" to item.rounds,
                 "members" to item.members.map(::memberJson),
-            )
+            ) + named(item.name)
         }
 
         is UpcomingItem.MoreRounds -> {
-            mapOf("kind" to "moreRounds", "blockIndex" to item.blockIndex, "count" to item.count, "names" to item.names)
+            mapOf(
+                "kind" to "moreRounds",
+                "blockIndex" to item.blockIndex,
+                "count" to item.count,
+                "names" to item.names,
+            ) +
+                named(item.name)
         }
 
         is UpcomingItem.Circuit -> {
-            mapOf("kind" to "circuit", "blockIndex" to item.blockIndex, "rounds" to item.rounds, "names" to item.names)
+            mapOf(
+                "kind" to "circuit",
+                "blockIndex" to item.blockIndex,
+                "rounds" to item.rounds,
+                "names" to item.names,
+            ) +
+                named(item.name)
         }
     }
 
@@ -196,7 +211,7 @@ private fun stopJson(stop: TimelineStop): Map<String, Any?> =
                     stop.members.map {
                         mapOf("memberKey" to it.memberKey, "state" to it.state.json, "step" to stepJson(it.step))
                     },
-            )
+            ) + named(stop.name)
         }
 
         is TimelineStop.Circuit -> {
@@ -206,6 +221,6 @@ private fun stopJson(stop: TimelineStop): Map<String, Any?> =
                 "blockIndex" to stop.blockIndex,
                 "rounds" to stop.rounds,
                 "names" to stop.names,
-            )
+            ) + named(stop.name)
         }
     }

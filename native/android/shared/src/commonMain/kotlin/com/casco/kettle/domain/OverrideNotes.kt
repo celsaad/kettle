@@ -19,9 +19,13 @@ sealed interface OverrideTarget {
         val name: String,
     ) : OverrideTarget
 
-    /** A circuit in the week's workout, by the id the override names it with. */
+    /**
+     * A circuit in the week's workout, by the id the override names it with, and its own [name] if it has
+     * one (#699).
+     */
     data class Circuit(
         val id: String,
+        val name: String? = null,
     ) : OverrideTarget
 
     /** Nothing in the week matches [id], so none of the patch applies. */
@@ -78,7 +82,10 @@ fun overrideNote(
                 workout
                     ?.blocks
                     ?.firstOrNull { it is WorkoutBlock.Circuit && it.id == override.blockId }
-                    ?.let { OverrideTarget.Circuit(override.blockId) to mergeBlockOverride(it, override.config).report }
+                    ?.let {
+                        OverrideTarget.Circuit(override.blockId, (it as WorkoutBlock.Circuit).name) to
+                            mergeBlockOverride(it, override.config).report
+                    }
             }
         }
     val (target, merged) =

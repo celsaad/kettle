@@ -60,6 +60,8 @@ sealed interface TimelineStop {
         val betweenMovesSec: Double?,
         val afterRoundSec: Double?,
         val members: List<LoopMember>,
+        /** The circuit's own name (#699), or null for the word "Circuit". */
+        val name: String? = null,
     ) : TimelineStop {
         override val state: StopState get() = StopState.NOW
     }
@@ -76,6 +78,8 @@ sealed interface TimelineStop {
         val names: List<String>,
         override val state: StopState,
         override val moveUp: MoveUpTarget?,
+        /** The circuit's own name (#699), or null for the word "Circuit". */
+        val name: String? = null,
     ) : TimelineStop
 }
 
@@ -258,6 +262,11 @@ private fun circuitStop(
             names,
             state,
             at.moveUp(state, MoveUpTarget.Circuit(blockIndex)),
+            work
+                .firstOrNull()
+                ?.second
+                ?.circuit
+                ?.name,
         )
     }
     val inRound = work.filter { it.second.circuitRound == round }
@@ -275,6 +284,10 @@ private fun circuitStop(
         betweenMoves,
         afterRound,
         members,
+        inRound
+            .first()
+            .second.circuit
+            ?.name,
     )
 }
 

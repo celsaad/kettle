@@ -113,6 +113,7 @@ internal fun WorkoutBlock.toRaw(): Map<String, Any?> =
             optionals(
                 "type" to "circuit",
                 "id" to id,
+                "name" to name,
                 "rounds" to rounds,
                 "rest_between_exercises_sec" to restBetweenExercisesSec,
                 "rest_between_rounds_sec" to restBetweenRoundsSec,

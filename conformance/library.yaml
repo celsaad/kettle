@@ -3,7 +3,7 @@
 # happens to check things in.
 cases:
   - name: every-shape
-    why: every exercise type with and without its optionals (equipment and next among them), both block kinds, both override kinds, a rest week
+    why: every exercise type with and without its optionals (equipment and next among them), both block kinds (a circuit with a name and one without), both override kinds, a rest week
     input: |
       version: 1
       exercises:
@@ -42,6 +42,7 @@ cases:
             - { type: exercise, exercise: rest, config: { duration_sec: 120 } }
             - type: circuit
               id: finisher
+              name: Finisher
               rounds: 3
               rest_between_exercises_sec: 0
               rest_between_rounds_sec: 90
@@ -623,6 +624,28 @@ cases:
         - { id: b, name: B, type: rest, config: { duration_sec: 1 } }
       workouts:
         - { id: w, name: W, blocks: [{ type: circuit, rounds: 501, exercises: [{ exercise: a }, { exercise: b }] }] }
+      programs: []
+
+  - name: circuit-name-blank
+    why: a circuit's name is shown verbatim, so it is a non-empty string or absent (#699)
+    input: |
+      version: 1
+      exercises:
+        - { id: a, name: A, type: rest, config: { duration_sec: 1 } }
+        - { id: b, name: B, type: rest, config: { duration_sec: 1 } }
+      workouts:
+        - { id: w, name: W, blocks: [{ type: circuit, name: "", rounds: 2, exercises: [{ exercise: a }, { exercise: b }] }] }
+      programs: []
+
+  - name: circuit-name-not-a-string
+    why: a number where the name goes is refused at the name, not read as text (#699)
+    input: |
+      version: 1
+      exercises:
+        - { id: a, name: A, type: rest, config: { duration_sec: 1 } }
+        - { id: b, name: B, type: rest, config: { duration_sec: 1 } }
+      workouts:
+        - { id: w, name: W, blocks: [{ type: circuit, name: 3, rounds: 2, exercises: [{ exercise: a }, { exercise: b }] }] }
       programs: []
 
   - name: circuit-single-member

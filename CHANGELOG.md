@@ -22,6 +22,10 @@ here, next to what it describes.
 
 ### What changed
 
+- **Name your circuits**: a circuit can have a name, such as Warm-up or Finisher, set in the workout
+  editor or written as `name:` in the YAML. Coming up, the workout screen's round line and the
+  program editor show it in place of "Circuit", so a workout of several circuits tells them apart
+  (#699).
 - **Holds climb ladders too**: a timed hold with a target now gets "Ready to progress" once every set
   lasted to where it stops by itself, and names the next exercise in its ladder if it has one, as
   bodyweight reps already did. A hold with no target never does (#732).

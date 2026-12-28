@@ -182,6 +182,23 @@ class WorkoutEditingTest {
         }
 
         @Test
+        fun `keeps a name as typed, a blank one as none, and Save trims it and writes no blank`() {
+            // #699: a trailing space is the one between two words still being typed, so it stays until Save.
+            assertEquals("Upper ", circuit().withName("Upper ").name)
+            assertEquals(null, circuit().withName("   ").name)
+
+            val named = WorkoutDraft(name = "Day").adding(circuit().withName("  Finisher "))
+            val built = submitWorkout(named, null, emptyList()) as WorkoutSubmit.Built
+            assertEquals("Finisher", (built.workout.blocks.single() as WorkoutBlock.Circuit).name)
+
+            val cleared = WorkoutDraft(name = "Day").adding(circuit().withName("Finisher").withName(""))
+            val unnamed = submitWorkout(cleared, null, emptyList()) as WorkoutSubmit.Built
+            assertEquals(null, (unnamed.workout.blocks.single() as WorkoutBlock.Circuit).name)
+            val yaml = serializeLibraryYaml(Library(1, emptyList(), listOf(unnamed.workout), emptyList()))
+            assertEquals(1, Regex("""\bname:""").findAll(yaml).count(), yaml) // the workout's own, and no circuit name
+        }
+
+        @Test
         fun `changes only the circuit it is keyed to`() {
             val draft = WorkoutDraft().adding("a").addingCircuit(listOf("pull-ups", "dips"))
             val edited = draft.withCircuit(draft.blocks[1].key) { it.withRounds(5) }

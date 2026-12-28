@@ -57,6 +57,7 @@ private fun SchemaReader.member(fields: Fields): CircuitMember? {
  */
 private fun SchemaReader.circuit(fields: Fields): WorkoutBlock? {
     val id = fields.optional("id", SchemaReader::nonEmpty)
+    val name = fields.optional("name", SchemaReader::nonEmpty)
     val rounds = fields.required("rounds", countUpTo(MAX_ROUNDS))
     val restBetweenExercisesSec = fields.optional("rest_between_exercises_sec", nonNegative)
     val restBetweenRoundsSec = fields.optional("rest_between_rounds_sec", nonNegative)
@@ -67,7 +68,7 @@ private fun SchemaReader.circuit(fields: Fields): WorkoutBlock? {
             }
         }
     return if (rounds != null && members != null) {
-        WorkoutBlock.Circuit(id, rounds, restBetweenExercisesSec, restBetweenRoundsSec, members)
+        WorkoutBlock.Circuit(id, rounds, restBetweenExercisesSec, restBetweenRoundsSec, members, name)
     } else {
         null
     }

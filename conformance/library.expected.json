@@ -203,7 +203,8 @@
                     "durationSec": 30
                   }
                 }
-              ]
+              ],
+              "name": "Finisher"
             }
           ]
         },
@@ -5530,6 +5531,16 @@
     "ok": false,
     "kind": "schemaMismatch",
     "paths": ["workouts.0.blocks.0.rounds"]
+  },
+  "circuit-name-blank": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["workouts.0.blocks.0.name"]
+  },
+  "circuit-name-not-a-string": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["workouts.0.blocks.0.name"]
   },
   "circuit-single-member": {
     "ok": false,

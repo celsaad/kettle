@@ -309,8 +309,9 @@
       "otherMeta": "{{type}} · {{summary}}"
     },
     "circuit": {
-      "crumb": "Circuito · rodada {{index}} de {{total}}",
-      "accessibility": "Circuito, rodada {{index}} de {{total}}, exercício {{member}} de {{memberTotal}}"
+      "crumb": "{{circuit}} · rodada {{index}} de {{total}}",
+      "accessibility": "{{circuit}}, rodada {{index}} de {{total}}, exercício {{member}} de {{memberTotal}}",
+      "word": "Circuito"
     },
     "upcoming": {
       "hint": "Mostra o que falta neste treino",
@@ -344,12 +345,12 @@
       "moreIntervals_zero": "mais {{count}} intervalos",
       "moreIntervals_one": "mais {{count}} intervalo",
       "moreIntervals_other": "mais {{count}} intervalos",
-      "circuitRounds_zero": "Circuito · {{count}} rodadas",
-      "circuitRounds_one": "Circuito · {{count}} rodada",
-      "circuitRounds_other": "Circuito · {{count}} rodadas",
-      "circuitLeft_zero": "Circuito · faltam {{count}}",
-      "circuitLeft_one": "Circuito · falta {{count}}",
-      "circuitLeft_other": "Circuito · faltam {{count}}",
+      "circuitRounds_zero": "{{circuit}} · {{count}} rodadas",
+      "circuitRounds_one": "{{circuit}} · {{count}} rodada",
+      "circuitRounds_other": "{{circuit}} · {{count}} rodadas",
+      "circuitLeft_zero": "{{circuit}} · faltam {{count}}",
+      "circuitLeft_one": "{{circuit}} · falta {{count}}",
+      "circuitLeft_other": "{{circuit}} · faltam {{count}}",
       "roundsAfter_zero": "Mais {{count}} rodadas",
       "roundsAfter_one": "Mais {{count}} rodada",
       "roundsAfter_other": "Mais {{count}} rodadas",
@@ -507,7 +508,7 @@
       "forTime": "Por tempo · rodada {{index}} de {{total}}",
       "forTimeFinished": "Por tempo · concluído",
       "cardio": "Cardio",
-      "circuit": "Circuito · rodada {{index}} de {{total}}",
+      "circuit": "{{circuit}} · rodada {{index}} de {{total}}",
       "rest": "Descanso",
       "next": "A seguir: {{name}}",
       "sets": "Séries"
@@ -583,10 +584,10 @@
       "now": "Agora",
       "done": "Concluído",
       "rest": "Descanso {{time}}",
-      "circuitRound": "Circuito · rodada {{index}} de {{total}}",
-      "circuitRounds_zero": "Circuito · {{count}} rodadas",
-      "circuitRounds_one": "Circuito · {{count}} rodada",
-      "circuitRounds_other": "Circuito · {{count}} rodadas",
+      "circuitRound": "{{circuit}} · rodada {{index}} de {{total}}",
+      "circuitRounds_zero": "{{circuit}} · {{count}} rodadas",
+      "circuitRounds_one": "{{circuit}} · {{count}} rodada",
+      "circuitRounds_other": "{{circuit}} · {{count}} rodadas",
       "noRestBetween": "Sem descanso entre os exercícios",
       "restBetween": "{{time}} entre os exercícios",
       "afterRound": "{{time}} após cada rodada",
@@ -1086,7 +1087,9 @@
     "restSuffix": "descanso {{time}}",
     "idField": "Id do circuito",
     "nameTaken": "Você já tem um treino chamado {{name}}.",
-    "useExisting": "Usar {{name}}, que já existe"
+    "useExisting": "Usar {{name}}, que já existe",
+    "circuitName": "Nome do circuito",
+    "circuitNamePlaceholder": "Opcional, ex.: Finalizador"
   },
   "programEditor": {
     "editTitle": "Editar programa",
@@ -1148,7 +1151,7 @@
     "nothingToOverride": "Este treino ainda não tem nada para alterar em um dia.",
     "exercise": "Exercício",
     "circuit": "Circuito",
-    "circuitTitle": "Circuito ({{id}})",
+    "circuitTitle": "{{circuit}} ({{id}})",
     "restPerExercise": "Descanso/exercício (seg)",
     "restPerRound": "Descanso/rodada (seg)",
     "saveOverride": "Salvar alteração",

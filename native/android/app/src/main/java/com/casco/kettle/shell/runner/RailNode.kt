@@ -180,7 +180,7 @@ internal fun LoopCard(
     ) {
         Row(Modifier.padding(start = TEXT_INSET), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(R.string.session_comingUp_circuitRound, "${stop.round}", "${stop.rounds}"),
+                loopTitle(stop),
                 Modifier.weight(1f),
                 style = KettleType.default.copy(fontWeight = FontWeight.Bold),
                 color = colors.text,
@@ -260,3 +260,13 @@ private val TEXT_INSET = RAIL_WIDTH + RAIL_GAP
 
 /** Past this many rounds the dots stop reading as a count; the line's "round 2 of 12" carries it. */
 private const val MAX_DOTS = 12
+
+/** "Finisher · round 2 of 3", or "Circuit · round 2 of 3" for a circuit with no name (#699). */
+@Composable
+private fun loopTitle(stop: TimelineStop.Loop): String =
+    stringResource(
+        R.string.session_comingUp_circuitRound,
+        LocalResources.current.circuitWord(stop.name),
+        "${stop.round}",
+        "${stop.rounds}",
+    )

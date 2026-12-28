@@ -22,7 +22,15 @@ fun Resources.stepLabel(
 ): String {
     // A rest says so even inside a circuit; its spoken line (circuitSpoken) still gives the round.
     val circuit = step.circuit?.takeIf { step !is RunnerStep.Rest }
-    if (circuit != null) return getString(R.string.session_header_circuit, "${circuit.round}", "${circuit.rounds}")
+    // Placeholders by name, alphabetically: circuit, index, total.
+    if (circuit != null) {
+        return getString(
+            R.string.session_header_circuit,
+            circuitWord(circuit.name),
+            "${circuit.round}",
+            "${circuit.rounds}",
+        )
+    }
     return when (step) {
         is RunnerStep.Reps -> {
             getString(R.string.session_header_reps, "${step.setIndex}", "${step.setTotal}")
@@ -89,12 +97,21 @@ private fun emomLabel(step: RunnerStep.Interval): Int =
  */
 fun Resources.circuitSpoken(step: RunnerStep): String? =
     step.circuit?.takeIf { step !is RunnerStep.Rest }?.let {
-        // Placeholders by name, alphabetically: index, member, memberTotal, total.
+        // Placeholders by name, alphabetically: circuit, index, member, memberTotal, total.
         getString(
             R.string.session_circuit_accessibility,
+            circuitWord(it.name),
             "${it.round}",
             "${it.member}",
             "${it.memberTotal}",
             "${it.rounds}",
         )
     }
+
+/**
+ * A circuit's own name, verbatim (#699), or the word "Circuit" where it has none or only spaces: what its
+ * labels open with. The runner's screens still read R through Resources; the Res twin is
+ * `shell/timeline/CircuitWord.kt`'s, and the two merge when the runner moves to Res (#593).
+ */
+fun Resources.circuitWord(name: String?): String =
+    name?.takeIf { it.isNotBlank() } ?: getString(R.string.session_circuit_word)

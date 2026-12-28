@@ -283,8 +283,9 @@
       "otherMeta": "{{type}} · {{summary}}"
     },
     "circuit": {
-      "crumb": "サーキット · {{total}}ラウンド中{{index}}ラウンド目",
-      "accessibility": "サーキット、{{total}}ラウンド中{{index}}ラウンド目、{{memberTotal}}種目中{{member}}種目目"
+      "crumb": "{{circuit}} · {{total}}ラウンド中{{index}}ラウンド目",
+      "accessibility": "{{circuit}}、{{total}}ラウンド中{{index}}ラウンド目、{{memberTotal}}種目中{{member}}種目目",
+      "word": "サーキット"
     },
     "upcoming": {
       "hint": "このワークアウトの残りを表示します",
@@ -302,8 +303,8 @@
       "moreMinutes_other": "残り{{count}}分",
       "intervals_other": "{{count}}本",
       "moreIntervals_other": "残り{{count}}本",
-      "circuitRounds_other": "サーキット · {{count}}ラウンド",
-      "circuitLeft_other": "サーキット · 残り{{count}}種目",
+      "circuitRounds_other": "{{circuit}} · {{count}}ラウンド",
+      "circuitLeft_other": "{{circuit}} · 残り{{count}}種目",
       "roundsAfter_other": "あと{{count}}ラウンド",
       "restBetween": "休憩 {{time}}"
     },
@@ -457,7 +458,7 @@
       "forTime": "フォータイム · {{total}}ラウンド中{{index}}ラウンド目",
       "forTimeFinished": "フォータイム · 完了",
       "cardio": "カーディオ",
-      "circuit": "サーキット · {{total}}ラウンド中{{index}}ラウンド目",
+      "circuit": "{{circuit}} · {{total}}ラウンド中{{index}}ラウンド目",
       "rest": "休憩",
       "next": "次: {{name}}",
       "sets": "セット"
@@ -513,8 +514,8 @@
       "now": "いま",
       "done": "完了",
       "rest": "休憩 {{time}}",
-      "circuitRound": "サーキット · ラウンド{{index}}/{{total}}",
-      "circuitRounds_other": "サーキット · {{count}}ラウンド",
+      "circuitRound": "{{circuit}} · ラウンド{{index}}/{{total}}",
+      "circuitRounds_other": "{{circuit}} · {{count}}ラウンド",
       "noRestBetween": "種目間の休憩なし",
       "restBetween": "種目間 {{time}}",
       "afterRound": "各ラウンド後 {{time}}",
@@ -978,7 +979,9 @@
     "restSuffix": "休憩 {{time}}",
     "idField": "サーキットのid",
     "nameTaken": "「{{name}}」というワークアウトはすでにあります。",
-    "useExisting": "既存の「{{name}}」を使う"
+    "useExisting": "既存の「{{name}}」を使う",
+    "circuitName": "サーキット名",
+    "circuitNamePlaceholder": "任意（例：フィニッシャー）"
   },
   "programEditor": {
     "editTitle": "プログラムを編集",
@@ -1030,7 +1033,7 @@
     "nothingToOverride": "このワークアウトには、まだ日ごとに変えられるものがありません。",
     "exercise": "エクササイズ",
     "circuit": "サーキット",
-    "circuitTitle": "サーキット（{{id}}）",
+    "circuitTitle": "{{circuit}}（{{id}}）",
     "restPerExercise": "種目ごとの休憩（秒）",
     "restPerRound": "ラウンドごとの休憩（秒）",
     "saveOverride": "変更を保存",

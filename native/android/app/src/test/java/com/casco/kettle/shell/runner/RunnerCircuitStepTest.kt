@@ -3,6 +3,7 @@ package com.casco.kettle.shell.runner
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -38,6 +39,19 @@ class RunnerCircuitStepTest : RunnerScreenHarness() {
         button("Aumentar carga").assertDoesNotExist()
         compose.onNodeWithText("Esforço", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Rodada 1:", substring = true).assertDoesNotExist()
+    }
+
+    /** The step's label line and what TalkBack hears for it take the circuit's own name (#699). */
+    @Test
+    fun `a named circuit's step label and its spoken line say the name, an unnamed one Circuito`() {
+        val members = listOf(CircuitMember(squat.id), CircuitMember(extras[0].id))
+        show(running(plan(WorkoutBlock.Circuit(rounds = 2, members = members, name = "Finisher"))))
+        compose.onNodeWithText("Finisher · rodada 1 de 2", useUnmergedTree = true).assertExists()
+        compose.onNode(hasContentDescription("Finisher, rodada 1 de 2, exercício 1 de 2")).assertExists()
+
+        show(running(plan(WorkoutBlock.Circuit(rounds = 2, members = members))))
+        compose.onNodeWithText("Circuito · rodada 1 de 2", useUnmergedTree = true).assertExists()
+        compose.onNode(hasContentDescription("Circuito, rodada 1 de 2, exercício 1 de 2")).assertExists()
     }
 
     @Test

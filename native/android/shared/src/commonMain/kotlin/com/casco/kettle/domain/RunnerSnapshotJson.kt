@@ -166,6 +166,7 @@ private fun circuitJson(position: CircuitPosition): JsonObject =
         put("rounds", position.rounds)
         put("member", position.member)
         put("memberTotal", position.memberTotal)
+        position.name?.let { put("name", it) }
     }
 
 /** What every step carries, read before the kind decides the rest. */
@@ -185,6 +186,8 @@ private fun stepOf(fields: JsonFields): RunnerStep {
                 position.long("rounds"),
                 position.int("member"),
                 position.int("memberTotal"),
+                // Absent in a state file written before circuits had names (#699), and for an unnamed one.
+                position.optional("name", orMissing = true)?.let { JsonFields.stringOf(it, "name") },
             )
         }
     val base = StepBase(fields.int("blockIndex"), fields.string("memberKey"), fields.string("exerciseId"), circuit)

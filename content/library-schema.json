@@ -478,6 +478,10 @@
                       "type": "string",
                       "minLength": 1
                     },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
                     "rounds": {
                       "type": "integer",
                       "exclusiveMinimum": 0,

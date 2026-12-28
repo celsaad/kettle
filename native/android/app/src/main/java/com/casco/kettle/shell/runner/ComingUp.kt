@@ -156,6 +156,7 @@ private fun StopRow(
                             R.plurals.session_comingUp_circuitRounds,
                             R.string.session_comingUp_circuitRounds_zero,
                             stop.rounds,
+                            LocalResources.current.circuitWord(stop.name),
                         )
                     val names = stop.names.joinToString(" · ")
                     Box(floor) {

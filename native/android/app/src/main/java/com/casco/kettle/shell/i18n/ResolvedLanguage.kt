@@ -17,7 +17,8 @@ import androidx.lifecycle.LifecycleOwner
  * with Esperanto before Portuguese it read English beside `R`'s Portuguese. The resources' own list has
  * the resolved language first.
  *
- * Android puts the phone's order back behind the app, so this is done again after each time it does.
+ * Android puts the phone's order back behind the app, so this is done again after a configuration change and
+ * after any activity is created, the two times it is known to.
  */
 internal fun ComponentActivity.followResolvedLanguage() {
     val app = application

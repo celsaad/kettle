@@ -12,7 +12,7 @@ import kotlin.math.max
  * the user. The clock runs from the later of the last activity ([RunnerSnapshot.updatedAt]) and the
  * moment the runner left the screen, so a session forgotten on screen isn't ended the moment it goes.
  *
- * The limit is in milliseconds, though Settings offers whole minutes ([idleLimitMs]): a debug build's
+ * The limit is in milliseconds, though Settings offers whole minutes ([idleLimitMsOf]): a debug build's
  * session-check sets seconds, so its check of this end needn't wait out a real 15 minutes (#744).
  */
 fun idleEndAt(
@@ -25,7 +25,7 @@ fun idleEndAt(
 }
 
 /** Settings' limit, in whole minutes with 0 for Off, as [idleEndAt] takes it. */
-fun idleLimitMs(minutes: Int): Long = minutes.coerceAtLeast(0) * MS_PER_MINUTE
+fun idleLimitMsOf(minutes: Int): Long = minutes.coerceAtLeast(0) * MS_PER_MINUTE
 
 /**
  * Whether nothing will happen on the step on screen until the user acts: a reps set, a parked ad-hoc

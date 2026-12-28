@@ -32,7 +32,8 @@ import java.util.concurrent.atomic.AtomicReference
  *   nothing happening (#723): the same one timer sleeps until [idleEndAt], which a step's own wake and
  *   an idle deadline never both have. Coming back cancels it, and a command from the session card or
  *   the watch counts as activity, restarting it. The limit is read again as the timer fires and when
- *   Settings changes it ([limitChanged]), so Off, chosen while hidden, holds.
+ *   Settings or the debug build's session-check changes it ([limitChanged], #744), so Off, chosen while
+ *   hidden, holds.
  * - A command that throws is logged and the last good state kept (#297).
  *
  * Everything a caller calls posts to the loop, so state is only ever read and written there.

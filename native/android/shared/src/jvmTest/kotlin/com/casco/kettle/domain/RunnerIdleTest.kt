@@ -24,7 +24,7 @@ class RunnerIdleTest {
     private fun deadline(
         runner: Runner,
         hidden: Long = runner.now,
-    ) = idleEndAt(runner.snapshot, hiddenSince = hidden, limitMs = idleLimitMs(30))
+    ) = idleEndAt(runner.snapshot, hiddenSince = hidden, limitMs = idleLimitMsOf(30))
 
     private fun paused(runner: Runner) = runner.also { it.send(RunnerCommand.TogglePause) }
 
@@ -122,7 +122,7 @@ class RunnerIdleTest {
         @Test
         fun `is none while the runner is on screen, or with the setting Off`() {
             val runner = runner("pullups")
-            assertNull(idleEndAt(runner.snapshot, hiddenSince = null, limitMs = idleLimitMs(30)))
+            assertNull(idleEndAt(runner.snapshot, hiddenSince = null, limitMs = idleLimitMsOf(30)))
             assertNull(idleEndAt(runner.snapshot, hiddenSince = runner.now, limitMs = 0))
         }
     }
@@ -140,7 +140,7 @@ class RunnerIdleTest {
             val hidden = runner.now
             runner.now += 31 * MINUTE
 
-            runner.send(RunnerCommand.EndIdle(runner.snapshot.visit, hidden, idleLimitMs(30)))
+            runner.send(RunnerCommand.EndIdle(runner.snapshot.visit, hidden, idleLimitMsOf(30)))
 
             assertTrue(runner.state.finished)
             assertEquals(isoInstant(active), runner.written.endedAt)
@@ -157,7 +157,7 @@ class RunnerIdleTest {
             val hidden = runner.now
             runner.now += 31 * MINUTE
 
-            runner.send(RunnerCommand.EndIdle(runner.snapshot.visit, hidden, idleLimitMs(30)))
+            runner.send(RunnerCommand.EndIdle(runner.snapshot.visit, hidden, idleLimitMsOf(30)))
 
             assertTrue(runner.state.finished)
             assertTrue(runner.adopted.isEmpty())
@@ -169,7 +169,7 @@ class RunnerIdleTest {
             val hidden = runner.now
             runner.now += 29 * MINUTE
 
-            val transition = runner.send(RunnerCommand.EndIdle(runner.snapshot.visit, hidden, idleLimitMs(30)))
+            val transition = runner.send(RunnerCommand.EndIdle(runner.snapshot.visit, hidden, idleLimitMsOf(30)))
 
             assertFalse(runner.state.finished)
             assertTrue(transition.effects.isEmpty())
@@ -184,7 +184,7 @@ class RunnerIdleTest {
             runner.send(RunnerCommand.TogglePause)
             runner.now += 31 * MINUTE
 
-            runner.send(RunnerCommand.EndIdle(visit, hidden, idleLimitMs(30)))
+            runner.send(RunnerCommand.EndIdle(visit, hidden, idleLimitMsOf(30)))
 
             assertFalse(runner.state.finished)
         }
@@ -198,7 +198,7 @@ class RunnerIdleTest {
             runner.send(RunnerCommand.TogglePause)
             runner.now += 31 * MINUTE
 
-            runner.send(RunnerCommand.EndIdle(runner.snapshot.visit, hidden, idleLimitMs(30)))
+            runner.send(RunnerCommand.EndIdle(runner.snapshot.visit, hidden, idleLimitMsOf(30)))
 
             assertFalse(runner.state.finished)
         }
@@ -234,9 +234,9 @@ class RunnerIdleTest {
         val reps = runner("pullups")
         val hidden = reps.snapshot.updatedAt + 1_000L
         assertEquals(hidden + 20_000L, idleEndAt(reps.snapshot, hiddenSince = hidden, limitMs = 20_000L))
-        assertEquals(15 * 60_000L, idleLimitMs(15))
-        assertEquals(0L, idleLimitMs(0))
-        assertEquals(0L, idleLimitMs(-5))
+        assertEquals(15 * 60_000L, idleLimitMsOf(15))
+        assertEquals(0L, idleLimitMsOf(0))
+        assertEquals(0L, idleLimitMsOf(-5))
     }
 }
 

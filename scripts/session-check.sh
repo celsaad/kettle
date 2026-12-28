@@ -679,10 +679,13 @@ close_session
 
 step "A forgotten session ending by itself, screen off (a 20-second limit)"
 write_preferences true 15
-# Settings' shortest limit is 15 minutes; the debug receiver sets seconds over it, held in the app's memory
-# (#744), so the end is checked in under a minute. The preference stays on, since Off would leave no limit.
-rc idle-seconds --ei value "$idle_seconds" >/dev/null
 open_session zz-check-rest && wait_running
+# Settings' shortest limit is 15 minutes; the debug receiver sets seconds over it, held in the app's memory
+# (#744), so the end is checked in under a minute. It beats Settings, Off included. Set once the session runs:
+# opening one can force-stop the app on a retry, which would drop it. The runner is on screen, so there's no
+# deadline yet to move. A stale APK answers "unknown cmd", and the check below would wait for nothing.
+idle_reply=$(rc idle-seconds --ei value "$idle_seconds")
+[ "$idle_reply" = ok ]; check 'the debug build takes the short idle limit' $? "answered '$idle_reply'"
 id=$(field "$(report)" sessionId)
 rc visible --ez value false >/dev/null
 a shell input keyevent KEYCODE_SLEEP

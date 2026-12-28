@@ -7,7 +7,7 @@ import com.casco.kettle.domain.RunnerSnapshot
 import com.casco.kettle.domain.Session
 import com.casco.kettle.domain.SnapshotRead
 import com.casco.kettle.domain.decodeRunnerSnapshot
-import com.casco.kettle.domain.idleLimitMs
+import com.casco.kettle.domain.idleLimitMsOf
 import com.casco.kettle.domain.reduceRunner
 import com.casco.kettle.shell.files.SessionWrites
 import com.casco.kettle.shell.files.Stamped
@@ -259,7 +259,7 @@ class RunnerEffectsTest {
         val ended =
             reduceRunner(
                 idle.state,
-                RunnerCommand.EndIdle(idle.state.snapshot.visit, hiddenSince = T0, limitMs = idleLimitMs(30)),
+                RunnerCommand.EndIdle(idle.state.snapshot.visit, hiddenSince = T0, limitMs = idleLimitMsOf(30)),
                 T0 + 30 * 60_000,
             )
         effects.carryOut(ended.effects, ended.state.snapshot)

@@ -162,9 +162,9 @@ class RunnerShortWindowTest : RunnerScreenHarness() {
     }
 
     // At 320×480dp and 200% text, less the bars (#730): the main action takes its own line over Back, and what
-    // the step logs came a scroll below the clock. In a short room it leads the clock now.
+    // the step logs came a scroll below the clock. In a short room it comes straight after the exercise's name.
 
-    /** The seed's EMOM, whose two-line note is what filled the scroll on the device (#730). */
+    /** An EMOM with a two-line note, as the seed's has: the note is what filled the scroll on the device (#730). */
     private val emomWithNote =
         Exercise(
             "emom-note",
@@ -246,6 +246,21 @@ class RunnerShortWindowTest : RunnerScreenHarness() {
         val clock = compose.onNodeWithText("1:30").getUnclippedBoundsInRoot()
         val cut = button("−15s").getUnclippedBoundsInRoot()
         assertTrue("the clock ends at ${clock.bottom}, −15s starts at ${cut.top}", clock.bottom <= cut.top)
+    }
+
+    /** A guard: past the short cut-off an EMOM's reps this minute read under the clock, drawn once. */
+    @Test
+    @Config(qualifiers = "pt-w411dp-h800dp")
+    fun `in a room past the cut-off an EMOM's reps this minute stay under the clock`() {
+        val all = exercises + emomWithNote
+        val workout = Workout("w", "Pernas", listOf(block(emomWithNote)))
+        show(running(RunnerPlan.Runnable(workout, all, buildSteps(workout, all))))
+        val clock = compose.onNodeWithText("1:00").getUnclippedBoundsInRoot()
+        val stepper = button("Aumentar Reps neste minuto").getUnclippedBoundsInRoot()
+        assertTrue(
+            "the clock ends at ${clock.bottom}, the stepper starts at ${stepper.top}",
+            clock.bottom <= stepper.top,
+        )
     }
 
     /** A guard: past the short cut-off each load reads under its clock, as it always has, and is drawn once. */

@@ -63,23 +63,15 @@
     "cal-pull-up": "pull-ups",
     "cal-plank": "plank",
     "cal-long-lever-plank": "plank",
-    "cal-rkc-plank": "plank"
+    "cal-rkc-plank": "plank",
+    "cal-incline-push-up": "incline-push-ups",
+    "cal-diamond-push-up": "diamond-push-ups",
+    "cal-archer-push-up": "archer-push-ups",
+    "cal-bulgarian-split-squat": "bulgarian-split-squats",
+    "cal-shrimp-squat": "shrimp-squats",
+    "cal-negative-pull-up": "negative-pull-ups",
+    "cal-single-leg-bridge": "single-leg-glute-bridge",
+    "cal-single-leg-hip-thrust": "single-leg-hip-thrust"
   },
-  "noArt": [
-    "rest",
-    "ss-rest",
-    "gym-rest",
-    "kb-rest",
-    "hr-rest",
-    "cal-rest",
-    "cal-incline-push-up",
-    "cal-diamond-push-up",
-    "cal-archer-push-up",
-    "cal-bulgarian-split-squat",
-    "cal-shrimp-squat",
-    "cal-negative-pull-up",
-    "cal-single-leg-bridge",
-    "cal-single-leg-hip-thrust",
-    "cal-knee-plank"
-  ]
+  "noArt": ["rest", "ss-rest", "gym-rest", "kb-rest", "hr-rest", "cal-rest", "cal-knee-plank"]
 }

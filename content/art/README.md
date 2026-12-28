@@ -76,8 +76,9 @@ a straight line, which is what these drawings exist to show.
   The ban above is why the floor press is drawn on the floor. A bench press has no such escape:
   without the bench it is a floor press, a different exercise that already has a drawing. So the
   bench is here, held to three strokes, and the ban stands everywhere else: no rack, no plates on the
-  floor, no gym. The pull-up has **no ground line**, for the same reason the AMRAP ring has none: the
-  feet are off the floor, and a line under them would put them back on it.
+  floor, no gym. (A chair and a table are home supports, not gym furniture: see the Chair part and
+  the Calisthenics Ladders below.) The pull-up has **no ground line**, for the same reason the AMRAP
+  ring has none: the feet are off the floor, and a line under them would put them back on it.
 - **Conditioning.** The only drawings that have to say something about *time* rather than about a
   shape, which is where the source sheet went wrong: its stopwatch read "60s" and its dial "12 min".
   Both are values the user can edit, so the drawing would go quietly wrong in the one place the app
@@ -93,6 +94,15 @@ a straight line, which is what these drawings exist to show.
   having the most strokes. Nothing here is drawn frail: same height, head and stroke as the barbell
   set, because the drawing describes a movement, not a person, and a hunched figure would be the app
   saying what it assumes about somebody.
+- **Calisthenics Ladders.** Each rung is drawn from the rung before it, so a ladder reads as one
+  movement getting harder: the incline, diamond and archer push-ups are the push-up's straight body,
+  the Bulgarian split squat is the split squat, the single-leg bridge is the bridge, the negative
+  pull-up is the pull-up. **Three hold a support, by the bench-press argument**: without it the incline
+  push-up is a push-up, the Bulgarian split squat a split squat and the single-leg hip thrust a bridge,
+  and each of those already has a drawing. The support is the one the pack tags: the shared Chair for
+  the two that name a chair, and a table's edge, a top and one leg, for the incline. The negative
+  pull-up carries the set's one arrow, beside the pull-up unchanged: a hang caught lower would have
+  meant longer arms than its neighbour's, and the arrow says it's on its way down without a numeral.
 
 ## Which exercise gets which drawing
 

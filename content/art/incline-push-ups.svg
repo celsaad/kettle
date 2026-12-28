@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" fill="none">
+  <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8,84 H112"/>
+    <!-- The push-up's straight body, tipped up onto a table's edge: the support is what makes it the
+         easier rung, so it's drawn, as the wall push-up draws its wall, with one top and one leg so it
+         can't close a box against the ground line. -->
+    <path d="M72,68 H106"/>
+    <path d="M104,68 V84"/>
+    <path d="M22,80 L76,46"/>
+    <path d="M22,80 L15,83"/>
+    <path d="M76,46 L81,43"/>
+    <circle cx="87" cy="39" r="7.5"/>
+    <path d="M76,48 L80,68"/>
+    <path d="M70,51 L74,68"/>
+  </g>
+</svg>

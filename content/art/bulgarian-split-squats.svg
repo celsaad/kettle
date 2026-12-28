@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" fill="none">
+  <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8,84 H112"/>
+    <!-- The split squat, with the rear foot up on the seat of a chair behind: the raised foot is the
+         whole difference, and the chair is what the pack asks for, so it's the shared Chair part. -->
+    <!-- Chair -->
+    <g transform="translate(8 62)">
+      <path d="M0,0 H28"/>
+      <path d="M0,0 V-28"/>
+      <path d="M2,0 V22"/>
+      <path d="M26,0 V22"/>
+    </g>
+    <circle cx="58" cy="20" r="7.5"/>
+    <path d="M58,28 L58,52"/>
+    <path d="M58,52 L80,58"/>
+    <path d="M80,58 L79,82"/>
+    <path d="M73,82 H87"/>
+    <path d="M58,52 L46,72"/>
+    <path d="M46,72 L34,60"/>
+    <path d="M34,60 L26,60"/>
+  </g>
+</svg>

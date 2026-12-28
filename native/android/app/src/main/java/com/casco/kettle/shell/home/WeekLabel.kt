@@ -2,8 +2,10 @@ package com.casco.kettle.shell.home
 
 import android.content.res.Resources
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalResources
 import com.casco.kettle.shell.R
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.programs_week
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * "Week 2 · Tuesday": the number translated, the day the user's own. An empty `day` is none, as RN
@@ -13,13 +15,15 @@ import com.casco.kettle.shell.R
 internal fun weekLabel(
     number: Long,
     day: String?,
-): String = LocalResources.current.weekLabel(number, day)
+): String = weekLabel(stringResource(Res.string.programs_week, number.toString()), day)
 
-/** [weekLabel] outside a Compose UI: the home-screen widget's, which Glance draws. */
+/** [weekLabel] outside a Compose UI: the home-screen widget's, which Glance draws and which still reads `R` (#593). */
 internal fun Resources.weekLabel(
     number: Long,
     day: String?,
-): String {
-    val week = getString(R.string.programs_week, number.toString())
-    return if (day.isNullOrEmpty()) week else "$week · $day"
-}
+): String = weekLabel(getString(R.string.programs_week, number.toString()), day)
+
+private fun weekLabel(
+    week: String,
+    day: String?,
+): String = if (day.isNullOrEmpty()) week else "$week · $day"

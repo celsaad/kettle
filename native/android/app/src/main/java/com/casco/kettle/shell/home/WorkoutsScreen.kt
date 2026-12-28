@@ -23,7 +23,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Exercise
@@ -34,10 +33,8 @@ import com.casco.kettle.domain.leadingFirst
 import com.casco.kettle.domain.programWorkoutIds
 import com.casco.kettle.domain.rankByName
 import com.casco.kettle.domain.workoutShape
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.library.rememberProgramPlaces
 import com.casco.kettle.shell.list.ListHeaderRule
 import com.casco.kettle.shell.list.ListRow
@@ -55,7 +52,14 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.build_searchPlaceholder
+import com.casco.kettle.ui.res.build_searchPlaceholder_zero
+import com.casco.kettle.ui.res.build_startAccessibility
+import com.casco.kettle.ui.res.library_workoutInProgram
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 
 /** What the Library tab draws in its Workouts section (#412). */
@@ -110,7 +114,11 @@ fun WorkoutsScreen(
                     SearchBar(
                         query,
                         { query = it },
-                        pluralText(R.plurals.build_searchPlaceholder, R.string.build_searchPlaceholder_zero, all.size),
+                        pluralText(
+                            Res.plurals.build_searchPlaceholder,
+                            Res.string.build_searchPlaceholder_zero,
+                            all.size,
+                        ),
                     )
                 }
                 if (library != null) ListHeaderRule()
@@ -156,12 +164,12 @@ internal fun WorkoutRow(
             Text(workout.name, style = KettleType.rowTitle, color = colors.text)
             val summary = workoutShapeText(shape)
             Text(
-                if (inProgram) stringResource(R.string.library_workoutInProgram, summary) else summary,
+                if (inProgram) stringResource(Res.string.library_workoutInProgram, summary) else summary,
                 style = KettleType.small,
                 color = colors.textSecondary,
             )
         }
-        RowStartButton(stringResource(R.string.build_startAccessibility, workout.name)) {
+        RowStartButton(stringResource(Res.string.build_startAccessibility, workout.name)) {
             startRunner(RunnerStart.Planned(SessionParams.Workout(workout.id)))
         }
     }

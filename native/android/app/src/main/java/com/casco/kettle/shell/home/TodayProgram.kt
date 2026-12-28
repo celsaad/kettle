@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.home
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -37,6 +35,15 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.today_programWeek
+import com.casco.kettle.ui.res.today_strip_earlier
+import com.casco.kettle.ui.res.today_strip_label
+import com.casco.kettle.ui.res.today_strip_next
+import com.casco.kettle.ui.res.today_strip_rest
+import com.casco.kettle.ui.res.today_strip_restToday
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 // Today's program (#412): the row naming it and the week, and the strip of that week's slots.
 
@@ -63,7 +70,7 @@ internal fun ProgramRow(
             // User data, verbatim.
             Text(position.program.name, style = KettleType.rowLabel, color = colors.text)
             Text(
-                stringResource(R.string.today_programWeek, position.weekCount, position.weekNumber),
+                stringResource(Res.string.today_programWeek, position.weekCount, position.weekNumber),
                 style = KettleType.small,
                 color = colors.textSecondary,
             )
@@ -81,7 +88,7 @@ internal fun ProgramRow(
 @Composable
 internal fun WeekStrip(position: ProgramPosition) {
     val slots = remember(position) { weekStrip(position) }
-    val label = stringResource(R.string.today_strip_label)
+    val label = stringResource(Res.string.today_strip_label)
     Column(
         Modifier
             .padding(top = Spacing.two)
@@ -131,13 +138,13 @@ private fun StripCell(
  */
 private enum class SlotLook(
     val mark: SlotMark,
-    @StringRes val label: Int?,
+    val label: StringResource?,
 ) {
-    Earlier(SlotMark.Check, R.string.today_strip_earlier),
-    Next(SlotMark.Dot, R.string.today_strip_next),
+    Earlier(SlotMark.Check, Res.string.today_strip_earlier),
+    Next(SlotMark.Dot, Res.string.today_strip_next),
     Ahead(SlotMark.None, null),
-    Rest(SlotMark.Dash, R.string.today_strip_rest),
-    RestToday(SlotMark.Dash, R.string.today_strip_restToday),
+    Rest(SlotMark.Dash, Res.string.today_strip_rest),
+    RestToday(SlotMark.Dash, Res.string.today_strip_restToday),
 }
 
 private enum class SlotMark { Check, Dot, Dash, None }

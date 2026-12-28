@@ -18,8 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
@@ -36,10 +34,8 @@ import com.casco.kettle.domain.HistorySessionView
 import com.casco.kettle.domain.SessionParams
 import com.casco.kettle.domain.StartAgain
 import com.casco.kettle.domain.UnitSystem
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.formatMonthDay
 import com.casco.kettle.shell.i18n.formatShortWeekday
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.list.ListRowMinHeight
 import com.casco.kettle.shell.list.ListRowVerticalPadding
 import com.casco.kettle.shell.list.TextAction
@@ -49,9 +45,27 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.rememberWidestText
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_delete
+import com.casco.kettle.ui.res.common_deleteFailed
+import com.casco.kettle.ui.res.common_export
+import com.casco.kettle.ui.res.format_minutes
+import com.casco.kettle.ui.res.format_round
+import com.casco.kettle.ui.res.format_round_zero
+import com.casco.kettle.ui.res.format_set
+import com.casco.kettle.ui.res.format_set_zero
+import com.casco.kettle.ui.res.history_edit
+import com.casco.kettle.ui.res.history_hideExercises
+import com.casco.kettle.ui.res.history_prBadge
+import com.casco.kettle.ui.res.history_showExercises
+import com.casco.kettle.ui.res.history_startAgain
+import com.casco.kettle.ui.res.history_startAgainGone
+import com.casco.kettle.ui.res.history_topEntry
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * One session: a row, not a card, that expands in place. It can't be a `ListRow`, since the detail
@@ -86,7 +100,7 @@ internal fun SessionRow(
                     role = Role.Button,
                     onClickLabel =
                         stringResource(
-                            if (expanded) R.string.history_hideExercises else R.string.history_showExercises,
+                            if (expanded) Res.string.history_hideExercises else Res.string.history_showExercises,
                         ),
                     onClick = actions.toggle,
                 ).semantics {
@@ -183,9 +197,9 @@ private fun topEntry(
 ): String? {
     val entry = row.entries.firstOrNull { it.index == recordIndex } ?: row.entries.firstOrNull() ?: return null
     return stringResource(
-        R.string.history_topEntry,
+        Res.string.history_topEntry,
         entry.exerciseName,
-        LocalResources.current.entryResultText(entry.result, units),
+        entryResultText(entry.result, units),
     )
 }
 
@@ -193,7 +207,7 @@ private fun topEntry(
 @Composable
 private fun PrBadge() {
     val colors = KettleTheme.colors
-    InkBadge(stringResource(R.string.history_prBadge), colors.text, colors.background)
+    InkBadge(stringResource(Res.string.history_prBadge), colors.text, colors.background)
 }
 
 /**
@@ -209,11 +223,11 @@ internal fun sessionDate(row: HistorySessionView): String {
 @Composable
 private fun details(row: HistorySessionView): String =
     listOfNotNull(
-        stringResource(R.string.format_minutes, row.minutes),
+        stringResource(Res.string.format_minutes, row.minutes),
         if (row.inRounds) {
-            pluralText(R.plurals.format_round, R.string.format_round_zero, row.sets)
+            pluralText(Res.plurals.format_round, Res.string.format_round_zero, row.sets)
         } else {
-            pluralText(R.plurals.format_set, R.string.format_set_zero, row.sets)
+            pluralText(Res.plurals.format_set, Res.string.format_set_zero, row.sets)
         },
     ).joinToString(" · ")
 
@@ -225,7 +239,6 @@ private fun Detail(
     actions: RowActions,
 ) {
     val colors = KettleTheme.colors
-    val resources = LocalResources.current
     Column(Modifier.padding(top = Spacing.two + 4.dp), verticalArrangement = Arrangement.spacedBy(Spacing.one + 4.dp)) {
         for (entry in row.entries) {
             // Both sides are 13sp text, so their first lines line up even when the result wraps.
@@ -243,7 +256,7 @@ private fun Detail(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    resources.entryResultText(entry.result, units),
+                    entryResultText(entry.result, units),
                     Modifier.weight(1f, fill = false),
                     style = KettleType.smallMedium,
                     color = colors.text,
@@ -252,12 +265,16 @@ private fun Detail(
             }
         }
         failure?.let {
-            Text(stringResource(R.string.common_deleteFailed, it), style = KettleType.small, color = colors.accentText)
+            Text(
+                stringResource(Res.string.common_deleteFailed, it),
+                style = KettleType.small,
+                color = colors.accentText,
+            )
         }
         // Read as the button's own state (below), so not again here, out of its context.
         if (actions.again == StartAgain.Gone) {
             Text(
-                stringResource(R.string.history_startAgainGone),
+                stringResource(Res.string.history_startAgainGone),
                 Modifier.clearAndSetSemantics {},
                 style = KettleType.small,
                 color = colors.textSecondary,
@@ -271,14 +288,19 @@ private fun Detail(
             Spacer(Modifier.weight(1f))
             // Hidden on the row the runner's service is writing (#295): the next set logged would write it back.
             actions.delete?.let {
-                TextAction(stringResource(R.string.common_delete), KettleType.small, colors.textSecondary, it)
+                TextAction(stringResource(Res.string.common_delete), KettleType.small, colors.textSecondary, it)
             }
             // Hidden rather than disabled while a session runs: the runner owns that file and writes
             // through its own copy, so an edit made here would be lost at the next set logged.
             if (row.editable) {
-                TextAction(stringResource(R.string.history_edit), KettleType.small, colors.textSecondary, actions.edit)
+                TextAction(
+                    stringResource(Res.string.history_edit),
+                    KettleType.small,
+                    colors.textSecondary,
+                    actions.edit,
+                )
             }
-            TextAction(stringResource(R.string.common_export), KettleType.small, colors.accentText, actions.export)
+            TextAction(stringResource(Res.string.common_export), KettleType.small, colors.accentText, actions.export)
         }
     }
 }
@@ -290,7 +312,7 @@ private fun StartAgainAction(
     start: (SessionParams) -> Unit,
 ) {
     val colors = KettleTheme.colors
-    val words = stringResource(R.string.history_startAgain)
+    val words = stringResource(Res.string.history_startAgain)
     when (again) {
         is StartAgain.Start -> {
             TextAction(words, KettleType.small, colors.accentText, { start(again.params) })
@@ -299,7 +321,7 @@ private fun StartAgainAction(
         // Still a button, saying it can't act and why, as Delete exercise does when it's in use; dimmed,
         // since Delete and Edit beside it are drawn in the same secondary ink and can act.
         StartAgain.Gone -> {
-            val reason = stringResource(R.string.history_startAgainGone)
+            val reason = stringResource(Res.string.history_startAgainGone)
             Text(
                 words,
                 Modifier

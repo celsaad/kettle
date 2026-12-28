@@ -24,7 +24,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
@@ -42,14 +41,21 @@ import com.casco.kettle.domain.CalendarBox
 import com.casco.kettle.domain.CalendarLevel
 import com.casco.kettle.domain.CalendarWeek
 import com.casco.kettle.domain.calendarCells
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.formatMonthDay
 import com.casco.kettle.shell.i18n.formatNarrowWeekday
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.theme.KettleColors
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.analytics_calendarLong
+import com.casco.kettle.ui.res.analytics_calendarMid
+import com.casco.kettle.ui.res.analytics_calendarShort
+import com.casco.kettle.ui.res.analytics_calendarWeekLabel
+import com.casco.kettle.ui.res.analytics_calendarWeekLabel_zero
+import com.casco.kettle.ui.res.analytics_hoursMinutes
+import org.jetbrains.compose.resources.stringResource
 import java.util.Locale
 import kotlin.math.ceil
 
@@ -98,14 +104,14 @@ fun TrainingCalendar(
         weeks.zip(weekLabels).forEach { (week, weekLabel) ->
             val time =
                 stringResource(
-                    R.string.analytics_hoursMinutes,
+                    Res.string.analytics_hoursMinutes,
                     week.time.hours,
                     week.time.minutes,
                 )
             val description =
                 pluralText(
-                    R.plurals.analytics_calendarWeekLabel,
-                    R.string.analytics_calendarWeekLabel_zero,
+                    Res.plurals.analytics_calendarWeekLabel,
+                    Res.string.analytics_calendarWeekLabel_zero,
                     week.sessions,
                     time,
                     weekLabel,
@@ -225,10 +231,10 @@ private fun CalendarBox.inset(by: Float) = CalendarBox(x + by, y + by, width - 2
 private fun Legend() {
     val items =
         listOf(
-            CalendarLevel.Short to stringResource(R.string.analytics_calendarShort, CALENDAR_MID_MINUTES),
+            CalendarLevel.Short to stringResource(Res.string.analytics_calendarShort, CALENDAR_MID_MINUTES),
             CalendarLevel.Mid to
-                stringResource(R.string.analytics_calendarMid, CALENDAR_MID_MINUTES, CALENDAR_LONG_MINUTES),
-            CalendarLevel.Long to stringResource(R.string.analytics_calendarLong, CALENDAR_LONG_MINUTES),
+                stringResource(Res.string.analytics_calendarMid, CALENDAR_MID_MINUTES, CALENDAR_LONG_MINUTES),
+            CalendarLevel.Long to stringResource(Res.string.analytics_calendarLong, CALENDAR_LONG_MINUTES),
         )
     FlowRow(
         Modifier.padding(top = Spacing.two),

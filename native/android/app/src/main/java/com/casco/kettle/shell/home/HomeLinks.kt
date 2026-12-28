@@ -9,13 +9,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.emptyStateCard
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.build_emptyBody
+import com.casco.kettle.ui.res.build_emptyTitle
+import com.casco.kettle.ui.res.today_starterPacks
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The way into the bundled starter packs, in its two homes: under the first-run card, and in the empty
@@ -25,7 +28,7 @@ import com.casco.kettle.shell.theme.emptyStateCard
 internal fun StarterPackLink(
     modifier: Modifier,
     onClick: () -> Unit,
-) = HomeLink(stringResource(R.string.today_starterPacks), modifier, onClick)
+) = HomeLink(stringResource(Res.string.today_starterPacks), modifier, onClick)
 
 /**
  * A link that is only its words, left on the text column rather than centred under a button, where it
@@ -51,8 +54,8 @@ internal fun HomeLink(
 internal fun NoWorkouts(onStarterPacks: () -> Unit) {
     val colors = KettleTheme.colors
     Column(Modifier.emptyStateCard(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(R.string.build_emptyTitle), style = KettleType.heading, color = colors.text)
-        Text(stringResource(R.string.build_emptyBody), style = KettleType.default, color = colors.textSecondary)
+        Text(stringResource(Res.string.build_emptyTitle), style = KettleType.heading, color = colors.text)
+        Text(stringResource(Res.string.build_emptyBody), style = KettleType.default, color = colors.textSecondary)
         StarterPackLink(Modifier, onStarterPacks)
     }
 }

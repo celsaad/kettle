@@ -32,8 +32,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
@@ -55,12 +53,10 @@ import com.casco.kettle.domain.exerciseName
 import com.casco.kettle.domain.exerciseProgress
 import com.casco.kettle.domain.thisWeekStats
 import com.casco.kettle.domain.trainingCalendar
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.i18n.firstWeekday
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.library.EXERCISE_PARAM
 import com.casco.kettle.shell.list.ListRow
 import com.casco.kettle.shell.list.ListRowMinHeight
@@ -74,8 +70,27 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.analytics_bestEver
+import com.casco.kettle.ui.res.analytics_calendarTitle
+import com.casco.kettle.ui.res.analytics_fixedHoldsLeftOut
+import com.casco.kettle.ui.res.analytics_heldSteady
+import com.casco.kettle.ui.res.analytics_heldSteady_zero
+import com.casco.kettle.ui.res.analytics_hideSteady
+import com.casco.kettle.ui.res.analytics_hoursMinutes
+import com.casco.kettle.ui.res.analytics_nothingMoved
+import com.casco.kettle.ui.res.analytics_openProgress
+import com.casco.kettle.ui.res.analytics_progressEmpty
+import com.casco.kettle.ui.res.analytics_progressOnlyFixedHolds
+import com.casco.kettle.ui.res.analytics_progressTitle
+import com.casco.kettle.ui.res.analytics_sessionsThisWeek
+import com.casco.kettle.ui.res.analytics_showSteady
+import com.casco.kettle.ui.res.analytics_trainedThisWeek
+import com.casco.kettle.ui.res.exerciseDetail_window
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 /** What the Progress tab draws in its Overview section (#414), which was Stats. */
@@ -148,14 +163,14 @@ fun StatsScreen(
                 // Hidden on an empty log rather than drawn as four weeks of rest: a calendar of nothing
                 // says "no data" in the most expensive way available. It appears with the first session.
                 if (sessions.isNotEmpty()) {
-                    SectionHeading(stringResource(R.string.analytics_calendarTitle))
+                    SectionHeading(stringResource(Res.string.analytics_calendarTitle))
                     TrainingCalendar(stats.calendar, locale)
                 }
                 // Below the calendar: turning up is the precondition for getting stronger, and a lapse
                 // explains a flat row better than a flat row explains itself.
                 SectionHeading(
-                    stringResource(R.string.analytics_progressTitle),
-                    stringResource(R.string.exerciseDetail_window, TREND_WEEKS),
+                    stringResource(Res.string.analytics_progressTitle),
+                    stringResource(Res.string.exerciseDetail_window, TREND_WEEKS),
                 )
                 // A row opens the exercise itself (#489), whose Progress is this row's reading and chart.
                 ProgressSection(progress, exercises, units) { exerciseId ->
@@ -203,13 +218,13 @@ private fun ThisWeek(stats: Attendance) {
     ) {
         Tile(
             stats.week.sessions.toString(),
-            stringResource(R.string.analytics_sessionsThisWeek),
+            stringResource(Res.string.analytics_sessionsThisWeek),
             Modifier.padding(end = Spacing.three),
         )
         Box(Modifier.fillMaxHeight().width(1.dp).background(colors.border))
         Tile(
-            stringResource(R.string.analytics_hoursMinutes, stats.week.hours, stats.week.minutes),
-            stringResource(R.string.analytics_trainedThisWeek),
+            stringResource(Res.string.analytics_hoursMinutes, stats.week.hours, stats.week.minutes),
+            stringResource(Res.string.analytics_trainedThisWeek),
             Modifier.padding(start = Spacing.three),
         )
     }
@@ -256,17 +271,17 @@ private fun ProgressSection(
             if (fixedHoldsLeftOut >
                 0
             ) {
-                R.string.analytics_progressOnlyFixedHolds
+                Res.string.analytics_progressOnlyFixedHolds
             } else {
-                R.string.analytics_progressEmpty
+                Res.string.analytics_progressEmpty
             }
         Note(stringResource(empty))
         return
     }
 
     // The header says the window, so the one line left is the one nothing else explains: a missing plank (#492).
-    if (fixedHoldsLeftOut > 0) Note(stringResource(R.string.analytics_fixedHoldsLeftOut))
-    if (movers.isEmpty()) Note(stringResource(R.string.analytics_nothingMoved, TREND_WEEKS), colors.text)
+    if (fixedHoldsLeftOut > 0) Note(stringResource(Res.string.analytics_fixedHoldsLeftOut))
+    if (movers.isEmpty()) Note(stringResource(Res.string.analytics_nothingMoved, TREND_WEEKS), colors.text)
 
     val row: @Composable (ExerciseProgress) -> Unit = {
         ProgressRow(it, exerciseName(exercises, it.exerciseId), units, openProgress)
@@ -314,13 +329,13 @@ private fun SteadyToggle(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            pluralText(R.plurals.analytics_heldSteady, R.string.analytics_heldSteady_zero, count),
+            pluralText(Res.plurals.analytics_heldSteady, Res.string.analytics_heldSteady_zero, count),
             Modifier.weight(1f),
             style = KettleType.smallMedium,
             color = colors.text,
         )
         Text(
-            stringResource(if (shown) R.string.analytics_hideSteady else R.string.analytics_showSteady),
+            stringResource(if (shown) Res.string.analytics_hideSteady else Res.string.analytics_showSteady),
             style = KettleType.small,
             color = colors.textSecondary,
         )
@@ -343,10 +358,10 @@ private fun ProgressRow(
     openProgress: (exerciseId: String) -> Unit,
 ) {
     val colors = KettleTheme.colors
-    val readings = Readings(LocalResources.current, row.kind, units, row.timeLine)
-    val bestEver = stringResource(R.string.analytics_bestEver).takeIf { row.bestEver }
+    val readings = Readings(row.kind, units, row.timeLine)
+    val bestEver = stringResource(Res.string.analytics_bestEver).takeIf { row.bestEver }
     // What a double-tap does, where the row's contents only say what it is.
-    val openLabel = stringResource(R.string.analytics_openProgress)
+    val openLabel = stringResource(Res.string.analytics_openProgress)
     val reading = readings.reading(row.latest)
     // No red or green: a dip is information, not a failure.
     val change = readings.change(row.delta)

@@ -34,7 +34,7 @@ internal fun lastTimeText(context: StepContext): String? {
         is SessionEntry.ForTime -> {
             stringResource(
                 R.string.session_forTime_lastTime,
-                resources.entryResultText(sessionEntryResult(last), context.units),
+                entryResultText(sessionEntryResult(last), context.units),
             )
         }
 

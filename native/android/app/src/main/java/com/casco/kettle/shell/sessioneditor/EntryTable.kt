@@ -22,7 +22,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -43,7 +42,6 @@ import com.casco.kettle.domain.entryLevelFields
 import com.casco.kettle.domain.isZeroForm
 import com.casco.kettle.domain.jsNumber
 import com.casco.kettle.domain.wholeSeconds
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.form.BLANK
 import com.casco.kettle.shell.form.DurationDialog
 import com.casco.kettle.shell.form.InlineField
@@ -55,6 +53,18 @@ import com.casco.kettle.shell.list.TextAction
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.sessionEditor_addSet
+import com.casco.kettle.ui.res.sessionEditor_addSetTo
+import com.casco.kettle.ui.res.sessionEditor_cellValue
+import com.casco.kettle.ui.res.sessionEditor_colHeld
+import com.casco.kettle.ui.res.sessionEditor_colSet
+import com.casco.kettle.ui.res.sessionEditor_noValue
+import com.casco.kettle.ui.res.sessionEditor_removeEntryOf
+import com.casco.kettle.ui.res.sessionEditor_removeSetOf
+import com.casco.kettle.ui.res.sessionEditor_setLabel
+import com.casco.kettle.ui.res.sessionEditor_zeroRemoved
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * One exercise as a table (#442): its name and type, a header row, a row per set, the set's number,
@@ -81,12 +91,12 @@ internal fun EntryTable(context: TableContext) {
         context.draft.forms.forEachIndexed { row, form -> SetRow(context, row, form) }
         if (context.draft.canAddSet) {
             TextAction(
-                stringResource(R.string.sessionEditor_addSet),
+                stringResource(Res.string.sessionEditor_addSet),
                 KettleType.smallMedium,
                 colors.text,
                 onClick = { context.editor.addSet(context.index) },
                 // Every table has one: the exercise is what tells them apart.
-                label = stringResource(R.string.sessionEditor_addSetTo, context.name),
+                label = stringResource(Res.string.sessionEditor_addSetTo, context.name),
             )
         }
     }
@@ -130,7 +140,7 @@ private fun HeaderRow(context: TableContext) {
     Row(Modifier.padding(top = Spacing.two, bottom = Spacing.one), verticalAlignment = Alignment.CenterVertically) {
         if (context.perSet) {
             Text(
-                stringResource(R.string.sessionEditor_colSet),
+                stringResource(Res.string.sessionEditor_colSet),
                 Modifier.width(setWidth()),
                 style = KettleType.small,
                 color = colors.textSecondary,
@@ -154,7 +164,7 @@ private fun HeaderRow(context: TableContext) {
 private fun columnLabel(
     field: EntryField,
     units: UnitSystem,
-): String = if (field == EntryField.Hold) stringResource(R.string.sessionEditor_colHeld) else fieldLabel(field, units)
+): String = if (field == EntryField.Hold) stringResource(Res.string.sessionEditor_colHeld) else fieldLabel(field, units)
 
 /** One set: its number, its values, its ×, and the zero hint while saving would drop it. */
 @Composable
@@ -164,7 +174,7 @@ private fun SetRow(
     form: SetForm,
 ) {
     val colors = KettleTheme.colors
-    val setLabel = stringResource(R.string.sessionEditor_setLabel, row + 1)
+    val setLabel = stringResource(Res.string.sessionEditor_setLabel, row + 1)
     ListRowSeparator()
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         if (context.perSet) {
@@ -174,9 +184,9 @@ private fun SetRow(
         // Named by its set and its exercise, "Remove set 2 of Back Squat": every row has the same ×.
         val remove =
             if (context.perSet) {
-                stringResource(R.string.sessionEditor_removeSetOf, "${row + 1}", context.name)
+                stringResource(Res.string.sessionEditor_removeSetOf, "${row + 1}", context.name)
             } else {
-                stringResource(R.string.sessionEditor_removeEntryOf, context.name)
+                stringResource(Res.string.sessionEditor_removeEntryOf, context.name)
             }
         Box(Modifier.width(REMOVE_WIDTH), contentAlignment = Alignment.CenterEnd) {
             RemoveButton(remove) { context.editor.remove(context.index, row) }
@@ -184,7 +194,11 @@ private fun SetRow(
     }
     // Typing 0 is how a set gets cleared, and it goes on save, so it's said here, while it applies.
     if (isZeroForm(context.draft.entry, form, context.units, context.draft.entryValues)) {
-        Text(stringResource(R.string.sessionEditor_zeroRemoved), style = KettleType.small, color = colors.textSecondary)
+        Text(
+            stringResource(Res.string.sessionEditor_zeroRemoved),
+            style = KettleType.small,
+            color = colors.textSecondary,
+        )
     }
 }
 
@@ -291,9 +305,9 @@ private fun ShownValue(
     val colors = KettleTheme.colors
     val description =
         stringResource(
-            R.string.sessionEditor_cellValue,
+            Res.string.sessionEditor_cellValue,
             name,
-            if (blank) stringResource(R.string.sessionEditor_noValue) else text,
+            if (blank) stringResource(Res.string.sessionEditor_noValue) else text,
         )
     Box(
         Modifier
@@ -334,7 +348,7 @@ private fun ShownValue(
 private fun setWidth(): Dp {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
-    val heading = stringResource(R.string.sessionEditor_colSet)
+    val heading = stringResource(Res.string.sessionEditor_colSet)
     val px = remember(heading, density) { measurer.measure(heading, KettleType.small).size.width }
     return maxOf(MIN_SET_WIDTH, with(density) { px.toDp() })
 }

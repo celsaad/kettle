@@ -1,21 +1,38 @@
 package com.casco.kettle.shell.history
 
-import android.content.res.Resources
+import androidx.compose.runtime.Composable
 import com.casco.kettle.domain.EntryResult
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.jsNumber
 import com.casco.kettle.domain.toDisplayWeight
-import com.casco.kettle.shell.R
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.i18n.timeText
-import com.casco.kettle.shell.runner.weightText
+import com.casco.kettle.shell.i18n.weightText
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.format_interval
+import com.casco.kettle.ui.res.format_interval_zero
+import com.casco.kettle.ui.res.format_intervalsWithReps
+import com.casco.kettle.ui.res.format_listSeparator
+import com.casco.kettle.ui.res.format_loadedReps
+import com.casco.kettle.ui.res.format_loadedSet
+import com.casco.kettle.ui.res.format_metres
+import com.casco.kettle.ui.res.format_rep
+import com.casco.kettle.ui.res.format_rep_zero
+import com.casco.kettle.ui.res.format_repsList
+import com.casco.kettle.ui.res.format_round
+import com.casco.kettle.ui.res.format_round_zero
+import com.casco.kettle.ui.res.format_roundsPlusReps
+import com.casco.kettle.ui.res.format_timeAtLoad
+import com.casco.kettle.ui.res.format_unfinished
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * What one logged entry put up, in the reader's words. Numbers print as the RN app printed them, so a
  * 52.5s hold reads "52.5" and a whole one has no ".0". A load is in [units], as every weight the
  * reader sees is.
  */
-fun Resources.entryResultText(
+@Composable
+fun entryResultText(
     result: EntryResult,
     units: UnitSystem,
 ): String =
@@ -38,13 +55,14 @@ fun Resources.entryResultText(
                 withLoad(timeText(result.elapsedSec), result.weightKg, units)
             } else {
                 withLoad(roundsText(result.rounds, result.extraReps), result.weightKg, units) +
-                    SEPARATOR + getString(R.string.format_unfinished)
+                    SEPARATOR + stringResource(Res.string.format_unfinished)
             }
         }
 
         is EntryResult.Intervals -> {
-            val intervals = pluralText(R.plurals.format_interval, R.string.format_interval_zero, result.intervals)
-            result.totalReps?.let { getString(R.string.format_intervalsWithReps, intervals, reps(it)) } ?: intervals
+            val intervals = pluralText(Res.plurals.format_interval, Res.string.format_interval_zero, result.intervals)
+            result.totalReps?.let { stringResource(Res.string.format_intervalsWithReps, intervals, reps(it)) }
+                ?: intervals
         }
 
         is EntryResult.LoadedDistance -> {
@@ -54,7 +72,7 @@ fun Resources.entryResultText(
         is EntryResult.Cardio -> {
             listOfNotNull(
                 result.durationSec?.let { timeText(it) },
-                result.distanceMeters?.let { getString(R.string.format_metres, jsNumber(it)) },
+                result.distanceMeters?.let { stringResource(Res.string.format_metres, jsNumber(it)) },
             ).joinToString(" · ")
         }
 
@@ -72,7 +90,8 @@ fun Resources.entryResultText(
  * Loads are compared as the reader sees them, so 22.7 kg from the runner and "50" lb typed in the editor
  * both read "50 lb" and share one load in front rather than going set by set.
  */
-private fun Resources.repsText(
+@Composable
+private fun repsText(
     result: EntryResult.Reps,
     units: UnitSystem,
 ): String {
@@ -81,18 +100,20 @@ private fun Resources.repsText(
     val load = loads.firstOrNull().takeIf { shown.singleOrNull() != null }
     return when {
         shown.all { it == null } -> {
-            getString(R.string.format_repsList, result.reps.joinToString(" · "))
+            stringResource(Res.string.format_repsList, result.reps.joinToString(" · "))
         }
 
         load != null -> {
-            val list = result.reps.joinToString(getString(R.string.format_listSeparator))
-            getString(R.string.format_loadedReps, list, weightText(load, units))
+            val list = result.reps.joinToString(stringResource(Res.string.format_listSeparator))
+            stringResource(Res.string.format_loadedReps, list, weightText(load, units))
         }
 
         else -> {
-            result.reps.zip(loads).joinToString(" · ") { (count, kg) ->
-                kg?.let { getString(R.string.format_loadedSet, "$count", weightText(it, units)) } ?: reps(count)
-            }
+            result.reps
+                .zip(loads) { count, kg ->
+                    kg?.let { stringResource(Res.string.format_loadedSet, "$count", weightText(it, units)) }
+                        ?: reps(count)
+                }.joinToString(SEPARATOR)
         }
     }
 }
@@ -101,11 +122,12 @@ private fun Resources.repsText(
  * "50 m · 152 kg · 0:41 · 0:43" with one load across every set, "50 m · 0:41 · 0:43" with none, and
  * set by set, "50 m · 0:41 at 152 kg · 0:43 at 160 kg", when the loads differ, as [repsText] goes.
  */
-private fun Resources.loadedDistanceText(
+@Composable
+private fun loadedDistanceText(
     result: EntryResult.LoadedDistance,
     units: UnitSystem,
 ): String {
-    val distance = getString(R.string.format_metres, jsNumber(result.distanceMeters))
+    val distance = stringResource(Res.string.format_metres, jsNumber(result.distanceMeters))
     val loads = result.weightsKg.map { kg -> kg?.takeIf { it > 0 } }
     val shown = loads.map { kg -> kg?.let { toDisplayWeight(it, units) } }.distinct()
     val load = loads.firstOrNull().takeIf { shown.singleOrNull() != null }
@@ -122,7 +144,7 @@ private fun Resources.loadedDistanceText(
 
             else -> {
                 times.zip(loads) { time, kg ->
-                    kg?.let { getString(R.string.format_timeAtLoad, time, weightText(it, units)) }
+                    kg?.let { stringResource(Res.string.format_timeAtLoad, time, weightText(it, units)) }
                         ?: time
                 }
             }
@@ -131,17 +153,19 @@ private fun Resources.loadedDistanceText(
 }
 
 /** "7 rounds", or "7 rounds + 3 reps": truthy, as RN's, so no extra reps and 0 both read as the rounds alone. */
-private fun Resources.roundsText(
+@Composable
+private fun roundsText(
     count: Long,
     extraReps: Long?,
 ): String {
-    val rounds = pluralText(R.plurals.format_round, R.string.format_round_zero, count.toInt())
+    val rounds = pluralText(Res.plurals.format_round, Res.string.format_round_zero, count.toInt())
     val extra = extraReps?.takeIf { it != 0L } ?: return rounds
-    return getString(R.string.format_roundsPlusReps, reps(extra), rounds)
+    return stringResource(Res.string.format_roundsPlusReps, reps(extra), rounds)
 }
 
 /** [text] with " · 16 kg" after it when a load was carried; a 0 is none, as records count it. */
-private fun Resources.withLoad(
+@Composable
+private fun withLoad(
     text: String,
     kg: Double?,
     units: UnitSystem,
@@ -149,4 +173,5 @@ private fun Resources.withLoad(
 
 private const val SEPARATOR = " · "
 
-private fun Resources.reps(count: Long) = pluralText(R.plurals.format_rep, R.string.format_rep_zero, count.toInt())
+@Composable
+private fun reps(count: Long) = pluralText(Res.plurals.format_rep, Res.string.format_rep_zero, count.toInt())

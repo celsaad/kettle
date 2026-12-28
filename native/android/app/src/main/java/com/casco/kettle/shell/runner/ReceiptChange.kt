@@ -1,6 +1,7 @@
 package com.casco.kettle.shell.runner
 
 import android.content.res.Resources
+import androidx.compose.runtime.Composable
 import com.casco.kettle.domain.ExerciseAgainstLast
 import com.casco.kettle.domain.RecordKind
 import com.casco.kettle.domain.UnitSystem
@@ -18,6 +19,7 @@ import kotlin.math.roundToLong
  * a last time on another measure. A loaded distance whose load held says its time, "3 s faster" (#669).
  */
 @Suppress("CyclomaticComplexMethod") // one branch per kind of change, read in order of precedence
+@Composable
 internal fun changeTexts(
     row: ExerciseAgainstLast,
     readings: Readings?,
@@ -55,7 +57,7 @@ internal fun changeTexts(
 
         // Reps take no units; the argument is only the constructor's.
         reps != null -> {
-            signed(reps, Readings(resources, RecordKind.MostReps, UnitSystem.METRIC))
+            signed(reps, Readings(RecordKind.MostReps, UnitSystem.METRIC))
         }
 
         else -> {
@@ -65,6 +67,7 @@ internal fun changeTexts(
 }
 
 /** "▲ 2.5 kg" drawn, "+2.5 kg" said, as Getting stronger and Exercise detail write them. */
+@Composable
 private fun signed(
     change: Double,
     readings: Readings,

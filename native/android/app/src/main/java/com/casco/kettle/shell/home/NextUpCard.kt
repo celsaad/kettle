@@ -21,8 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -35,15 +33,31 @@ import com.casco.kettle.domain.PlannedExercise
 import com.casco.kettle.domain.SessionParams
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.planSummary
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.describe.contentsText
-import com.casco.kettle.shell.i18n.pluralText
+import com.casco.kettle.shell.i18n.weightText
 import com.casco.kettle.shell.list.ListRowSeparator
-import com.casco.kettle.shell.runner.weightText
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.card
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.today_firstRun_step1Body
+import com.casco.kettle.ui.res.today_firstRun_step1Title
+import com.casco.kettle.ui.res.today_firstRun_step2Body
+import com.casco.kettle.ui.res.today_firstRun_step2Title
+import com.casco.kettle.ui.res.today_firstRun_step3Body
+import com.casco.kettle.ui.res.today_firstRun_step3Title
+import com.casco.kettle.ui.res.today_firstRun_title
+import com.casco.kettle.ui.res.today_moreExercises
+import com.casco.kettle.ui.res.today_moreExercises_zero
+import com.casco.kettle.ui.res.today_next
+import com.casco.kettle.ui.res.today_previewAction
+import com.casco.kettle.ui.res.today_restDayNext
+import com.casco.kettle.ui.res.today_restDaySkip
+import com.casco.kettle.ui.res.today_restDayTitle
+import com.casco.kettle.ui.res.today_startSession
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * What Today queues up (#412): the next slot of the active program, or a scheduled rest day, each a
@@ -87,7 +101,7 @@ private fun QueuedCard(
                 // A floor, never a height: its text sets it at any real size, but it is a control.
                 .heightIn(min = 48.dp)
                 .clickable(
-                    onClickLabel = stringResource(R.string.today_previewAction),
+                    onClickLabel = stringResource(Res.string.today_previewAction),
                     role = Role.Button,
                 ) { preview(queued.sessionParams) },
         ) {
@@ -116,7 +130,7 @@ private fun QueuedCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             PlayTriangle()
-            Text(stringResource(R.string.today_startSession), style = KettleType.heading, color = colors.onAccent)
+            Text(stringResource(Res.string.today_startSession), style = KettleType.heading, color = colors.onAccent)
         }
     }
 }
@@ -132,7 +146,7 @@ private fun heroKicker(
     summary: PlanSummary,
 ): String {
     val slot = queued.weekNumber?.let { week -> queued.weekDay?.takeIf { it.isNotEmpty() } ?: weekLabel(week, null) }
-    return listOfNotNull(stringResource(R.string.today_next), slot, contentsText(summary)).joinToString(" · ")
+    return listOfNotNull(stringResource(Res.string.today_next), slot, contentsText(summary)).joinToString(" · ")
 }
 
 /**
@@ -159,7 +173,7 @@ private fun PlannedExercises(
                 Text(exercise.name, Modifier.weight(1f), style = KettleType.default, color = colors.text)
                 exercise.loadKg?.let { kg ->
                     Text(
-                        LocalResources.current.weightText(kg, units),
+                        weightText(kg, units),
                         style = KettleType.smallMedium,
                         color = colors.text,
                         maxLines = 1,
@@ -171,7 +185,7 @@ private fun PlannedExercises(
         if (more > 0) {
             ListRowSeparator()
             Text(
-                pluralText(R.plurals.today_moreExercises, R.string.today_moreExercises_zero, more),
+                pluralText(Res.plurals.today_moreExercises, Res.string.today_moreExercises_zero, more),
                 Modifier.padding(top = Spacing.two),
                 style = KettleType.small,
                 color = colors.textSecondary,
@@ -195,14 +209,14 @@ private fun RestDayCard(
     Column(Modifier.heroCard()) {
         Text(weekLabel(rest.weekNumber, rest.weekDay), style = KettleType.smallMedium, color = colors.accentCalmText)
         Text(
-            stringResource(R.string.today_restDayTitle),
+            stringResource(Res.string.today_restDayTitle),
             Modifier.padding(top = Spacing.one),
             style = KettleType.subtitle,
             color = colors.text,
         )
         rest.skipTo?.let { next ->
             val session = listOfNotNull(weekLabel(next.week, next.day), rest.skipToWorkout).joinToString(" · ")
-            val line = stringResource(R.string.today_restDayNext, session)
+            val line = stringResource(Res.string.today_restDayNext, session)
             // The slot in ink and weight, as the board draws it (#486): what to come back for. Found from
             // the end, as the receipt's next line is, past any words of the sentence the slot repeats.
             val at = line.lastIndexOf(session)
@@ -234,7 +248,7 @@ private fun RestDayCard(
                     .clickable(role = Role.Button) { start(skipTo) },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(R.string.today_restDaySkip), style = KettleType.heading, color = colors.text)
+                Text(stringResource(Res.string.today_restDaySkip), style = KettleType.heading, color = colors.text)
             }
         }
     }
@@ -291,9 +305,9 @@ fun FirstRunCard() {
     val colors = KettleTheme.colors
     val steps =
         listOf(
-            R.string.today_firstRun_step1Title to R.string.today_firstRun_step1Body,
-            R.string.today_firstRun_step2Title to R.string.today_firstRun_step2Body,
-            R.string.today_firstRun_step3Title to R.string.today_firstRun_step3Body,
+            Res.string.today_firstRun_step1Title to Res.string.today_firstRun_step1Body,
+            Res.string.today_firstRun_step2Title to Res.string.today_firstRun_step2Body,
+            Res.string.today_firstRun_step3Title to Res.string.today_firstRun_step3Body,
         )
     Column(
         Modifier
@@ -305,7 +319,7 @@ fun FirstRunCard() {
     ) {
         // The board's kicker, in sentence case (#493).
         Text(
-            stringResource(R.string.today_firstRun_title),
+            stringResource(Res.string.today_firstRun_title),
             style = KettleType.smallMedium,
             color = colors.textSecondary,
         )

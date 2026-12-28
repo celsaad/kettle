@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The home-screen widget (#703): 2x1 up to 4x2, as cells of 70n - 30 dp before Android 12 and by
+  targetCell from it. No updatePeriodMillis: NextUpWidgetRefresh draws it again when what it shows changes.
+  previewImage is the picker's before Android 12, previewLayout from it.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:description="@string/widget_description"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:maxResizeWidth="420dp"
+    android:maxResizeHeight="240dp"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
+    android:previewImage="@drawable/next_up_widget_preview"
+    android:previewLayout="@layout/next_up_widget_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    tools:targetApi="31" />

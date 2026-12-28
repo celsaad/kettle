@@ -29,6 +29,9 @@ here, next to what it describes.
   3 holds of 20–40s, at the end of the full-body workout. If you already imported the pack and moved
   a ladder up by editing the workout, importing it again replaces that workout: check your steps
   afterwards (#732).
+- **A home-screen widget**: what Today has next, on your home screen. Tap it to see the exercises, or tap
+  Start to begin. It resizes, follows your phone's light or dark setting, and shows your program's rest
+  days. Add it from your launcher's widget picker (#703).
 
 ---
 

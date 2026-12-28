@@ -1265,6 +1265,15 @@
     "linkCopied": "No browser to open it, so the link was copied.",
     "shareCopied": "Couldn't open sharing, so it was copied instead."
   },
+  "widget": {
+    "description": "Your next workout. Tap to see its exercises, or start it.",
+    "noWorkouts": "Add a workout to see it here",
+    "openKettle": "Open Kettle",
+    "openPreview": "{{next}}. See the exercises",
+    "openToday": "{{rest}}. Open Today",
+    "openLibrary": "{{line}}. Open Library",
+    "sampleWorkout": "Full Body"
+  },
   "equipment": {
     "barbell": "Barbell",
     "dumbbell": "Dumbbell",

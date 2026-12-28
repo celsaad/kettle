@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- theme.json's, for the widget picker's preview, a plain layout no generated colour reaches. NextUpWidgetTest holds them to it. -->
+    <color name="widget_background">#1f1a14</color>
+    <color name="widget_text">#f2ede3</color>
+    <color name="widget_text_secondary">#a39b8c</color>
+    <color name="widget_accent">#e8763e</color>
+    <color name="widget_on_accent">#14110d</color>
+</resources>

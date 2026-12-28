@@ -398,12 +398,23 @@ open class StampedWrites {
     /** How many writes have landed: a read begun after this sees every one of them. */
     val landed: Long get() = landedCount.get()
 
+    /**
+     * Told of each write once it has landed and [lock] is let go, on whatever thread made it: the
+     * home-screen widget's refresh (#703), which has to hear the runner's service write with no activity
+     * alive. Here rather than at each writer, so a new one can't leave the widget behind.
+     */
+    @Volatile var onLanded: (() -> Unit)? = null
+
     /** [write] under [lock], stamped once it lands. One that throws lands nothing and takes no stamp. */
-    suspend fun <T> write(write: suspend () -> T): Stamped<T> =
-        lock.withLock {
-            val value = write()
-            Stamped(value, landedCount.incrementAndGet())
-        }
+    suspend fun <T> write(write: suspend () -> T): Stamped<T> {
+        val written =
+            lock.withLock {
+                val value = write()
+                Stamped(value, landedCount.incrementAndGet())
+            }
+        onLanded?.invoke()
+        return written
+    }
 }
 
 /**

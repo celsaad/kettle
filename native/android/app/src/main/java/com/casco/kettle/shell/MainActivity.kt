@@ -42,8 +42,10 @@ import com.casco.kettle.shell.runner.runnerStateDir
 import com.casco.kettle.shell.theme.LocalRunnerBars
 import com.casco.kettle.shell.theme.PreferredKettleTheme
 import com.casco.kettle.shell.theme.RunnerBars
+import com.casco.kettle.shell.widget.NextUpWidgetRefresh
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.launch
 
 /**
  * The app's entry point: the shell's tabs, pushed screens, sheet and runner, one composition in one
@@ -92,6 +94,7 @@ class MainActivity : ComponentActivity() {
         // status-bar inset would read a different window.
         enableEdgeToEdge()
         connectAdoptToLibrary()
+        NextUpWidgetRefresh.followWrites(this)
         // The runner's recovery reads the library, so the launch's seed and repair come first (#221).
         LibraryGate.awaitPrepared(this)
         recoverRunner(paths)
@@ -227,11 +230,20 @@ private var runnerRecovered = false
  * whatever changed while the app was out of view (a restore, `adb run-as`). A new activity over the same
  * runtime reads too, since writes that landed while there was none went unheard. Nothing reads on the
  * way out: every native write is already shown, and the rest-day alarm reconciled, as it lands (#324).
+ *
+ * The home-screen widget is drawn again for the same reasons (#703), once the library's seed and repair are
+ * done, which write outside `LibraryWrites` and so unheard.
  */
-private fun LifecycleOwner.rereadOnStart(files: LatestFiles) =
+private fun ComponentActivity.rereadOnStart(files: LatestFiles) =
     lifecycle.addObserver(
         object : DefaultLifecycleObserver {
-            override fun onStart(owner: LifecycleOwner) = files.reread()
+            override fun onStart(owner: LifecycleOwner) {
+                files.reread()
+                lifecycleScope.launch {
+                    LibraryGate.prepared(this@rereadOnStart)
+                    NextUpWidgetRefresh.request(this@rereadOnStart)
+                }
+            }
         },
     )
 

@@ -1,7 +1,9 @@
 package com.casco.kettle.shell.i18n
 
+import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import com.casco.kettle.domain.equipmentMatchKey
 import com.casco.kettle.shell.R
@@ -23,7 +25,10 @@ fun equipmentName(key: String): Int? = EQUIPMENT_NAMES[key]
  * vocabulary at hand.
  */
 @Composable
-fun equipmentText(item: String): String = equipmentName(equipmentMatchKey(item))?.let { stringResource(it) } ?: item
+fun equipmentText(item: String): String = LocalResources.current.equipmentText(item)
+
+/** [equipmentText] outside a Compose UI: the home-screen widget's, which Glance draws. */
+fun Resources.equipmentText(item: String): String = equipmentName(equipmentMatchKey(item))?.let(::getString) ?: item
 
 /**
  * Every known item's key and its name in the reader's language, in the vocabulary's order: what the

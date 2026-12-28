@@ -320,6 +320,10 @@ dependencies {
     implementation(libs.navigation.compose)
     // Support's tip jar (#198). expo-iap went with RN's Support, so this is the APK's only Play Billing.
     implementation(libs.billing)
+    // The home-screen widget (#703). Local only: it draws from the files and asks for nothing online.
+    implementation(libs.glance.appwidget)
+    // Glance's own, raised to one that survives R8: the version catalog says why.
+    implementation(libs.work.runtime)
     // The workout editor's block drag (#242). Nothing it adds touches the network (#226).
     implementation(libs.reorderable)
     debugImplementation(libs.compose.ui.tooling)
@@ -328,6 +332,7 @@ dependencies {
     testImplementation(project(":theme"))
     testImplementation(libs.junit4)
     testImplementation(libs.robolectric)
+    testImplementation(libs.glance.appwidget.testing)
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
     constraints {

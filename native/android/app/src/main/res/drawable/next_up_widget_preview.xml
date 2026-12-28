@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget as shapes, for a picker that can't draw a layout: no words, which an image can't translate. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="88dp"
+    android:viewportWidth="250"
+    android:viewportHeight="110">
+    <path
+        android:fillColor="@color/widget_background"
+        android:pathData="M20,0h210a20,20 0 0 1 20,20v70a20,20 0 0 1 -20,20h-210a20,20 0 0 1 -20,-20v-70a20,20 0 0 1 20,-20z" />
+    <path
+        android:fillColor="@color/widget_text"
+        android:pathData="M16,16h110v12h-110z" />
+    <path
+        android:fillColor="@color/widget_text_secondary"
+        android:pathData="M16,36h80v8h-80z" />
+    <path
+        android:fillColor="@color/widget_accent"
+        android:pathData="M28,58h194a12,12 0 0 1 12,12v12a12,12 0 0 1 -12,12h-194a12,12 0 0 1 -12,-12v-12a12,12 0 0 1 12,-12z" />
+</vector>

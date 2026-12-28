@@ -268,9 +268,7 @@ private fun ProgressSection(
         // Two different empties. With fixed holds left out, "train something twice" would tell someone
         // who trained a dozen things twice to go and do it, so they are told why instead.
         val empty =
-            if (fixedHoldsLeftOut >
-                0
-            ) {
+            if (fixedHoldsLeftOut > 0) {
                 Res.string.analytics_progressOnlyFixedHolds
             } else {
                 Res.string.analytics_progressEmpty

@@ -67,7 +67,7 @@ fun ProgressChart(
     val to = window.endInclusive
     val middle = from + (to - from) / 2
 
-    // Worded here, since drawing can't read a string. An axis line's value takes no width to work out, so any does.
+    // Worded here, since drawing can't read a string. The axis's values don't depend on the width, so 0 does.
     val axis = progressChartLayout(sessions, window, width = 0f, readings::display, readings.minStep).ticks
     val axisLabels = axis.mapIndexed { index, tick -> readings.axis(tick.value, top = index == axis.lastIndex) }
 

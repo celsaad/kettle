@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composition
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Recomposer
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import org.robolectric.RuntimeEnvironment
@@ -24,7 +23,6 @@ internal fun <T> composed(words: @Composable () -> T): T {
     try {
         composition.setContent {
             CompositionLocalProvider(
-                LocalContext provides context,
                 LocalConfiguration provides context.resources.configuration,
                 LocalDensity provides Density(context),
             ) { said = Result.success(words()) }

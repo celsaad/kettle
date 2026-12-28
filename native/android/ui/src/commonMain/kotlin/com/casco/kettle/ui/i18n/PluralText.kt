@@ -1,5 +1,5 @@
-// The one caller of CMP's plural lookups the ForbiddenImport rule allows: this is the zero branch it
-// points everyone else to.
+// The one caller of CMP's own plural lookups, which detekt forbids elsewhere: they skip the zero branch,
+// and throw in a language CMP has no plural rules for.
 @file:Suppress("ForbiddenImport")
 
 package com.casco.kettle.ui.i18n
@@ -33,15 +33,12 @@ fun pluralText(
     count: Int,
     vararg args: Any,
 ): String {
-    if (count == 0) {
-        val zero = stringResource(zeroId, count, *args)
-        if (zero.isNotEmpty()) return zero
-    }
-    // Read whether or not it's needed: it hands CMP the context the check below reads with in a preview.
-    val other = stringResource(id.other, count, *args)
+    // Read whatever the count: it hands CMP the context the check below reads with in a preview.
+    val zero = stringResource(zeroId, count, *args)
+    if (count == 0 && zero.isNotEmpty()) return zero
     val environment = rememberResourceEnvironment()
     val ruled = remember(environment, id) { runBlocking { hasPluralRules(environment, id) } }
-    return if (ruled) pluralStringResource(id, count, count, *args) else other
+    return if (ruled) pluralStringResource(id, count, count, *args) else stringResource(id.other, count, *args)
 }
 
 /** [pluralText] outside composition, for a notification or a share sheet, in [environment]'s locale. */

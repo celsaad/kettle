@@ -113,21 +113,26 @@ class RunnerShortWindowTest : RunnerScreenHarness() {
         button("Concluir").assertIsDisplayed()
     }
 
-    @Test
-    fun `a loaded-distance set keeps Pause and Done on screen, and its load a scroll away`() {
-        val sled =
-            Exercise(
-                "sled",
-                "Trenó",
-                ExerciseConfig.LoadedDistance(50.0, sets = 3, restSec = 90.0, targetWeightKg = 140.0),
-            )
+    private val sled =
+        Exercise(
+            "sled",
+            "Trenó",
+            ExerciseConfig.LoadedDistance(50.0, sets = 3, restSec = 90.0, targetWeightKg = 140.0),
+        )
+
+    private fun sledPlan(): RunnerPlan.Runnable {
         val all = exercises + sled
         val workout = Workout("w", "Pernas", listOf(block(sled)))
-        show(running(RunnerPlan.Runnable(workout, all, buildSteps(workout, all))))
+        return RunnerPlan.Runnable(workout, all, buildSteps(workout, all))
+    }
+
+    @Test
+    fun `a loaded-distance set keeps Pause and Done on screen, and its load within reach`() {
+        show(running(sledPlan()))
         button("Pausar").assertIsDisplayed()
         button("Concluir").assertIsDisplayed()
-        compose.onRoot().performTouchInput { swipeUp(startY = centerY, endY = top) }
-        button("Aumentar carga").assertIsDisplayed()
+        // Scrolled to rather than swiped: in a short room the load leads the clock (#730), so it may already be there.
+        button("Aumentar carga").performScrollTo().assertIsDisplayed()
         button("Concluir").assertIsDisplayed()
     }
 
@@ -144,5 +149,133 @@ class RunnerShortWindowTest : RunnerScreenHarness() {
         show(running(plan, started(plan).advanced()))
         compose.onNodeWithText("Pular descanso").assertIsDisplayed()
         compose.onNodeWithText("1:30").assertIsDisplayed()
+    }
+
+    /** [label]'s control ends above where the bottom row starts, at [main], on the first screen. */
+    private fun assertAbove(
+        label: String,
+        main: String,
+    ) {
+        val row = button(main).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val control = button(label).assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue("$label ends at ${control.bottom}, $main starts at ${row.top}", control.bottom <= row.top)
+    }
+
+    // At 320×480dp and 200% text, less the bars (#730): the main action takes its own line over Back, and what
+    // the step logs came a scroll below the clock. In a short room it comes straight after the exercise's name.
+
+    /** An EMOM with a two-line note, as the seed's has: the note is what filled the scroll on the device (#730). */
+    private val emomWithNote =
+        Exercise(
+            "emom-note",
+            "Flexões EMOM",
+            ExerciseConfig.Emom(60.0, 5.0, 10),
+            notes = "A cada minuto no minuto: 8 flexões, depois descanse até o próximo minuto começar.",
+        )
+
+    @Test
+    @Config(qualifiers = "pt-w320dp-h440dp")
+    fun `at 200 percent text on a small phone an EMOM's reps this minute sit above Pause, note and all`() {
+        fontScale = 2f
+        val all = exercises + emomWithNote
+        val workout = Workout("w", "Pernas", listOf(block(emomWithNote)))
+        show(running(RunnerPlan.Runnable(workout, all, buildSteps(workout, all))))
+        assertAbove("Diminuir Reps neste minuto", "Pausar")
+        assertAbove("Aumentar Reps neste minuto", "Pausar")
+    }
+
+    /** [label]'s control is on screen and starts above where the bottom row does, at [main]. */
+    private fun assertStartsAbove(
+        label: String,
+        main: String,
+    ) {
+        val row = button(main).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val control = button(label).assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue("$label starts at ${control.top}, $main at ${row.top}", control.top < row.top)
+    }
+
+    // A loaded distance's top alone, a two-line step label at 200% text, the name and Sets and Swap, filled a
+    // short room's scroll, so its load comes straight after the name (#730). In a 480dp window it fits whole;
+    // at 440dp, a 480dp phone less its bars, it's on screen and starts above Pause, its −/+ cut by the edge.
+
+    @Test
+    @Config(qualifiers = "pt-w320dp-h480dp")
+    fun `at 200 percent text in a 480dp window a loaded distance's load sits above Pause`() {
+        fontScale = 2f
+        show(running(sledPlan()))
+        assertAbove("Diminuir carga", "Pausar")
+        assertAbove("Aumentar carga", "Pausar")
+    }
+
+    @Test
+    @Config(qualifiers = "pt-w320dp-h440dp")
+    fun `at 200 percent text on a small phone a loaded distance's load is on screen`() {
+        fontScale = 2f
+        show(running(sledPlan()))
+        assertStartsAbove("Diminuir carga", "Pausar")
+        assertStartsAbove("Aumentar carga", "Pausar")
+    }
+
+    @Test
+    @Config(qualifiers = "pt-w320dp-h480dp")
+    fun `at 200 percent text in a 480dp window the next set's load sits above Skip rest`() {
+        fontScale = 2f
+        val plan = sledPlan()
+        show(running(plan, started(plan).advanced()))
+        assertAbove("Diminuir carga", "Pular descanso")
+        assertAbove("Aumentar carga", "Pular descanso")
+    }
+
+    @Test
+    @Config(qualifiers = "pt-w320dp-h440dp")
+    fun `at 200 percent text on a small phone the next set's load is on screen`() {
+        fontScale = 2f
+        val plan = sledPlan()
+        show(running(plan, started(plan).advanced()))
+        assertStartsAbove("Diminuir carga", "Pular descanso")
+        assertStartsAbove("Aumentar carga", "Pular descanso")
+    }
+
+    /** A guard, not a regression: the clock is what a rest is for, so −15s and +30s stay under it (#730). */
+    @Test
+    @Config(qualifiers = "pt-w320dp-h440dp")
+    fun `at 200 percent text on a small phone a rest keeps its clock above −15s`() {
+        fontScale = 2f
+        val plan = sledPlan()
+        show(running(plan, started(plan).advanced()))
+        val clock = compose.onNodeWithText("1:30").getUnclippedBoundsInRoot()
+        val cut = button("−15s").getUnclippedBoundsInRoot()
+        assertTrue("the clock ends at ${clock.bottom}, −15s starts at ${cut.top}", clock.bottom <= cut.top)
+    }
+
+    /** A guard: past the short cut-off an EMOM's reps this minute read under the clock, drawn once. */
+    @Test
+    @Config(qualifiers = "pt-w411dp-h800dp")
+    fun `in a room past the cut-off an EMOM's reps this minute stay under the clock`() {
+        val all = exercises + emomWithNote
+        val workout = Workout("w", "Pernas", listOf(block(emomWithNote)))
+        show(running(RunnerPlan.Runnable(workout, all, buildSteps(workout, all))))
+        val clock = compose.onNodeWithText("1:00").getUnclippedBoundsInRoot()
+        val stepper = button("Aumentar Reps neste minuto").getUnclippedBoundsInRoot()
+        assertTrue(
+            "the clock ends at ${clock.bottom}, the stepper starts at ${stepper.top}",
+            clock.bottom <= stepper.top,
+        )
+    }
+
+    /** A guard: past the short cut-off each load reads under its clock, as it always has, and is drawn once. */
+    @Test
+    @Config(qualifiers = "pt-w411dp-h800dp")
+    fun `in a room past the cut-off a loaded distance's loads stay under their clocks`() {
+        val plan = sledPlan()
+        show(running(plan))
+        val clock = compose.onNodeWithText("0:00").getUnclippedBoundsInRoot()
+        val load = button("Aumentar carga").getUnclippedBoundsInRoot()
+        assertTrue("the clock ends at ${clock.bottom}, the load starts at ${load.top}", clock.bottom <= load.top)
+
+        show(running(plan, started(plan).advanced()))
+        val rest = compose.onNodeWithText("1:30").getUnclippedBoundsInRoot()
+        val next = button("Aumentar carga").getUnclippedBoundsInRoot()
+        assertTrue("the rest ends at ${rest.bottom}, the next load starts at ${next.top}", rest.bottom <= next.top)
     }
 }

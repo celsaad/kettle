@@ -57,6 +57,13 @@ import com.casco.kettle.shell.theme.Spacing
  *
  * In the fitted layout [under] and [controls] scroll with the rest, at its foot, and only [bottom] is pinned.
  *
+ * In a short room what the step logs reads straight after the exercise's name, in [top] (#721, #730): the reps
+ * and loaded-distance load, an EMOM's reps this minute, a loaded distance's next load on its rest. At 200% text
+ * on a small phone the top alone filled the scroll, so under the number, or even ahead of it, was a scroll
+ * away. Such a control is drawn in [top] when [LocalShortStep] says so and in [under] otherwise, a new one on
+ * each side of the cut-off, which is safe only because none of them remembers anything. What only adjusts the
+ * clock, a rest's −15s and +30s, stays under it: the clock is what those steps are for.
+ *
  * The slots are movable, so a step whose room crosses the cut-off or a width class (a window dragged, the
  * keyboard up, a foldable opened) keeps what top, middle, under and bottom remember: a load row a tap revealed,
  * an interval's load kept on screen at 0. [controls] don't, crossing short or 600dp: they move in or out of a

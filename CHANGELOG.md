@@ -32,6 +32,10 @@ here, next to what it describes.
 - **A home-screen widget**: what Today has next, on your home screen. Tap it to see the exercises, or tap
   Start to begin. It resizes, follows your phone's light or dark setting, and shows your program's rest
   days. Add it from your launcher's widget picker (#703).
+- **Large text on a small screen keeps what you log in view**: on a short screen or in split screen,
+  an EMOM's "Reps this minute" now sits above the clock, and a loaded distance's load, on the set and
+  as the next set's load during its rest, comes right after the exercise's name, rather than a scroll
+  below the clock (#730).
 
 ---
 

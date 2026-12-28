@@ -125,6 +125,11 @@ private fun RestHeader(
         color = runnerColors.text,
     )
     val readings = context.readings
+    // A loaded distance's next load comes straight after Next up in a short room (#730), ahead of the
+    // preview line that repeats it: at 200% text the header and that line filled the scroll on their own.
+    if (LocalShortStep.current && readings.nextSetLoad) {
+        LoadControl(context, heading = stringResource(R.string.session_loadedDistance_nextLoad))
+    }
     Secondary(resources.previewDetail(next, readings.nextCircuit, readings.nextLoadKg, context.units))
 }
 
@@ -167,7 +172,9 @@ internal fun RestScreen(context: StepContext) {
                     look = ButtonLook.Compact,
                 )
             }
-            if (context.readings.nextSetLoad) {
+            // Logged with the next set: in a short room RestHeader draws it at the top instead (#730). −15s and
+            // +30s only move the clock, and stay under it there too.
+            if (context.readings.nextSetLoad && !LocalShortStep.current) {
                 Box(Modifier.padding(top = Spacing.three)) {
                     LoadControl(context, heading = stringResource(R.string.session_loadedDistance_nextLoad))
                 }

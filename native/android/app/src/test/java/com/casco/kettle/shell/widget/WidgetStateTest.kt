@@ -14,6 +14,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import kotlin.time.Instant
 
 private val NewYork = TimeZone.of("America/New_York")
@@ -52,11 +53,19 @@ class WidgetStateTest {
                 "Push",
                 1,
                 "Monday",
-                listOf("kettlebell", "My mat"),
+                listOf("Kettlebell", "My mat"),
                 SessionParams.ProgramSlot("plan", 1, "Monday"),
             ),
             state,
         )
+    }
+
+    @Test
+    @Config(qualifiers = "pt")
+    fun `known equipment in the reader's language, the user's own as written`() {
+        val state = stateOf(Files(library(PROGRAM, equipment = "jump_rope, My mat"))) as WidgetState.Queued
+
+        assertEquals(listOf("Corda de pular", "My mat"), state.equipment)
     }
 
     // The card's own answer, not one like it.
@@ -133,7 +142,10 @@ class WidgetStateTest {
     }
 }
 
-internal fun library(programs: String): Library = (parseLibraryYaml(LIBRARY + programs) as ParseResult.Ok).value
+internal fun library(
+    programs: String,
+    equipment: String = "kettlebell, My mat",
+): Library = (parseLibraryYaml(LIBRARY.replace("EQUIPMENT", equipment) + programs) as ParseResult.Ok).value
 
 private val LIBRARY =
     """
@@ -142,7 +154,7 @@ private val LIBRARY =
       - id: swing
         name: Swing
         type: reps
-        equipment: [kettlebell, My mat]
+        equipment: [EQUIPMENT]
         config:
           sets: 3
           target_reps_min: 10

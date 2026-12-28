@@ -5,13 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.equipmentText
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.format_listSeparator
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Equipment items as one list in the reader's language (#394): each known item's name, the user's own
@@ -20,7 +21,7 @@ import com.casco.kettle.shell.theme.KettleType
  */
 @Composable
 internal fun equipmentListText(items: List<String>): String {
-    val separator = stringResource(R.string.format_listSeparator)
+    val separator = stringResource(Res.string.format_listSeparator)
     return items.map { equipmentText(it) }.joinToString(separator)
 }
 

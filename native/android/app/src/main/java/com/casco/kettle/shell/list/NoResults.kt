@@ -5,12 +5,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.emptyStateCard
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.search_noMatchBody
+import com.casco.kettle.ui.res.search_noMatchFilterBody
+import com.casco.kettle.ui.res.search_noMatchTitle
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * What a search that matched nothing shows: a blank body under intact chrome reads as a bug, not an
@@ -26,13 +29,13 @@ fun NoResults(query: String) {
         Modifier.emptyStateCard(),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(stringResource(R.string.search_noMatchTitle), style = KettleType.heading, color = colors.text)
+        Text(stringResource(Res.string.search_noMatchTitle), style = KettleType.heading, color = colors.text)
         val trimmed = query.trim()
         Text(
             if (trimmed.isEmpty()) {
-                stringResource(R.string.search_noMatchFilterBody)
+                stringResource(Res.string.search_noMatchFilterBody)
             } else {
-                stringResource(R.string.search_noMatchBody, trimmed)
+                stringResource(Res.string.search_noMatchBody, trimmed)
             },
             style = KettleType.small,
             color = colors.textSecondary,

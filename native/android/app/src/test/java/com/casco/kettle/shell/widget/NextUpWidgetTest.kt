@@ -34,7 +34,7 @@ class NextUpWidgetTest {
             "Push",
             2,
             "Tuesday",
-            listOf("jump_rope", "My mat"),
+            listOf("Corda de pular", "My mat"),
             SessionParams.ProgramSlot("plan", 2, "Tuesday"),
         )
 

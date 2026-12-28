@@ -302,6 +302,9 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(project(":shared"))
+    // The Compose Multiplatform UI M8 moves the screens into (#407). Until they move, `:app` reads its
+    // `Res` (the strings, #590-#593) beside `R`.
+    implementation(project(":ui"))
     stringsGenerator(project(":strings"))
     themeGenerator(project(":theme"))
     artGenerator(project(":art"))

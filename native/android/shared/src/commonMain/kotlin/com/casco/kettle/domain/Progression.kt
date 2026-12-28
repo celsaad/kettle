@@ -108,21 +108,24 @@ fun repProgression(
 ): RepProgression? {
     // A circuit member moves by its last round (#478), which this would contradict.
     val top = step.targetRepsMax?.takeIf { step.circuit == null }
-    val last =
-        (setEntries(priorSessions, step.exerciseId).firstOrNull() as? SessionEntry.Reps)
-            ?.takeIf { it.sets.isNotEmpty() && it.sets.size >= plannedSets }
-    if (top == null || last == null) return null
     // Only the sets today plans: a set added past them last session has no set today to aim.
-    val sets = last.planned(plannedSets)
+    val sets = lastPlannedSets(priorSessions, step.exerciseId, plannedSets, SessionEntry.Reps::sets)
+    if (top == null || sets == null) return null
     val fewest = sets.minOf { it.reps }
     return when {
         // At the top, a load to add is Try's; with none, there are no reps left to aim for either.
-        fewest >= top -> RepProgression.ReadyToProgress.takeIf { (workingLoad(last, plannedSets) ?: 0.0) <= 0 }
+        fewest >= top -> {
+            RepProgression.ReadyToProgress.takeIf { sets.all { (it.weightKg ?: 0.0) <= 0 } }
+        }
 
         // A tie goes to the later set: fatigue is what holds it down, so it's the one with room to climb.
-        sets.indexOfLast { it.reps == fewest }.toLong() == step.setIndex - 1 -> RepProgression.Aim(fewest + 1)
+        sets.indexOfLast { it.reps == fewest }.toLong() == step.setIndex - 1 -> {
+            RepProgression.Aim(fewest + 1)
+        }
 
-        else -> null
+        else -> {
+            null
+        }
     }
 }
 
@@ -134,3 +137,49 @@ private fun workingLoad(
     entry: SessionEntry.Reps,
     plannedSets: Long,
 ): Double? = entry.planned(plannedSets).mapNotNull { it.weightKg }.maxOrNull()
+
+/**
+ * A hold ready for the next rung of its ladder (#732): last session logged at least [plannedSets] holds,
+ * and the first [plannedSets] of them each held to the top, less [HOLD_TOP_TOLERANCE_SEC]. The top is
+ * where the hold ends by itself, `hold_sec_max` on a range and `hold_sec_min` on a fixed target. That
+ * is unlike reps, where a fixed target readies nothing: a rep target can be beaten, but a targeted hold
+ * stops at its target, so holding it on every set is as far as the exercise goes. Holds carry no load,
+ * so there's no Try to give way to, and no aim either: there's nothing to add past the end.
+ *
+ * False with no top (a max-effort hold, which Done ends), in a circuit, as [repProgression] is, with no
+ * finished session to go on, or when that session logged fewer than [plannedSets].
+ */
+fun holdReadyToProgress(
+    step: RunnerStep.Hold,
+    priorSessions: List<Session>,
+    plannedSets: Long = step.setTotal,
+): Boolean {
+    val top = step.holdEndSec?.takeIf { step.circuit == null }
+    val sets = lastPlannedSets(priorSessions, step.exerciseId, plannedSets, SessionEntry.TimedHold::sets)
+    return top != null && sets != null && sets.all { it.holdSec >= top - HOLD_TOP_TOLERANCE_SEC }
+}
+
+/**
+ * How far short of its top a hold may log and still count as reaching it: a hold that ends itself logs
+ * the clock's own reading, which can land a frame under the end. Anything more is a hold dropped early.
+ */
+private const val HOLD_TOP_TOLERANCE_SEC = 0.5
+
+/**
+ * The first [plannedSets] sets of last session's entry for [exerciseId], read by [sets]: the session
+ * "Last time" reads ([setEntries]), which the aim and the ready-to-progress cue judge by (#724). Null
+ * with no such entry, one of another type (a type change leaves nothing to go on), one that logged
+ * fewer than [plannedSets] or none at all, or no planned sets: an empty list would read as every set
+ * at the top.
+ */
+private inline fun <reified E : SessionEntry, S> lastPlannedSets(
+    sessions: List<Session>,
+    exerciseId: String,
+    plannedSets: Long,
+    sets: (E) -> List<S>,
+): List<S>? =
+    (setEntries(sessions, exerciseId).firstOrNull() as? E)
+        ?.takeIf { plannedSets > 0 }
+        ?.let(sets)
+        ?.takeIf { it.isNotEmpty() && it.size >= plannedSets }
+        ?.take(plannedSets.toInt())

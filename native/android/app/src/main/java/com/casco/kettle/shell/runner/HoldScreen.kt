@@ -1,7 +1,10 @@
 package com.casco.kettle.shell.runner
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -11,6 +14,7 @@ import com.casco.kettle.domain.RunnerStep
 import com.casco.kettle.domain.holdTarget
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.timeText
+import com.casco.kettle.shell.theme.Spacing
 
 /**
  * A hold counts up. Its bar runs to the top of the range, with the range itself a band from the minimum
@@ -23,7 +27,6 @@ internal fun HoldScreen(
     context: StepContext,
 ) {
     val resources = LocalResources.current
-    val readings = context.readings
     StepLayout(
         top = {
             StepHeader(
@@ -33,14 +36,30 @@ internal fun HoldScreen(
             )
             ActionRow(context)
             StepNotes(step.notes)
-            PreviousRow(
-                (readings.previous as? PreviousSet.Hold)?.let { resources.previousSetText(it, context.units) },
-                readings.beatsBest,
-            )
+            LastTimeRow(context)
         },
         middle = { HoldClock(step, context.elapsed, context.paused) },
         bottom = { ClockRow(context, doneAction(context)) },
     )
+}
+
+/**
+ * Last time's hold, the record badge beside it, and, once every hold reached the top last session, the
+ * ready-to-progress cue at the end (#732), as the reps set has it in Try's place.
+ */
+@Composable
+private fun LastTimeRow(context: StepContext) {
+    val resources = LocalResources.current
+    val readings = context.readings
+    val text = (readings.previous as? PreviousSet.Hold)?.let { resources.previousSetText(it, context.units) }
+    if (readings.readyToProgress) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.two)) {
+            Box(Modifier.weight(1f)) { PreviousRow(text, readings.beatsBest) }
+            ProgressCue(context)
+        }
+    } else {
+        PreviousRow(text, readings.beatsBest)
+    }
 }
 
 @Composable

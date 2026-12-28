@@ -439,9 +439,19 @@ on a workout or program changes.
   is refused.
 - There is no `previous` key. The exercise before one in a ladder is whichever names it as `next`;
   when two exercises both name the same `next`, the app shows no previous for it.
-- When a bodyweight exercise is ready to progress — every set at the top of its rep range — the
-  session runner offers its `next` by name, for that session only. The library and the workout are
-  left as they are.
+- When an exercise is ready to progress, the session runner offers its `next` by name, for that
+  session only. The library and the workout are left as they are. Two types can be ready:
+  - a bodyweight `reps` exercise with a rep range, once every set reached `target_reps_max`. A
+    weighted one at the top gets a heavier load suggested instead, and a fixed rep target, with no
+    max, is never ready, since you can always do more reps than it asks;
+  - a `timed_hold` with a target, once every set held to where it ends by itself: `hold_sec_max` on
+    a range, `hold_sec_min` on a fixed target, within half a second. A hold can't run past its
+    target, so a fixed target counts here, unlike for reps. A max-effort hold, with no target, is
+    never ready.
+
+  Only the sets the workout plans count, from the last finished session, and an exercise in a
+  circuit is never offered its `next`. Other types don't use `next` in the runner yet; their ladders
+  still show on the exercise's page.
 - Deleting an exercise in the app clears every `next` that named it.
 
 ## Writing in another language

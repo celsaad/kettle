@@ -449,10 +449,6 @@
       "repsLabel": "Repetições",
       "repsDoneTarget": "Reps feitas · meta {{target}}",
       "repsDoneAimTarget": "Reps feitas · busque {{aim}} · meta {{target}}",
-      "readyToProgress": "Pronto para evoluir",
-      "readyToProgressAction": "Escolher um exercício mais difícil",
-      "ladderNext": "Próximo: {{name}}",
-      "ladderNextAction": "Trocar por ele nesta sessão",
       "effortLabel": "Esforço · opcional",
       "tryLoad": "Tentar {{weight}}",
       "lastRound": "Rodada {{round}}: {{reps}}"
@@ -468,6 +464,12 @@
       "loadedDistance": "{{name}}, série {{index}} de {{total}}, {{distance}}",
       "interval": "{{name}}, {{index}} de {{total}}, {{seconds}} segundos",
       "rest": "Descanso, {{seconds}} segundos"
+    },
+    "progress": {
+      "readyToProgress": "Pronto para evoluir",
+      "readyToProgressAction": "Escolher um exercício mais difícil",
+      "ladderNext": "Próximo: {{name}}",
+      "ladderNextAction": "Trocar por ele nesta sessão"
     },
     "recovery": {
       "title": "Treino interrompido",
@@ -738,7 +740,7 @@
       },
       "calisthenics-ladders": {
         "name": "Progressões de Calistenia",
-        "detail": "Progressões de flexão, agachamento, barra e quadril em casa: quando todas as séries chegam ao topo, a sessão oferece o próximo exercício, mais difícil."
+        "detail": "Progressões de flexão, agachamento, barra, quadril e prancha em casa: quando todas as séries chegam ao topo, a sessão oferece o próximo exercício, mais difícil."
       }
     },
     "reviewPaste": "Revisar texto colado",
@@ -987,7 +989,10 @@
     "cal-inverted-row": "Remada invertida: pendurado sob uma barra, calcanhares no chão, corpo reto.",
     "cal-split-squat": "Afundo estático: um pé à frente, o joelho de trás descendo em direção ao chão.",
     "cal-glute-bridge": "Elevação de quadril: deitado de costas, pés apoiados, quadril elevado.",
-    "cal-pull-up": "Barra fixa: pendurado na barra, puxando para cima com os pés fora do chão."
+    "cal-pull-up": "Barra fixa: pendurado na barra, puxando para cima com os pés fora do chão.",
+    "cal-plank": "Prancha: antebraços no chão, corpo mantido em linha reta.",
+    "cal-long-lever-plank": "Prancha de alavanca longa: antebraços no chão, corpo mantido em linha reta.",
+    "cal-rkc-plank": "Prancha RKC: antebraços no chão, corpo mantido em linha reta."
   },
   "exerciseEditor": {
     "newTitle": "Novo exercício",

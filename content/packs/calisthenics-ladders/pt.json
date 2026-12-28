@@ -67,6 +67,22 @@
     "cal-single-leg-hip-thrust": {
       "name": "Elevação de Quadril Unilateral",
       "notes": "Ombros numa cadeira ou na beira de um sofá. As repetições são por perna."
+    },
+    "cal-knee-plank": {
+      "name": "Prancha nos Joelhos",
+      "notes": "Nos antebraços e nos joelhos, numa linha reta da cabeça aos joelhos."
+    },
+    "cal-plank": {
+      "name": "Prancha",
+      "notes": "Nos antebraços e nas pontas dos pés, numa linha reta. Não deixe o quadril cair."
+    },
+    "cal-long-lever-plank": {
+      "name": "Prancha de Alavanca Longa",
+      "notes": "Cotovelos um palmo à frente dos ombros. Quanto mais à frente, mais difícil."
+    },
+    "cal-rkc-plank": {
+      "name": "Prancha RKC",
+      "notes": "Contraia tudo, punhos, glúteos e coxas, e puxe os cotovelos em direção aos pés."
     }
   },
   "workouts": {

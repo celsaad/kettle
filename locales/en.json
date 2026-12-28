@@ -424,10 +424,6 @@
       "repsLabel": "Reps",
       "repsDoneTarget": "Reps done · target {{target}}",
       "repsDoneAimTarget": "Reps done · aim {{aim}} · target {{target}}",
-      "readyToProgress": "Ready to progress",
-      "readyToProgressAction": "Choose a harder exercise",
-      "ladderNext": "Next: {{name}}",
-      "ladderNextAction": "Swap it in for this session",
       "effortLabel": "Effort · optional",
       "tryLoad": "Try {{weight}}",
       "lastRound": "Round {{round}}: {{reps}}"
@@ -443,6 +439,12 @@
       "loadedDistance": "{{name}}, set {{index}} of {{total}}, {{distance}}",
       "interval": "{{name}}, {{index}} of {{total}}, {{seconds}} seconds",
       "rest": "Rest, {{seconds}} seconds"
+    },
+    "progress": {
+      "readyToProgress": "Ready to progress",
+      "readyToProgressAction": "Choose a harder exercise",
+      "ladderNext": "Next: {{name}}",
+      "ladderNextAction": "Swap it in for this session"
     },
     "recovery": {
       "title": "Workout interrupted",
@@ -693,7 +695,7 @@
       },
       "calisthenics-ladders": {
         "name": "Calisthenics Ladders",
-        "detail": "Push-up, squat, pull-up and hip ladders at home: when every set tops out, the session offers the next, harder exercise."
+        "detail": "Push-up, squat, pull-up, hip and plank ladders at home: when every set tops out, the session offers the next, harder exercise."
       }
     },
     "reviewPaste": "Review paste",
@@ -935,7 +937,10 @@
     "cal-inverted-row": "Inverted row: hanging under a bar, heels on the floor, body held straight.",
     "cal-split-squat": "Split squat: one foot forward, the rear knee dropped toward the floor.",
     "cal-glute-bridge": "Glute bridge: lying on the back, feet planted, hips lifted.",
-    "cal-pull-up": "Pull-up: hanging from a bar, pulling upward with the feet off the floor."
+    "cal-pull-up": "Pull-up: hanging from a bar, pulling upward with the feet off the floor.",
+    "cal-plank": "Plank: forearms on the floor, body held in a straight line.",
+    "cal-long-lever-plank": "Long-lever plank: forearms on the floor, body held in a straight line.",
+    "cal-rkc-plank": "RKC plank: forearms on the floor, body held in a straight line."
   },
   "exerciseEditor": {
     "newTitle": "New exercise",

@@ -5364,6 +5364,57 @@
         },
         "notes": "Ombros numa cadeira ou na beira de um sofá. As repetições são por perna.",
         "equipment": ["chair"]
+      },
+      {
+        "id": "cal-knee-plank",
+        "name": "Prancha nos Joelhos",
+        "type": "timed_hold",
+        "config": {
+          "sets": 3,
+          "holdSecMin": 20,
+          "holdSecMax": 40,
+          "restSec": 60
+        },
+        "notes": "Nos antebraços e nos joelhos, numa linha reta da cabeça aos joelhos.",
+        "next": "cal-plank"
+      },
+      {
+        "id": "cal-plank",
+        "name": "Prancha",
+        "type": "timed_hold",
+        "config": {
+          "sets": 3,
+          "holdSecMin": 20,
+          "holdSecMax": 40,
+          "restSec": 60
+        },
+        "notes": "Nos antebraços e nas pontas dos pés, numa linha reta. Não deixe o quadril cair.",
+        "next": "cal-long-lever-plank"
+      },
+      {
+        "id": "cal-long-lever-plank",
+        "name": "Prancha de Alavanca Longa",
+        "type": "timed_hold",
+        "config": {
+          "sets": 3,
+          "holdSecMin": 20,
+          "holdSecMax": 40,
+          "restSec": 60
+        },
+        "notes": "Cotovelos um palmo à frente dos ombros. Quanto mais à frente, mais difícil.",
+        "next": "cal-rkc-plank"
+      },
+      {
+        "id": "cal-rkc-plank",
+        "name": "Prancha RKC",
+        "type": "timed_hold",
+        "config": {
+          "sets": 3,
+          "holdSecMin": 20,
+          "holdSecMax": 40,
+          "restSec": 60
+        },
+        "notes": "Contraia tudo, punhos, glúteos e coxas, e puxe os cotovelos em direção aos pés."
       }
     ],
     "workouts": [
@@ -5398,6 +5449,14 @@
           {
             "kind": "exercise",
             "exerciseId": "cal-glute-bridge"
+          },
+          {
+            "kind": "exercise",
+            "exerciseId": "cal-rest"
+          },
+          {
+            "kind": "exercise",
+            "exerciseId": "cal-knee-plank"
           }
         ]
       }
@@ -5641,6 +5700,57 @@
         },
         "notes": "椅子かソファの縁に肩を乗せます。回数は片脚ずつです。",
         "equipment": ["chair"]
+      },
+      {
+        "id": "cal-knee-plank",
+        "name": "膝つきプランク",
+        "type": "timed_hold",
+        "config": {
+          "sets": 3,
+          "holdSecMin": 20,
+          "holdSecMax": 40,
+          "restSec": 60
+        },
+        "notes": "前腕と膝をつき、頭から膝まで一直線に保ちます。",
+        "next": "cal-plank"
+      },
+      {
+        "id": "cal-plank",
+        "name": "プランク",
+        "type": "timed_hold",
+        "config": {
+          "sets": 3,
+          "holdSecMin": 20,
+          "holdSecMax": 40,
+          "restSec": 60
+        },
+        "notes": "前腕とつま先で支え、体を一直線に保ちます。腰を落とさないようにします。",
+        "next": "cal-long-lever-plank"
+      },
+      {
+        "id": "cal-long-lever-plank",
+        "name": "ロングレバープランク",
+        "type": "timed_hold",
+        "config": {
+          "sets": 3,
+          "holdSecMin": 20,
+          "holdSecMax": 40,
+          "restSec": 60
+        },
+        "notes": "肘を肩より手のひら1つ分前に置きます。前に出すほど難しくなります。",
+        "next": "cal-rkc-plank"
+      },
+      {
+        "id": "cal-rkc-plank",
+        "name": "RKCプランク",
+        "type": "timed_hold",
+        "config": {
+          "sets": 3,
+          "holdSecMin": 20,
+          "holdSecMax": 40,
+          "restSec": 60
+        },
+        "notes": "拳、お尻、太ももに力を入れ、肘をつま先の方へ引き寄せます。"
       }
     ],
     "workouts": [
@@ -5675,6 +5785,14 @@
           {
             "kind": "exercise",
             "exerciseId": "cal-glute-bridge"
+          },
+          {
+            "kind": "exercise",
+            "exerciseId": "cal-rest"
+          },
+          {
+            "kind": "exercise",
+            "exerciseId": "cal-knee-plank"
           }
         ]
       }

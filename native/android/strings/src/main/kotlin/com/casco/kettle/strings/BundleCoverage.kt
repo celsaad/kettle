@@ -75,7 +75,7 @@ private fun keys(
  * run of three or more capitals is an acronym on this list or a bug. Two letters pass on purpose
  * (PR, OK).
  */
-private val ACRONYMS = setOf("AMRAP", "EMOM", "HIIT", "JSON", "YAML")
+private val ACRONYMS = setOf("AMRAP", "EMOM", "HIIT", "JSON", "RKC", "YAML")
 
 /**
  * A placeholder becomes a space, so a name like `{{URL}}` isn't read as copy, and nothing it sat

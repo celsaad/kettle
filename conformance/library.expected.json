@@ -4641,6 +4641,57 @@
           },
           "notes": "Shoulders on a chair or a sofa's edge. Reps are per leg.",
           "equipment": ["chair"]
+        },
+        {
+          "id": "cal-knee-plank",
+          "name": "Knee Plank",
+          "type": "timed_hold",
+          "config": {
+            "sets": 3,
+            "holdSecMin": 20,
+            "holdSecMax": 40,
+            "restSec": 60
+          },
+          "notes": "On your forearms and knees, in a straight line from head to knees.",
+          "next": "cal-plank"
+        },
+        {
+          "id": "cal-plank",
+          "name": "Plank",
+          "type": "timed_hold",
+          "config": {
+            "sets": 3,
+            "holdSecMin": 20,
+            "holdSecMax": 40,
+            "restSec": 60
+          },
+          "notes": "On your forearms and toes, in a straight line. Don't let the hips sag.",
+          "next": "cal-long-lever-plank"
+        },
+        {
+          "id": "cal-long-lever-plank",
+          "name": "Long-lever Plank",
+          "type": "timed_hold",
+          "config": {
+            "sets": 3,
+            "holdSecMin": 20,
+            "holdSecMax": 40,
+            "restSec": 60
+          },
+          "notes": "Elbows a hand's width further forward than the shoulders. The further forward, the harder it is.",
+          "next": "cal-rkc-plank"
+        },
+        {
+          "id": "cal-rkc-plank",
+          "name": "RKC Plank",
+          "type": "timed_hold",
+          "config": {
+            "sets": 3,
+            "holdSecMin": 20,
+            "holdSecMax": 40,
+            "restSec": 60
+          },
+          "notes": "Squeeze everything, fists, glutes and thighs, and pull the elbows toward the toes."
         }
       ],
       "workouts": [
@@ -4675,6 +4726,14 @@
             {
               "kind": "exercise",
               "exerciseId": "cal-glute-bridge"
+            },
+            {
+              "kind": "exercise",
+              "exerciseId": "cal-rest"
+            },
+            {
+              "kind": "exercise",
+              "exerciseId": "cal-knee-plank"
             }
           ]
         }

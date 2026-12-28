@@ -60,7 +60,10 @@
     "cal-inverted-row": "inverted-rows",
     "cal-split-squat": "split-squats",
     "cal-glute-bridge": "glute-bridge",
-    "cal-pull-up": "pull-ups"
+    "cal-pull-up": "pull-ups",
+    "cal-plank": "plank",
+    "cal-long-lever-plank": "plank",
+    "cal-rkc-plank": "plank"
   },
   "noArt": [
     "rest",
@@ -76,6 +79,7 @@
     "cal-shrimp-squat",
     "cal-negative-pull-up",
     "cal-single-leg-bridge",
-    "cal-single-leg-hip-thrust"
+    "cal-single-leg-hip-thrust",
+    "cal-knee-plank"
   ]
 }

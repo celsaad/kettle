@@ -115,6 +115,6 @@ private val US_UNIT_REGIONS = setOf("US", "LR", "MM")
 fun weightUnitName(units: UnitSystem): StringResource =
     if (units == UnitSystem.IMPERIAL) Res.string.units_lb else Res.string.units_kg
 
-/** [weightUnitName]'s `R` twin, for the callers that haven't moved to `Res` yet (#593). */
+/** [weightUnitName]'s `R` twin, for the callers that haven't moved to `Res` yet (#592, #593). */
 @StringRes
 fun weightUnit(units: UnitSystem): Int = if (units == UnitSystem.IMPERIAL) R.string.units_lb else R.string.units_kg

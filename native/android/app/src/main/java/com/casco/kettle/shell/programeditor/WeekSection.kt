@@ -187,9 +187,7 @@ internal fun DayRow(
             Text(
                 training?.let { context.workout(it.workoutId)?.name ?: it.workoutId.ifEmpty { null } }
                     ?: stringResource(
-                        if (training ==
-                            null
-                        ) {
+                        if (training == null) {
                             Res.string.programEditor_restDay
                         } else {
                             Res.string.programEditor_selectWorkout

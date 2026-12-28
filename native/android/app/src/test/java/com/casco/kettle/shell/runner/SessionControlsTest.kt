@@ -9,6 +9,7 @@ import com.casco.kettle.domain.CountIn
 import com.casco.kettle.domain.RunnerCommand
 import com.casco.kettle.domain.RunnerTransition
 import com.casco.kettle.domain.reduceRunner
+import com.casco.kettle.shell.i18n.Strings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -112,7 +113,7 @@ class SessionControlsTest {
         val (_, rest) = setThenRest(started(PULLUPS))
         val open = PendingIntent.getActivity(context, 0, Intent(), PendingIntent.FLAG_IMMUTABLE)
         val notification = ongoingNotification(context, rest, open)
-        val set = ongoingNotification(context, ongoingContent(context.resources, view(started(PULLUPS))), open)
+        val set = ongoingNotification(context, ongoingContent(Strings(), view(started(PULLUPS))), open)
 
         assertTrue(NotificationCompat.isRequestPromotedOngoing(notification))
         assertTrue(NotificationCompat.hasPromotableCharacteristics(notification))
@@ -138,7 +139,7 @@ class SessionControlsTest {
 
     @Test
     fun `sends each tap to the session-control receiver alone`() {
-        val tap = shadowOf(actionIntent(ongoingContent(context.resources, view(started(PULLUPS)))))
+        val tap = shadowOf(actionIntent(ongoingContent(Strings(), view(started(PULLUPS)))))
 
         assertEquals(SessionControlReceiver::class.java.name, tap.savedIntent.component?.className)
         assertTrue(tap.isBroadcast)
@@ -151,7 +152,7 @@ class SessionControlsTest {
     private fun setThenRest(set: RunnerTransition): Pair<OngoingContent, OngoingContent> {
         val rest =
             reduceRunner(set.state, RunnerCommand.Advance(set.state.snapshot.visit), T0 + 5000)
-        return ongoingContent(context.resources, view(set)) to ongoingContent(context.resources, view(rest))
+        return ongoingContent(Strings(), view(set)) to ongoingContent(Strings(), view(rest))
     }
 
     /** The card's first button, as the notification it builds carries it. */

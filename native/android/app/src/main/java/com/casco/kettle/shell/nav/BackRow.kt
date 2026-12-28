@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -24,6 +23,9 @@ import androidx.compose.ui.unit.dp
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_back
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * A pushed screen's top row (#489): a round Back at the start, as the boards draw it, then the screen's
@@ -40,7 +42,7 @@ fun BackRow(
     content: @Composable RowScope.() -> Unit = {},
 ) {
     val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
-    val label = stringResource(R.string.common_back)
+    val label = stringResource(Res.string.common_back)
     val colors = KettleTheme.colors
     Row(
         modifier.fillMaxWidth(),

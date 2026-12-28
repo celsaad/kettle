@@ -10,9 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.stringResource
 import com.casco.kettle.domain.MAX_IMPORT_BYTES
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.ShippedContent
 import com.casco.kettle.shell.nav.rememberCloseThis
@@ -21,9 +19,12 @@ import com.casco.kettle.shell.system.copyToClipboard
 import com.casco.kettle.shell.system.readClipboard
 import com.casco.kettle.shell.system.shareText
 import com.casco.kettle.storage.readAtMost
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_copied
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.stringResource
 import java.io.IOException
 
 /**
@@ -35,7 +36,7 @@ fun ImportRoute(params: Map<String, String> = emptyMap()) {
     val activity = LocalActivity.current ?: return
     val pickFile = rememberFilePicker(activity)
     val view = LocalView.current
-    val copied = stringResource(R.string.common_copied)
+    val copied = stringResource(Res.string.common_copied)
     val close = rememberCloseThis()
     // Taken once per screen: a recreated one finds the slot empty and opens on its sources as usual.
     val shared = remember { params[IMPORT_SHARED_PARAM]?.let(SharedLibraryInbox.process::take) }

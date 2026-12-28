@@ -38,7 +38,7 @@ import java.util.Locale
 /**
  * `:strings`' Compose dialect read back through Compose Multiplatform's own converter and formatter,
  * against the bundles it came from: what the converter does with an escape is the part `:strings`' own
- * tests can only assume. `:app`'s `GeneratedStringsTest`, over `Res` instead of `R`.
+ * tests can only assume. `:app`'s `GeneratedStringsTest` does it for the few strings `R` has.
  */
 @RunWith(RobolectricTestRunner::class)
 class ComposeStringsTest {

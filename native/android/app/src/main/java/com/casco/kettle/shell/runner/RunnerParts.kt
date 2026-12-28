@@ -21,7 +21,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
@@ -30,9 +29,15 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.RecordKind
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.InkBadge
 import com.casco.kettle.shell.theme.KettleType
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.session_complete_recordBadge
+import com.casco.kettle.ui.res.session_complete_recordBest
+import com.casco.kettle.ui.res.session_complete_recordHeaviest
+import com.casco.kettle.ui.res.session_complete_recordLongestHold
+import com.casco.kettle.ui.res.session_complete_recordMostReps
+import org.jetbrains.compose.resources.stringResource
 
 // The pieces the runner's screens share that aren't controls: numerals, bars, captions.
 
@@ -42,7 +47,7 @@ import com.casco.kettle.shell.theme.KettleType
  * record on the receipt ("PR · heaviest yet"); a set's screen says "PR" alone.
  */
 @Composable
-internal fun RecordBadge(label: String = stringResource(R.string.session_complete_recordBadge)) =
+internal fun RecordBadge(label: String = stringResource(Res.string.session_complete_recordBadge)) =
     InkBadge(label, runnerColors.text, runnerColors.background)
 
 /** What a receipt's badge says of [kind]: "PR · heaviest yet", the record it set. */
@@ -51,22 +56,22 @@ internal fun recordLabel(kind: RecordKind): String =
     stringResource(
         when (kind) {
             RecordKind.HeaviestSet -> {
-                R.string.session_complete_recordHeaviest
+                Res.string.session_complete_recordHeaviest
             }
 
             RecordKind.MostReps -> {
-                R.string.session_complete_recordMostReps
+                Res.string.session_complete_recordMostReps
             }
 
             RecordKind.LongestHold -> {
-                R.string.session_complete_recordLongestHold
+                Res.string.session_complete_recordLongestHold
             }
 
             // Not "most rounds" or "fastest": load ranks first, so a heavier run can take the record with
             // fewer rounds or a slower time (#681 review).
             // A loaded distance ranks distance, then load, then time, so neither "heaviest" nor "fastest" (#669).
             RecordKind.MostRounds, RecordKind.ForTimeScore, RecordKind.LoadedDistance -> {
-                R.string.session_complete_recordBest
+                Res.string.session_complete_recordBest
             }
         },
     )

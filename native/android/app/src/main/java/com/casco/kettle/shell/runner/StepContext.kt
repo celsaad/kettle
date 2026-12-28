@@ -3,7 +3,6 @@ package com.casco.kettle.shell.runner
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.res.stringResource
 import com.casco.kettle.domain.CircuitPosition
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.LoggedUnit
@@ -36,7 +35,9 @@ import com.casco.kettle.domain.repProgression
 import com.casco.kettle.domain.swapChoices
 import com.casco.kettle.domain.upcomingPreview
 import com.casco.kettle.domain.upcomingStep
-import com.casco.kettle.shell.R
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.session_swap_action
+import org.jetbrains.compose.resources.stringResource
 
 /** What the number pad is opened for: its label, the value it starts from, and where the value goes. */
 data class PadRequest(
@@ -280,7 +281,7 @@ internal fun ActionRow(context: StepContext) {
         if (readings.canAddSet) SetsButton { context.controls.open(Overlay.SETS) }
         if (readings.canSwap) {
             TextControl(
-                stringResource(R.string.session_swap_action),
+                stringResource(Res.string.session_swap_action),
                 { context.controls.open(Overlay.SWAP_PICKER) },
                 style = SlotLabel.copy(color = runnerColors.textSecondary),
             )

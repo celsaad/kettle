@@ -1,9 +1,15 @@
 package com.casco.kettle.shell.settings
 
-import android.content.res.Resources
 import com.casco.kettle.domain.Session
-import com.casco.kettle.shell.R
+import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.storage.BackupFailure
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.settings_backupDone
+import com.casco.kettle.ui.res.settings_backupFolderNotSaved
+import com.casco.kettle.ui.res.settings_backupNowNoFolder
+import com.casco.kettle.ui.res.settings_backupUnreachable
+import com.casco.kettle.ui.res.settings_backupUnsupported
+import com.casco.kettle.ui.res.settings_backupWriteFailed
 
 /**
  * Asks for a folder and keeps it, answering what to say about it. Backing out leaves the folder already
@@ -13,7 +19,7 @@ import com.casco.kettle.storage.BackupFailure
 internal suspend fun choose(
     backup: BackupActions,
     save: PreferencesSaver,
-    resources: Resources,
+    strings: Strings,
 ): BackupMessage? =
     when (val pick = backup.pickFolder()) {
         FolderPick.Cancelled -> {
@@ -21,7 +27,7 @@ internal suspend fun choose(
         }
 
         FolderPick.Unavailable -> {
-            BackupMessage(false, resources.getString(R.string.settings_backupUnsupported))
+            BackupMessage(false, strings.getString(Res.string.settings_backupUnsupported))
         }
 
         is FolderPick.Picked -> {
@@ -31,7 +37,7 @@ internal suspend fun choose(
             ) {
                 null
             } else {
-                BackupMessage(false, resources.getString(R.string.settings_backupFolderNotSaved))
+                BackupMessage(false, strings.getString(Res.string.settings_backupFolderNotSaved))
             }
         }
     }
@@ -41,15 +47,15 @@ internal suspend fun backUpNow(
     backup: BackupActions,
     folderUri: String,
     sessions: List<Session>,
-    resources: Resources,
+    strings: Strings,
 ): BackupMessage =
-    backup.backUp(folderUri, sessions)?.let { BackupMessage(false, resources.describe(it)) }
-        ?: BackupMessage(true, resources.getString(R.string.settings_backupDone))
+    backup.backUp(folderUri, sessions)?.let { BackupMessage(false, strings.describe(it)) }
+        ?: BackupMessage(true, strings.getString(Res.string.settings_backupDone))
 
 /** Only a refused write carries the platform's own reason, inside a translated sentence. */
-private fun Resources.describe(failure: BackupFailure) =
+private fun Strings.describe(failure: BackupFailure) =
     when (failure) {
-        BackupFailure.NoFolder -> getString(R.string.settings_backupNowNoFolder)
-        BackupFailure.Unreachable -> getString(R.string.settings_backupUnreachable)
-        is BackupFailure.WriteFailed -> getString(R.string.settings_backupWriteFailed, failure.detail)
+        BackupFailure.NoFolder -> getString(Res.string.settings_backupNowNoFolder)
+        BackupFailure.Unreachable -> getString(Res.string.settings_backupUnreachable)
+        is BackupFailure.WriteFailed -> getString(Res.string.settings_backupWriteFailed, failure.detail)
     }

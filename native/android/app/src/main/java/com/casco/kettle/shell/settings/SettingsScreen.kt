@@ -16,14 +16,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.casco.kettle.domain.Preferences
 import com.casco.kettle.domain.Session
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.preferencesOrDefault
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.writeOrRefusal
 import com.casco.kettle.shell.i18n.deviceUnitSystem
@@ -37,10 +35,15 @@ import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.storage.BackupFailure
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.settings_footer
+import com.casco.kettle.ui.res.settings_sessionsStayNote
+import com.casco.kettle.ui.res.settings_title
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.stringResource
 
 /** The folder picker's answer. Backing out is [Cancelled], never a failure: it's how a mis-tap closes. */
 sealed interface FolderPick {
@@ -128,7 +131,7 @@ fun SettingsScreen(
             // Pushed (#489): Back and the title on one row, as the board draws them.
             BackRow {
                 Text(
-                    stringResource(R.string.settings_title),
+                    stringResource(Res.string.settings_title),
                     Modifier.weight(1f).semantics { heading() },
                     style = KettleType.subtitle,
                     color = KettleTheme.colors.text,
@@ -174,8 +177,8 @@ private fun PreferenceSections(
 private fun Footer(version: String?) =
     Text(
         // The promise is one key, so the line can't say it two ways with and without a version.
-        stringResource(R.string.settings_sessionsStayNote).let { note ->
-            if (version == null) note else stringResource(R.string.settings_footer, note, version)
+        stringResource(Res.string.settings_sessionsStayNote).let { note ->
+            if (version == null) note else stringResource(Res.string.settings_footer, note, version)
         },
         Modifier.fillMaxWidth().padding(top = Spacing.four),
         style = KettleType.small,

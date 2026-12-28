@@ -47,7 +47,6 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
@@ -67,8 +66,15 @@ import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.RunnerPalette
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_cancel
+import com.casco.kettle.ui.res.common_delete
+import com.casco.kettle.ui.res.common_dragHandle
+import com.casco.kettle.ui.res.session_numberPad_dismiss
+import com.casco.kettle.ui.res.session_numberPad_set
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 /**
@@ -151,7 +157,7 @@ private fun Grabber(
     drag: MutableFloatState,
     onDismiss: () -> Unit,
 ) {
-    val label = stringResource(R.string.common_dragHandle)
+    val label = stringResource(Res.string.common_dragHandle)
     val density = LocalDensity.current
     val dismissAt = with(density) { DISMISS_DRAG.toPx() }
     val flingAt = with(density) { FLING_SPEED.toPx() }
@@ -206,7 +212,7 @@ internal fun NumberPad(
     onDismiss: () -> Unit,
 ) {
     var entry by remember(request) { mutableStateOf(PadEntry(request.seed, request.allowDecimal)) }
-    OverlaySheet(stringResource(R.string.session_numberPad_dismiss), onDismiss, request.label) {
+    OverlaySheet(stringResource(Res.string.session_numberPad_dismiss), onDismiss, request.label) {
         Kicker(request.label, Modifier.align(Alignment.CenterHorizontally))
         Row(Modifier.align(Alignment.CenterHorizontally)) {
             Numeral(entry.display, PAD_NUMERAL, Modifier.alignByBaseline(), leading = PAD_LEADING)
@@ -232,7 +238,7 @@ internal fun NumberPad(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             OutlineButton(
-                stringResource(R.string.common_cancel),
+                stringResource(Res.string.common_cancel),
                 onDismiss,
                 Modifier.weight(1f),
                 style = QuietStyle,
@@ -240,7 +246,7 @@ internal fun NumberPad(
             )
             val value = entry.value
             PrimaryButton(
-                stringResource(R.string.session_numberPad_set),
+                stringResource(Res.string.session_numberPad_set),
                 {
                     value?.let {
                         request.confirm(it)
@@ -287,7 +293,7 @@ private fun PadKey(
     onClick: () -> Unit,
 ) {
     // A digit is named by its own text; only the backspace icon needs a label.
-    val description = if (key is PadKeyKind.Backspace) stringResource(R.string.common_delete) else null
+    val description = if (key is PadKeyKind.Backspace) stringResource(Res.string.common_delete) else null
     Box(
         modifier
             .heightIn(min = KEY_HEIGHT)

@@ -10,15 +10,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.rememberWidestText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.session_paused
+import org.jetbrains.compose.resources.stringResource
 
 // What sits round a clock on the interval, AMRAP and hold screens (#471): the line under its bar, and
 // how a stopped one reads.
@@ -62,7 +63,7 @@ internal fun ClockHint(
 @Composable
 internal fun PausedLine(paused: Boolean) {
     Text(
-        if (paused) stringResource(R.string.session_paused) else "",
+        if (paused) stringResource(Res.string.session_paused) else "",
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         style = KettleType.subtitle,
         color = runnerColors.text,

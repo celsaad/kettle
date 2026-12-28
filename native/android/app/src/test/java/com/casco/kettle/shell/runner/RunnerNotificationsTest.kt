@@ -13,12 +13,12 @@ import com.casco.kettle.domain.WorkoutBlock
 import com.casco.kettle.domain.buildSteps
 import com.casco.kettle.domain.reduceRunner
 import com.casco.kettle.domain.startRunner
+import com.casco.kettle.shell.i18n.Strings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
@@ -29,7 +29,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "pt")
 class RunnerNotificationsTest {
-    private val resources get() = RuntimeEnvironment.getApplication().resources
+    private val strings get() = Strings()
 
     private fun running(
         transition: RunnerTransition,
@@ -42,7 +42,7 @@ class RunnerNotificationsTest {
         logged = logged,
     )
 
-    private fun content(view: RunnerView.Active) = ongoingContent(resources, view)
+    private fun content(view: RunnerView.Active) = ongoingContent(strings, view)
 
     private fun RunnerTransition.then(
         command: RunnerCommand,
@@ -276,10 +276,10 @@ class RunnerNotificationsTest {
 
     @Test
     fun `titles the alert by the kind of step that ended`() {
-        assertEquals("Descanso concluído", alertTitle(resources, StepEndTitle.REST))
-        assertEquals("Isometria concluída", alertTitle(resources, StepEndTitle.HOLD))
-        assertEquals("Intervalo concluído", alertTitle(resources, StepEndTitle.INTERVAL))
-        assertEquals("Tempo esgotado", alertTitle(resources, StepEndTitle.TIME_UP))
+        assertEquals("Descanso concluído", alertTitle(strings, StepEndTitle.REST))
+        assertEquals("Isometria concluída", alertTitle(strings, StepEndTitle.HOLD))
+        assertEquals("Intervalo concluído", alertTitle(strings, StepEndTitle.INTERVAL))
+        assertEquals("Tempo esgotado", alertTitle(strings, StepEndTitle.TIME_UP))
     }
 
     @Test
@@ -292,8 +292,8 @@ class RunnerNotificationsTest {
             StepEndAlert(StepEndTitle.INTERVAL, "Burpees"),
             stepEndAlert(ended.step, ended.next, workEnded.state.snapshot),
         )
-        assertEquals("Burpees", alertBody(resources, StepEndAlert(StepEndTitle.INTERVAL, "Burpees")))
-        assertEquals("Treino concluído", alertBody(resources, StepEndAlert(StepEndTitle.TIME_UP, null)))
+        assertEquals("Burpees", alertBody(strings, StepEndAlert(StepEndTitle.INTERVAL, "Burpees")))
+        assertEquals("Treino concluído", alertBody(strings, StepEndAlert(StepEndTitle.TIME_UP, null)))
     }
 
     /** A max-effort hold's card (#675): the set and the load Done will log, a clock counting up, Done. */

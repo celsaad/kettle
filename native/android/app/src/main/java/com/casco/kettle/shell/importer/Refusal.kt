@@ -11,17 +11,33 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.MAX_IMPORT_BYTES
 import com.casco.kettle.domain.MergeError
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.text
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.import_copyError
+import com.casco.kettle.ui.res.import_error_invalidYaml
+import com.casco.kettle.ui.res.import_error_nextLoops
+import com.casco.kettle.ui.res.import_error_nextOfOtherType
+import com.casco.kettle.ui.res.import_error_readFailed
+import com.casco.kettle.ui.res.import_error_saveFailed
+import com.casco.kettle.ui.res.import_error_schemaMismatch
+import com.casco.kettle.ui.res.import_error_slotRepeated
+import com.casco.kettle.ui.res.import_error_slotUnlabelled
+import com.casco.kettle.ui.res.import_error_tooLarge
+import com.casco.kettle.ui.res.import_error_unknownExercise
+import com.casco.kettle.ui.res.import_error_unknownNext
+import com.casco.kettle.ui.res.import_error_unknownWorkout
+import com.casco.kettle.ui.res.import_error_weekWithDay
+import com.casco.kettle.ui.res.import_libraryNotLoaded
+import com.casco.kettle.ui.res.import_repairPrompt
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The refusal, if there is one and it answers [site]: each source calls this right under itself, so a
@@ -75,8 +91,8 @@ private fun RefusalBlock(
             color = colors.accentText,
         )
         if (!refusal.aboutContent) return@Column
-        val report = "${stringResource(R.string.import_repairPrompt)}\n\n$message"
-        CopyAction(importer.handoff, CopyTarget.Report, stringResource(R.string.import_copyError)) { report }
+        val report = "${stringResource(Res.string.import_repairPrompt)}\n\n$message"
+        CopyAction(importer.handoff, CopyTarget.Report, stringResource(Res.string.import_copyError)) { report }
     }
 }
 
@@ -88,11 +104,11 @@ private fun RefusalBlock(
 private fun refusalText(refusal: ImportRefusal): String =
     when (refusal) {
         is ImportRefusal.InvalidYaml -> {
-            stringResource(R.string.import_error_invalidYaml, refusal.detail)
+            stringResource(Res.string.import_error_invalidYaml, refusal.detail)
         }
 
         is ImportRefusal.SchemaMismatch -> {
-            stringResource(R.string.import_error_schemaMismatch, refusal.detail)
+            stringResource(Res.string.import_error_schemaMismatch, refusal.detail)
         }
 
         // The program id and the day are the file's own, rendered verbatim inside the frame.
@@ -100,9 +116,9 @@ private fun refusalText(refusal: ImportRefusal): String =
             val clash = refusal.clash
             val day = clash.day
             if (day == null) {
-                stringResource(R.string.import_error_slotUnlabelled, clash.programId, "${clash.week}")
+                stringResource(Res.string.import_error_slotUnlabelled, clash.programId, "${clash.week}")
             } else {
-                stringResource(R.string.import_error_slotRepeated, day, clash.programId, "${clash.week}")
+                stringResource(Res.string.import_error_slotRepeated, day, clash.programId, "${clash.week}")
             }
         }
 
@@ -111,19 +127,19 @@ private fun refusalText(refusal: ImportRefusal): String =
         }
 
         ImportRefusal.LibraryNotLoaded -> {
-            stringResource(R.string.import_libraryNotLoaded)
+            stringResource(Res.string.import_libraryNotLoaded)
         }
 
         is ImportRefusal.ReadFailed -> {
-            stringResource(R.string.import_error_readFailed, refusal.detail)
+            stringResource(Res.string.import_error_readFailed, refusal.detail)
         }
 
         is ImportRefusal.SaveFailed -> {
-            refusal.refusal.text(R.string.import_error_saveFailed)
+            refusal.refusal.text(Res.string.import_error_saveFailed)
         }
 
         ImportRefusal.TooLarge -> {
-            stringResource(R.string.import_error_tooLarge, MAX_IMPORT_BYTES / BYTES_PER_KB)
+            stringResource(Res.string.import_error_tooLarge, MAX_IMPORT_BYTES / BYTES_PER_KB)
         }
     }
 
@@ -132,7 +148,7 @@ private fun mergeErrorText(error: MergeError): String =
     when (error) {
         // Arguments in the order the generated resource's comment gives, which is by name, not position.
         is MergeError.UnknownExercise -> {
-            stringResource(R.string.import_error_unknownExercise, error.exerciseId, error.workoutId)
+            stringResource(Res.string.import_error_unknownExercise, error.exerciseId, error.workoutId)
         }
 
         // The day is the user's own label ("Monday", "Push A"), so it renders verbatim inside the frame.
@@ -140,25 +156,25 @@ private fun mergeErrorText(error: MergeError): String =
             val week =
                 error.day?.ifEmpty { null }?.let {
                     stringResource(
-                        R.string.import_error_weekWithDay,
+                        Res.string.import_error_weekWithDay,
                         it,
                         "${error.week}",
                     )
                 }
                     ?: "${error.week}"
-            stringResource(R.string.import_error_unknownWorkout, error.programId, week, error.workoutId)
+            stringResource(Res.string.import_error_unknownWorkout, error.programId, week, error.workoutId)
         }
 
         is MergeError.UnknownNext -> {
-            stringResource(R.string.import_error_unknownNext, error.exerciseId, error.nextId)
+            stringResource(Res.string.import_error_unknownNext, error.exerciseId, error.nextId)
         }
 
         is MergeError.NextOfOtherType -> {
-            stringResource(R.string.import_error_nextOfOtherType, error.exerciseId, error.nextId)
+            stringResource(Res.string.import_error_nextOfOtherType, error.exerciseId, error.nextId)
         }
 
         is MergeError.NextLoops -> {
-            stringResource(R.string.import_error_nextLoops, error.exerciseId)
+            stringResource(Res.string.import_error_nextLoops, error.exerciseId)
         }
     }
 

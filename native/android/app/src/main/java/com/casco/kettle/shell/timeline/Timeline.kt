@@ -21,7 +21,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -29,6 +28,7 @@ import com.casco.kettle.domain.RunnerStep
 import com.casco.kettle.domain.UpcomingItem
 import com.casco.kettle.domain.WorkStep
 import com.casco.kettle.shell.i18n.formatClock
+import com.casco.kettle.shell.i18n.strings
 import com.casco.kettle.shell.library.weightSuffix
 import com.casco.kettle.shell.runner.upcomingDetail
 import com.casco.kettle.shell.runner.upcomingTarget
@@ -71,12 +71,12 @@ private fun UpcomingEntry(
     colors: TimelineColors,
     mode: OutlineMode,
 ) {
-    val resources = LocalResources.current
+    val strings = strings()
     when (item) {
         is UpcomingItem.Exercise -> {
             Entry(
                 item.step.exerciseName,
-                resources.upcomingDetail(item) + weightText(item.step, mode) + restText(item.step, mode),
+                strings.upcomingDetail(item) + weightText(item.step, mode) + restText(item.step, mode),
                 colors,
                 noteOf(item.step, mode),
             )
@@ -92,7 +92,7 @@ private fun UpcomingEntry(
                 for (member in item.members) {
                     Entry(
                         member.step.exerciseName,
-                        resources.upcomingTarget(member.step) + weightText(member.step, mode),
+                        strings.upcomingTarget(member.step) + weightText(member.step, mode),
                         colors,
                         noteOf(member.step, mode),
                     )

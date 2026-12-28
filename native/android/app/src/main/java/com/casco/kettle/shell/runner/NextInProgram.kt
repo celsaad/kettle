@@ -3,7 +3,6 @@ package com.casco.kettle.shell.runner
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -13,10 +12,15 @@ import com.casco.kettle.domain.NextUp
 import com.casco.kettle.domain.ProgramPlaces
 import com.casco.kettle.domain.Session
 import com.casco.kettle.domain.backupFolderLabel
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.home.weekLabel
 import com.casco.kettle.shell.theme.KettleType
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.session_complete_backedUp
+import com.casco.kettle.ui.res.session_complete_backupFailed
+import com.casco.kettle.ui.res.session_complete_nextIn
+import com.casco.kettle.ui.res.session_complete_rest
 import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 
 // The receipt's last two lines (#416): what the program has next, and where the backup went.
@@ -79,9 +83,9 @@ internal fun NextInProgramLine(
 ) {
     val next = rememberNextInProgram(view.session, environment) ?: return
     val slot = weekLabel(next.week, next.day)
-    val what = next.workout ?: stringResource(R.string.session_complete_rest)
+    val what = next.workout ?: stringResource(Res.string.session_complete_rest)
     val value = "$slot · $what"
-    val line = stringResource(R.string.session_complete_nextIn, value, next.program)
+    val line = stringResource(Res.string.session_complete_nextIn, value, next.program)
     // The slot in ink and weight, as the board draws it (#475): the line's point is what comes next.
     // The last match, since every bundle puts it after the program's name, which could repeat its words.
     val at = line.lastIndexOf(value)
@@ -109,7 +113,7 @@ internal fun Backup(
     when {
         state == FinishBackupState.FAILED -> {
             Text(
-                stringResource(R.string.session_complete_backupFailed),
+                stringResource(Res.string.session_complete_backupFailed),
                 style = KettleType.small,
                 color = runnerColors.accentCalmOnSoft,
             )
@@ -117,7 +121,10 @@ internal fun Backup(
 
         state == FinishBackupState.OK && folder != null -> {
             Text(
-                stringResource(R.string.session_complete_backedUp, "${backupFolderLabel(folder)}/$HISTORY_BACKUP_NAME"),
+                stringResource(
+                    Res.string.session_complete_backedUp,
+                    "${backupFolderLabel(folder)}/$HISTORY_BACKUP_NAME",
+                ),
                 style = KettleType.small.copy(fontFamily = FontFamily.Monospace),
                 color = runnerColors.textSecondary,
             )

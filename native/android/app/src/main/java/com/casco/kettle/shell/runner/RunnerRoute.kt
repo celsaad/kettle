@@ -32,6 +32,7 @@ import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.preferencesOrDefault
 import com.casco.kettle.domain.resolveRunnerPlan
 import com.casco.kettle.shell.files.LocalLatestFiles
+import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.LocalNavigator
@@ -184,7 +185,7 @@ private fun RunnerWindow(
             val visit = snapshot.sessionId to snapshot.visit
             if (visit != spoken && view.context.screenReaderOn()) {
                 spoken = visit
-                val sentence = view.resources.announcement(step, snapshot.inputs.reps)
+                val sentence = Strings().announcement(step, snapshot.inputs.reps)
                 // Deprecated from API 36 for live regions, which speak a node's own changing text; this
                 // sentence is on no node, and a hidden one for it would be one more stop to swipe past.
                 @Suppress("DEPRECATION")

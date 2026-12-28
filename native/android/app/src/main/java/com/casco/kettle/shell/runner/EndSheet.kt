@@ -11,16 +11,30 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.EndRow
 import com.casco.kettle.domain.EndUnit
-import com.casco.kettle.shell.R
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.session_end_body
+import com.casco.kettle.ui.res.session_end_done
+import com.casco.kettle.ui.res.session_end_intervals
+import com.casco.kettle.ui.res.session_end_intervals_zero
+import com.casco.kettle.ui.res.session_end_keepGoing
+import com.casco.kettle.ui.res.session_end_minutes
+import com.casco.kettle.ui.res.session_end_minutes_zero
+import com.casco.kettle.ui.res.session_end_notStarted
+import com.casco.kettle.ui.res.session_end_rounds
+import com.casco.kettle.ui.res.session_end_rounds_zero
+import com.casco.kettle.ui.res.session_end_saveAndEnd
+import com.casco.kettle.ui.res.session_end_sets
+import com.casco.kettle.ui.res.session_end_sets_zero
+import com.casco.kettle.ui.res.session_end_title
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * End early (#417), as the canvas draws it: a sheet saying what's saved, each exercise's progress in its
@@ -37,14 +51,14 @@ internal fun EndSheet(
     onKeepGoing: () -> Unit,
     onEnd: () -> Unit,
 ) {
-    val title = stringResource(R.string.session_end_title)
+    val title = stringResource(Res.string.session_end_title)
     // The backdrop still closes it, but unnamed: Keep going below is the same way out, and a reader
     // would otherwise meet two controls of one name.
     OverlaySheet(null, onKeepGoing, title, scrolls = true) {
         Column {
             Text(title, Modifier.semantics { heading() }, style = KettleType.heading, color = runnerColors.text)
             Text(
-                stringResource(R.string.session_end_body),
+                stringResource(Res.string.session_end_body),
                 Modifier.padding(top = Spacing.one),
                 style = KettleType.small,
                 color = runnerColors.textSecondary,
@@ -65,9 +79,9 @@ internal fun EndSheet(
                 RunnerHairline()
             }
         }
-        PrimaryButton(stringResource(R.string.session_end_keepGoing), onKeepGoing, Modifier.fillMaxWidth())
+        PrimaryButton(stringResource(Res.string.session_end_keepGoing), onKeepGoing, Modifier.fillMaxWidth())
         OutlineButton(
-            stringResource(R.string.session_end_saveAndEnd),
+            stringResource(Res.string.session_end_saveAndEnd),
             onEnd,
             Modifier.fillMaxWidth(),
             look = ButtonLook.Compact,
@@ -91,20 +105,20 @@ private fun ProgressRow(row: EndRow) {
 private fun progressText(row: EndRow): String {
     val counted = counted(row.unit)
     return when {
-        row.done == 0 -> stringResource(R.string.session_end_notStarted)
-        counted == null -> stringResource(R.string.session_end_done)
+        row.done == 0 -> stringResource(Res.string.session_end_notStarted)
+        counted == null -> stringResource(Res.string.session_end_done)
         else -> pluralText(counted.first, counted.second, row.total, "${row.done}")
     }
 }
 
 /** A counted unit's plural and its `_zero`; null for [EndUnit.ONCE], which is done or not started. */
-private fun counted(unit: EndUnit): Pair<Int, Int>? =
+private fun counted(unit: EndUnit): Counted? =
     when (unit) {
         EndUnit.ONCE -> null
-        EndUnit.SETS -> R.plurals.session_end_sets to R.string.session_end_sets_zero
-        EndUnit.ROUNDS -> R.plurals.session_end_rounds to R.string.session_end_rounds_zero
-        EndUnit.MINUTES -> R.plurals.session_end_minutes to R.string.session_end_minutes_zero
-        EndUnit.INTERVALS -> R.plurals.session_end_intervals to R.string.session_end_intervals_zero
+        EndUnit.SETS -> Res.plurals.session_end_sets to Res.string.session_end_sets_zero
+        EndUnit.ROUNDS -> Res.plurals.session_end_rounds to Res.string.session_end_rounds_zero
+        EndUnit.MINUTES -> Res.plurals.session_end_minutes to Res.string.session_end_minutes_zero
+        EndUnit.INTERVALS -> Res.plurals.session_end_intervals to Res.string.session_end_intervals_zero
     }
 
 private val ROWS_MAX_HEIGHT = 240.dp

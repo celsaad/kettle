@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.runner
 
-import android.content.res.Resources
 import com.casco.kettle.domain.CircuitPosition
 import com.casco.kettle.domain.IntervalVariant
 import com.casco.kettle.domain.RunnerSnapshot
@@ -8,10 +7,35 @@ import com.casco.kettle.domain.RunnerStep
 import com.casco.kettle.domain.StepInputs
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.WorkStep
-import com.casco.kettle.shell.R
+import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.shell.i18n.formatClock
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.i18n.timeText
+import com.casco.kettle.shell.i18n.weightText
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.format_loadedSet
+import com.casco.kettle.ui.res.preview_roundOf
+import com.casco.kettle.ui.res.preview_set
+import com.casco.kettle.ui.res.session_adhoc_title
+import com.casco.kettle.ui.res.session_amrap_roundDone
+import com.casco.kettle.ui.res.session_amrap_rounds
+import com.casco.kettle.ui.res.session_amrap_rounds_zero
+import com.casco.kettle.ui.res.session_done
+import com.casco.kettle.ui.res.session_forTime_finished
+import com.casco.kettle.ui.res.session_forTime_roundsOf
+import com.casco.kettle.ui.res.session_forTime_roundsOf_zero
+import com.casco.kettle.ui.res.session_header_next
+import com.casco.kettle.ui.res.session_notification_chipSet
+import com.casco.kettle.ui.res.session_notification_getReady
+import com.casco.kettle.ui.res.session_notification_rest
+import com.casco.kettle.ui.res.session_paused
+import com.casco.kettle.ui.res.session_prev
+import com.casco.kettle.ui.res.session_reps_logSet
+import com.casco.kettle.ui.res.session_rest_add30
+import com.casco.kettle.ui.res.session_rest_skip
+import com.casco.kettle.ui.res.session_resume
+import com.casco.kettle.ui.res.session_undo
+import com.casco.kettle.ui.res.summary_amrap
 
 /** A chronometer in the shade: counting down to [baseWallMs], or up from it. */
 data class Chronometer(
@@ -41,30 +65,30 @@ data class OngoingContent(
  * hold or count-up cardio, as the screen shows them), none for reps or while paused.
  */
 fun ongoingContent(
-    resources: Resources,
+    strings: Strings,
     view: RunnerView.Active,
 ): OngoingContent {
-    val workout = resources.sessionName(view.plan.workout?.name)
+    val workout = strings.sessionName(view.plan.workout?.name)
     return when (view) {
         is RunnerView.CountingIn -> {
             val first = view.plan.steps.firstNotNullOfOrNull { (it as? WorkStep)?.exerciseName }
-            val getReady = resources.getString(R.string.session_notification_getReady)
+            val getReady = strings.getString(Res.string.session_notification_getReady)
             OngoingContent(getReady, first, workout, Chronometer(view.countIn.endsAt, true))
         }
 
         is RunnerView.Running -> {
-            resources.runningContent(view, workout)
+            strings.runningContent(view, workout)
         }
     }
 }
 
-private fun Resources.runningContent(
+private fun Strings.runningContent(
     view: RunnerView.Running,
     workout: String,
 ): OngoingContent {
     val snapshot = view.snapshot
-    val step = snapshot.step ?: return OngoingContent(getString(R.string.session_adhoc_title), null, workout, null)
-    val title = (step as? WorkStep)?.exerciseName ?: getString(R.string.session_notification_rest)
+    val step = snapshot.step ?: return OngoingContent(getString(Res.string.session_adhoc_title), null, workout, null)
+    val title = (step as? WorkStep)?.exerciseName ?: getString(Res.string.session_notification_rest)
     val aim = SessionAim(snapshot.sessionId, snapshot.visit)
     return if (snapshot.clock.paused) {
         pausedContent(title, workout, aim)
@@ -74,17 +98,17 @@ private fun Resources.runningContent(
 }
 
 /** Paused: no clock, the chip says so, and Resume is the only button. */
-private fun Resources.pausedContent(
+private fun Strings.pausedContent(
     title: String,
     workout: String,
     aim: SessionAim,
 ): OngoingContent {
-    val paused = getString(R.string.session_paused)
-    val resume = SessionAction(getString(R.string.session_resume), SessionControl.Resume)
+    val paused = getString(Res.string.session_paused)
+    val resume = SessionAction(getString(Res.string.session_resume), SessionControl.Resume)
     return OngoingContent(title, paused, workout, null, paused, listOf(resume), aim)
 }
 
-private fun Resources.stepContent(
+private fun Strings.stepContent(
     step: RunnerStep,
     title: String,
     workout: String,
@@ -120,7 +144,7 @@ private fun Resources.stepContent(
     val chip =
         finished?.let { finishedText(it) }
             ?: (step as? RunnerStep.Reps)?.takeIf { it.circuit == null }?.let {
-                getString(R.string.session_notification_chipSet, "${it.setIndex}", "${it.setTotal}")
+                getString(Res.string.session_notification_chipSet, "${it.setIndex}", "${it.setTotal}")
             }
     val back = backAction(snapshot.stepIndex, view.logged != null)
     return OngoingContent(
@@ -141,7 +165,7 @@ private fun Resources.stepContent(
  * short for a round face, but for an EMOM's, which keeps the screen's line for its "minute".
  */
 @Suppress("CyclomaticComplexMethod") // one branch per kind of step: splitting it would hide a missing one
-private fun Resources.detail(
+private fun Strings.detail(
     step: RunnerStep,
     snapshot: RunnerSnapshot,
     units: UnitSystem,
@@ -152,13 +176,13 @@ private fun Resources.detail(
             snapshot.steps
                 .drop(snapshot.stepIndex + 1)
                 .firstNotNullOfOrNull { (it as? WorkStep)?.exerciseName }
-                ?.let { getString(R.string.session_header_next, it) }
+                ?.let { getString(Res.string.session_header_next, it) }
         }
 
         is RunnerStep.Reps -> {
             val logs =
                 inputs.weightKg.takeIf { it > 0 }?.let {
-                    getString(R.string.format_loadedSet, "${inputs.reps}", weightText(it, units))
+                    getString(Res.string.format_loadedSet, "${inputs.reps}", weightText(it, units))
                 } ?: reps(inputs.reps)
             "${setPosition(step.setIndex, step.setTotal, step.circuit)} · $logs"
         }
@@ -180,7 +204,7 @@ private fun Resources.detail(
                 // Its own round, as the rest preview says it: a HIIT member runs all of them on each
                 // circuit visit, so the circuit's round would misname it.
                 IntervalVariant.HIIT -> {
-                    getString(R.string.preview_roundOf, "${step.setIndex}", "${step.setTotal}")
+                    getString(Res.string.preview_roundOf, "${step.setIndex}", "${step.setTotal}")
                 }
 
                 IntervalVariant.EMOM -> {
@@ -190,7 +214,7 @@ private fun Resources.detail(
 
                 IntervalVariant.AMRAP -> {
                     val rounds = inputs.roundsCompleted.toInt()
-                    pluralText(R.plurals.session_amrap_rounds, R.string.session_amrap_rounds_zero, rounds)
+                    pluralText(Res.plurals.session_amrap_rounds, Res.string.session_amrap_rounds_zero, rounds)
                 }
 
                 IntervalVariant.FOR_TIME -> {
@@ -206,7 +230,7 @@ private fun Resources.detail(
 }
 
 /** "1 of 3 rounds · 12:00 cap" racing, "Finished · 9:42" once the last round has held the clock (#655). */
-private fun Resources.forTimeDetail(
+private fun Strings.forTimeDetail(
     step: RunnerStep.Interval,
     inputs: StepInputs,
 ): String {
@@ -214,42 +238,42 @@ private fun Resources.forTimeDetail(
     val target = (step.targetRounds ?: 1).toInt()
     val rounds =
         pluralText(
-            R.plurals.session_forTime_roundsOf,
-            R.string.session_forTime_roundsOf_zero,
+            Res.plurals.session_forTime_roundsOf,
+            Res.string.session_forTime_roundsOf_zero,
             target,
             "${inputs.roundsCompleted}",
         )
-    val cap = step.targetSec.takeIf { !step.countUp }?.let { getString(R.string.summary_amrap, timeText(it)) }
+    val cap = step.targetSec.takeIf { !step.countUp }?.let { getString(Res.string.summary_amrap, timeText(it)) }
     return listOfNotNull(rounds, cap).joinToString(" · ")
 }
 
-private fun Resources.finishedText(seconds: Long): String =
-    getString(R.string.session_forTime_finished, formatClock(seconds.toDouble()))
+private fun Strings.finishedText(seconds: Long): String =
+    getString(Res.string.session_forTime_finished, formatClock(seconds.toDouble()))
 
 private val RunnerStep.isForTime: Boolean
     get() = this is RunnerStep.Interval && variant == IntervalVariant.FOR_TIME
 
 /** "Set 2 of 4", or a circuit's round, which a member's set is there (#473). */
-private fun Resources.setPosition(
+private fun Strings.setPosition(
     setIndex: Long,
     setTotal: Long,
     circuit: CircuitPosition?,
 ): String =
-    circuit?.let { getString(R.string.preview_roundOf, "${it.round}", "${it.rounds}") }
-        ?: getString(R.string.preview_set, "$setIndex", "$setTotal")
+    circuit?.let { getString(Res.string.preview_roundOf, "${it.round}", "${it.rounds}") }
+        ?: getString(Res.string.preview_set, "$setIndex", "$setTotal")
 
 /**
  * Back, or Undo where it takes back a set just logged, as the rest screen labels it; none on the first
  * step with nothing logged, where the engine has nowhere to go back to and a button can't be disabled.
  */
-private fun Resources.backAction(
+private fun Strings.backAction(
     stepIndex: Int,
     logged: Boolean,
 ): SessionAction? =
     when {
-        logged -> SessionAction(getString(R.string.session_undo), SessionControl.Prev)
+        logged -> SessionAction(getString(Res.string.session_undo), SessionControl.Prev)
         stepIndex == 0 -> null
-        else -> SessionAction(getString(R.string.session_prev), SessionControl.Prev)
+        else -> SessionAction(getString(Res.string.session_prev), SessionControl.Prev)
     }
 
 /**
@@ -257,23 +281,23 @@ private fun Resources.backAction(
  * the card shows, so it has no advance; an AMRAP counts rounds rather than ending, which its cap does.
  * +30s is a rest's alone, as on the screen. Finish and every edit stay on the phone.
  */
-private fun Resources.actions(
+private fun Strings.actions(
     step: RunnerStep,
     inputs: StepInputs,
     back: SessionAction?,
 ): List<SessionAction> {
     val roundsCompleted = inputs.roundsCompleted
-    val done = SessionAction(getString(R.string.session_done), SessionControl.Advance)
+    val done = SessionAction(getString(Res.string.session_done), SessionControl.Advance)
     return when (step) {
         is RunnerStep.Reps -> {
-            listOfNotNull(SessionAction(getString(R.string.session_reps_logSet), SessionControl.Advance), back)
+            listOfNotNull(SessionAction(getString(Res.string.session_reps_logSet), SessionControl.Advance), back)
         }
 
         is RunnerStep.Rest -> {
             listOfNotNull(
-                SessionAction(getString(R.string.session_rest_skip), SessionControl.Advance),
+                SessionAction(getString(Res.string.session_rest_skip), SessionControl.Advance),
                 back,
-                SessionAction(getString(R.string.session_rest_add30), SessionControl.AddRest),
+                SessionAction(getString(Res.string.session_rest_add30), SessionControl.AddRest),
             )
         }
 
@@ -289,7 +313,7 @@ private fun Resources.actions(
 
                 IntervalVariant.AMRAP -> {
                     val next = roundsCompleted + 1
-                    val label = getString(R.string.session_amrap_roundDone, "$next")
+                    val label = getString(Res.string.session_amrap_roundDone, "$next")
                     listOfNotNull(SessionAction(label, SessionControl.Rounds(next)), back)
                 }
 
@@ -298,10 +322,13 @@ private fun Resources.actions(
                 IntervalVariant.FOR_TIME -> {
                     val target = step.targetRounds ?: 1
                     if (inputs.finishedAtSec != null) {
-                        listOf(done, SessionAction(getString(R.string.session_undo), SessionControl.Rounds(target - 1)))
+                        listOf(
+                            done,
+                            SessionAction(getString(Res.string.session_undo), SessionControl.Rounds(target - 1)),
+                        )
                     } else {
                         val next = roundsCompleted + 1
-                        val label = getString(R.string.session_amrap_roundDone, "$next")
+                        val label = getString(Res.string.session_amrap_roundDone, "$next")
                         listOfNotNull(SessionAction(label, SessionControl.Rounds(next)), back)
                     }
                 }

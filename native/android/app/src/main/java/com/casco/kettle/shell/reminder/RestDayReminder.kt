@@ -20,7 +20,12 @@ import com.casco.kettle.domain.restDayReminderAt
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.DiskFiles
 import com.casco.kettle.shell.files.StoragePaths
-import com.casco.kettle.shell.i18n.pluralText
+import com.casco.kettle.shell.i18n.Strings
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.session_notification_reminderBody
+import com.casco.kettle.ui.res.session_notification_reminderBody_zero
+import com.casco.kettle.ui.res.session_notification_reminderChannel
+import com.casco.kettle.ui.res.session_notification_reminderTitle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -72,7 +77,7 @@ class RestDayReminderReceiver : BroadcastReceiver() {
                 PackageManager.PERMISSION_GRANTED
         if (!allowed) return
         createChannel(context)
-        val resources = context.resources
+        val strings = Strings()
         val open =
             context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
                 PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE)
@@ -82,11 +87,11 @@ class RestDayReminderReceiver : BroadcastReceiver() {
                 .Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.notification_icon)
                 .setColor(ContextCompat.getColor(context, R.color.notification_icon_color))
-                .setContentTitle(resources.getString(R.string.session_notification_reminderTitle))
+                .setContentTitle(strings.getString(Res.string.session_notification_reminderTitle))
                 .setContentText(
-                    resources.pluralText(
-                        R.plurals.session_notification_reminderBody,
-                        R.string.session_notification_reminderBody_zero,
+                    strings.pluralText(
+                        Res.plurals.session_notification_reminderBody,
+                        Res.string.session_notification_reminderBody_zero,
                         REST_DAY_REMINDER_DAYS,
                     ),
                 ).setContentIntent(open)
@@ -127,7 +132,7 @@ private fun createChannel(context: Context) =
     NotificationManagerCompat.from(context).createNotificationChannel(
         NotificationChannelCompat
             .Builder(CHANNEL, NotificationManagerCompat.IMPORTANCE_DEFAULT)
-            .setName(context.getString(R.string.session_notification_reminderChannel))
+            .setName(Strings().getString(Res.string.session_notification_reminderChannel))
             .build(),
     )
 

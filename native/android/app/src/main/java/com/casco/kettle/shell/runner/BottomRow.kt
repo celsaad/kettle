@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -34,6 +33,13 @@ import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
 import com.casco.kettle.shell.theme.rememberWidestText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.session_done
+import com.casco.kettle.ui.res.session_pause
+import com.casco.kettle.ui.res.session_prev
+import com.casco.kettle.ui.res.session_resume
+import com.casco.kettle.ui.res.session_skip
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The runner's one bottom row (#409): Back on the left, the main action in the middle, and the step's
@@ -51,7 +57,7 @@ internal fun BottomRow(
     back: (() -> Unit)?,
     side: RowAction? = null,
 ) {
-    val backAction = back?.let { RowAction(stringResource(R.string.session_prev), R.drawable.icon_back, it) }
+    val backAction = back?.let { RowAction(stringResource(Res.string.session_prev), R.drawable.icon_back, it) }
     val slots = listOfNotNull(backAction, side)
     val backWidth = backAction?.let { slotWidth(it) }
     val sideWidth = side?.let { slotWidth(it) }
@@ -174,12 +180,12 @@ private fun SlotButton(
 /** The Done side slot: the way out of a step only a tap ends, or one ended early. */
 @Composable
 internal fun doneAction(context: StepContext) =
-    RowAction(stringResource(R.string.session_done), R.drawable.icon_stop, context::advance)
+    RowAction(stringResource(Res.string.session_done), R.drawable.icon_stop, context::advance)
 
 /** The Skip side slot: leaving early a step whose clock would end it. */
 @Composable
 internal fun skipAction(context: StepContext) =
-    RowAction(stringResource(R.string.session_skip), R.drawable.icon_skip, context::advance)
+    RowAction(stringResource(Res.string.session_skip), R.drawable.icon_skip, context::advance)
 
 /**
  * Pause, or Resume while paused: the main action on a clock's screen and on a paused rest, and the side
@@ -188,8 +194,8 @@ internal fun skipAction(context: StepContext) =
 @Composable
 internal fun pauseAction(context: StepContext): RowAction {
     val toggle = { context.send(RunnerCommand.TogglePause) }
-    val pause = stringResource(R.string.session_pause)
-    val resume = stringResource(R.string.session_resume)
+    val pause = stringResource(Res.string.session_pause)
+    val resume = stringResource(Res.string.session_resume)
     val both = listOf(pause, resume)
     return if (context.paused) {
         RowAction(resume, R.drawable.icon_play, toggle, both)

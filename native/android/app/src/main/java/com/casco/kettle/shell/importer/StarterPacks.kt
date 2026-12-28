@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.importer
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -11,21 +10,40 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.casco.kettle.domain.Library
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.ShippedContent
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.list.ListHeaderRule
 import com.casco.kettle.shell.list.ListRow
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.import_packs_barbell_gym_detail
+import com.casco.kettle.ui.res.import_packs_barbell_gym_name
+import com.casco.kettle.ui.res.import_packs_calisthenics_ladders_detail
+import com.casco.kettle.ui.res.import_packs_calisthenics_ladders_name
+import com.casco.kettle.ui.res.import_packs_detail
+import com.casco.kettle.ui.res.import_packs_exerciseCount
+import com.casco.kettle.ui.res.import_packs_exerciseCount_zero
+import com.casco.kettle.ui.res.import_packs_hybrid_race_detail
+import com.casco.kettle.ui.res.import_packs_hybrid_race_name
+import com.casco.kettle.ui.res.import_packs_kettlebell_basics_detail
+import com.casco.kettle.ui.res.import_packs_kettlebell_basics_name
+import com.casco.kettle.ui.res.import_packs_programCount
+import com.casco.kettle.ui.res.import_packs_programCount_zero
+import com.casco.kettle.ui.res.import_packs_steady_strength_detail
+import com.casco.kettle.ui.res.import_packs_steady_strength_name
+import com.casco.kettle.ui.res.import_packs_title
+import com.casco.kettle.ui.res.import_packs_workoutCount
+import com.casco.kettle.ui.res.import_packs_workoutCount_zero
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The bundled packs, as rows: a list of peers to choose between, where the pick boxes above are two
@@ -44,13 +62,13 @@ internal fun StarterPacks(
     // A kicker rather than a heading's size: at heading size it was a peer of the rows under it, not their title.
     Column(Modifier.padding(top = Spacing.three)) {
         Text(
-            stringResource(R.string.import_packs_title),
+            stringResource(Res.string.import_packs_title),
             Modifier.semantics { heading() },
             style = KettleType.smallMedium,
             color = colors.textSecondary,
         )
         Spacer(Modifier.height(Spacing.two))
-        Text(stringResource(R.string.import_packs_detail), style = KettleType.small, color = colors.textSecondary)
+        Text(stringResource(Res.string.import_packs_detail), style = KettleType.small, color = colors.textSecondary)
     }
     ListHeaderRule()
     packs.forEachIndexed { index, (id, library) ->
@@ -94,18 +112,26 @@ internal fun packsFirst(files: LatestFiles): Boolean {
 private fun packCounts(library: Library): String =
     listOf(
         pluralText(
-            R.plurals.import_packs_exerciseCount,
-            R.string.import_packs_exerciseCount_zero,
+            Res.plurals.import_packs_exerciseCount,
+            Res.string.import_packs_exerciseCount_zero,
             library.exercises.size,
         ),
-        pluralText(R.plurals.import_packs_workoutCount, R.string.import_packs_workoutCount_zero, library.workouts.size),
-        pluralText(R.plurals.import_packs_programCount, R.string.import_packs_programCount_zero, library.programs.size),
+        pluralText(
+            Res.plurals.import_packs_workoutCount,
+            Res.string.import_packs_workoutCount_zero,
+            library.workouts.size,
+        ),
+        pluralText(
+            Res.plurals.import_packs_programCount,
+            Res.string.import_packs_programCount_zero,
+            library.programs.size,
+        ),
     ).joinToString(" · ")
 
 /** A pack's row strings, as `import.packs.<id>.name` and `.detail` in the bundles. */
 internal class PackStrings(
-    @param:StringRes val name: Int,
-    @param:StringRes val detail: Int,
+    val name: StringResource,
+    val detail: StringResource,
 )
 
 /** Pack [id]'s name, worded here so the file sheet needn't know where its string comes from. */
@@ -119,25 +145,28 @@ internal fun packName(id: String): String = stringResource(packStrings(id).name)
 internal fun packStrings(id: String): PackStrings =
     when (id) {
         "steady-strength" -> {
-            PackStrings(R.string.import_packs_steady_strength_name, R.string.import_packs_steady_strength_detail)
+            PackStrings(Res.string.import_packs_steady_strength_name, Res.string.import_packs_steady_strength_detail)
         }
 
         "barbell-gym" -> {
-            PackStrings(R.string.import_packs_barbell_gym_name, R.string.import_packs_barbell_gym_detail)
+            PackStrings(Res.string.import_packs_barbell_gym_name, Res.string.import_packs_barbell_gym_detail)
         }
 
         "kettlebell-basics" -> {
-            PackStrings(R.string.import_packs_kettlebell_basics_name, R.string.import_packs_kettlebell_basics_detail)
+            PackStrings(
+                Res.string.import_packs_kettlebell_basics_name,
+                Res.string.import_packs_kettlebell_basics_detail,
+            )
         }
 
         "hybrid-race" -> {
-            PackStrings(R.string.import_packs_hybrid_race_name, R.string.import_packs_hybrid_race_detail)
+            PackStrings(Res.string.import_packs_hybrid_race_name, Res.string.import_packs_hybrid_race_detail)
         }
 
         "calisthenics-ladders" -> {
             PackStrings(
-                R.string.import_packs_calisthenics_ladders_name,
-                R.string.import_packs_calisthenics_ladders_detail,
+                Res.string.import_packs_calisthenics_ladders_name,
+                Res.string.import_packs_calisthenics_ladders_detail,
             )
         }
 

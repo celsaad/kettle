@@ -24,8 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -43,6 +41,7 @@ import com.casco.kettle.domain.withoutZeroWork
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.history.entryResultText
 import com.casco.kettle.shell.home.weekLabel
+import com.casco.kettle.shell.i18n.strings
 import com.casco.kettle.shell.list.ListRowMinHeight
 import com.casco.kettle.shell.list.ListRowVerticalPadding
 import com.casco.kettle.shell.progress.Readings
@@ -50,6 +49,19 @@ import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
 import com.casco.kettle.shell.theme.rememberWidestText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.format_minutes
+import com.casco.kettle.ui.res.session_complete_againstLastTime
+import com.casco.kettle.ui.res.session_complete_dayDone
+import com.casco.kettle.ui.res.session_complete_done
+import com.casco.kettle.ui.res.session_complete_editLog
+import com.casco.kettle.ui.res.session_complete_exercises
+import com.casco.kettle.ui.res.session_complete_oneRepMaxNote
+import com.casco.kettle.ui.res.session_complete_rounds
+import com.casco.kettle.ui.res.session_complete_sets
+import com.casco.kettle.ui.res.session_complete_time
+import com.casco.kettle.ui.res.session_complete_title
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Completion (#416), a receipt: which day this was, the session's three numbers, each exercise against
@@ -100,16 +112,16 @@ private fun Heading(view: RunnerView.Completed) {
             TypeIcon(R.drawable.icon_check, KettleType.smallMedium, runnerColors.text)
             Text(
                 if (week != null) {
-                    stringResource(R.string.session_complete_dayDone, weekLabel(week, session.programDay))
+                    stringResource(Res.string.session_complete_dayDone, weekLabel(week, session.programDay))
                 } else {
-                    stringResource(R.string.session_complete_title)
+                    stringResource(Res.string.session_complete_title)
                 },
                 style = KettleType.smallMedium,
                 color = runnerColors.textSecondary,
             )
         }
         Text(
-            LocalResources.current.sessionName(view.plan.workout?.name),
+            strings().sessionName(view.plan.workout?.name),
             Modifier.semantics { heading() },
             style = KettleType.subtitle,
             color = runnerColors.text,
@@ -130,13 +142,17 @@ private fun Tiles(
 ) {
     val tiles =
         listOf(
-            stringResource(R.string.format_minutes, sessionDurationMinutes(session)) to
-                stringResource(R.string.session_complete_time),
+            stringResource(Res.string.format_minutes, sessionDurationMinutes(session)) to
+                stringResource(Res.string.session_complete_time),
             sessionSetCount(session).toString() to
                 stringResource(
-                    if (sessionInRounds(session)) R.string.session_complete_rounds else R.string.session_complete_sets,
+                    if (sessionInRounds(session)) {
+                        Res.string.session_complete_rounds
+                    } else {
+                        Res.string.session_complete_sets
+                    },
                 ),
-            exercises.toString() to stringResource(R.string.session_complete_exercises),
+            exercises.toString() to stringResource(Res.string.session_complete_exercises),
         )
     val widest =
         maxOf(
@@ -207,7 +223,7 @@ private fun AgainstLastTime(
     environment: RunnerEnvironment,
 ) = Column {
     Text(
-        stringResource(R.string.session_complete_againstLastTime),
+        stringResource(Res.string.session_complete_againstLastTime),
         Modifier.padding(bottom = Spacing.one).semantics { heading() },
         style = KettleType.smallMedium,
         color = runnerColors.textSecondary,
@@ -218,7 +234,7 @@ private fun AgainstLastTime(
     }
     if (records.any { it is SessionRecord.HeaviestSet && it.oneRepMaxKg != null }) {
         Text(
-            stringResource(R.string.session_complete_oneRepMaxNote),
+            stringResource(Res.string.session_complete_oneRepMaxNote),
             Modifier.padding(top = Spacing.two),
             style = KettleType.small,
             color = runnerColors.textSecondary,
@@ -238,12 +254,12 @@ private fun ComparisonRow(
     record: SessionRecord?,
     environment: RunnerEnvironment,
 ) {
-    val resources = LocalResources.current
+    val strings = strings()
     val units = environment.units
     val readings = row.kind?.let { Readings(it, units) }
     val today = entryResultText(row.result, units)
-    val oneRepMax = (record as? SessionRecord.HeaviestSet)?.oneRepMaxKg?.let { resources.oneRepMaxText(it, units) }
-    val (shown, spoken) = changeTexts(row, readings, resources)
+    val oneRepMax = (record as? SessionRecord.HeaviestSet)?.oneRepMaxKg?.let { strings.oneRepMaxText(it, units) }
+    val (shown, spoken) = changeTexts(row, readings, strings)
     val badge = record?.let { recordLabel(it.kind) }
     val description = listOfNotNull(row.exerciseName, badge, today, oneRepMax, spoken).joinToString(", ")
     Column(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description }) {
@@ -285,8 +301,8 @@ private fun Pinned(
         // an unfilled weight, which would leave the half it doesn't use empty instead of Done's.
         val half = (maxWidth - Spacing.two) / 2
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.two)) {
-            OutlineButton(stringResource(R.string.session_complete_editLog), onEditLog, Modifier.widthIn(max = half))
-            PrimaryButton(stringResource(R.string.session_complete_done), onDone, Modifier.weight(1f))
+            OutlineButton(stringResource(Res.string.session_complete_editLog), onEditLog, Modifier.widthIn(max = half))
+            PrimaryButton(stringResource(Res.string.session_complete_done), onDone, Modifier.weight(1f))
         }
     }
 }

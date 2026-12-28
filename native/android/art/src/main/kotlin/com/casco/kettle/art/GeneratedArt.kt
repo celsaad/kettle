@@ -57,7 +57,11 @@ private fun lookup(drawings: Map<String, String>) =
         appendLine("// Generated from content/art.json by :art. Edit art.json, not this file.")
         appendLine("package $OUTPUT_PACKAGE")
         appendLine()
+        val descriptions = drawings.keys.associateWith { "exerciseArt_${it.replace('-', '_')}" }
         appendLine("import com.casco.kettle.shell.R")
+        appendLine("import com.casco.kettle.ui.res.Res")
+        for (name in descriptions.values.sorted()) appendLine("import com.casco.kettle.ui.res.$name")
+        appendLine("import org.jetbrains.compose.resources.StringResource")
         appendLine()
         appendLine("/** Each exercise id with a drawing, and the drawable :art generated for it. */")
         appendLine("internal val artDrawables: Map<String, Int> =")
@@ -69,12 +73,12 @@ private fun lookup(drawings: Map<String, String>) =
         appendLine(" * Each exercise id with a drawing, and the string describing its movement: `exerciseArt.<id>`")
         appendLine(" * in the locale bundles, by the resource name :strings gives that key.")
         appendLine(" */")
-        appendLine("internal val artDescriptions: Map<String, Int> =")
+        appendLine("internal val artDescriptions: Map<String, StringResource> =")
         appendLine("    mapOf(")
         // :strings' naming, so a drawing whose description is missing fails to compile rather than
         // drawing unannounced. :app's ArtCoverageTest holds the bundles and the shipped content to
         // art.json, and :strings holds every bundle to English.
-        for (id in drawings.keys) appendLine("        \"$id\" to R.string.exerciseArt_${id.replace('-', '_')},")
+        for ((id, name) in descriptions) appendLine("        \"$id\" to Res.string.$name,")
         appendLine("    )")
     }
 

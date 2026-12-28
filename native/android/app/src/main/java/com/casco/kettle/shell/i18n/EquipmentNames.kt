@@ -88,7 +88,7 @@ fun equipmentText(item: String): String = equipmentName(equipmentMatchKey(item))
 
 /**
  * [equipmentText] outside a Compose UI, for the home-screen widget, which Glance draws. It blocks on `Res`'s
- * own read, so call it where the files are read, never as something is drawn.
+ * own read, and a workout can list several, so call it where the files are read, off the main thread.
  */
 fun equipmentTextBlocking(item: String): String =
     equipmentName(equipmentMatchKey(item))?.let { runBlocking { getString(it) } } ?: item

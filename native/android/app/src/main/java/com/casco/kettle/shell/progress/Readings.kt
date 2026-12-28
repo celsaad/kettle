@@ -7,7 +7,7 @@ import com.casco.kettle.domain.jsNumber
 import com.casco.kettle.domain.roundHalfUp
 import com.casco.kettle.domain.toDisplayWeight
 import com.casco.kettle.shell.i18n.timeText
-import com.casco.kettle.shell.i18n.weightUnitName
+import com.casco.kettle.shell.i18n.weightUnit
 import com.casco.kettle.ui.i18n.pluralText
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.analytics_progressDown
@@ -67,7 +67,7 @@ class Readings(
     private fun labelled(value: Double): String =
         when {
             weight -> {
-                "${jsNumber(value)} ${stringResource(weightUnitName(units))}"
+                "${jsNumber(value)} ${stringResource(weightUnit(units))}"
             }
 
             time -> {

@@ -93,8 +93,8 @@ internal const val ENGLISH = "en"
 
 /**
  * Who reads a generated `strings.xml` back, since the two readers disagree on everything past XML's
- * own entities. During M8's string move (#589) the same bundles feed both: `:app`'s `R` through aapt2,
- * and `:ui`'s `Res` through Compose Multiplatform's resource converter.
+ * own entities. `:ui`'s `Res` reads every string, through Compose Multiplatform's resource converter;
+ * `:app`'s `R` reads [PLATFORM_KEYS] alone, through aapt2.
  */
 enum class ResourceDialect {
     /** aapt2: backslash-escaped quotes, quoting for runs of spaces, `%%` in a formatted string. */
@@ -109,8 +109,26 @@ enum class ResourceDialect {
 }
 
 /**
+ * The strings Android itself reads from `:app`'s XML, where `Res` can't reach: the home-screen widget's
+ * label and description in the launcher's picker, and the words of its preview there. A key an XML file
+ * names and this doesn't fails aapt2, and one no XML names any more fails lint's `UnusedResources`.
+ *
+ * Every language needs them, the app's own words included: it is these directories, `values-pt` and the
+ * rest, that Android picks the app's language from, and `Res` follows it (`followResolvedLanguage`).
+ */
+val PLATFORM_KEYS: Set<String> =
+    setOf(
+        "today.nextUp",
+        "widget.description",
+        "widget.sampleWorkout",
+        "equipment.kettlebell",
+        "programDetail.start",
+    )
+
+/**
  * Every bundle as a `strings.xml` in [dialect], keyed by its resource directory: English goes in
- * `values`, and each other language in `values-<language>`.
+ * `values`, and each other language in `values-<language>`. The whole bundle is checked, and [only]
+ * those keys are written, or all of them for null.
  *
  * Argument numbers come from English, so a call site passes the same arguments in the same order
  * whatever the locale: alphabetical by placeholder name, with a plural's `count` always first.
@@ -120,6 +138,7 @@ enum class ResourceDialect {
 fun generateResources(
     bundles: Map<String, String>,
     dialect: ResourceDialect = ResourceDialect.ANDROID,
+    only: Set<String>? = null,
 ): Map<String, String> {
     val parsed = bundles.mapValues { (_, json) -> parseBundle(json).also(::checkNames) }
     val english = parsed.getValue(ENGLISH).associateBy { it.key }
@@ -128,10 +147,12 @@ fun generateResources(
         checkCoverage(language, entries, parsed.getValue(ENGLISH))
         checkCasing(language, entries)
     }
+    val unknown = only.orEmpty() - english.keys
+    require(unknown.isEmpty()) { "$unknown: not in the English bundle" }
     val arguments = english.mapValues { (_, entry) -> entry.arguments }
     return parsed.entries.associate { (language, entries) ->
         val dir = if (language == ENGLISH) "values" else "values-$language"
-        dir to render(language, entries, arguments, dialect)
+        dir to render(language, entries.filter { only == null || it.key in only }, arguments, dialect)
     }
 }
 

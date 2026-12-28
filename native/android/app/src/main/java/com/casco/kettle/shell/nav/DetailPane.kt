@@ -18,14 +18,16 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.library_paneEmpty
+import com.casco.kettle.ui.res.library_paneEmptyPrograms
+import org.jetbrains.compose.resources.stringResource
 
 /** What Library's pane draws from 840dp (#686): the two details its lists open, and nothing else. */
 internal val PaneDestinations = setOf(Destination.ExerciseDetail, Destination.ProgramDetail)
@@ -130,9 +132,9 @@ internal fun DetailPaneColumn(
                     if (section ==
                         Section.PROGRAMS
                     ) {
-                        R.string.library_paneEmptyPrograms
+                        Res.string.library_paneEmptyPrograms
                     } else {
-                        R.string.library_paneEmpty
+                        Res.string.library_paneEmpty
                     }
                 Text(
                     stringResource(prompt),

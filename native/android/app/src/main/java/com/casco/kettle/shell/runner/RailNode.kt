@@ -25,18 +25,20 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.SessionEntry
 import com.casco.kettle.domain.StopState
 import com.casco.kettle.domain.TimelineStop
-import com.casco.kettle.shell.R
+import com.casco.kettle.shell.i18n.strings
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.RunnerPalette
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.shell.timeline.circuitWord
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.session_comingUp_circuitRound
+import org.jetbrains.compose.resources.stringResource
 
 // Coming up's line (#415): the rail every stop hangs on, its nodes, and the circuit loop on it. All
 // decorative: each stop's words carry its state for a reader ("Now", or Done as its state).
@@ -147,7 +149,7 @@ internal fun LoopCard(
     last: Boolean,
     entryOf: (String) -> SessionEntry?,
 ) {
-    val resources = LocalResources.current
+    val strings = strings()
     val colors = runnerColors
     Column(
         Modifier
@@ -187,7 +189,7 @@ internal fun LoopCard(
             )
             RoundDots(stop.round, stop.rounds)
         }
-        Box(Modifier.padding(start = TEXT_INSET)) { Secondary(resources.loopRests(stop)) }
+        Box(Modifier.padding(start = TEXT_INSET)) { Secondary(strings.loopRests(stop)) }
         stop.members.forEach { member ->
             Row(horizontalArrangement = Arrangement.spacedBy(RAIL_GAP)) {
                 Canvas(Modifier.size(RAIL_WIDTH)) {
@@ -196,13 +198,13 @@ internal fun LoopCard(
                 StateLine(
                     member.state,
                     member.step.exerciseName,
-                    done = { resources.roundValue(entryOf(member.memberKey), stop.round) },
-                    now = { resources.loopNowDetail(member.step, entryOf(member.memberKey)) },
-                    next = { resources.aheadTarget(member.step) },
+                    done = { strings.roundValue(entryOf(member.memberKey), stop.round) },
+                    now = { strings.loopNowDetail(member.step, entryOf(member.memberKey)) },
+                    next = { strings.aheadTarget(member.step) },
                 )
             }
         }
-        resources.thenRounds(stop)?.let { Box(Modifier.padding(start = TEXT_INSET)) { Secondary(it) } }
+        strings.thenRounds(stop)?.let { Box(Modifier.padding(start = TEXT_INSET)) { Secondary(it) } }
     }
 }
 
@@ -265,8 +267,8 @@ private const val MAX_DOTS = 12
 @Composable
 private fun loopTitle(stop: TimelineStop.Loop): String =
     stringResource(
-        R.string.session_comingUp_circuitRound,
-        LocalResources.current.circuitWord(stop.name),
+        Res.string.session_comingUp_circuitRound,
+        circuitWord(stop.name),
         "${stop.round}",
         "${stop.rounds}",
     )

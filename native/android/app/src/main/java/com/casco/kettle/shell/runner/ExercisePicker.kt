@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -43,6 +42,13 @@ import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
 import com.casco.kettle.shell.theme.rememberWidestText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_cancel
+import com.casco.kettle.ui.res.session_adhoc_noMatches
+import com.casco.kettle.ui.res.session_adhoc_pickerBody
+import com.casco.kettle.ui.res.session_adhoc_pickerTitle
+import com.casco.kettle.ui.res.session_adhoc_search
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The add picker (§3.5); the swap's is a sheet of its own ([SwapSheet], #417). Search shows above eight
@@ -56,11 +62,11 @@ internal fun ExercisePicker(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val shown = remember(candidates, query) { rankByName(candidates, query) { it.name } }
-    val title = stringResource(R.string.session_adhoc_pickerTitle)
-    OverlaySheet(stringResource(R.string.common_cancel), onCancel, title) {
+    val title = stringResource(Res.string.session_adhoc_pickerTitle)
+    OverlaySheet(stringResource(Res.string.common_cancel), onCancel, title) {
         Kicker(title, Modifier.align(Alignment.CenterHorizontally))
         Text(
-            stringResource(R.string.session_adhoc_pickerBody),
+            stringResource(Res.string.session_adhoc_pickerBody),
             Modifier.fillMaxWidth(),
             style = KettleType.small,
             color = runnerColors.textSecondary,
@@ -69,7 +75,7 @@ internal fun ExercisePicker(
         if (candidates.size > SEARCH_THRESHOLD) PickerSearch(query) { query = it }
         PickerOptions(shown, query, onSelect)
         OutlineButton(
-            stringResource(R.string.common_cancel),
+            stringResource(Res.string.common_cancel),
             onCancel,
             Modifier.fillMaxWidth(),
             style = QuietStyle,
@@ -102,7 +108,7 @@ private fun PickerOptions(
 @Composable
 internal fun NoMatches(query: String) {
     Text(
-        stringResource(R.string.session_adhoc_noMatches, query.trim()),
+        stringResource(Res.string.session_adhoc_noMatches, query.trim()),
         Modifier.fillMaxWidth().padding(vertical = Spacing.three),
         style = KettleType.small,
         color = runnerColors.textSecondary,
@@ -122,7 +128,7 @@ internal fun PickerSearch(
     query: String,
     onChange: (String) -> Unit,
 ) {
-    val label = stringResource(R.string.session_adhoc_search)
+    val label = stringResource(Res.string.session_adhoc_search)
     val textStyle = KettleType.default.copy(fontSize = SEARCH_TEXT)
     BasicTextField(
         query,

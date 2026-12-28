@@ -10,17 +10,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.casco.kettle.domain.RunnerStep
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.formatClock
+import com.casco.kettle.shell.i18n.strings
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.session_header_next
+import com.casco.kettle.ui.res.session_loadedDistance_nextLoad
+import com.casco.kettle.ui.res.session_progress_ladderNext
+import com.casco.kettle.ui.res.session_progress_ladderNextAction
+import com.casco.kettle.ui.res.session_progress_readyToProgress
+import com.casco.kettle.ui.res.session_progress_readyToProgressAction
+import com.casco.kettle.ui.res.session_rest_add30
+import com.casco.kettle.ui.res.session_rest_minus15
+import com.casco.kettle.ui.res.session_rest_skip
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * A step's header (#409): the label line, its kind and where it sits, then the name in the 26sp title,
@@ -79,15 +88,15 @@ internal fun ProgressCue(context: StepContext) {
     if (next != null) {
         // The name is the user's, verbatim; what a tap does is the action label, since the words don't say.
         OutlinedPill(
-            stringResource(R.string.session_progress_ladderNext, next.name),
+            stringResource(Res.string.session_progress_ladderNext, next.name),
             { context.swap(next) },
-            onClickLabel = stringResource(R.string.session_progress_ladderNextAction),
+            onClickLabel = stringResource(Res.string.session_progress_ladderNextAction),
         )
     } else {
         OutlinedPill(
-            stringResource(R.string.session_progress_readyToProgress),
+            stringResource(Res.string.session_progress_readyToProgress),
             { context.controls.open(Overlay.SWAP_PICKER) },
-            onClickLabel = stringResource(R.string.session_progress_readyToProgressAction),
+            onClickLabel = stringResource(Res.string.session_progress_readyToProgressAction),
         )
     }
 }
@@ -115,11 +124,11 @@ private fun RestHeader(
     context: StepContext,
 ) {
     val next = context.readings.next
-    val resources = LocalResources.current
-    StepHeader(resources.stepLabel(step, context.snapshot.inputs), null, resources.circuitSpoken(step))
+    val strings = strings()
+    StepHeader(strings.stepLabel(step, context.snapshot.inputs), null, strings.circuitSpoken(step))
     if (next == null) return
     Text(
-        stringResource(R.string.session_header_next, next.label),
+        stringResource(Res.string.session_header_next, next.label),
         Modifier.padding(top = Spacing.one),
         style = KettleType.heading,
         color = runnerColors.text,
@@ -128,9 +137,9 @@ private fun RestHeader(
     // A loaded distance's next load comes straight after Next up in a short room (#730), ahead of the
     // preview line that repeats it: at 200% text the header and that line filled the scroll on their own.
     if (LocalShortStep.current && readings.nextSetLoad) {
-        LoadControl(context, heading = stringResource(R.string.session_loadedDistance_nextLoad))
+        LoadControl(context, heading = stringResource(Res.string.session_loadedDistance_nextLoad))
     }
-    Secondary(resources.previewDetail(next, readings.nextCircuit, readings.nextLoadKg, context.units))
+    Secondary(strings.previewDetail(next, readings.nextCircuit, readings.nextLoadKg, context.units))
 }
 
 /**
@@ -146,7 +155,7 @@ private fun RestHeader(
 @Composable
 internal fun RestScreen(context: StepContext) {
     val logged = context.logged
-    val skip = stringResource(R.string.session_rest_skip)
+    val skip = stringResource(Res.string.session_rest_skip)
     StepLayout(
         top = { context.snapshot.step?.let { RestHeader(it, context) } },
         middle = {
@@ -160,13 +169,13 @@ internal fun RestScreen(context: StepContext) {
             Row(Modifier.padding(top = Spacing.two), horizontalArrangement = Arrangement.spacedBy(Spacing.two)) {
                 val width = Modifier.widthIn(min = REST_BUTTON_MIN_WIDTH)
                 OutlineButton(
-                    stringResource(R.string.session_rest_minus15),
+                    stringResource(Res.string.session_rest_minus15),
                     { context.addRestSeconds(-REST_CUT_SEC) },
                     width,
                     look = ButtonLook.Compact,
                 )
                 OutlineButton(
-                    stringResource(R.string.session_rest_add30),
+                    stringResource(Res.string.session_rest_add30),
                     { context.addRestSeconds(REST_BUMP_SEC) },
                     width,
                     look = ButtonLook.Compact,
@@ -176,7 +185,7 @@ internal fun RestScreen(context: StepContext) {
             // +30s only move the clock, and stay under it there too.
             if (context.readings.nextSetLoad && !LocalShortStep.current) {
                 Box(Modifier.padding(top = Spacing.three)) {
-                    LoadControl(context, heading = stringResource(R.string.session_loadedDistance_nextLoad))
+                    LoadControl(context, heading = stringResource(Res.string.session_loadedDistance_nextLoad))
                 }
             }
         },

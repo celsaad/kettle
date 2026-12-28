@@ -10,20 +10,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import com.casco.kettle.domain.RunnerRecovery
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.recoveredStart
 import com.casco.kettle.domain.workoutNameFor
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.i18n.strings
 import com.casco.kettle.shell.nav.LocalNavigator
 import com.casco.kettle.shell.settings.backUpFinishedSession
 import com.casco.kettle.shell.theme.DialogAction
 import com.casco.kettle.shell.theme.KettleAlertDialog
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_saveFailed
+import com.casco.kettle.ui.res.session_recovery_finish
+import com.casco.kettle.ui.res.session_recovery_finishOnlyBody
+import com.casco.kettle.ui.res.session_recovery_resume
+import com.casco.kettle.ui.res.session_recovery_resumeBody
+import com.casco.kettle.ui.res.session_recovery_title
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -31,6 +36,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The launch's prompt after process death (#307), while [LaunchRecovery] holds a session. Composed once,
@@ -57,7 +63,7 @@ fun RecoveryPrompt() {
     val inert = finishing || state is RecoveryState.Resuming
     val session = found.recovery.session
     val library = files.library
-    val name = LocalResources.current.sessionName(library?.let { workoutNameFor(session, it) } ?: session.workout)
+    val name = strings().sessionName(library?.let { workoutNameFor(session, it) } ?: session.workout)
     RecoveryDialog(
         found.recovery,
         name,
@@ -102,20 +108,20 @@ fun RecoveryDialog(
     val resumable = recovery is RunnerRecovery.Prompt
     val body =
         stringResource(
-            if (resumable) R.string.session_recovery_resumeBody else R.string.session_recovery_finishOnlyBody,
+            if (resumable) Res.string.session_recovery_resumeBody else Res.string.session_recovery_finishOnlyBody,
             workoutName,
         )
-    val refused = failure?.let { stringResource(R.string.common_saveFailed, it) }
+    val refused = failure?.let { stringResource(Res.string.common_saveFailed, it) }
     val finish =
-        DialogAction(stringResource(R.string.session_recovery_finish), enabled = !inert, onClick = answers.finish)
+        DialogAction(stringResource(Res.string.session_recovery_finish), enabled = !inert, onClick = answers.finish)
     KettleAlertDialog(
-        title = stringResource(R.string.session_recovery_title),
+        title = stringResource(Res.string.session_recovery_title),
         body = listOfNotNull(body, refused).joinToString("\n\n"),
         onDismissRequest = null,
         confirm =
             if (resumable) {
                 DialogAction(
-                    stringResource(R.string.session_recovery_resume),
+                    stringResource(Res.string.session_recovery_resume),
                     enabled = !inert,
                     onClick = answers.resume,
                 )

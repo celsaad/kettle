@@ -210,6 +210,11 @@ class GeneratedArtTest {
             package com.casco.kettle.shell.art
 
             import com.casco.kettle.shell.R
+            import com.casco.kettle.ui.res.Res
+            import com.casco.kettle.ui.res.exerciseArt_easy_cardio
+            import com.casco.kettle.ui.res.exerciseArt_gym_cooldown
+            import com.casco.kettle.ui.res.exerciseArt_plank
+            import org.jetbrains.compose.resources.StringResource
 
             /** Each exercise id with a drawing, and the drawable :art generated for it. */
             internal val artDrawables: Map<String, Int> =
@@ -223,11 +228,11 @@ class GeneratedArtTest {
              * Each exercise id with a drawing, and the string describing its movement: `exerciseArt.<id>`
              * in the locale bundles, by the resource name :strings gives that key.
              */
-            internal val artDescriptions: Map<String, Int> =
+            internal val artDescriptions: Map<String, StringResource> =
                 mapOf(
-                    "easy-cardio" to R.string.exerciseArt_easy_cardio,
-                    "gym-cooldown" to R.string.exerciseArt_gym_cooldown,
-                    "plank" to R.string.exerciseArt_plank,
+                    "easy-cardio" to Res.string.exerciseArt_easy_cardio,
+                    "gym-cooldown" to Res.string.exerciseArt_gym_cooldown,
+                    "plank" to Res.string.exerciseArt_plank,
                 )
 
             """.trimIndent(),

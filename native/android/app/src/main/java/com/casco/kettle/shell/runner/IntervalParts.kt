@@ -5,13 +5,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import com.casco.kettle.domain.SessionEntry
 import com.casco.kettle.domain.sessionEntryResult
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.history.entryResultText
+import com.casco.kettle.shell.i18n.strings
+import com.casco.kettle.shell.i18n.weightText
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.session_amrap_lastTime
+import com.casco.kettle.ui.res.session_amrap_lastTimeLoaded
+import com.casco.kettle.ui.res.session_forTime_lastTime
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Last time as it was logged (#650): an AMRAP's rounds and load, "last time 7 · 16 kg"; a for time's
@@ -19,21 +23,21 @@ import com.casco.kettle.shell.theme.Spacing
  */
 @Composable
 internal fun lastTimeText(context: StepContext): String? {
-    val resources = LocalResources.current
+    val strings = strings()
     return when (val last = context.readings.lastRun) {
         is SessionEntry.Amrap -> {
             last.weightKg?.takeIf { it > 0 }?.let {
                 stringResource(
-                    R.string.session_amrap_lastTimeLoaded,
+                    Res.string.session_amrap_lastTimeLoaded,
                     "${last.roundsCompleted}",
-                    resources.weightText(it, context.units),
+                    strings.weightText(it, context.units),
                 )
-            } ?: stringResource(R.string.session_amrap_lastTime, "${last.roundsCompleted}")
+            } ?: stringResource(Res.string.session_amrap_lastTime, "${last.roundsCompleted}")
         }
 
         is SessionEntry.ForTime -> {
             stringResource(
-                R.string.session_forTime_lastTime,
+                Res.string.session_forTime_lastTime,
                 entryResultText(sessionEntryResult(last), context.units),
             )
         }

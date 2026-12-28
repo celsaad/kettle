@@ -1,13 +1,18 @@
 package com.casco.kettle.shell.runner
 
-import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import com.casco.kettle.domain.ExerciseAgainstLast
 import com.casco.kettle.domain.RecordKind
 import com.casco.kettle.domain.UnitSystem
-import com.casco.kettle.shell.R
+import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.shell.i18n.timeText
 import com.casco.kettle.shell.progress.Readings
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.format_seconds
+import com.casco.kettle.ui.res.session_complete_faster
+import com.casco.kettle.ui.res.session_complete_firstTime
+import com.casco.kettle.ui.res.session_complete_same
+import com.casco.kettle.ui.res.session_complete_slower
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -23,7 +28,7 @@ import kotlin.math.roundToLong
 internal fun changeTexts(
     row: ExerciseAgainstLast,
     readings: Readings?,
-    resources: Resources,
+    strings: Strings,
 ): Pair<String?, String?> {
     val change = row.change
     val reps = row.repsChange?.takeIf { it != 0L }?.toDouble()
@@ -36,10 +41,10 @@ internal fun changeTexts(
             null
         }
     val timeChange = row.timeChange
-    val same = resources.getString(R.string.session_complete_same)
+    val same = strings.getString(Res.string.session_complete_same)
     return when {
         row.firstTime -> {
-            resources.getString(R.string.session_complete_firstTime).let { it to it }
+            strings.getString(Res.string.session_complete_firstTime).let { it to it }
         }
 
         loadMoved != null -> {
@@ -48,7 +53,7 @@ internal fun changeTexts(
 
         timeChange != null -> {
             val time = timeChange.roundToLong().takeIf { it != 0L }
-            (time?.let { resources.timeChangeText(it) } ?: same).let { it to it }
+            (time?.let { strings.timeChangeText(it) } ?: same).let { it to it }
         }
 
         change == null || readings == null -> {
@@ -74,17 +79,17 @@ private fun signed(
 ): Pair<String, String> = readings.change(change) to readings.delta(change)
 
 /** "3 s faster", "1:15 slower": seconds alone under a minute, as the plan's receipt reads (#669). */
-private fun Resources.timeChangeText(seconds: Long): String {
+private fun Strings.timeChangeText(seconds: Long): String {
     val magnitude = abs(seconds)
     val time =
         if (magnitude <
             SECONDS_PER_MINUTE
         ) {
-            getString(R.string.format_seconds, "$magnitude")
+            getString(Res.string.format_seconds, "$magnitude")
         } else {
             timeText(magnitude.toDouble())
         }
-    return getString(if (seconds < 0) R.string.session_complete_faster else R.string.session_complete_slower, time)
+    return getString(if (seconds < 0) Res.string.session_complete_faster else Res.string.session_complete_slower, time)
 }
 
 private const val SECONDS_PER_MINUTE = 60L

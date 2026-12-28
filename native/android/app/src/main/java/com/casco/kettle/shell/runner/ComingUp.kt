@@ -14,8 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -31,9 +29,26 @@ import com.casco.kettle.domain.TimelineStop
 import com.casco.kettle.domain.comingUpTimeline
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.formatClock
-import com.casco.kettle.shell.i18n.pluralText
+import com.casco.kettle.shell.i18n.strings
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.shell.timeline.circuitWord
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_close
+import com.casco.kettle.ui.res.session_comingUp_circuitRounds
+import com.casco.kettle.ui.res.session_comingUp_circuitRounds_zero
+import com.casco.kettle.ui.res.session_comingUp_done
+import com.casco.kettle.ui.res.session_comingUp_end
+import com.casco.kettle.ui.res.session_comingUp_line
+import com.casco.kettle.ui.res.session_comingUp_moveUp
+import com.casco.kettle.ui.res.session_comingUp_moveUpHint
+import com.casco.kettle.ui.res.session_comingUp_now
+import com.casco.kettle.ui.res.session_comingUp_progress
+import com.casco.kettle.ui.res.session_comingUp_progress_zero
+import com.casco.kettle.ui.res.session_comingUp_rest
+import com.casco.kettle.ui.res.session_comingUp_title
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Coming up as a subway map (#415): the whole session on one line, done stops ticked with what was
@@ -52,7 +67,7 @@ internal fun ComingUp(
     val ends = !snapshot.adhoc
     val timeline = remember(snapshot.steps, snapshot.stepIndex) { comingUpTimeline(snapshot.steps, snapshot.stepIndex) }
     val entryOf = { memberKey: String -> snapshot.entryIndex[memberKey]?.let(view.session.entries::getOrNull) }
-    val title = stringResource(R.string.session_comingUp_title)
+    val title = stringResource(Res.string.session_comingUp_title)
     val now = timeline.stops.indexOfFirst { it.state == StopState.NOW }
     val list = rememberLazyListState(initialFirstVisibleItemIndex = maxOf(0, now - 1))
     // The backdrop is hidden from a reader: the × and the sheet's grabber already close it, and a "Close"
@@ -63,18 +78,23 @@ internal fun ComingUp(
                 Text(title, Modifier.semantics { heading() }, style = KettleType.heading, color = runnerColors.text)
                 Secondary(
                     pluralText(
-                        R.plurals.session_comingUp_progress,
-                        R.string.session_comingUp_progress_zero,
+                        Res.plurals.session_comingUp_progress,
+                        Res.string.session_comingUp_progress_zero,
                         timeline.total,
                         "${timeline.done}",
                     ),
                 )
                 // The rows look alike whether or not a tap does anything, so without this nobody finds it.
                 if (timeline.stops.any { it.moveUp != null }) {
-                    Secondary(stringResource(R.string.session_comingUp_moveUpHint))
+                    Secondary(stringResource(Res.string.session_comingUp_moveUpHint))
                 }
             }
-            SymbolButton(R.drawable.icon_close, stringResource(R.string.common_close), onClose, look = SymbolLook.Close)
+            SymbolButton(
+                R.drawable.icon_close,
+                stringResource(Res.string.common_close),
+                onClose,
+                look = SymbolLook.Close,
+            )
         }
         LazyColumn(Modifier.heightIn(max = LIST_MAX_HEIGHT), state = list) {
             itemsIndexed(timeline.stops) { index, stop ->
@@ -85,11 +105,11 @@ internal fun ComingUp(
                     RailRow(RailNode.End, StopState.NEXT, first = timeline.stops.isEmpty(), last = true) {
                         Column(Modifier.semantics(mergeDescendants = true) {}) {
                             Text(
-                                stringResource(R.string.session_comingUp_end),
+                                stringResource(Res.string.session_comingUp_end),
                                 style = KettleType.default,
                                 color = runnerColors.text,
                             )
-                            LocalResources.current.afterLastRound(timeline.stops.lastOrNull())?.let { Secondary(it) }
+                            strings().afterLastRound(timeline.stops.lastOrNull())?.let { Secondary(it) }
                         }
                     }
                 }
@@ -106,8 +126,8 @@ private fun StopRow(
     entryOf: (String) -> SessionEntry?,
     onMoveUp: (MoveUpTarget) -> Unit,
 ) {
-    val resources = LocalResources.current
-    val doItNow = Modifier.doItNow(stop.moveUp, stringResource(R.string.session_comingUp_moveUp), onMoveUp)
+    val strings = strings()
+    val doItNow = Modifier.doItNow(stop.moveUp, stringResource(Res.string.session_comingUp_moveUp), onMoveUp)
     // The 48dp floor goes on the words, inside the row, so the rail stretches with it: on a box around
     // the row it left the line broken under each stop ahead. Less the gap the row adds below them, so a
     // stop ahead is the target's height and no taller.
@@ -121,9 +141,9 @@ private fun StopRow(
                         StateLine(
                             stop.state,
                             stop.step.exerciseName,
-                            done = { resources.doneDetail(stop, entryOf(stop.memberKey)) },
-                            now = { resources.nowDetail(stop.step) },
-                            next = { resources.nextDetail(stop) },
+                            done = { strings.doneDetail(stop, entryOf(stop.memberKey)) },
+                            now = { strings.nowDetail(stop.step) },
+                            next = { strings.nextDetail(stop) },
                         )
                     }
                 }
@@ -132,9 +152,9 @@ private fun StopRow(
 
         is TimelineStop.Rest -> {
             RailRow(RailNode.Tick, stop.state, first, last) {
-                val done = stringResource(R.string.session_comingUp_done)
+                val done = stringResource(Res.string.session_comingUp_done)
                 Text(
-                    stringResource(R.string.session_comingUp_rest, formatClock(stop.seconds)),
+                    stringResource(Res.string.session_comingUp_rest, formatClock(stop.seconds)),
                     // A tick says nothing to a reader, so a rest behind says so, as a done exercise does.
                     Modifier.semantics { if (stop.state == StopState.DONE) stateDescription = done },
                     style = KettleType.small,
@@ -153,10 +173,10 @@ private fun StopRow(
                 RailRow(RailNode.Stop, stop.state, first, last) {
                     val kicker =
                         pluralText(
-                            R.plurals.session_comingUp_circuitRounds,
-                            R.string.session_comingUp_circuitRounds_zero,
+                            Res.plurals.session_comingUp_circuitRounds,
+                            Res.string.session_comingUp_circuitRounds_zero,
                             stop.rounds,
-                            LocalResources.current.circuitWord(stop.name),
+                            circuitWord(stop.name),
                         )
                     val names = stop.names.joinToString(" · ")
                     Box(floor) {
@@ -209,7 +229,7 @@ internal fun DoneLine(
     name: String,
     detail: String?,
 ) {
-    val done = stringResource(R.string.session_comingUp_done)
+    val done = stringResource(Res.string.session_comingUp_done)
     StopText(name, detail, Modifier.semantics(mergeDescendants = true) { stateDescription = done })
 }
 
@@ -232,7 +252,7 @@ private fun StopText(
     val ink = runnerColors.text
     // The bundle's own "name · detail", so a language can order the two its way. The name goes in as a
     // mark and is put back where the mark landed, so it takes the ink by position, whatever the detail says.
-    val line = if (detail == null) NAME_MARK else stringResource(R.string.session_comingUp_line, detail, NAME_MARK)
+    val line = if (detail == null) NAME_MARK else stringResource(Res.string.session_comingUp_line, detail, NAME_MARK)
     val start = line.indexOf(NAME_MARK)
     Text(
         buildAnnotatedString {
@@ -257,7 +277,7 @@ internal fun NowStop(
 ) {
     Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(Spacing.half)) {
         Text(
-            stringResource(R.string.session_comingUp_now),
+            stringResource(Res.string.session_comingUp_now),
             style = KettleType.small.copy(fontWeight = FontWeight.Bold),
             color = runnerColors.text,
         )

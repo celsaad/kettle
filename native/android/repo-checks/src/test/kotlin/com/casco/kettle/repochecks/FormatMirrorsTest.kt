@@ -215,7 +215,7 @@ class FormatMirrorsTest {
         /** `| type | fields | notes |` splits into five, both ends empty. */
         const val MIN_ROW_CELLS = 4
 
-        /** The format's eight, also what the seed demonstrates (`ShippedSeedTest`). */
+        /** How many types the format has, also what the seed demonstrates (`ShippedSeedTest`). */
         const val EXERCISE_TYPES = 9
         val WHOLE = Regex("""\bint\b""")
         val TABLE_ROW = Regex("""<tr>([\s\S]*?)</tr>""")

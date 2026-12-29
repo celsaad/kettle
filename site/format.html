@@ -1063,10 +1063,13 @@
                 <li>Items you have that <strong>aren't in the file</strong> are left untouched.</li>
               </ul>
               <p>
-                <strong>Every reference has to resolve once the file is merged in.</strong> A workout can use an exercise,
-                and a program a workout, that is in the same file or already in your library; one that names an
-                <code class="inl">id</code> found in neither refuses the whole import, naming it. A
-                <code class="inl">next</code> is held to the same rule.
+                <strong
+                  >A workout's exercises, a program's workouts and every <code class="inl">next</code> have to exist once the
+                  file is merged in</strong
+                >, in the same file or already in your library. One that names an <code class="inl">id</code> found in
+                neither refuses the whole import, naming it. An override is looser: one whose
+                <code class="inl">exercise</code> or <code class="inl">block</code> isn't in that week's workout still
+                imports, changes nothing, and is shown as not applied.
               </p>
               <p>
                 Your session history is never part of the library file and is never affected by an import — it lives in a
@@ -1211,8 +1214,9 @@
               </div>
               <p>
                 Import the reply. Kettle validates it against the schema on your device and merges by
-                <code class="inl">id</code>; anything invalid is refused with the reason, though a key it doesn't know is
-                only dropped. Then edit by hand — it's a file you can read.
+                <code class="inl">id</code>; a file that breaks the schema is refused with the reason. What it lets through
+                is above: a key it doesn't know is dropped, and an override that can't apply is ignored. Then edit by hand —
+                it's a file you can read.
               </p>
               <p>
                 <strong>To be exact:</strong> Kettle has no AI features and never calls a model. The assistant is something

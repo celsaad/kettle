@@ -18,7 +18,8 @@ class GeneratedArt(
 
 /**
  * `art.json` and the drawings it names (file name without `.svg` → markup), as VectorDrawables named
- * `art_<drawing>` and a lookup from exercise id to each one's `R.drawable`.
+ * `art_<drawing>`, the format `Res` draws on every platform, and a lookup from exercise id to each
+ * one's `Res.drawable`.
  *
  * Only the subset `content/art/README.md` names is accepted, and anything else fails the build
  * with the file and the offender in the message. A converter that skipped what it didn't understand
@@ -58,15 +59,16 @@ private fun lookup(drawings: Map<String, String>) =
         appendLine("package $OUTPUT_PACKAGE")
         appendLine()
         val descriptions = drawings.keys.associateWith { "exerciseArt_${it.replace('-', '_')}" }
-        appendLine("import com.casco.kettle.shell.R")
         appendLine("import com.casco.kettle.ui.res.Res")
-        for (name in descriptions.values.sorted()) appendLine("import com.casco.kettle.ui.res.$name")
+        val names = drawings.values.map(::resourceName).distinct() + descriptions.values
+        for (name in names.sorted()) appendLine("import com.casco.kettle.ui.res.$name")
+        appendLine("import org.jetbrains.compose.resources.DrawableResource")
         appendLine("import org.jetbrains.compose.resources.StringResource")
         appendLine()
         appendLine("/** Each exercise id with a drawing, and the drawable :art generated for it. */")
-        appendLine("internal val artDrawables: Map<String, Int> =")
+        appendLine("internal val artDrawables: Map<String, DrawableResource> =")
         appendLine("    mapOf(")
-        for ((id, drawing) in drawings) appendLine("        \"$id\" to R.drawable.${resourceName(drawing)},")
+        for ((id, drawing) in drawings) appendLine("        \"$id\" to Res.drawable.${resourceName(drawing)},")
         appendLine("    )")
         appendLine()
         appendLine("/**")

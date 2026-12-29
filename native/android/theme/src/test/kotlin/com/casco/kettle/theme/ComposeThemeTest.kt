@@ -38,15 +38,21 @@ class ComposeThemeTest {
             // Generated from theme.json by :theme. Edit theme.json, not this file.
             package com.casco.kettle.shell.theme
 
+            import androidx.compose.runtime.Composable
             import androidx.compose.runtime.Immutable
+            import androidx.compose.runtime.ReadOnlyComposable
+            import androidx.compose.runtime.remember
+            import androidx.compose.runtime.staticCompositionLocalOf
             import androidx.compose.ui.graphics.Color
             import androidx.compose.ui.text.TextStyle
-            import androidx.compose.ui.text.font.Font
             import androidx.compose.ui.text.font.FontFamily
             import androidx.compose.ui.text.font.FontWeight
             import androidx.compose.ui.unit.dp
             import androidx.compose.ui.unit.sp
-            import com.casco.kettle.shell.R
+            import com.casco.kettle.ui.res.Res
+            import com.casco.kettle.ui.res.hankengrotesk_400regular
+            import com.casco.kettle.ui.res.spacegrotesk_600semibold
+            import org.jetbrains.compose.resources.Font
 
 
             """.trimIndent(),
@@ -167,19 +173,27 @@ class ComposeThemeTest {
         assertEquals(
             """
             /** `Fonts`' typefaces, each a family of the faces theme.json names in it. */
-            private val HankenGrotesk =
-                FontFamily(
-                    Font(R.font.hankengrotesk_400regular, FontWeight.Normal),
-                )
+            private val HankenGrotesk: FontFamily
+                @Composable
+                get() =
+                    FontFamily(
+                        Font(Res.font.hankengrotesk_400regular, FontWeight.Normal),
+                    )
 
-            private val SpaceGrotesk =
-                FontFamily(
-                    Font(R.font.spacegrotesk_600semibold, FontWeight.SemiBold),
-                )
+            private val SpaceGrotesk: FontFamily
+                @Composable
+                get() =
+                    FontFamily(
+                        Font(Res.font.spacegrotesk_600semibold, FontWeight.SemiBold),
+                    )
 
-            /** `Type`: ThemedText's types, each in its `Fonts` role's family and weight. */
-            object KettleType {
-                val small = TextStyle(fontFamily = HankenGrotesk, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp)
+            /** `Type`: each style in its `Fonts` role's family and weight. */
+            @Immutable
+            internal class KettleTypography(
+                hankenGrotesk: FontFamily,
+                spaceGrotesk: FontFamily,
+            ) {
+                val small = TextStyle(fontFamily = hankenGrotesk, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp)
 
                 /** Every token by its theme.json name, in file order. */
                 internal val tokens =
@@ -188,6 +202,25 @@ class ComposeThemeTest {
                     )
             }
 
+            /** [KettleTypography] in the bundled typefaces, for `KettleTheme` to provide. */
+            @Composable
+            internal fun rememberKettleTypography(): KettleTypography {
+                val hankenGrotesk = HankenGrotesk
+                val spaceGrotesk = SpaceGrotesk
+                return remember(hankenGrotesk, spaceGrotesk) { KettleTypography(hankenGrotesk, spaceGrotesk) }
+            }
+
+            /** What [KettleType] reads: outside a `KettleTheme`, the same sizes in the platform's font. */
+            internal val LocalKettleTypography =
+                staticCompositionLocalOf { KettleTypography(FontFamily.Default, FontFamily.Default) }
+
+            /** `Type`'s styles, as the theme around the caller sets them. */
+            object KettleType {
+                val small: TextStyle
+                    @Composable
+                    @ReadOnlyComposable
+                    get() = LocalKettleTypography.current.small
+            }
 
             """.trimIndent(),
             "/** `Fonts`" + generateTheme(theme()).substringAfter("/** `Fonts`"),
@@ -320,13 +353,13 @@ class ComposeThemeTest {
 
         assertEquals(
             listOf(
-                "val title = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.SemiBold, " +
+                "val title = TextStyle(fontFamily = spaceGrotesk, fontWeight = FontWeight.SemiBold, " +
                     "fontSize = 40.sp, letterSpacing = (-0.8).sp)",
             ),
             lines(kotlin, "title"),
         )
         assertEquals(
-            listOf("val numeral = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.SemiBold)"),
+            listOf("val numeral = TextStyle(fontFamily = spaceGrotesk, fontWeight = FontWeight.SemiBold)"),
             lines(kotlin, "numeral"),
         )
     }
@@ -363,17 +396,21 @@ class ComposeThemeTest {
 
         assertEquals(
             """
-            private val SpaceGrotesk =
-                FontFamily(
-                    Font(R.font.spacegrotesk_500medium, FontWeight.Medium),
-                    Font(R.font.spacegrotesk_600semibold, FontWeight.SemiBold),
-                    Font(R.font.spacegrotesk_700bold, FontWeight.Bold),
-                )
+            private val SpaceGrotesk: FontFamily
+                @Composable
+                get() =
+                    FontFamily(
+                        Font(Res.font.spacegrotesk_500medium, FontWeight.Medium),
+                        Font(Res.font.spacegrotesk_600semibold, FontWeight.SemiBold),
+                        Font(Res.font.spacegrotesk_700bold, FontWeight.Bold),
+                    )
 
-            private val HankenGrotesk =
-                FontFamily(
-                    Font(R.font.hankengrotesk_400regular, FontWeight.Normal),
-                )
+            private val HankenGrotesk: FontFamily
+                @Composable
+                get() =
+                    FontFamily(
+                        Font(Res.font.hankengrotesk_400regular, FontWeight.Normal),
+                    )
             """.trimIndent(),
             kotlin.substringAfter("names in it. */\n").substringBefore("\n\n/**"),
         )

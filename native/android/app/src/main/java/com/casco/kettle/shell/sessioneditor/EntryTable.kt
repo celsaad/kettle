@@ -349,7 +349,8 @@ private fun setWidth(): Dp {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
     val heading = stringResource(Res.string.sessionEditor_colSet)
-    val px = remember(heading, density) { measurer.measure(heading, KettleType.small).size.width }
+    val style = KettleType.small
+    val px = remember(heading, style, density) { measurer.measure(heading, style).size.width }
     return maxOf(MIN_SET_WIDTH, with(density) { px.toDp() })
 }
 

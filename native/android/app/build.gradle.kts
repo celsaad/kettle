@@ -158,24 +158,15 @@ val generateStrings =
 /**
  * The `:theme` generator, the same way: `theme.json` becomes a Kotlin source file in a build directory,
  * so a color changed there reaches Compose on the next build with no hand edit. The faces its `Fonts`
- * names are copied out of `theme/fonts` into `res/font` by the same run, so the generated families
- * can't name a face this build didn't bundle.
+ * names are `Res`'s, which `:ui` generates.
  */
 abstract class GenerateTheme : JavaExec() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val theme: RegularFileProperty
 
-    /** The whole fonts directory, since which faces are read is theme.json's to say. */
-    @get:InputDirectory
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val fonts: DirectoryProperty
-
     @get:OutputDirectory
     abstract val output: DirectoryProperty
-
-    @get:OutputDirectory
-    abstract val res: DirectoryProperty
 }
 
 val themeGenerator = generatorClasspath("themeGenerator")
@@ -186,25 +177,18 @@ val contentDir: Directory = repoRoot.dir("content")
 /** The theme, read in place, so a color has one home. */
 val themeFile: RegularFile = repoRoot.file("theme.json")
 
-/**
- * The faces theme.json names, committed with their OFL licences, since the build reads nothing a JS
- * install provides (see the fonts entry in docs/decisions.md).
- */
-val fontsDir: Directory = rootProject.layout.projectDirectory.dir("theme/fonts")
-
 val generateTheme =
     tasks.register<GenerateTheme>("generateTheme") {
         classpath = themeGenerator
         mainClass.set("com.casco.kettle.theme.MainKt")
         theme.set(themeFile)
-        fonts.set(fontsDir)
-        argumentProviders.add { listOf(theme, fonts, output, res).map { it.get().asFile.path } }
+        argumentProviders.add { listOf(theme, output).map { it.get().asFile.path } }
     }
 
 /**
- * The `:art` generator, the same way again: each drawing in `content/art/` becomes a VectorDrawable,
- * and `art.json` an id → `R.drawable` lookup. It fails the build on any SVG outside the subset it
- * accepts, and on a map and directory that disagree.
+ * The `:art` generator, the same way again: `art.json` becomes an id → `Res.drawable` lookup, and the
+ * drawings themselves are `Res`'s, which `:ui` generates. It fails the build on any SVG outside the
+ * subset it accepts, and on a map and directory that disagree.
  */
 abstract class GenerateArt : JavaExec() {
     @get:InputFile
@@ -215,10 +199,6 @@ abstract class GenerateArt : JavaExec() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val drawings: DirectoryProperty
 
-    @get:OutputDirectory
-    abstract val res: DirectoryProperty
-
-    /** Beside `res` in one task, so the lookup can never name a drawable this build didn't write. */
     @get:OutputDirectory
     abstract val source: DirectoryProperty
 }
@@ -231,9 +211,7 @@ val generateArt =
         mainClass.set("com.casco.kettle.art.MainKt")
         map.set(contentDir.file("art.json"))
         drawings.set(contentDir.dir("art"))
-        argumentProviders.add {
-            listOf(map, drawings, res, source).map { it.get().asFile.path }
-        }
+        argumentProviders.add { listOf(map, drawings, source).map { it.get().asFile.path } }
     }
 
 androidComponents {
@@ -246,10 +224,8 @@ androidComponents {
     }
     onVariants { variant ->
         variant.sources.res?.addGeneratedSourceDirectory(generateStrings, GenerateStrings::output)
-        variant.sources.res?.addGeneratedSourceDirectory(generateArt, GenerateArt::res)
         variant.sources.kotlin?.addGeneratedSourceDirectory(generateArt, GenerateArt::source)
         variant.sources.kotlin?.addGeneratedSourceDirectory(generateTheme, GenerateTheme::output)
-        variant.sources.res?.addGeneratedSourceDirectory(generateTheme, GenerateTheme::res)
         // The seed and packs, packaged as they are: nothing to generate, so read in place.
         variant.sources.assets?.addStaticSourceDirectory(contentDir.asFile.path)
         // The runner's cues (#305), the files RN played, read in place for the same reason.
@@ -266,13 +242,17 @@ class LocaleBundles(
     override fun asArguments() = listOf("-Dkettle.localesDir=${dir.asFile.absolutePath}")
 }
 
-/** The same theme, for the theme test to hold every generated token against its source. */
+/** The same theme and its fonts, for the theme test to hold every generated token against its source. */
 class ThemeSource(
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
     val file: RegularFile,
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    val fonts: Directory,
 ) : CommandLineArgumentProvider {
-    override fun asArguments() = listOf("-Dkettle.themeFile=${file.asFile.absolutePath}")
+    override fun asArguments() =
+        listOf("-Dkettle.themeFile=${file.asFile.absolutePath}", "-Dkettle.fontsDir=${fonts.asFile.absolutePath}")
 }
 
 tasks.withType<Test>().configureEach {
@@ -280,7 +260,7 @@ tasks.withType<Test>().configureEach {
     // cores for a second. More forks measured no faster, each paying Robolectric's startup again.
     maxParallelForks = 2
     jvmArgumentProviders.add(LocaleBundles(localesDir))
-    jvmArgumentProviders.add(ThemeSource(themeFile))
+    jvmArgumentProviders.add(ThemeSource(themeFile, rootProject.layout.projectDirectory.dir("theme/fonts")))
     // Robolectric refuses to run SDK 35 or later on a JVM older than 21, and these tests run at the
     // app's targetSdk. Only the test JVM moves; everything still compiles for 17. No toolchain
     // resolver is configured, so a machine without a JDK 21 fails here loudly rather than downloading one.

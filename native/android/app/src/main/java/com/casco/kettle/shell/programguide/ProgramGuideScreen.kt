@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -260,7 +261,10 @@ private val CodeShape = RoundedCornerShape(12.dp)
 
 // Not a second type scale: these are RN's program guide's own StyleSheet overrides on ThemedText,
 // `body`, `inline` and `codeText`, ported with the screen as RN keeps them with it.
-private val BodyStyle = KettleType.default.copy(lineHeight = 20.sp)
+private val BodyStyle: TextStyle
+    @Composable
+    @ReadOnlyComposable
+    get() = KettleType.default.copy(lineHeight = 20.sp)
 private val InlineCode = SpanStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp)
 private val CodeStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.5.sp, lineHeight = 18.sp)
 

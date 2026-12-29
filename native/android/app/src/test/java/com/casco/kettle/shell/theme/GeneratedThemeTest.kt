@@ -1,9 +1,13 @@
 package com.casco.kettle.shell.theme
 
+import android.graphics.Paint
+import android.graphics.Typeface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import com.casco.kettle.shell.R
 import com.casco.kettle.theme.parseTheme
@@ -15,6 +19,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -96,7 +101,7 @@ class GeneratedThemeTest {
                 )
             }
         val generated =
-            KettleType.tokens.toMap().mapValues { (_, style) ->
+            observeType().first.tokens.toMap().mapValues { (_, style) ->
                 listOf(
                     when (style.fontWeight) {
                         FontWeight.Normal -> "Normal"
@@ -111,6 +116,46 @@ class GeneratedThemeTest {
                 )
             }
         assertEquals(expected, generated)
+    }
+
+    /** `KettleType`'s styles inside a [KettleTheme], and what loads their fonts there. */
+    private fun observeType(): Pair<KettleTypography, FontFamily.Resolver> {
+        lateinit var seen: Pair<KettleTypography, FontFamily.Resolver>
+        compose.setContent {
+            KettleTheme { seen = LocalKettleTypography.current to LocalFontFamilyResolver.current }
+        }
+        compose.waitForIdle()
+        return seen
+    }
+
+    /**
+     * Each style's family resolved to the file theme.json names, by the widths the two draw a line at:
+     * a family wired to the wrong face, or left the platform's, measures something else.
+     */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `each type style draws in the face theme json's font role names`() {
+        val (type, resolver) = observeType()
+        val fonts = File(checkNotNull(System.getProperty("kettle.fontsDir")) { "set by Gradle" })
+
+        fun width(typeface: Typeface) =
+            Paint()
+                .apply {
+                    this.typeface = typeface
+                    textSize = 100f
+                }.measureText(SAMPLE)
+        val styles = type.tokens.toMap()
+        val expected =
+            theme.type.mapValues { (_, style) ->
+                width(Typeface.createFromFile(File(fonts, theme.fonts.getValue(style.font).path)))
+            }
+        val drawn =
+            styles.mapValues { (_, style) ->
+                width(resolver.resolve(style.fontFamily, checkNotNull(style.fontWeight)).value as Typeface)
+            }
+        assertEquals(expected, drawn)
+        assertTrue("the faces differ, or this proves nothing", expected.values.distinct().size > 1)
+        assertTrue("and from the platform's", width(Typeface.DEFAULT) !in expected.values)
     }
 
     /**
@@ -340,5 +385,7 @@ class GeneratedThemeTest {
         const val CONTRAST_TOLERANCE = 0.03
 
         const val DARK_LUMINANCE = 0.05
+
+        const val SAMPLE = "Kettle 12 × 20 kg, Rg"
     }
 }

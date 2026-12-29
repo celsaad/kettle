@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -364,8 +366,11 @@ private fun Strings.plannedText(
 private val DOT = 28.dp
 private val DOT_EDGE = 1.5.dp
 private val DOT_PAD = 7.dp
-private val DotNumber =
-    KettleType.smallMedium.copy(
-        lineHeight = KettleType.smallMedium.fontSize,
-        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
-    )
+private val DotNumber: TextStyle
+    @Composable
+    @ReadOnlyComposable
+    get() =
+        KettleType.smallMedium.copy(
+            lineHeight = KettleType.smallMedium.fontSize,
+            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+        )

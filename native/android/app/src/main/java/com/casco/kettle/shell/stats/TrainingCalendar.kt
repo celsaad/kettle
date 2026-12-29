@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -267,7 +268,10 @@ private fun KettleColors.level(level: CalendarLevel) =
     }
 
 /** Tabular, so a 1 and a 12 line up down a column too narrow for the eye to forgive it. */
-private val CountStyle: TextStyle = KettleType.smallMedium.copy(fontFeatureSettings = "tnum")
+private val CountStyle: TextStyle
+    @Composable
+    @ReadOnlyComposable
+    get() = KettleType.smallMedium.copy(fontFeatureSettings = "tnum")
 
 private const val SLOT_RADIUS = 6f
 private const val CELL_RADIUS = 4f

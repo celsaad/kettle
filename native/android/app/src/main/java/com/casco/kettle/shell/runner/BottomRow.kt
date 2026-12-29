@@ -18,6 +18,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -269,7 +271,10 @@ private val SLOT_WIDTH = 64.dp
 internal val SLOT_BORDER = 1.5.dp
 
 /** The side slots' words and Undo's: one style, so the controls in the bottom area can't drift apart. */
-internal val SlotLabel = KettleType.smallMedium.copy(fontWeight = FontWeight.SemiBold)
+internal val SlotLabel: TextStyle
+    @Composable
+    @ReadOnlyComposable
+    get() = KettleType.smallMedium.copy(fontWeight = FontWeight.SemiBold)
 
 /** The canvas's pill, inside its 48dp target. */
 private val PILL_HEIGHT = 44.dp

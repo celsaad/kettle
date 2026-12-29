@@ -34,7 +34,7 @@ data class Face(
     /** Its file under `native/android/theme/fonts`. */
     val path: String get() = "${family.replace(WORD_START, "-").lowercase()}/$name.ttf"
 
-    /** Its name under `res/font`, which takes lowercase letters, digits and underscores only. */
+    /** Its name under `Res`'s `font/`, and so in `Res.font`: lowercase, as every resource is named. */
     val resource: String get() = name.lowercase()
 }
 
@@ -71,6 +71,8 @@ private val GENERATED_NAMES =
         "RunnerColors",
         "Spacing",
         "MaxContentWidth",
+        "KettleTypography",
+        "LocalKettleTypography",
         "KettleType",
     )
 

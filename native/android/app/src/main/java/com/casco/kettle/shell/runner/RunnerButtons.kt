@@ -180,7 +180,7 @@ internal fun TextControl(
  */
 internal data class SymbolLook(
     val size: Dp,
-    val symbolType: TextStyle = KettleType.heading,
+    val symbolType: TextStyle,
     val border: Dp = 1.dp,
     val filled: Boolean = false,
     val placement: CirclePlacement = CirclePlacement.CENTRE,
@@ -188,17 +188,31 @@ internal data class SymbolLook(
 ) {
     companion object {
         /** The set row's −/+, 26 drawn. */
-        val Small = SymbolLook(26.dp, KettleType.smallMedium)
+        val Small: SymbolLook
+            @Composable
+            @ReadOnlyComposable
+            get() = SymbolLook(26.dp, KettleType.smallMedium)
 
         /** The load's −/+, the canvas's rounded squares beside the 40sp load (#410). */
-        val Load =
-            SymbolLook(56.dp, KettleType.title.copy(fontSize = 22.sp), HeavyBorder, shape = RoundedCornerShape(16.dp))
+        val Load: SymbolLook
+            @Composable
+            @ReadOnlyComposable
+            get() {
+                val symbol = KettleType.title.copy(fontSize = 22.sp)
+                return SymbolLook(56.dp, symbol, HeavyBorder, shape = RoundedCornerShape(16.dp))
+            }
 
         /** Coming up's ×: the app's sheet close, in runner colours. */
-        val Close = SymbolLook(32.dp, KettleType.code.copy(fontSize = KettleType.heading.fontSize), filled = true)
+        val Close: SymbolLook
+            @Composable
+            @ReadOnlyComposable
+            get() = SymbolLook(32.dp, KettleType.code.copy(fontSize = KettleType.heading.fontSize), filled = true)
 
         /** Reps' big −/+. */
-        val Big = SymbolLook(60.dp, KettleType.title.copy(fontSize = 28.sp), HeavyBorder)
+        val Big: SymbolLook
+            @Composable
+            @ReadOnlyComposable
+            get() = SymbolLook(60.dp, KettleType.title.copy(fontSize = 28.sp), HeavyBorder)
     }
 }
 

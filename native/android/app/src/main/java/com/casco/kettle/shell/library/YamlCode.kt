@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -76,6 +77,8 @@ private fun YamlPart.colour(colors: KettleColors): Color =
     }
 
 private val CodeStyle: TextStyle
+    @Composable
+    @ReadOnlyComposable
     get() = KettleType.small.copy(fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 19.sp)
 
 private val NUMBER_WIDTH = 20.dp

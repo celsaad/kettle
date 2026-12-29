@@ -209,19 +209,21 @@ class GeneratedArtTest {
             // Generated from content/art.json by :art. Edit art.json, not this file.
             package com.casco.kettle.shell.art
 
-            import com.casco.kettle.shell.R
             import com.casco.kettle.ui.res.Res
+            import com.casco.kettle.ui.res.art_easy_cardio
+            import com.casco.kettle.ui.res.art_plank
             import com.casco.kettle.ui.res.exerciseArt_easy_cardio
             import com.casco.kettle.ui.res.exerciseArt_gym_cooldown
             import com.casco.kettle.ui.res.exerciseArt_plank
+            import org.jetbrains.compose.resources.DrawableResource
             import org.jetbrains.compose.resources.StringResource
 
             /** Each exercise id with a drawing, and the drawable :art generated for it. */
-            internal val artDrawables: Map<String, Int> =
+            internal val artDrawables: Map<String, DrawableResource> =
                 mapOf(
-                    "easy-cardio" to R.drawable.art_easy_cardio,
-                    "gym-cooldown" to R.drawable.art_easy_cardio,
-                    "plank" to R.drawable.art_plank,
+                    "easy-cardio" to Res.drawable.art_easy_cardio,
+                    "gym-cooldown" to Res.drawable.art_easy_cardio,
+                    "plank" to Res.drawable.art_plank,
                 )
 
             /**

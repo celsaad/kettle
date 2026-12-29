@@ -20,6 +20,9 @@ composeBom = "2026.09.00"
 # qualifier and the plural zero branch on. `composeBom` follows the Jetpack Compose release this one
 # maps to, and `:ui`'s `checkComposeAlignment` fails the build when they drift apart.
 composeMultiplatform = "1.12.2"
+# CMP's material3 has a line of its own. 1.9.0 is the one that maps to Jetpack's 1.4.0, which `composeBom`
+# pins; the next stable, 1.13.0, maps to 1.5.0 (#595).
+composeMultiplatformMaterial3 = "1.9.0"
 activityCompose = "1.10.1"
 navigationCompose = "2.9.0"
 coreKtx = "1.17.0"
@@ -68,6 +71,10 @@ compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview"
 compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 cmp-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
+cmp-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatform" }
+cmp-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
+cmp-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
+cmp-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "composeMultiplatformMaterial3" }
 cmp-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
 # Robolectric runs JUnit 4 only, hence a second JUnit beside `:shared`'s Jupiter.
 junit4 = { module = "junit:junit", version.ref = "junit4" }

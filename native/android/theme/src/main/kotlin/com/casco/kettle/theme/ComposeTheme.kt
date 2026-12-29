@@ -1,9 +1,9 @@
 package com.casco.kettle.theme
 
-/** Where the generated file lives in `:app`, as its package and as the path under a source root. */
+/** Where the generated file lives in `:ui`, as its package and as the path under a source root. */
 const val OUTPUT_PACKAGE = "com.casco.kettle.shell.theme"
 
-/** `:ui`'s `Res`, whose fonts the generated families are made of. */
+/** Its `Res`, whose fonts the generated families are made of. */
 private const val RES_PACKAGE = "com.casco.kettle.ui.res"
 
 /**

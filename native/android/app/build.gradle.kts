@@ -92,6 +92,8 @@ android {
     sourceSets {
         getByName("debug").kotlin.directories.add("src/steering/kotlin")
         getByName("benchmark").kotlin.directories.add("src/steering/kotlin")
+        // The test helpers both modules' suites use, compiled into each: a KMP library publishes no fixtures.
+        getByName("test").kotlin.directories.add("../ui/src/androidHostTest/support")
     }
 
     buildFeatures { compose = true }
@@ -155,64 +157,11 @@ val generateStrings =
         argumentProviders.add { listOf(locales.get().asFile.path, output.get().asFile.path) }
     }
 
-/**
- * The `:theme` generator, the same way: `theme.json` becomes a Kotlin source file in a build directory,
- * so a color changed there reaches Compose on the next build with no hand edit. The faces its `Fonts`
- * names are `Res`'s, which `:ui` generates.
- */
-abstract class GenerateTheme : JavaExec() {
-    @get:InputFile
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val theme: RegularFileProperty
-
-    @get:OutputDirectory
-    abstract val output: DirectoryProperty
-}
-
-val themeGenerator = generatorClasspath("themeGenerator")
-
 /** The shipped seed and content packs (`ShippedContent`), at the asset root. */
 val contentDir: Directory = repoRoot.dir("content")
 
 /** The theme, read in place, so a color has one home. */
 val themeFile: RegularFile = repoRoot.file("theme.json")
-
-val generateTheme =
-    tasks.register<GenerateTheme>("generateTheme") {
-        classpath = themeGenerator
-        mainClass.set("com.casco.kettle.theme.MainKt")
-        theme.set(themeFile)
-        argumentProviders.add { listOf(theme, output).map { it.get().asFile.path } }
-    }
-
-/**
- * The `:art` generator, the same way again: `art.json` becomes an id → `Res.drawable` lookup, and the
- * drawings themselves are `Res`'s, which `:ui` generates. It fails the build on any SVG outside the
- * subset it accepts, and on a map and directory that disagree.
- */
-abstract class GenerateArt : JavaExec() {
-    @get:InputFile
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val map: RegularFileProperty
-
-    @get:InputDirectory
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val drawings: DirectoryProperty
-
-    @get:OutputDirectory
-    abstract val source: DirectoryProperty
-}
-
-val artGenerator = generatorClasspath("artGenerator")
-
-val generateArt =
-    tasks.register<GenerateArt>("generateArt") {
-        classpath = artGenerator
-        mainClass.set("com.casco.kettle.art.MainKt")
-        map.set(contentDir.file("art.json"))
-        drawings.set(contentDir.dir("art"))
-        argumentProviders.add { listOf(map, drawings, source).map { it.get().asFile.path } }
-    }
 
 androidComponents {
     // The unit tests run on debug alone: release and benchmark would run the same tests on the same
@@ -224,8 +173,6 @@ androidComponents {
     }
     onVariants { variant ->
         variant.sources.res?.addGeneratedSourceDirectory(generateStrings, GenerateStrings::output)
-        variant.sources.kotlin?.addGeneratedSourceDirectory(generateArt, GenerateArt::source)
-        variant.sources.kotlin?.addGeneratedSourceDirectory(generateTheme, GenerateTheme::output)
         // The seed and packs, packaged as they are: nothing to generate, so read in place.
         variant.sources.assets?.addStaticSourceDirectory(contentDir.asFile.path)
         // The runner's cues (#305), the files RN played, read in place for the same reason.
@@ -242,17 +189,13 @@ class LocaleBundles(
     override fun asArguments() = listOf("-Dkettle.localesDir=${dir.asFile.absolutePath}")
 }
 
-/** The same theme and its fonts, for the theme test to hold every generated token against its source. */
+/** The same theme, for the test that the splash's background, a resource, is still the runner's. */
 class ThemeSource(
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
     val file: RegularFile,
-    @get:InputDirectory
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    val fonts: Directory,
 ) : CommandLineArgumentProvider {
-    override fun asArguments() =
-        listOf("-Dkettle.themeFile=${file.asFile.absolutePath}", "-Dkettle.fontsDir=${fonts.asFile.absolutePath}")
+    override fun asArguments() = listOf("-Dkettle.themeFile=${file.asFile.absolutePath}")
 }
 
 tasks.withType<Test>().configureEach {
@@ -260,7 +203,7 @@ tasks.withType<Test>().configureEach {
     // cores for a second. More forks measured no faster, each paying Robolectric's startup again.
     maxParallelForks = 2
     jvmArgumentProviders.add(LocaleBundles(localesDir))
-    jvmArgumentProviders.add(ThemeSource(themeFile, rootProject.layout.projectDirectory.dir("theme/fonts")))
+    jvmArgumentProviders.add(ThemeSource(themeFile))
     // Robolectric refuses to run SDK 35 or later on a JVM older than 21, and these tests run at the
     // app's targetSdk. Only the test JVM moves; everything still compiles for 17. No toolchain
     // resolver is configured, so a machine without a JDK 21 fails here loudly rather than downloading one.
@@ -282,12 +225,11 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(project(":shared"))
-    // The Compose Multiplatform UI M8 moves the screens into (#407). Until they move, `:app` reads its
-    // strings from there (`Res`); `R` keeps only the few Android reads from XML.
+    // The Compose Multiplatform UI M8 moves the screens into (#407), the shared half of it here since #595:
+    // the theme, `Res`'s strings and drawings, the lists and forms. `R` keeps only the few strings Android
+    // reads from XML.
     implementation(project(":ui"))
     stringsGenerator(project(":strings"))
-    themeGenerator(project(":theme"))
-    artGenerator(project(":art"))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

@@ -1,7 +1,9 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 
 // The Compose Multiplatform UI both apps will share (M8, #407): the screens move here from `:app`
-// over Phase 1, and the iOS app hosts them in Phase 2. It starts empty but for `pluralText` (#589).
+// over Phase 1, and the iOS app hosts them in Phase 2. What they all share is here since #595: the theme,
+// `Res`, the lists and forms, the back stack's state and the files' (`LatestFiles`).
 // Only `:app`'s platform pieces stay behind, reached through interfaces it passes in, so nothing
 // Android-only may enter `commonMain`; the iOS targets are here from the first PR to hold that.
 plugins {
@@ -28,17 +30,36 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
 
-    compilerOptions { allWarningsAsErrors.set(true) }
+    compilerOptions {
+        allWarningsAsErrors.set(true)
+        // `PlatformLocale` is an expect class, a feature Kotlin still calls beta and warns of at each use.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
 
     sourceSets {
         commonMain.dependencies {
+            // `api`: the screens' types are the domain's.
+            api(project(":shared"))
             implementation(libs.cmp.runtime)
+            implementation(libs.cmp.ui)
+            implementation(libs.cmp.foundation)
+            implementation(libs.cmp.material3)
             implementation(libs.kotlinx.coroutines.core)
             // `api`: `Res` and `pluralText` hand out its `StringResource`s, and `:app` renders them.
             api(libs.cmp.components.resources)
         }
+        // The previews, which Android Studio draws.
+        androidMain.dependencies {
+            implementation(libs.cmp.ui.tooling.preview)
+        }
+        iosTest.dependencies {
+            implementation(kotlin("test"))
+        }
+        // `support` is the helpers `:app`'s suites use too, which its build file adds to its own tests.
+        getByName("androidHostTest").kotlin.srcDir("src/androidHostTest/support")
         getByName("androidHostTest").dependencies {
             implementation(project(":strings"))
+            implementation(project(":theme"))
             implementation(libs.junit4)
             implementation(libs.robolectric)
             implementation(project.dependencies.platform(libs.compose.bom))
@@ -55,6 +76,12 @@ val repoRoot: Directory by rootProject.extra
 
 /** The locale bundles, read in place, as `:app` reads them. */
 val localesDir: Directory = repoRoot.dir("locales")
+
+/** The theme, read in place, so a color has one home. */
+val themeFile: RegularFile = repoRoot.file("theme.json")
+
+/** The faces it names, committed with their OFL licences. */
+val fontsDir: Directory = rootProject.layout.projectDirectory.dir("theme/fonts")
 
 /** What a generator task runs on, as `:app`'s: a project's runtime jar, resolved here and never published. */
 fun generatorClasspath(name: String): Configuration =
@@ -98,7 +125,7 @@ val generateComposeStrings =
 
 /**
  * The faces `theme.json`'s `Fonts` names, copied out of `theme/fonts` by `:theme`, which fails naming one
- * that isn't there. `:app` generates the families that read them.
+ * that isn't there. [generateTheme] writes the families that read them.
  */
 abstract class GenerateFonts : JavaExec() {
     @get:InputFile
@@ -118,10 +145,10 @@ val generateFonts =
     tasks.register<GenerateFonts>("generateFonts") {
         classpath = themeGenerator
         mainClass.set("com.casco.kettle.theme.MainKt")
-        theme.set(repoRoot.file("theme.json"))
-        // Committed with their OFL licences, since the build reads nothing a JS install provides (see the
-        // fonts entry in docs/decisions.md).
-        fonts.set(rootProject.layout.projectDirectory.dir("theme/fonts"))
+        theme.set(themeFile)
+        // Committed, since the build reads nothing a JS install provides (see the fonts entry in
+        // docs/decisions.md).
+        fonts.set(fontsDir)
         output.set(layout.buildDirectory.dir("generated/fonts/composeResources"))
         argumentProviders.add { listOf("--fonts") + listOf(theme, fonts, output).map { it.get().asFile.path } }
     }
@@ -149,6 +176,68 @@ val generateDrawings =
         output.set(layout.buildDirectory.dir("generated/art/composeResources"))
         argumentProviders.add { listOf("--drawables") + listOf(map, drawings, output).map { it.get().asFile.path } }
     }
+
+/**
+ * `theme.json` as a Kotlin source file in a build directory, by `:theme`, so a color changed there reaches
+ * Compose on the next build with no hand edit. The faces its `Fonts` names are [generateFonts]'.
+ */
+abstract class GenerateTheme : JavaExec() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val theme: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+}
+
+val generateTheme =
+    tasks.register<GenerateTheme>("generateTheme") {
+        classpath = themeGenerator
+        mainClass.set("com.casco.kettle.theme.MainKt")
+        theme.set(themeFile)
+        output.set(layout.buildDirectory.dir("generated/theme/kotlin"))
+        argumentProviders.add { listOf(theme, output).map { it.get().asFile.path } }
+    }
+
+/**
+ * `art.json` as an id → `Res.drawable` lookup, by `:art`, the drawings themselves being
+ * [generateDrawings]'. It fails the build on any SVG outside the subset it accepts, and on a map and
+ * directory that disagree.
+ */
+abstract class GenerateArt : JavaExec() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val map: RegularFileProperty
+
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val drawings: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val source: DirectoryProperty
+}
+
+val generateArt =
+    tasks.register<GenerateArt>("generateArt") {
+        classpath = artGenerator
+        mainClass.set("com.casco.kettle.art.MainKt")
+        map.set(repoRoot.file("content/art.json"))
+        drawings.set(repoRoot.dir("content/art"))
+        source.set(layout.buildDirectory.dir("generated/art/kotlin"))
+        argumentProviders.add { listOf(map, drawings, source).map { it.get().asFile.path } }
+    }
+
+// `iosMain`'s metadata alone, for the IDE and nothing that ships: its loader warns of libraries CMP brings
+// twice, under Jetpack's coordinates and its own. Each iOS target still compiles these sources at zero.
+tasks.withType<KotlinNativeCompile>().matching { it.name == "compileIosMainKotlinMetadata" }.configureEach {
+    compilerOptions.allWarningsAsErrors.set(false)
+}
+
+// Every target's, so iOS reads the one theme too. A task as a source directory carries its dependency.
+kotlin.sourceSets.commonMain {
+    kotlin.srcDir(generateTheme.map { it.output })
+    kotlin.srcDir(generateArt.map { it.source })
+}
 
 /**
  * Everything `Res` holds, in the one directory `compose.resources` takes per source set: what the three
@@ -179,10 +268,34 @@ class LocaleBundles(
     override fun asArguments() = listOf("-Dkettle.localesDir=${dir.asFile.absolutePath}")
 }
 
+/** The same theme and its fonts, for the theme test to hold every generated token against its source. */
+class ThemeSource(
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    val file: RegularFile,
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    val fonts: Directory,
+) : CommandLineArgumentProvider {
+    override fun asArguments() =
+        listOf("-Dkettle.themeFile=${file.asFile.absolutePath}", "-Dkettle.fontsDir=${fonts.asFile.absolutePath}")
+}
+
+/** Both modules' sources, which the scans for a wrong edge or a glyph icon read as text (`uiSources`). */
+class ScannedSources(
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    val files: FileCollection,
+) : CommandLineArgumentProvider {
+    override fun asArguments() = emptyList<String>()
+}
+
 // `:app`'s Robolectric settings, for the reasons its build file gives: a JDK 21 test JVM for SDK 37,
 // and the `jdk.internal.access` export its sandbox setup needs.
 tasks.withType<Test>().configureEach {
     jvmArgumentProviders.add(LocaleBundles(localesDir))
+    jvmArgumentProviders.add(ThemeSource(themeFile, fontsDir))
+    jvmArgumentProviders.add(ScannedSources(fileTree("src") + fileTree("../app/src/main/java")))
     javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
     jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
 }

@@ -19,7 +19,11 @@ kotlin {
     iosSimulatorArm64()
 
     // The compiler's warnings held to the same zero as ktlint's and detekt's.
-    compilerOptions { allWarningsAsErrors.set(true) }
+    compilerOptions {
+        allWarningsAsErrors.set(true)
+        // `storage`'s exceptions are expect classes, a feature Kotlin still calls beta and warns of at each.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
 
     sourceSets {
         commonMain.dependencies {

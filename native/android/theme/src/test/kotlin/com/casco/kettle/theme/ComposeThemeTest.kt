@@ -82,12 +82,12 @@ class ComposeThemeTest {
                     )
             }
 
-            internal val LightColors =
+            val LightColors =
                 KettleColors(
                     text = Color(0xFF26221C),
                 )
 
-            internal val DarkColors =
+            val DarkColors =
                 KettleColors(
                     text = Color(0xFFF0ECE2),
                 )

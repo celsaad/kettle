@@ -60,13 +60,6 @@ fun writeLibraryFile(
 }
 
 /**
- * [writeLibraryFile]'s refusal of a library past the parser's cap. Its own type, unlike a disk's refusal,
- * since the words are ours, not the platform's, and the screens translate it. An [IOException], so a
- * caller that only reports the disk's refusals reports this one too.
- */
-class LibraryTooLargeException : IOException("The library would be too large to read back")
-
-/**
  * This stream's bytes, or null once it holds more than [limit]: a file too large to take is never held
  * whole, whatever size its provider reported.
  */

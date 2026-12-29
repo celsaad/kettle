@@ -106,13 +106,17 @@ mistake here that cannot be fixed for anyone who has already installed it.
   #640): Android's backup and phone-to-phone transfer must carry the library and log.
 
 - `native/android/` — the app: a Kotlin Multiplatform `:shared` module (the domain port), a
-  Compose `:app`, `:ui`, the Compose Multiplatform module M8 moves the screens into (#407; only
-  its common `pluralText` and what `Res` holds until then, and nothing Android-only in its `commonMain`), and
+  Compose `:app`, `:ui`, the Compose Multiplatform module M8 moves the screens into (#407; so far what they
+  share: `theme`, `list`, `form`, `art`, `i18n`, `timeline`, `describe`, the back stack's state in `nav` and
+  the files' in `files`). Moved code keeps its `com.casco.kettle.shell` package, so a `shell/…` path here can
+  be in either module. `:ui`'s `commonMain` takes nothing Android-only and never reaches back into `:app`:
+  a platform service is an interface `:app` passes in (`StoredFiles`), and `expect`/`actual` is only for a
+  gap in the language (`PlatformFormats.kt`). Then
   `:strings`, which generates `:ui`'s `Res` from the locale bundles on every build, and `:app`'s
   `strings.xml` with only the few strings Android reads from XML (`PLATFORM_KEYS`; neither is ever
   committed, a composable reads `Res` with `stringResource` and anything else through `Strings` in
   `shell/i18n/`, and plurals go through `pluralText`, not `pluralStringResource`), `:theme`, which
-  generates `:app`'s Compose theme from `theme.json` the same way and copies the fonts its `Fonts`
+  generates `:ui`'s Compose theme from `theme.json` the same way and copies the fonts its `Fonts`
   names into `Res` out of `native/android/theme/fonts` (committed, with their OFL licences), and
   `:art`, which turns `content/art/*.svg` into `Res`'s VectorDrawables and fails the build on any SVG
   outside the subset `content/art/README.md` names. The icons drawn by hand are committed in `:ui`'s

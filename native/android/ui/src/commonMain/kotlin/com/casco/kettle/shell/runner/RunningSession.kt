@@ -3,7 +3,6 @@ package com.casco.kettle.shell.runner
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.casco.kettle.domain.Reslot
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 
 /**
  * The session the runner is running and still writing, as the other screens need it: History keeps it out
@@ -19,15 +18,10 @@ interface RunningSession {
 
     /** Moves it, or the one the count-in is about to start, as a program's saved edit moved its slot. */
     fun reslot(change: Reslot)
-
-    /** No session, and none to come: a screen outside the app. */
-    object None : RunningSession {
-        override val id: String? = null
-        override val ids: Flow<String?> = flowOf(null)
-
-        override fun reslot(change: Reslot) = Unit
-    }
 }
 
-/** The app's [RunningSession]. */
-val LocalRunningSession = staticCompositionLocalOf<RunningSession> { RunningSession.None }
+/**
+ * The app's [RunningSession]. Unprovided it throws rather than reading as no session: History would offer to
+ * delete the session being written, and the program editor would write its file itself.
+ */
+val LocalRunningSession = staticCompositionLocalOf<RunningSession> { error("No RunningSession: the shell provides it") }

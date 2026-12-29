@@ -39,76 +39,44 @@ import com.casco.kettle.shell.workouteditor.WorkoutEditorRoute
 internal fun RouteContent(route: Route) {
     val params = route.params
     when (route.destination) {
-        // Home's tag as a resource id, for the startup benchmark's uiautomator, which can't read a test tag.
-        Destination.Today -> {
-            Box(Modifier.semantics { testTagsAsResourceId = true }, propagateMinConstraints = true) {
-                HomeRoute()
-            }
-        }
+        Destination.Today -> TodayTab()
 
-        Destination.Library -> {
-            LibraryTab(route)
-        }
+        Destination.Library -> LibraryTab(route)
 
-        Destination.Progress -> {
-            ProgressTab(route)
-        }
+        Destination.Progress -> ProgressTab(route)
 
-        Destination.Settings -> {
-            SettingsRoute()
-        }
+        Destination.Settings -> SettingsRoute()
 
-        Destination.Support -> {
-            SupportRoute()
-        }
+        Destination.Support -> SupportRoute()
 
-        Destination.ProgramGuide -> {
-            ProgramGuideRoute()
-        }
+        Destination.ProgramGuide -> ProgramGuideRoute()
 
-        Destination.ProgramDetail -> {
-            ProgramDetailRoute(params)
-        }
+        Destination.ProgramDetail -> ProgramDetailRoute(params)
 
-        Destination.SessionEditor -> {
-            SessionEditorRoute(params)
-        }
+        Destination.SessionEditor -> SessionEditorRoute(params)
 
-        Destination.ExerciseEditor -> {
-            ExerciseEditorRoute(params)
-        }
+        Destination.ExerciseEditor -> ExerciseEditorRoute(params)
 
-        Destination.WorkoutEditor -> {
-            WorkoutEditorRoute(params)
-        }
+        Destination.WorkoutEditor -> WorkoutEditorRoute(params)
 
-        Destination.WorkoutPreview -> {
-            WorkoutPreviewRoute(params)
-        }
+        Destination.WorkoutPreview -> WorkoutPreviewRoute(params)
 
-        Destination.ProgramEditor -> {
-            ProgramEditorRoute(params)
-        }
+        Destination.ProgramEditor -> ProgramEditorRoute(params)
 
-        Destination.Import -> {
-            ImportRoute(params)
-        }
+        Destination.Import -> ImportRoute(params)
 
-        Destination.YourFile -> {
-            FileSheetRoute()
-        }
+        Destination.YourFile -> FileSheetRoute()
 
-        Destination.LibraryYaml -> {
-            LibraryYamlRoute(params)
-        }
+        Destination.LibraryYaml -> LibraryYamlRoute(params)
 
-        Destination.ExerciseDetail -> {
-            ExerciseDetailRoute(params)
-        }
+        Destination.ExerciseDetail -> ExerciseDetailRoute(params)
 
         // The runner's slot draws it from the start it holds; a route only says which start that is.
-        Destination.Session -> {
-            RunnerRoute(route.runnerStart)
-        }
+        Destination.Session -> RunnerRoute(route.runnerStart)
     }
 }
+
+/** Home, its tag a resource id for the startup benchmark's uiautomator, which can't read a test tag. */
+@Composable
+private fun TodayTab() =
+    Box(Modifier.semantics { testTagsAsResourceId = true }, propagateMinConstraints = true) { HomeRoute() }

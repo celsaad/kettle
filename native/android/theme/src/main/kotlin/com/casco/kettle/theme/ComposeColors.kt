@@ -11,7 +11,7 @@ internal fun StringBuilder.appendSchemes(
     appendLine("/** `Colors.light` and `Colors.dark`: one token set, remapped per scheme. */")
     appendColorClass("KettleColors", light.keys)
     for ((name, scheme) in listOf("LightColors" to light, "DarkColors" to dark)) {
-        appendLine("internal val $name =")
+        appendLine("val $name =")
         appendColorCall("KettleColors", scheme, "")
         appendLine()
     }

@@ -25,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The hand-drawn icons in `composeResources`, painted for real. The build copies them unread, so XML
  * that `Res` can't parse, or a path it can't draw, would otherwise first show on a screen. `:art`'s
- * drawings are held by `:app`'s `ArtDrawablesTest`.
+ * drawings are held by `ArtDrawablesTest`.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

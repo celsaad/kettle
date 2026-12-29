@@ -53,7 +53,7 @@ _Avoid_: progression (that is the whole of #714's rule), chain, variation tree
 ## Library item
 
 An exercise, a workout or a program: the three kinds of thing the library holds and the three editors
-edit. A logged session is not one. An editor's edit of one runs through `LibraryItemEditor` in `:app`'s
+edit. A logged session is not one. An editor's edit of one runs through `LibraryItemEditor` in `:ui`'s
 `shell/files`, each kind bringing only its own rules (`LibraryItemKind`).
 
 ## Next up

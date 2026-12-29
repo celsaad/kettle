@@ -50,7 +50,7 @@ fun generateArt(
 
 private fun resourceName(drawing: String) = "art_" + drawing.replace('-', '_')
 
-/** Where the generated lookup lives in `:app`, as its package and as the path under a source root. */
+/** Where the generated lookup lives in `:ui`, as its package and as the path under a source root. */
 const val OUTPUT_PACKAGE = "com.casco.kettle.shell.art"
 
 private fun lookup(drawings: Map<String, String>) =

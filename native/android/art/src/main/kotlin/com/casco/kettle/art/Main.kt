@@ -8,7 +8,7 @@ private const val USAGE = "usage: [$DRAWABLES_FLAG] <art.json> <art dir> <output
 private const val PATHS = 3
 
 /**
- * The id lookup for the art directory's drawings as one Kotlin file under the output, for `:app`. With
+ * The id lookup for the art directory's drawings as one Kotlin file under the output, for `:ui`. With
  * `--drawables` it is instead every `.svg` there, written as the output's `drawable/art_<drawing>.xml`,
  * for `:ui`'s `composeResources`. Either way the whole set is read and held to the subset first, and
  * the lookup names each drawable through `Res`, so the two can't disagree and compile. The output is

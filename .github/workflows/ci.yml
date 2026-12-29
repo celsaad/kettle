@@ -84,7 +84,7 @@ jobs:
           set=$(
             grep -h '^robolectric = "' gradle/libs.versions.toml
             grep -ho 'targetSdk = [0-9]*' app/build.gradle.kts
-            grep -rho '@Config(sdk = [^)]*' app/src/test | sort -u
+            grep -rho '@Config(sdk = [^)]*' app/src/test ui/src/androidHostTest | sort -u
           )
           echo "key=$(printf '%s' "$set" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
@@ -156,10 +156,10 @@ jobs:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ steps.kotlin.outputs.version }}-xcode-27.2
 
-      - name: Compile the iOS klibs and run the corpus on the simulator
+      - name: Compile the iOS klibs and run their tests on the simulator
         run: >-
           ./gradlew :shared:compileKotlinIosArm64 :shared:compileKotlinIosSimulatorArm64 :shared:iosSimulatorArm64Test
-          :ui:compileKotlinIosArm64 :ui:compileKotlinIosSimulatorArm64
+          :ui:compileKotlinIosArm64 :ui:compileKotlinIosSimulatorArm64 :ui:iosSimulatorArm64Test
 
       - name: Upload reports
         if: failure()

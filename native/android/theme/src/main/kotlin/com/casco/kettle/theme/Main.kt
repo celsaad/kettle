@@ -9,9 +9,9 @@ private const val USAGE =
 
 /**
  * theme.json written as one Kotlin source file under the output, at the path its package names, for
- * `:app`. With `--fonts` it is instead each face its `Fonts` names, copied out of the fonts dir
+ * `:ui`. With `--fonts` it is instead each face its `Fonts` names, copied out of the fonts dir
  * (`native/android/theme/fonts`, committed with their licences; see the decision log) into the output's
- * `font/`, for `:ui`'s `composeResources`. The generated families name those faces through `Res`, so
+ * `font/`, for its `composeResources`. The generated families name those faces through `Res`, so
  * one the second run didn't copy fails to compile in the first's output. The output is cleared first,
  * so nothing an earlier run wrote can linger in it.
  */

@@ -30,6 +30,15 @@ class PlatformFormatsTest {
     }
 
     @Test
+    fun `a phone on another calendar still reads Gregorian dates`() {
+        val at = Instant.parse("2026-08-04T12:00:00Z")
+        val islamic = NSLocale("en_US@calendar=islamic-umalqura")
+        assertEquals("Aug 4", formatMonthDay(at, islamic, TimeZone.UTC))
+        val range = formatDayRange(LocalDate(2026, 11, 1), saturday, islamic, withYear = true)
+        assertEquals("Nov 1 – 7, 2026", range.map { if (it.isWhitespace()) ' ' else it }.joinToString(""))
+    }
+
+    @Test
     fun `weekdays are the standalone forms`() {
         assertEquals("S", formatNarrowWeekday(saturday, en))
         assertEquals("Sat", formatShortWeekday(saturday, en))

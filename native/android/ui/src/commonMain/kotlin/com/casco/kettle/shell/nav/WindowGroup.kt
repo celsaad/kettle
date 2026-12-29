@@ -1,0 +1,30 @@
+package com.casco.kettle.shell.nav
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.compositionLocalOf
+
+/**
+ * The window's size group (`docs/adaptive-layout-plan.md`): how wide it is, and whether it is short.
+ * Layouts branch on this and never on the device, so a foldable, a tablet in either orientation,
+ * split-screen and a desktop window each get the layout their window's size asks for.
+ */
+@Immutable
+data class WindowGroup(
+    val width: WidthGroup,
+    /** Under 480dp tall, with any width: a phone in split-screen, a short desktop window. */
+    val short: Boolean,
+) {
+    /** The tabs go in a rail at the side from 600dp wide, whatever the height (#659). */
+    val rail: Boolean get() = width != WidthGroup.Compact
+
+    companion object {
+        /** A phone held upright: what every screen was laid out for before the groups. */
+        val Phone = WindowGroup(WidthGroup.Compact, short = false)
+    }
+}
+
+/** Under 600dp, 600–840dp, and 840dp and up: Android's compact, medium and expanded-or-wider widths. */
+enum class WidthGroup { Compact, Medium, Wide }
+
+/** The group the shell read for its window; a phone's outside one, as in a screen's own test. */
+val LocalWindowGroup = compositionLocalOf { WindowGroup.Phone }

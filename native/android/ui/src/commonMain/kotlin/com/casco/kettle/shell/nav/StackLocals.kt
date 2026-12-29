@@ -47,3 +47,22 @@ fun rememberCloseThis(): () -> Unit {
         }
     }
 }
+
+/**
+ * The pane, as Library's lists read it: the route it shows, null when it's empty, and [open], which a row
+ * opens its detail with (`openInPane`). Null where there is no pane, and a list then pushes as it does on a
+ * phone.
+ */
+class DetailPane(
+    val shown: Route?,
+    val open: (Route) -> Unit,
+)
+
+/** The pane beside the list this is read in, or null for none ([DetailPane]). */
+val LocalDetailPane = compositionLocalOf<DetailPane?> { null }
+
+/**
+ * The system's back, as [BackRow] presses it: through whatever is listening, so a screen that asks before
+ * it is left asks there too. The app passes its own in; outside one, as in a screen's own test, nothing.
+ */
+val LocalSystemBack = staticCompositionLocalOf<() -> Unit> { {} }

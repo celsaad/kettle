@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import com.casco.kettle.shell.system.ShellServices
 import com.casco.kettle.shell.theme.KettleTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -34,7 +35,7 @@ class BackRowTest {
         compose.setContent {
             KettleTheme(darkTheme = false) {
                 BackHandler { backs++ }
-                BackRow { Text("Configurações") }
+                ShellServices { BackRow { Text("Configurações") } }
             }
         }
 

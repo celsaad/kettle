@@ -44,6 +44,9 @@ kotlin {
             implementation(libs.cmp.ui)
             implementation(libs.cmp.foundation)
             implementation(libs.cmp.material3)
+            implementation(libs.cmp.lifecycle.runtime.compose)
+            // The workout editor's block drag (#242). Nothing it adds touches the network (#226).
+            implementation(libs.reorderable)
             implementation(libs.kotlinx.coroutines.core)
             // `api`: `Res` and `pluralText` hand out its `StringResource`s, and `:app` renders them.
             api(libs.cmp.components.resources)
@@ -64,6 +67,7 @@ kotlin {
             implementation(libs.robolectric)
             implementation(project.dependencies.platform(libs.compose.bom))
             implementation(libs.compose.foundation)
+            implementation(libs.activity.compose)
             implementation(libs.compose.ui.test.junit4)
             implementation(libs.compose.ui.test.manifest)
             // `:app`'s constraint, as a dependency: its build file says why 3.7.0.

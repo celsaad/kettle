@@ -1,6 +1,10 @@
 package com.casco.kettle.shell.nav
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import com.casco.kettle.shell.exerciseeditor.ExerciseEditorRoute
 import com.casco.kettle.shell.home.HomeRoute
 import com.casco.kettle.shell.importer.ImportRoute
@@ -35,7 +39,7 @@ import com.casco.kettle.shell.workouteditor.WorkoutEditorRoute
 internal fun RouteContent(route: Route) {
     val params = route.params
     when (route.destination) {
-        Destination.Today -> HomeRoute()
+        Destination.Today -> TodayTab()
 
         Destination.Library -> LibraryTab(route)
 
@@ -71,3 +75,8 @@ internal fun RouteContent(route: Route) {
         Destination.Session -> RunnerRoute(route.runnerStart)
     }
 }
+
+/** Home, its tag a resource id for the startup benchmark's uiautomator, which can't read a test tag. */
+@Composable
+private fun TodayTab() =
+    Box(Modifier.semantics { testTagsAsResourceId = true }, propagateMinConstraints = true) { HomeRoute() }

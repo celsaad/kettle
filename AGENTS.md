@@ -119,11 +119,12 @@ mistake here that cannot be fixed for anyone who has already installed it.
   (launcher, splash, notification and widget images). `KettleType`'s styles are read in composition,
   under a `KettleTheme`: `Res` hands out a font nowhere else, and outside one they fall back to the
   platform's.
-  `:ui` holds what the screens share so far: `theme`, `list`, `form`, `art`, `i18n`, `timeline`,
-  `describe`, the back stack's state in `nav` and the files' in `files`. Moved code keeps its
+  `:ui` holds the screens and what they share; still in `:app` are the runner, Settings and the file
+  sheet, the importer, support and the shell itself (#599 to #601 move them). Moved code keeps its
   `com.casco.kettle.shell` package, so a `shell/…` path here can be in either module. `:ui`'s `commonMain`
   takes nothing Android-only and never reaches back into `:app`: a platform service is an interface `:app`
-  passes in (`StoredFiles`), and `expect`/`actual` is only for a gap in the language
+  passes in (`StoredFiles`), the ones a screen reads from a local all provided by `ShellServices`
+  (`system/ShellServices.kt`), and `expect`/`actual` is only for a gap in the language
   (`PlatformFormats.kt`).
   `gradlew build` from that directory compiles, tests and lints it, and ktlint, detekt and Android
   lint hold the zero-warning rule; `gradlew ktlintFormat` is its `pnpm run format`.

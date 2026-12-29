@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import com.casco.kettle.shell.files.FakeStoredFiles
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
+import com.casco.kettle.shell.system.ShellServices
 import com.casco.kettle.shell.theme.KettleTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,7 +43,7 @@ internal fun AndroidComposeTestRule<*, out ComponentActivity>.showShell(
                         LocalLatestFiles provides files,
                         LocalSplashExit provides onSplash,
                         LocalNavigator provides navigator,
-                    ) { KettleTheme(darkTheme = false, it) }
+                    ) { KettleTheme(darkTheme = false) { ShellServices(it) } }
                 },
                 content = { screen(it) },
             )

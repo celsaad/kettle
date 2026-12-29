@@ -249,8 +249,6 @@ dependencies {
     implementation(libs.glance.appwidget)
     // Glance's own, raised to one that survives R8: the version catalog says why.
     implementation(libs.work.runtime)
-    // The workout editor's block drag (#242). Nothing it adds touches the network (#226).
-    implementation(libs.reorderable)
     debugImplementation(libs.compose.ui.tooling)
 
     testImplementation(project(":strings"))

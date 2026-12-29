@@ -1,7 +1,5 @@
 package com.casco.kettle.shell.nav
 
-import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
-import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
@@ -72,7 +70,7 @@ import kotlin.coroutines.cancellation.CancellationException
  * have no confirm of their own. Only an arrival asks before it drops one ([ArrivalConfirm]).
  */
 @Composable
-internal fun Shell(
+fun Shell(
     navigator: Navigator,
     content: @Composable (Route) -> Unit,
 ) {
@@ -87,60 +85,57 @@ internal fun Shell(
     // as Back's chevron mirrors.
     val endward = size.width * if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     SideEffect { motion.endward = endward }
-    // Through the dispatcher, as hardware back goes, so a screen's own back handler hears it first.
-    val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
-    val requestBack: () -> Unit = { if (dispatcher != null) dispatcher.onBackPressed() else navigator.back() }
+    // Through the system, as hardware back goes, so a screen's own back handler hears it first.
+    val requestBack: () -> Unit = LocalSystemBack.current ?: { navigator.back() }
     SheetBack(navigator, motion)
     val latestContent = rememberUpdatedState(content)
     val screens = remember { StackedScreens(latestContent) }
 
     val playing = motion.playing
     val runner = navigator.runnerShown
-    val group = currentWindowGroup()
+    val group = LocalWindowGroup.current
     val layers = stackLayersOf(navigator, playing, group, screens)
     val shown = layers.shown
     val pushedLayer: @Composable (StackEntry) -> Unit = { entry ->
         PushedLayer(entry, shown, playing, interactiveTop = shown.sheet == null && !runner, motion, endward, screens)
     }
     var railWidth by remember { mutableIntStateOf(0) }
-    CompositionLocalProvider(LocalWindowGroup provides group) {
-        Box(Modifier.fillMaxSize()) {
-            // From 600dp the tabs are a rail, and the tab and pushed screens sit beside it (#659); sheets and
-            // the runner still cover it, so they are laid out over the whole window, below.
-            Row(Modifier.fillMaxSize()) {
-                if (group.rail) ShellRail(navigator, Modifier.onSizeChanged { railWidth = it.width })
-                Box(Modifier.weight(1f).fillMaxHeight().onSizeChanged { size = it }) {
-                    Covered(layers.covered, screens)
-                    SplashExit(LocalLatestFiles.current, LocalSplashExit.current)
-                    TabAndPane(navigator, layers, screens, content)
-                    for (entry in layers.pushedUnderFrame) pushedLayer(entry)
-                }
+    Box(Modifier.fillMaxSize()) {
+        // From 600dp the tabs are a rail, and the tab and pushed screens sit beside it (#659); sheets and
+        // the runner still cover it, so they are laid out over the whole window, below.
+        Row(Modifier.fillMaxSize()) {
+            if (group.rail) ShellRail(navigator, Modifier.onSizeChanged { railWidth = it.width })
+            Box(Modifier.weight(1f).fillMaxHeight().onSizeChanged { size = it }) {
+                Covered(layers.covered, screens)
+                SplashExit(LocalLatestFiles.current, LocalSplashExit.current)
+                TabAndPane(navigator, layers, screens, content)
+                for (entry in layers.pushedUnderFrame) pushedLayer(entry)
             }
-            if (layers.framed != null || playing?.leavingSheet != null) {
-                Scrim(motion)
-                SheetFrame(
-                    layers.framed,
-                    playing?.leavingSheet,
-                    interactive = shown.sheet != null && !runner,
-                    motion,
-                    frameHeight = size.height.toFloat(),
-                    requestBack,
-                    screens,
-                )
-            }
-            // A pushed screen over a sheet sits beside the rail too, which stays under the sheet's scrim.
-            if (layers.pushedOverFrame.isNotEmpty()) {
-                BesideRail(
-                    if (group.rail) railWidth else 0,
-                ) { for (entry in layers.pushedOverFrame) pushedLayer(entry) }
-            }
-            // The runner (#302), full screen over everything, the sheet it grew from included.
-            NativeRunner(navigator, content)
-            // The launch's Resume / Finish prompt (#307): a dialog, a window of its own over every layer.
-            RecoveryPrompt()
-            // A link or a share that would remove unsaved changes, asking first (#569).
-            ArrivalConfirm(navigator)
         }
+        if (layers.framed != null || playing?.leavingSheet != null) {
+            Scrim(motion)
+            SheetFrame(
+                layers.framed,
+                playing?.leavingSheet,
+                interactive = shown.sheet != null && !runner,
+                motion,
+                frameHeight = size.height.toFloat(),
+                requestBack,
+                screens,
+            )
+        }
+        // A pushed screen over a sheet sits beside the rail too, which stays under the sheet's scrim.
+        if (layers.pushedOverFrame.isNotEmpty()) {
+            BesideRail(
+                if (group.rail) railWidth else 0,
+            ) { for (entry in layers.pushedOverFrame) pushedLayer(entry) }
+        }
+        // The runner (#302), full screen over everything, the sheet it grew from included.
+        NativeRunner(navigator, content)
+        // The launch's Resume / Finish prompt (#307): a dialog, a window of its own over every layer.
+        RecoveryPrompt()
+        // A link or a share that would remove unsaved changes, asking first (#569).
+        ArrivalConfirm(navigator)
     }
 }
 
@@ -188,7 +183,7 @@ private fun SheetBack(
     navigator: Navigator,
     motion: ShellMotion,
 ) {
-    PredictiveBackHandler(enabled = navigator.place.stacked) { events ->
+    LocalPredictiveBack.current(navigator.place.stacked) { progress ->
         // A transition cut short leaves the sheet where it had got to, and the gesture goes on from there.
         motion.grab(back = true)
         // What the hand took: a share or a link arriving mid-gesture opens over it, and the release is no
@@ -198,7 +193,7 @@ private fun SheetBack(
         val startX = motion.backX.floatValue
         val startScale = motion.backScale.floatValue
         try {
-            events.collect { motion.followBack(it.progress, pushed, startX, startScale) }
+            progress.collect { motion.followBack(it, pushed, startX, startScale) }
         } catch (cancelled: CancellationException) {
             motion.settleBack()
             throw cancelled

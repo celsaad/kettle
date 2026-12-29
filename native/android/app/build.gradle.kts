@@ -225,9 +225,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(project(":shared"))
-    // The Compose Multiplatform UI M8 moves the screens into (#407), the shared half of it here since #595:
-    // the theme, `Res`'s strings and drawings, the lists and forms. `R` keeps only the few strings Android
-    // reads from XML.
+    // The whole Compose Multiplatform UI (M8, #407), which this module hosts. `R` keeps only the few strings
+    // Android reads from XML.
     implementation(project(":ui"))
     stringsGenerator(project(":strings"))
 
@@ -242,7 +241,6 @@ dependencies {
     implementation(libs.activity.compose)
     // The splash theme and its hold (SplashHold).
     implementation(libs.core.splashscreen)
-    implementation(libs.navigation.compose)
     // Support's tip jar (#198). expo-iap went with RN's Support, so this is the APK's only Play Billing.
     implementation(libs.billing)
     // The home-screen widget (#703). Local only: it draws from the files and asks for nothing online.

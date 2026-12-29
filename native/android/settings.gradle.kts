@@ -1,5 +1,5 @@
 // The native app (docs/native-migration-plan.md). `:shared` is the Kotlin Multiplatform domain the
-// iOS app reuses later; `:ui` the Compose Multiplatform UI the screens move into over M8 (#407); `:app`
+// iOS app reuses later; `:ui` the Compose Multiplatform UI it will draw too (M8, #407); `:app`
 // is the Android app. `:strings` generates the string resources of `:app` and `:ui` from the locale
 // bundles, `:theme` `:ui`'s Compose theme and its fonts from `theme.json`, and `:art` `:ui`'s
 // exercise drawings and the lookup of them, from `content/art/`.

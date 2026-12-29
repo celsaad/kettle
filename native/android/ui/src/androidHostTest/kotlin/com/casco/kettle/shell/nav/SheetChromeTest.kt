@@ -1,5 +1,6 @@
 package com.casco.kettle.shell.nav
 
+import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
@@ -47,7 +48,7 @@ class SheetChromeTest {
     val compose = shellRule()
 
     private lateinit var navigator: Navigator
-    private lateinit var shell: ShellView
+    private lateinit var shell: View
 
     private val import = Route(Destination.Import)
     private val support = Route(Destination.Support)

@@ -2,6 +2,7 @@ package com.casco.kettle.shell.nav
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.view.View
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -57,7 +58,7 @@ class ShellTest {
     @get:Rule
     val compose = shellRule()
 
-    private lateinit var shell: ShellView
+    private lateinit var shell: View
     private lateinit var navigator: Navigator
 
     /** Each time the shell let the system splash go. */

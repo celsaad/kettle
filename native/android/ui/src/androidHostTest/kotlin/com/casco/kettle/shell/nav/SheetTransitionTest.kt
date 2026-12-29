@@ -1,5 +1,6 @@
 package com.casco.kettle.shell.nav
 
+import android.view.View
 import androidx.compose.material3.Text
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
@@ -36,7 +37,7 @@ class SheetTransitionTest {
     val compose = shellRule()
 
     private lateinit var navigator: Navigator
-    private lateinit var shell: ShellView
+    private lateinit var shell: View
 
     /** The stand-ins composed now, by name. */
     private val alive = mutableSetOf<String>()

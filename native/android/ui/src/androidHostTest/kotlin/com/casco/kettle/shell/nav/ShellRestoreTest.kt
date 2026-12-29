@@ -15,7 +15,6 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.casco.kettle.shell.files.LocalLatestFiles
-import com.casco.kettle.shell.system.ShellServices
 import com.casco.kettle.shell.theme.KettleTheme
 import org.junit.Rule
 import org.junit.Test
@@ -48,7 +47,7 @@ class ShellRestoreTest {
                 LocalNavigator provides made,
             ) {
                 KettleTheme(darkTheme = false) {
-                    ShellServices {
+                    ShellTestServices {
                         Shell(made) { route ->
                             var taps by rememberSaveable { mutableIntStateOf(0) }
                             Text("${standInName(route)} $taps", Modifier.clickable { taps++ })

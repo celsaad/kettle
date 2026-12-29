@@ -16,6 +16,6 @@ internal fun windowGroupOf(sizeClass: WindowSizeClass) =
         short = !sizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND),
     )
 
-/** The window's group now, read once at the shell and handed down through [LocalWindowGroup]. */
+/** The window's group now, which `ShellServices` hands the shell as [LocalWindowGroup]. */
 @Composable
 internal fun currentWindowGroup(): WindowGroup = windowGroupOf(currentWindowAdaptiveInfoV2().windowSizeClass)

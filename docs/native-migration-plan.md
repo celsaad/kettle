@@ -18,7 +18,7 @@
 > shipping with M7. **M7 is done** (map #335, closed): the removal PR (#357), the eight unpin PRs
 > (#364, #356, #358–#363) and the TS domain's retirement (#348–#354) are all closed, and 0.16.0 is
 > the release with no JavaScript engine in it (#365). **M8's UI is decided: Compose Multiplatform**
-> (#345), and its Phase 1 is ticketed (#589–#601, map #397). Written against the tree at
+> (#345), and its Phase 1 is done (#589–#601, map #397). Written against the tree at
 > `f1b3fea`, SDK 57.
 > **Everything after M0 was conditional on a "go"**: had the spike failed, this file would carry a
 > banner saying so and the decision log the reason, so the idea isn't re-proposed from scratch.

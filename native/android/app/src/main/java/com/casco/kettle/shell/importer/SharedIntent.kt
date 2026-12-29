@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
 import androidx.core.content.IntentCompat
+import androidx.core.net.toUri
 
 /**
  * The library in [this] intent, by the manifest's filters: `SEND` of `text/plain`, its stream or else
@@ -58,7 +59,7 @@ private fun fileUri(
     uri: Uri?,
     ownAuthority: String?,
 ): Uri? =
-    uri?.let { Uri.parse(it.toString()) }?.takeIf {
+    uri?.toString()?.toUri()?.takeIf {
         // A user id before the authority, `0@…`, is stripped before the provider is found.
         it.scheme == ContentResolver.SCHEME_CONTENT && it.authority?.substringAfterLast('@') != ownAuthority
     }

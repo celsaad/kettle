@@ -8,10 +8,11 @@ private val USAGE = listOf("[$COMPOSE_FLAG]", "<locales dir>", "<output res dir>
 
 /**
  * Every `<language>.json` in the locales directory, written as `values/strings.xml`,
- * `values-pt/strings.xml` and so on under the output. Android's output (`:app`'s `res`) also gets their
- * languages as `xml/locales_config.xml`; with `--compose` the files are in [ResourceDialect.COMPOSE],
- * for `:ui`'s `composeResources`, which has no use for a locale config. The output is cleared first, so
- * a dropped language can't linger from an earlier build.
+ * `values-pt/strings.xml` and so on under the output. With `--compose` that is every string, in
+ * [ResourceDialect.COMPOSE], for `:ui`'s `composeResources`. Without it, it is Android's output (`:app`'s
+ * `res`): the few strings the platform reads from XML ([PLATFORM_KEYS]), and the languages as
+ * `xml/locales_config.xml`. The output is cleared first, so a dropped language can't linger from an
+ * earlier build.
  */
 fun main(args: Array<String>) {
     val compose = args.firstOrNull() == COMPOSE_FLAG
@@ -26,9 +27,10 @@ fun main(args: Array<String>) {
             .associate { it.nameWithoutExtension to it.readText() }
 
     val dialect = if (compose) ResourceDialect.COMPOSE else ResourceDialect.ANDROID
+    val only = if (compose) null else PLATFORM_KEYS
     val out = File(output)
     out.deleteRecursively()
-    for ((dir, xml) in generateResources(bundles, dialect)) {
+    for ((dir, xml) in generateResources(bundles, dialect, only)) {
         File(out, dir).apply { mkdirs() }.resolve("strings.xml").writeText(xml)
     }
     if (!compose) {

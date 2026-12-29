@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
@@ -35,7 +34,6 @@ import com.casco.kettle.domain.LibraryItemKind
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.collapsed
 import com.casco.kettle.shell.R
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.list.ListRowMinHeight
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.theme.Chevron
@@ -43,6 +41,34 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.import_applied_announcement
+import com.casco.kettle.ui.res.import_applied_newCount
+import com.casco.kettle.ui.res.import_applied_newCount_zero
+import com.casco.kettle.ui.res.import_applied_title
+import com.casco.kettle.ui.res.import_applied_updatedCount
+import com.casco.kettle.ui.res.import_applied_updatedCount_zero
+import com.casco.kettle.ui.res.import_clearedTile
+import com.casco.kettle.ui.res.import_clearedTile_zero
+import com.casco.kettle.ui.res.import_clearsCount
+import com.casco.kettle.ui.res.import_clearsCount_zero
+import com.casco.kettle.ui.res.import_itemSub
+import com.casco.kettle.ui.res.import_kind_exercise
+import com.casco.kettle.ui.res.import_kind_program
+import com.casco.kettle.ui.res.import_kind_workout
+import com.casco.kettle.ui.res.import_new
+import com.casco.kettle.ui.res.import_noChanges
+import com.casco.kettle.ui.res.import_reviewTitle
+import com.casco.kettle.ui.res.import_sectionNew
+import com.casco.kettle.ui.res.import_sectionUpdated
+import com.casco.kettle.ui.res.import_showAll
+import com.casco.kettle.ui.res.import_showAll_zero
+import com.casco.kettle.ui.res.import_showFewer
+import com.casco.kettle.ui.res.import_updateNote
+import com.casco.kettle.ui.res.import_updated
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The review (#443): "Review the changes", the three tiles, the note that updates replace whole, then
@@ -59,23 +85,23 @@ internal fun PreviewSection(
     // Not remembered here: the preview diffs each item once, and this is a sum over its answers.
     val cleared = preview.clearedTotal(units)
     Text(
-        stringResource(R.string.import_reviewTitle),
+        stringResource(Res.string.import_reviewTitle),
         Modifier.padding(top = Spacing.three).semantics { heading() },
         style = KettleType.heading,
         color = colors.text,
     )
     Row(Modifier.padding(top = Spacing.two), horizontalArrangement = Arrangement.spacedBy(Spacing.two)) {
-        CountTile(preview.newCount, stringResource(R.string.import_new), colors.accentText)
-        CountTile(preview.updatedCount, stringResource(R.string.import_updated), colors.accentCalmText)
+        CountTile(preview.newCount, stringResource(Res.string.import_new), colors.accentText)
+        CountTile(preview.updatedCount, stringResource(Res.string.import_updated), colors.accentCalmText)
         CountTile(
             cleared,
-            pluralText(R.plurals.import_clearedTile, R.string.import_clearedTile_zero, cleared),
+            pluralText(Res.plurals.import_clearedTile, Res.string.import_clearedTile_zero, cleared),
             if (cleared > 0) colors.accentText else colors.text,
             warn = cleared > 0,
         )
     }
     Text(
-        stringResource(R.string.import_updateNote),
+        stringResource(Res.string.import_updateNote),
         Modifier.padding(top = Spacing.two),
         style = KettleType.small,
         color = colors.textSecondary,
@@ -104,7 +130,7 @@ internal fun Applied(
     val colors = KettleTheme.colors
     val new = preview.newCount
     val updated = preview.updatedCount
-    val announcement = stringResource(R.string.import_applied_announcement, "$new", "$updated")
+    val announcement = stringResource(Res.string.import_applied_announcement, "$new", "$updated")
     Column(
         Modifier
             .padding(top = Spacing.three - 2.dp)
@@ -114,10 +140,14 @@ internal fun Applied(
             .semantics(mergeDescendants = true) { paneTitle = announcement }
             .padding(Spacing.two + 4.dp),
     ) {
-        Text(stringResource(R.string.import_applied_title), style = KettleType.heading, color = colors.accentText)
+        Text(stringResource(Res.string.import_applied_title), style = KettleType.heading, color = colors.accentText)
         Text(
-            pluralText(R.plurals.import_applied_newCount, R.string.import_applied_newCount_zero, new) + " · " +
-                pluralText(R.plurals.import_applied_updatedCount, R.string.import_applied_updatedCount_zero, updated),
+            pluralText(Res.plurals.import_applied_newCount, Res.string.import_applied_newCount_zero, new) + " · " +
+                pluralText(
+                    Res.plurals.import_applied_updatedCount,
+                    Res.string.import_applied_updatedCount_zero,
+                    updated,
+                ),
             style = KettleType.small,
             color = colors.textSecondary,
         )
@@ -176,7 +206,7 @@ private fun ChangeList(
     Column(Modifier.padding(top = Spacing.two)) {
         for ((isNew, items) in shown.groupBy { it.isNew }) {
             Text(
-                stringResource(if (isNew) R.string.import_sectionNew else R.string.import_sectionUpdated),
+                stringResource(if (isNew) Res.string.import_sectionNew else Res.string.import_sectionUpdated),
                 Modifier.padding(top = Spacing.three, bottom = Spacing.one).semantics { heading() },
                 style = KettleType.heading,
                 color = colors.text,
@@ -204,7 +234,7 @@ private fun ChangeList(
             }
         }
         if (ordered.isEmpty()) {
-            Text(stringResource(R.string.import_noChanges), style = KettleType.small, color = colors.textSecondary)
+            Text(stringResource(Res.string.import_noChanges), style = KettleType.small, color = colors.textSecondary)
         }
         if (ordered.groupBy { it.isNew }.values.any { it.size > COLLAPSED_CHANGES }) {
             ShowAllToggle(
@@ -248,7 +278,7 @@ private fun ItemRow(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(preview.name(item), style = KettleType.rowTitle, color = colors.text)
             Text(
-                stringResource(R.string.import_itemSub, item.id, stringResource(item.kindLabel)),
+                stringResource(Res.string.import_itemSub, item.id, stringResource(item.kindLabel)),
                 style = KettleType.small,
                 color = colors.textSecondary,
             )
@@ -259,7 +289,7 @@ private fun ItemRow(
                 ) {
                     TypeIcon(R.drawable.icon_warning, KettleType.small, colors.accentText)
                     Text(
-                        pluralText(R.plurals.import_clearsCount, R.string.import_clearsCount_zero, clears),
+                        pluralText(Res.plurals.import_clearsCount, Res.string.import_clearsCount_zero, clears),
                         style = KettleType.small,
                         color = colors.accentText,
                     )
@@ -270,12 +300,12 @@ private fun ItemRow(
     }
 }
 
-private val ChangedItem.kindLabel: Int
+private val ChangedItem.kindLabel: StringResource
     get() =
         when (kind) {
-            LibraryItemKind.Exercise -> R.string.import_kind_exercise
-            LibraryItemKind.Workout -> R.string.import_kind_workout
-            LibraryItemKind.Program -> R.string.import_kind_program
+            LibraryItemKind.Exercise -> Res.string.import_kind_exercise
+            LibraryItemKind.Workout -> Res.string.import_kind_workout
+            LibraryItemKind.Program -> Res.string.import_kind_program
         }
 
 /**
@@ -308,9 +338,9 @@ private fun ShowAllToggle(
     ) {
         Text(
             if (expanded) {
-                stringResource(R.string.import_showFewer)
+                stringResource(Res.string.import_showFewer)
             } else {
-                pluralText(R.plurals.import_showAll, R.string.import_showAll_zero, total)
+                pluralText(Res.plurals.import_showAll, Res.string.import_showAll_zero, total)
             },
             style = KettleType.smallMedium,
             color = colors.textSecondary,

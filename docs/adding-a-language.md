@@ -44,9 +44,10 @@ One thing that is *not* on the list, checked rather than assumed: nothing about 
 weekday or unit formatting needs touching — all of it reads the device locale, through
 `shell/i18n/LocaleFormats.kt`.
 
-Nor is the native app's copy: `:strings` generates its `values-<code>/strings.xml` from whatever
-bundles step 1 left in `locales`, on every build, and `GeneratedStringsTest` round-trips
-whatever bundles it finds there. Only the `@LocalePreviews` annotation in `:app` and its test name
+Nor is the native app's copy: `:strings` generates `Res`'s strings, and the few Android reads from
+`values-<code>/strings.xml`, from whatever bundles step 1 left in `locales`, on every build.
+`:ui`'s `ComposeStringsTest` and `:app`'s `GeneratedStringsTest` read back whatever bundles they find
+there. Only the `@LocalePreviews` annotation in `:app` and its test name
 languages by hand, and missing them costs a Studio preview, not a translation. The same run writes
 `xml/locales_config.xml`, which the manifest's `android:localeConfig` names (#698), so the new
 language joins Android 13+'s per-app language list (Settings → Apps → Kettle → Language) with no

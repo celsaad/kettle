@@ -1,8 +1,7 @@
 package com.casco.kettle.shell.home
 
-import android.content.res.Resources
 import androidx.compose.runtime.Composable
-import com.casco.kettle.shell.R
+import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.programs_week
 import org.jetbrains.compose.resources.stringResource
@@ -17,11 +16,11 @@ internal fun weekLabel(
     day: String?,
 ): String = weekLabel(stringResource(Res.string.programs_week, number.toString()), day)
 
-/** [weekLabel] outside a Compose UI: the home-screen widget's, which Glance draws and which still reads `R` (#593). */
-internal fun Resources.weekLabel(
+/** [weekLabel] as a plain function, for the home-screen widget. */
+internal fun Strings.weekLabel(
     number: Long,
     day: String?,
-): String = weekLabel(getString(R.string.programs_week, number.toString()), day)
+): String = weekLabel(getString(Res.string.programs_week, number.toString()), day)
 
 private fun weekLabel(
     week: String,

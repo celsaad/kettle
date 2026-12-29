@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.runner
 
-import android.content.res.Resources
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,8 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -31,10 +28,37 @@ import com.casco.kettle.domain.WorkStep
 import com.casco.kettle.domain.isMinute
 import com.casco.kettle.domain.jsNumber
 import com.casco.kettle.shell.R
+import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.shell.i18n.formatClock
-import com.casco.kettle.shell.i18n.pluralText
+import com.casco.kettle.shell.i18n.strings
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_decrease
+import com.casco.kettle.ui.res.common_increase
+import com.casco.kettle.ui.res.session_amrap_roundDone
+import com.casco.kettle.ui.res.session_amrap_rounds
+import com.casco.kettle.ui.res.session_amrap_rounds_zero
+import com.casco.kettle.ui.res.session_countingUp
+import com.casco.kettle.ui.res.session_done
+import com.casco.kettle.ui.res.session_emom_endsIn
+import com.casco.kettle.ui.res.session_emom_intervalStartsIn
+import com.casco.kettle.ui.res.session_emom_minuteStartsIn
+import com.casco.kettle.ui.res.session_emom_resting
+import com.casco.kettle.ui.res.session_interval_endsByItself
+import com.casco.kettle.ui.res.session_interval_leftInInterval
+import com.casco.kettle.ui.res.session_interval_leftInMinute
+import com.casco.kettle.ui.res.session_interval_of
+import com.casco.kettle.ui.res.session_interval_repsIntoRound
+import com.casco.kettle.ui.res.session_interval_repsThisMinute
+import com.casco.kettle.ui.res.session_interval_targetDistance
+import com.casco.kettle.ui.res.session_interval_thenNext
+import com.casco.kettle.ui.res.session_interval_thenRest
+import com.casco.kettle.ui.res.session_interval_thenRound
+import com.casco.kettle.ui.res.session_logged_round
+import com.casco.kettle.ui.res.session_stepperAccessibility
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * HIIT, EMOM, AMRAP and cardio. A countdown's way out is a quiet "Skip", since its clock ends it; a
@@ -61,16 +85,16 @@ private fun ClockScreen(
     step: RunnerStep.Interval,
     context: StepContext,
 ) {
-    val resources = LocalResources.current
+    val strings = strings()
     val emom = step.variant == IntervalVariant.EMOM
     val resting = emom && context.resting
     StepLayout(
         top = {
-            val label = resources.stepLabel(step, context.snapshot.inputs)
+            val label = strings.stepLabel(step, context.snapshot.inputs)
             StepHeader(
-                if (resting) stringResource(R.string.session_emom_resting, label) else label,
+                if (resting) stringResource(Res.string.session_emom_resting, label) else label,
                 step.exerciseName,
-                resources.circuitSpoken(step),
+                strings.circuitSpoken(step),
             )
             // Logged, so in a short room it comes straight after the name (#730), ahead of the note: at 200% text
             // the label, the name and a two-line note filled the scroll, and the stepper was a scroll away.
@@ -80,7 +104,7 @@ private fun ClockScreen(
         },
         middle = {
             PausedLine(context.paused)
-            if (resting) Secondary(resources.nextStartsIn(step))
+            if (resting) Secondary(strings.nextStartsIn(step))
             Numeral(
                 formatClock(if (step.countUp) context.elapsed.toDouble() else context.remaining),
                 CLOCK_NUMERAL,
@@ -90,8 +114,8 @@ private fun ClockScreen(
             if (!resting) {
                 val snapshot = context.snapshot
                 ClockHint(
-                    resources.caption(step),
-                    resources.thenHint(
+                    strings.caption(step),
+                    strings.thenHint(
                         step,
                         snapshot.steps.getOrNull(snapshot.stepIndex + 1),
                     ),
@@ -123,7 +147,7 @@ private fun RepsThisMinute(
 ) {
     if (!emom || LocalShortStep.current != inTop) return
     Stepper(
-        stringResource(R.string.session_interval_repsThisMinute),
+        stringResource(Res.string.session_interval_repsThisMinute),
         context.snapshot.inputs.reps,
         context,
         onSet = context::setReps,
@@ -133,15 +157,15 @@ private fun RepsThisMinute(
 /** An EMOM minute's Done: rest out the minute on screen. Logging is still the minute's clock, or Skip. */
 @Composable
 private fun minuteDoneAction(context: StepContext) =
-    RowAction(stringResource(R.string.session_done), R.drawable.icon_stop, context.controls.minute.restOut)
+    RowAction(stringResource(Res.string.session_done), R.drawable.icon_stop, context.controls.minute.restOut)
 
 /** What the rest after an EMOM's Done counts down to: the next minute, or the step's end after the last. */
-private fun Resources.nextStartsIn(step: RunnerStep.Interval): String {
+private fun Strings.nextStartsIn(step: RunnerStep.Interval): String {
     val next = "${step.setIndex + 1}"
     return when {
-        step.setIndex >= step.setTotal -> getString(R.string.session_emom_endsIn)
-        step.isMinute -> getString(R.string.session_emom_minuteStartsIn, next)
-        else -> getString(R.string.session_emom_intervalStartsIn, next)
+        step.setIndex >= step.setTotal -> getString(Res.string.session_emom_endsIn)
+        step.isMinute -> getString(Res.string.session_emom_minuteStartsIn, next)
+        else -> getString(Res.string.session_emom_intervalStartsIn, next)
     }
 }
 
@@ -150,32 +174,32 @@ private fun Resources.nextStartsIn(step: RunnerStep.Interval): String {
  * the minute, its target being the stepper's seed; cardio's ends by itself, with its distance; HIIT's is
  * its length, with what follows at the other end ([thenHint]).
  */
-private fun Resources.caption(step: RunnerStep.Interval): String {
+private fun Strings.caption(step: RunnerStep.Interval): String {
     val distance =
         step.cardioDistanceMeters
             ?.takeIf { step.variant == IntervalVariant.CARDIO && it > 0 }
-            ?.let { getString(R.string.session_interval_targetDistance, jsNumber(it)) }
+            ?.let { getString(Res.string.session_interval_targetDistance, jsNumber(it)) }
     val clock =
         when {
             step.countUp -> {
-                getString(R.string.session_countingUp)
+                getString(Res.string.session_countingUp)
             }
 
             step.variant == IntervalVariant.EMOM && step.isMinute -> {
-                getString(R.string.session_interval_leftInMinute)
+                getString(Res.string.session_interval_leftInMinute)
             }
 
             step.variant == IntervalVariant.EMOM -> {
-                getString(R.string.session_interval_leftInInterval)
+                getString(Res.string.session_interval_leftInInterval)
             }
 
             step.variant == IntervalVariant.CARDIO -> {
-                getString(R.string.session_interval_of, formatClock(step.targetSec)) + SEPARATOR +
-                    getString(R.string.session_interval_endsByItself)
+                getString(Res.string.session_interval_of, formatClock(step.targetSec)) + SEPARATOR +
+                    getString(Res.string.session_interval_endsByItself)
             }
 
             else -> {
-                getString(R.string.session_interval_of, formatClock(step.targetSec))
+                getString(Res.string.session_interval_of, formatClock(step.targetSec))
             }
         }
     return listOfNotNull(distance, clock).joinToString(SEPARATOR)
@@ -188,21 +212,21 @@ private fun Resources.caption(step: RunnerStep.Interval): String {
  * exercise. A zero-second Rest block, kept as an entry, says nothing either. Only HIIT's: an EMOM's
  * minute and cardio say how they end instead.
  */
-private fun Resources.thenHint(
+private fun Strings.thenHint(
     step: RunnerStep.Interval,
     next: RunnerStep?,
 ): String? {
     if (step.variant != IntervalVariant.HIIT) return null
     return when (next) {
         is RunnerStep.Rest -> {
-            next.seconds.takeIf { it > 0 }?.let { getString(R.string.session_interval_thenRest, formatClock(it)) }
+            next.seconds.takeIf { it > 0 }?.let { getString(Res.string.session_interval_thenRest, formatClock(it)) }
         }
 
         is WorkStep -> {
             when {
-                next.memberKey != step.memberKey -> getString(R.string.session_interval_thenNext, next.exerciseName)
+                next.memberKey != step.memberKey -> getString(Res.string.session_interval_thenNext, next.exerciseName)
 
-                next.setIndex > step.setIndex -> getString(R.string.session_interval_thenRound, "${next.setIndex}")
+                next.setIndex > step.setIndex -> getString(Res.string.session_interval_thenRound, "${next.setIndex}")
 
                 // A one-member circuit's next visit: the same exercise again, from its first round.
                 else -> null
@@ -229,27 +253,28 @@ private fun AmrapScreen(
     step: RunnerStep.Interval,
     context: StepContext,
 ) {
-    val resources = LocalResources.current
+    val strings = strings()
     val inputs = context.snapshot.inputs
     val rounds = inputs.roundsCompleted
     val round = rounds + 1
     StepLayout(
         top = {
-            StepHeader(resources.stepLabel(step, inputs), step.exerciseName, resources.circuitSpoken(step))
+            StepHeader(strings.stepLabel(step, inputs), step.exerciseName, strings.circuitSpoken(step))
             StepNotes(step.notes)
         },
         middle = {
             PausedLine(context.paused)
             Numeral(formatClock(context.remaining), CLOCK_NUMERAL, color = clockInk(context.paused))
             FillBar(context.spent, fill = barFill(context.paused))
-            val count = pluralText(R.plurals.session_amrap_rounds, R.string.session_amrap_rounds_zero, rounds.toInt())
+            val count =
+                pluralText(Res.plurals.session_amrap_rounds, Res.string.session_amrap_rounds_zero, rounds.toInt())
             PaceLine(count, lastTimeText(context))
         },
         under = {
             IntervalLoad(context)
             if (context.remaining <= LAST_MINUTE_SEC) {
                 Stepper(
-                    stringResource(R.string.session_interval_repsIntoRound, "$round"),
+                    stringResource(Res.string.session_interval_repsIntoRound, "$round"),
                     inputs.extraReps,
                     context,
                     onSet = context::setExtraReps,
@@ -258,7 +283,7 @@ private fun AmrapScreen(
         },
         controls = {
             if (rounds > 0) {
-                LoggedPanel(stringResource(R.string.session_logged_round, "$rounds")) {
+                LoggedPanel(stringResource(Res.string.session_logged_round, "$rounds")) {
                     context.setRounds(rounds - 1)
                 }
             }
@@ -267,8 +292,8 @@ private fun AmrapScreen(
             // Sized for two digits as well (#566): "Round 10 done" outgrew "Round 9 done", and near the
             // row's fit the tap that reached it restacked the row under the finger. Each digit doubled
             // covers every two-digit round; a hundred rounds is past any AMRAP worth sizing for.
-            val twoDigits = ROUND_DIGITS.map { stringResource(R.string.session_amrap_roundDone, "$it$it") }
-            val label = stringResource(R.string.session_amrap_roundDone, "$round")
+            val twoDigits = ROUND_DIGITS.map { stringResource(Res.string.session_amrap_roundDone, "$it$it") }
+            val label = stringResource(Res.string.session_amrap_roundDone, "$round")
             val roundDone = RowAction(label, null, { context.setRounds(round) }, listOf(label) + twoDigits)
             // Paused, Resume stays in Pause's slot and the round in the main one, unlike every other paused
             // screen (#421): there Pause is already the main action, but here Resume leading (#478) put the
@@ -312,7 +337,7 @@ internal fun Stepper(
     onSet: (Long) -> Unit,
 ) {
     val set = { next: Long -> onSet(maxOf(0, next)) }
-    val description = stringResource(R.string.session_stepperAccessibility, name, "$value")
+    val description = stringResource(Res.string.session_stepperAccessibility, name, "$value")
     // In a short room the name spans the full width above the row (#741): squeezed between − and + it wrapped
     // to two lines at 200% text, and pushed the number under the fade above the bottom row. It's hidden from
     // TalkBack there, since the value's own description says it ("Reps this minute: 8").
@@ -332,7 +357,7 @@ internal fun Stepper(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.two),
         ) {
-            SymbolButton(R.drawable.icon_remove, stringResource(R.string.common_decrease, name), {
+            SymbolButton(R.drawable.icon_remove, stringResource(Res.string.common_decrease, name), {
                 set(value - 1)
             }, look = SymbolLook.Load)
             Column(
@@ -359,7 +384,7 @@ internal fun Stepper(
                 // scroll on a short screen, the clock out of sight.
                 Numeral("$value", STEPPER_VALUE, color = runnerColors.text)
             }
-            SymbolButton(R.drawable.icon_add, stringResource(R.string.common_increase, name), {
+            SymbolButton(R.drawable.icon_add, stringResource(Res.string.common_increase, name), {
                 set(value + 1)
             }, look = SymbolLook.Load)
         }

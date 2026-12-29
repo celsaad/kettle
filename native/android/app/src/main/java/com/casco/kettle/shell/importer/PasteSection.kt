@@ -13,13 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.form.FieldKind
 import com.casco.kettle.shell.form.FieldOptions
 import com.casco.kettle.shell.form.FormField
@@ -27,6 +25,15 @@ import com.casco.kettle.shell.form.SmallButton
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.import_clipboardEmpty
+import com.casco.kettle.ui.res.import_clipboardFailed
+import com.casco.kettle.ui.res.import_pasteFromClipboard
+import com.casco.kettle.ui.res.import_pastePlaceholder
+import com.casco.kettle.ui.res.import_pasteToggle
+import com.casco.kettle.ui.res.import_pasteToggleDetail
+import com.casco.kettle.ui.res.import_reviewPaste
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Pasted YAML: the toggle, the box, filling it from the clipboard, and Review. An assistant's YAML is
@@ -37,8 +44,8 @@ internal fun PasteSection(importer: Importer) {
     val colors = KettleTheme.colors
     val pasting = importer.pasting
     PickBox(
-        stringResource(R.string.import_pasteToggle),
-        stringResource(R.string.import_pasteToggleDetail),
+        stringResource(Res.string.import_pasteToggle),
+        stringResource(Res.string.import_pasteToggleDetail),
         onClick = { importer.pasting = !pasting },
         modifier =
             Modifier.semantics {
@@ -54,8 +61,8 @@ internal fun PasteSection(importer: Importer) {
         FormField(
             importer.pasted,
             importer::edit,
-            name = stringResource(R.string.import_pastePlaceholder),
-            placeholder = stringResource(R.string.import_pastePlaceholder),
+            name = stringResource(Res.string.import_pastePlaceholder),
+            placeholder = stringResource(Res.string.import_pastePlaceholder),
             FieldOptions(kind = FieldKind.Code, minHeight = 132.dp, fill = colors.backgroundElement),
         )
     }
@@ -73,7 +80,7 @@ internal fun PasteSection(importer: Importer) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            stringResource(R.string.import_reviewPaste),
+            stringResource(Res.string.import_reviewPaste),
             style = KettleType.heading,
             color = colors.accentText.dimmedUnless(canReview),
         )
@@ -93,7 +100,7 @@ private fun ClipboardRow(importer: Importer) {
         verticalArrangement = Arrangement.spacedBy(Spacing.one + 2.dp),
     ) {
         SmallButton(
-            stringResource(R.string.import_pasteFromClipboard),
+            stringResource(Res.string.import_pasteFromClipboard),
             KettleTheme.colors.accentText,
             onClick = importer::pasteFromClipboard,
         )
@@ -101,7 +108,7 @@ private fun ClipboardRow(importer: Importer) {
             // "Empty, or access was denied": Android can't tell the reader which, so neither is claimed.
             Note(
                 stringResource(
-                    if (it == PasteNote.Empty) R.string.import_clipboardEmpty else R.string.import_clipboardFailed,
+                    if (it == PasteNote.Empty) Res.string.import_clipboardEmpty else Res.string.import_clipboardFailed,
                 ),
             )
         }

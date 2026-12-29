@@ -6,15 +6,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import com.casco.kettle.domain.PreviousSet
 import com.casco.kettle.domain.RunnerStep
 import com.casco.kettle.domain.holdTarget
-import com.casco.kettle.shell.R
+import com.casco.kettle.shell.i18n.strings
 import com.casco.kettle.shell.i18n.timeText
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.session_hold_captionOpen
+import com.casco.kettle.ui.res.session_hold_stopsAt
+import com.casco.kettle.ui.res.session_hold_target
+import com.casco.kettle.ui.res.session_hold_targetOnly
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * A hold counts up. Its bar runs to the top of the range, with the range itself a band from the minimum
@@ -26,13 +30,13 @@ internal fun HoldScreen(
     step: RunnerStep.Hold,
     context: StepContext,
 ) {
-    val resources = LocalResources.current
+    val strings = strings()
     StepLayout(
         top = {
             StepHeader(
-                resources.stepLabel(step, context.snapshot.inputs),
+                strings.stepLabel(step, context.snapshot.inputs),
                 step.exerciseName,
-                resources.circuitSpoken(step),
+                strings.circuitSpoken(step),
             )
             ActionRow(context)
             StepNotes(step.notes)
@@ -49,9 +53,9 @@ internal fun HoldScreen(
  */
 @Composable
 private fun LastTimeRow(context: StepContext) {
-    val resources = LocalResources.current
+    val strings = strings()
     val readings = context.readings
-    val text = (readings.previous as? PreviousSet.Hold)?.let { resources.previousSetText(it, context.units) }
+    val text = (readings.previous as? PreviousSet.Hold)?.let { strings.previousSetText(it, context.units) }
     if (readings.readyToProgress) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.two)) {
             Box(Modifier.weight(1f)) { PreviousRow(text, readings.beatsBest) }
@@ -88,13 +92,13 @@ private fun HoldClock(
  */
 @Composable
 private fun holdCaption(step: RunnerStep.Hold): String {
-    val target = holdTarget(step) ?: return stringResource(R.string.session_hold_captionOpen)
+    val target = holdTarget(step) ?: return stringResource(Res.string.session_hold_captionOpen)
     val end = step.holdEndSec?.let(::timeText)
     val max = target.maxSec
     return when {
-        end == null -> stringResource(R.string.session_hold_targetOnly, timeText(target.minSec))
-        max == null -> stringResource(R.string.session_hold_stopsAt, end)
-        else -> stringResource(R.string.session_hold_target, end, holdTargetText(target))
+        end == null -> stringResource(Res.string.session_hold_targetOnly, timeText(target.minSec))
+        max == null -> stringResource(Res.string.session_hold_stopsAt, end)
+        else -> stringResource(Res.string.session_hold_target, end, holdTargetText(target))
     }
 }
 

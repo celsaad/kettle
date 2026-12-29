@@ -26,21 +26,36 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.TipTier
 import com.casco.kettle.domain.TipTierOffer
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.StoragePaths
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.card
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.support_failed
+import com.casco.kettle.ui.res.support_loading
+import com.casco.kettle.ui.res.support_notSaved
+import com.casco.kettle.ui.res.support_pending
+import com.casco.kettle.ui.res.support_pitch
+import com.casco.kettle.ui.res.support_retry
+import com.casco.kettle.ui.res.support_storeUnavailablePlay
+import com.casco.kettle.ui.res.support_thankYouBody
+import com.casco.kettle.ui.res.support_thankYouBody_zero
+import com.casco.kettle.ui.res.support_thankYouTitle
+import com.casco.kettle.ui.res.support_tierLarge
+import com.casco.kettle.ui.res.support_tierMedium
+import com.casco.kettle.ui.res.support_tierSmall
+import com.casco.kettle.ui.res.support_title
+import com.casco.kettle.ui.res.support_whyPlay
+import org.jetbrains.compose.resources.stringResource
 
 /** What the route table draws at `/support`: the screen on the real file and Play. */
 @Composable
@@ -89,13 +104,13 @@ private fun SupportContent(jar: TipJar) {
                 .navigationBarsPadding(),
         ) {
             Text(
-                stringResource(R.string.support_title),
+                stringResource(Res.string.support_title),
                 Modifier.semantics { heading() },
                 style = KettleType.subtitle,
                 color = colors.text,
             )
-            Paragraph(stringResource(R.string.support_pitch))
-            Paragraph(stringResource(R.string.support_whyPlay))
+            Paragraph(stringResource(Res.string.support_pitch))
+            Paragraph(stringResource(Res.string.support_whyPlay))
             // A past tip is still worth acknowledging when the store can't be reached now.
             if (jar.supporter.hasTipped) ThankYou(jar.supporter.tipCount)
             when (val store = jar.store) {
@@ -107,9 +122,9 @@ private fun SupportContent(jar: TipJar) {
                 Text(
                     stringResource(
                         when (outcome) {
-                            Outcome.PENDING -> R.string.support_pending
-                            Outcome.FAILED -> R.string.support_failed
-                            Outcome.NOT_SAVED -> R.string.support_notSaved
+                            Outcome.PENDING -> Res.string.support_pending
+                            Outcome.FAILED -> Res.string.support_failed
+                            Outcome.NOT_SAVED -> Res.string.support_notSaved
                         },
                     ),
                     Modifier.padding(top = Spacing.three),
@@ -147,11 +162,11 @@ private fun ThankYou(count: Long) {
             .padding(CardPadding),
         verticalArrangement = Arrangement.spacedBy(Spacing.one),
     ) {
-        Text(stringResource(R.string.support_thankYouTitle), style = KettleType.heading, color = colors.text)
+        Text(stringResource(Res.string.support_thankYouTitle), style = KettleType.heading, color = colors.text)
         Text(
             pluralText(
-                R.plurals.support_thankYouBody,
-                R.string.support_thankYouBody_zero,
+                Res.plurals.support_thankYouBody,
+                Res.string.support_thankYouBody_zero,
                 count.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
             ),
             style = KettleType.small,
@@ -175,7 +190,7 @@ private fun Connecting() =
     StateBlock {
         CircularProgressIndicator(Modifier.size(SpinnerSize), color = KettleTheme.colors.textSecondary)
         Text(
-            stringResource(R.string.support_loading),
+            stringResource(Res.string.support_loading),
             style = KettleType.small,
             color = KettleTheme.colors.textSecondary,
         )
@@ -186,13 +201,13 @@ private fun Connecting() =
 private fun Unavailable(onRetry: () -> Unit) =
     StateBlock {
         Text(
-            stringResource(R.string.support_storeUnavailablePlay),
+            stringResource(Res.string.support_storeUnavailablePlay),
             style = KettleType.small,
             color = KettleTheme.colors.accentText,
         )
         TextButton(onRetry, Modifier.heightIn(min = 48.dp)) {
             Text(
-                stringResource(R.string.support_retry),
+                stringResource(Res.string.support_retry),
                 style = KettleType.default,
                 color = KettleTheme.colors.accentText,
             )
@@ -226,9 +241,9 @@ private fun Tiers(
                 Text(
                     stringResource(
                         when (offer.tier) {
-                            TipTier.SMALL -> R.string.support_tierSmall
-                            TipTier.MEDIUM -> R.string.support_tierMedium
-                            TipTier.LARGE -> R.string.support_tierLarge
+                            TipTier.SMALL -> Res.string.support_tierSmall
+                            TipTier.MEDIUM -> Res.string.support_tierMedium
+                            TipTier.LARGE -> Res.string.support_tierLarge
                         },
                     ),
                     Modifier.weight(1f),

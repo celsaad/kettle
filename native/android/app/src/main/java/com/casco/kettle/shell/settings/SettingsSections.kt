@@ -9,25 +9,61 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import com.casco.kettle.domain.IDLE_END_CHOICES
 import com.casco.kettle.domain.Preferences
 import com.casco.kettle.domain.REST_DAY_REMINDER_DAYS
 import com.casco.kettle.domain.ThemePreference
 import com.casco.kettle.domain.UnitSystem
-import com.casco.kettle.shell.R
-import com.casco.kettle.shell.i18n.pluralText
+import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.shell.nav.LocalUncovered
 import com.casco.kettle.shell.support.SupporterFile
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.file_title
+import com.casco.kettle.ui.res.settings_appearance
+import com.casco.kettle.ui.res.settings_contactCopied
+import com.casco.kettle.ui.res.settings_contactEmail
+import com.casco.kettle.ui.res.settings_contactEmailDetail
+import com.casco.kettle.ui.res.settings_contactIssues
+import com.casco.kettle.ui.res.settings_contactIssuesDetail
+import com.casco.kettle.ui.res.settings_contactNoApp
+import com.casco.kettle.ui.res.settings_contactSubject
+import com.casco.kettle.ui.res.settings_dark
+import com.casco.kettle.ui.res.settings_followingDevice
+import com.casco.kettle.ui.res.settings_idleEnd
+import com.casco.kettle.ui.res.settings_idleEndMinutes
+import com.casco.kettle.ui.res.settings_idleEndNote
+import com.casco.kettle.ui.res.settings_idleEndOff
+import com.casco.kettle.ui.res.settings_idleEndOffNote
+import com.casco.kettle.ui.res.settings_imperial
+import com.casco.kettle.ui.res.settings_kettle
+import com.casco.kettle.ui.res.settings_light
+import com.casco.kettle.ui.res.settings_metric
+import com.casco.kettle.ui.res.settings_pinnedTo
+import com.casco.kettle.ui.res.settings_reminder
+import com.casco.kettle.ui.res.settings_reminderNote
+import com.casco.kettle.ui.res.settings_reminderNote_zero
+import com.casco.kettle.ui.res.settings_sounds
+import com.casco.kettle.ui.res.settings_soundsNote
+import com.casco.kettle.ui.res.settings_switches
+import com.casco.kettle.ui.res.settings_system
+import com.casco.kettle.ui.res.settings_units
+import com.casco.kettle.ui.res.settings_unitsImperialNote
+import com.casco.kettle.ui.res.settings_unitsMetricNote
+import com.casco.kettle.ui.res.settings_yourFile
+import com.casco.kettle.ui.res.settings_yourFileDetail
+import com.casco.kettle.ui.res.support_row
+import com.casco.kettle.ui.res.support_rowDetail
+import com.casco.kettle.ui.res.support_rowDetailTipped
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun Appearance(
     preference: ThemePreference,
     onSelect: (ThemePreference) -> Unit,
-) = Section(R.string.settings_appearance) {
+) = Section(Res.string.settings_appearance) {
     Segmented(APPEARANCE, preference, onSelect)
     val locale = LocalConfiguration.current.locales[0]
     // The control's own words, lowercased, so the sentence names what the user just saw.
@@ -35,9 +71,9 @@ internal fun Appearance(
     val device = if (isSystemInDarkTheme()) ThemePreference.DARK else ThemePreference.LIGHT
     Caption(
         if (preference == ThemePreference.SYSTEM) {
-            stringResource(R.string.settings_followingDevice, words.getValue(device))
+            stringResource(Res.string.settings_followingDevice, words.getValue(device))
         } else {
-            stringResource(R.string.settings_pinnedTo, words.getValue(preference))
+            stringResource(Res.string.settings_pinnedTo, words.getValue(preference))
         },
     )
 }
@@ -46,16 +82,16 @@ internal fun Appearance(
 internal fun Units(
     units: UnitSystem,
     onSelect: (UnitSystem) -> Unit,
-) = Section(R.string.settings_units) {
+) = Section(Res.string.settings_units) {
     Segmented(UNITS, units, onSelect)
     // Imperial says storage doesn't change, the surprising half: no number in exercises.yaml moves.
     val note =
         if (units ==
             UnitSystem.IMPERIAL
         ) {
-            R.string.settings_unitsImperialNote
+            Res.string.settings_unitsImperialNote
         } else {
-            R.string.settings_unitsMetricNote
+            Res.string.settings_unitsMetricNote
         }
     Caption(stringResource(note))
 }
@@ -69,16 +105,16 @@ internal fun Switches(
     preferences: Preferences,
     onSounds: (Boolean) -> Unit,
     onReminder: (Boolean) -> Unit,
-) = Section(R.string.settings_switches) {
+) = Section(Res.string.settings_switches) {
     SwitchRow(
-        stringResource(R.string.settings_sounds),
-        stringResource(R.string.settings_soundsNote),
+        stringResource(Res.string.settings_sounds),
+        stringResource(Res.string.settings_soundsNote),
         preferences.sessionSounds,
         onSounds,
     )
     SwitchRow(
-        stringResource(R.string.settings_reminder),
-        pluralText(R.plurals.settings_reminderNote, R.string.settings_reminderNote_zero, REST_DAY_REMINDER_DAYS),
+        stringResource(Res.string.settings_reminder),
+        pluralText(Res.plurals.settings_reminderNote, Res.string.settings_reminderNote_zero, REST_DAY_REMINDER_DAYS),
         preferences.restDayReminder,
         onReminder,
     )
@@ -92,18 +128,18 @@ internal fun Switches(
 internal fun IdleEnd(
     minutes: Int,
     onSelect: (Int) -> Unit,
-) = Section(R.string.settings_idleEnd) {
+) = Section(Res.string.settings_idleEnd) {
     val options =
         IDLE_END_CHOICES.map { choice ->
             choice to
                 if (choice == 0) {
-                    stringResource(R.string.settings_idleEndOff)
+                    stringResource(Res.string.settings_idleEndOff)
                 } else {
-                    stringResource(R.string.settings_idleEndMinutes, choice)
+                    stringResource(Res.string.settings_idleEndMinutes, choice)
                 }
         }
     SegmentedText(options, minutes, onSelect)
-    Caption(stringResource(if (minutes == 0) R.string.settings_idleEndOffNote else R.string.settings_idleEndNote))
+    Caption(stringResource(if (minutes == 0) Res.string.settings_idleEndOffNote else Res.string.settings_idleEndNote))
 }
 
 /**
@@ -112,8 +148,12 @@ internal fun IdleEnd(
  */
 @Composable
 internal fun YourFile(open: () -> Unit) =
-    Section(R.string.settings_yourFile) {
-        ActionRow(stringResource(R.string.file_title), stringResource(R.string.settings_yourFileDetail), onClick = open)
+    Section(Res.string.settings_yourFile) {
+        ActionRow(
+            stringResource(Res.string.file_title),
+            stringResource(Res.string.settings_yourFileDetail),
+            onClick = open,
+        )
     }
 
 /**
@@ -127,14 +167,14 @@ internal fun KettleSection(
     version: String?,
     contact: ContactActions,
     openSupport: () -> Unit,
-) = Section(R.string.settings_kettle) {
+) = Section(Res.string.settings_kettle) {
     var tipped by remember { mutableStateOf(false) }
     // Again each time Settings shows from under the Support sheet a tip was made in: it stays composed there.
     val uncovered = LocalUncovered.current
     LaunchedEffect(supporter, uncovered) { tipped = withContext(Dispatchers.IO) { supporter.read().hasTipped } }
     ActionRow(
-        stringResource(R.string.support_row),
-        stringResource(if (tipped) R.string.support_rowDetailTipped else R.string.support_rowDetail),
+        stringResource(Res.string.support_row),
+        stringResource(if (tipped) Res.string.support_rowDetailTipped else Res.string.support_rowDetail),
         onClick = openSupport,
     )
     Contact(version, contact)
@@ -152,21 +192,26 @@ private fun Contact(
     contact: ContactActions,
 ) {
     var message by remember { mutableStateOf<String?>(null) }
-    val resources = LocalResources.current
     val openOrCopy = { url: String, fallback: String ->
         message =
             when {
                 contact.openLink(url) -> null
-                contact.copy(fallback) -> resources.getString(R.string.settings_contactCopied, fallback)
-                else -> resources.getString(R.string.settings_contactNoApp)
+                contact.copy(fallback) -> Strings().getString(Res.string.settings_contactCopied, fallback)
+                else -> Strings().getString(Res.string.settings_contactNoApp)
             }
     }
     // Subject only: no body, no device, no logs, or a mail handoff becomes data collection.
-    val subject = Uri.encode(stringResource(R.string.settings_contactSubject, version.orEmpty()))
-    ActionRow(stringResource(R.string.settings_contactEmail), stringResource(R.string.settings_contactEmailDetail)) {
+    val subject = Uri.encode(stringResource(Res.string.settings_contactSubject, version.orEmpty()))
+    ActionRow(
+        stringResource(Res.string.settings_contactEmail),
+        stringResource(Res.string.settings_contactEmailDetail),
+    ) {
         openOrCopy("mailto:$FEEDBACK_EMAIL?subject=$subject", FEEDBACK_EMAIL)
     }
-    ActionRow(stringResource(R.string.settings_contactIssues), stringResource(R.string.settings_contactIssuesDetail)) {
+    ActionRow(
+        stringResource(Res.string.settings_contactIssues),
+        stringResource(Res.string.settings_contactIssuesDetail),
+    ) {
         openOrCopy(ISSUES_URL, ISSUES_URL)
     }
     message?.let { Outcome(it, accent = false) }
@@ -174,17 +219,17 @@ private fun Contact(
 
 private val APPEARANCE =
     listOf(
-        ThemePreference.LIGHT to R.string.settings_light,
-        ThemePreference.DARK to R.string.settings_dark,
-        ThemePreference.SYSTEM to R.string.settings_system,
+        ThemePreference.LIGHT to Res.string.settings_light,
+        ThemePreference.DARK to Res.string.settings_dark,
+        ThemePreference.SYSTEM to Res.string.settings_system,
     )
 
 // No "system" option: the device's measurement system only seeds the first value, and unlike the color
 // scheme nothing about it changes while the app is open.
 private val UNITS =
     listOf(
-        UnitSystem.METRIC to R.string.settings_metric,
-        UnitSystem.IMPERIAL to R.string.settings_imperial,
+        UnitSystem.METRIC to Res.string.settings_metric,
+        UnitSystem.IMPERIAL to Res.string.settings_imperial,
     )
 
 /** Constants, not locale keys: a translator who "fixed" either would break the only feedback channel. */

@@ -2,7 +2,6 @@ package com.casco.kettle.shell.widget
 
 import android.content.Context
 import android.content.Intent
-import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,10 +42,10 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.shell.MainActivity
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.DiskFiles
 import com.casco.kettle.shell.files.StoragePaths
 import com.casco.kettle.shell.home.weekLabel
+import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.Section
@@ -55,6 +54,16 @@ import com.casco.kettle.shell.theme.DarkColors
 import com.casco.kettle.shell.theme.KettleColors
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.LightColors
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.build_startAccessibility
+import com.casco.kettle.ui.res.format_listSeparator
+import com.casco.kettle.ui.res.programDetail_start
+import com.casco.kettle.ui.res.today_restDayTitle
+import com.casco.kettle.ui.res.widget_noWorkouts
+import com.casco.kettle.ui.res.widget_openKettle
+import com.casco.kettle.ui.res.widget_openLibrary
+import com.casco.kettle.ui.res.widget_openPreview
+import com.casco.kettle.ui.res.widget_openToday
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
@@ -111,8 +120,8 @@ private suspend fun Context.readWidgetState(): WidgetState =
 @Composable
 internal fun NextUpWidgetContent(state: WidgetState) {
     val context = LocalContext.current
-    val resources = context.resources
-    val layout = WidgetLayout.of(LocalSize.current, resources.configuration.fontScale)
+    val strings = Strings()
+    val layout = WidgetLayout.of(LocalSize.current, context.resources.configuration.fontScale)
     Box(
         GlanceModifier
             .fillMaxSize()
@@ -126,33 +135,33 @@ internal fun NextUpWidgetContent(state: WidgetState) {
             }
 
             is WidgetState.Rest -> {
-                val title = resources.getString(R.string.today_restDayTitle)
-                val week = resources.weekLabel(state.weekNumber, state.weekDay)
+                val title = strings.getString(Res.string.today_restDayTitle)
+                val week = strings.weekLabel(state.weekNumber, state.weekDay)
                 Words(
                     title,
                     listOf(week).filter { layout.showDetail },
                     layout.copy(start = StartPlace.None),
                     Tap(
-                        resources.getString(R.string.widget_openToday, "$title · $week"),
+                        strings.getString(Res.string.widget_openToday, "$title · $week"),
                         context.open(Route(Destination.Today)),
                     ),
                 )
             }
 
             WidgetState.NoWorkouts -> {
-                val line = resources.getString(R.string.widget_noWorkouts)
+                val line = strings.getString(Res.string.widget_noWorkouts)
                 Message(
                     line,
                     layout,
                     Tap(
-                        resources.getString(R.string.widget_openLibrary, line),
+                        strings.getString(Res.string.widget_openLibrary, line),
                         context.open(Route.of(Section.WORKOUTS)),
                     ),
                 )
             }
 
             WidgetState.Unreadable -> {
-                val line = resources.getString(R.string.widget_openKettle)
+                val line = strings.getString(Res.string.widget_openKettle)
                 Message(line, layout, Tap(line, context.open(Route(Destination.Today))))
             }
         }
@@ -166,18 +175,18 @@ private fun Queued(
     layout: WidgetLayout,
 ) {
     val context = LocalContext.current
-    val resources = context.resources
+    val strings = Strings()
     val start = RunnerStart.Planned(queued.start)
-    val week = queued.weekNumber?.let { resources.weekLabel(it, queued.weekDay) }
-    val equipment = resources.equipmentLine(queued, layout)
+    val week = queued.weekNumber?.let { strings.weekLabel(it, queued.weekDay) }
+    val equipment = strings.equipmentLine(queued, layout)
     val words: @Composable (GlanceModifier) -> Unit = { modifier ->
         Words(
             queued.workout,
             listOfNotNull(week?.takeIf { layout.showDetail }, equipment),
             layout,
             Tap(
-                resources.getString(
-                    R.string.widget_openPreview,
+                strings.getString(
+                    Res.string.widget_openPreview,
                     listOfNotNull(queued.workout, week, equipment).joinToString(" · "),
                 ),
                 context.open(Route(Destination.WorkoutPreview, start.routeParams())),
@@ -218,9 +227,10 @@ private fun StartButton(
     modifier: GlanceModifier = GlanceModifier,
 ) {
     val context = LocalContext.current
-    val description = context.getString(R.string.build_startAccessibility, queued.workout)
+    val strings = Strings()
+    val description = strings.getString(Res.string.build_startAccessibility, queued.workout)
     Button(
-        text = context.getString(R.string.programDetail_start),
+        text = strings.getString(Res.string.programDetail_start),
         onClick = context.open(Route(Destination.Session, RunnerStart.Planned(queued.start).routeParams())),
         modifier =
             modifier
@@ -238,14 +248,14 @@ private fun StartButton(
 }
 
 /** "You'll need" as the preview names it, on one line, or null for a workout that lists none. */
-private fun Resources.equipmentLine(
+private fun Strings.equipmentLine(
     queued: WidgetState.Queued,
     layout: WidgetLayout,
 ): String? {
     // With no week line, the equipment has its room.
     val shown = layout.showEquipment || (queued.weekNumber == null && layout.showDetail)
     if (!shown || queued.equipment.isEmpty()) return null
-    return queued.equipment.joinToString(getString(R.string.format_listSeparator))
+    return queued.equipment.joinToString(getString(Res.string.format_listSeparator))
 }
 
 /**

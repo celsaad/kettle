@@ -38,7 +38,7 @@ import java.util.Locale
 /**
  * `:strings`' Compose dialect read back through Compose Multiplatform's own converter and formatter,
  * against the bundles it came from: what the converter does with an escape is the part `:strings`' own
- * tests can only assume. `:app`'s `GeneratedStringsTest`, over `Res` instead of `R`.
+ * tests can only assume. `:app`'s `GeneratedStringsTest` does it for the few strings `R` has.
  */
 @RunWith(RobolectricTestRunner::class)
 class ComposeStringsTest {
@@ -76,6 +76,17 @@ class ComposeStringsTest {
             { pluralText(Res.plurals.format_session, Res.string.format_session_zero, 1) },
         )
         shows("0 sessions", "1 session")
+    }
+
+    // Kinyarwanda, which Compose has no plural rules for and threw on.
+    @Test
+    @Config(qualifiers = "rw")
+    fun `a count in a language with no plural rules reads as English's other form`() {
+        render(
+            { pluralText(Res.plurals.format_session, Res.string.format_session_zero, 0) },
+            { pluralText(Res.plurals.format_session, Res.string.format_session_zero, 2) },
+        )
+        shows("0 sessions", "2 sessions")
     }
 
     @Test

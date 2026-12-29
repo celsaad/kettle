@@ -1,9 +1,9 @@
 package com.casco.kettle.shell.runner
 
-import androidx.test.core.app.ApplicationProvider
 import com.casco.kettle.domain.LoggedUnit
 import com.casco.kettle.domain.PreviousSet
 import com.casco.kettle.domain.UnitSystem
+import com.casco.kettle.shell.i18n.Strings
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,9 +17,9 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "pt")
 class LoggedTextTest {
-    private val resources = ApplicationProvider.getApplicationContext<android.app.Application>().resources
+    private val strings = Strings()
 
-    private fun text(logged: LoggedUnit) = resources.loggedText(logged, UnitSystem.METRIC)
+    private fun text(logged: LoggedUnit) = strings.loggedText(logged, UnitSystem.METRIC)
 
     @Test
     fun `a set says its number and what was logged in it`() {

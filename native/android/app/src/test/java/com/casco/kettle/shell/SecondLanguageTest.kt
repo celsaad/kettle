@@ -20,7 +20,8 @@ import org.robolectric.android.controller.ActivityController
 
 /**
  * A phone whose first language Kettle lacks reads its second (#742), in `Res` as in `R`: Home's gear is
- * named from `Res`, and what it should say is asked of `R`, which Android resolves over the whole list.
+ * named from `Res`, and `R`, which Android resolves over the whole list, is asked for one of the few words it
+ * still has (`:strings`' `PLATFORM_KEYS`).
  */
 @RunWith(RobolectricTestRunner::class)
 class SecondLanguageTest {
@@ -45,8 +46,11 @@ class SecondLanguageTest {
 
     private fun open(): ActivityController<MainActivity> = Robolectric.buildActivity(MainActivity::class.java).setup()
 
-    private fun assertGearReads(expected: String) {
-        assertEquals("R", expected, app.getString(R.string.common_settings))
+    private fun assertGearReads(
+        expected: String,
+        start: String,
+    ) {
+        assertEquals("R", start, app.getString(R.string.programDetail_start))
         compose.onNodeWithContentDescription(expected).assertExists()
     }
 
@@ -55,19 +59,19 @@ class SecondLanguageTest {
         setPhoneLanguages("eo,pt-BR")
         open()
 
-        assertGearReads("Configurações")
+        assertGearReads("Configurações", start = "Iniciar")
     }
 
     @Test
     fun `the second language is read when the phone's languages change with the app open`() {
         val activity = open()
-        assertGearReads("Settings")
+        assertGearReads("Settings", start = "Start")
 
         val changed = setPhoneLanguages("eo,pt-BR")
         app.onConfigurationChanged(changed)
         activity.configurationChange(changed)
 
-        assertGearReads("Configurações")
+        assertGearReads("Configurações", start = "Iniciar")
     }
 
     /** What Android does to the default list, unheard here, before it tells the app anything. */

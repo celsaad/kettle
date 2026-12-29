@@ -2,14 +2,21 @@ package com.casco.kettle.shell.runner
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.casco.kettle.domain.RunnerStep
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.formatClock
-import com.casco.kettle.shell.i18n.pluralText
+import com.casco.kettle.shell.i18n.strings
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.session_amrap_roundDone
+import com.casco.kettle.ui.res.session_forTime_roundsOf
+import com.casco.kettle.ui.res.session_forTime_roundsOf_zero
+import com.casco.kettle.ui.res.session_forTime_stopped
+import com.casco.kettle.ui.res.session_interval_repsIntoRound
+import com.casco.kettle.ui.res.session_logged_round
+import com.casco.kettle.ui.res.session_undo
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * A for time (#649): AMRAP's screen with the clock counting up and the rounds counted against the target,
@@ -23,7 +30,7 @@ internal fun ForTimeScreen(
     step: RunnerStep.Interval,
     context: StepContext,
 ) {
-    val resources = LocalResources.current
+    val strings = strings()
     val inputs = context.snapshot.inputs
     val rounds = inputs.roundsCompleted
     val target = step.targetRounds ?: 1
@@ -31,7 +38,7 @@ internal fun ForTimeScreen(
     val capped = !step.countUp
     StepLayout(
         top = {
-            StepHeader(resources.stepLabel(step, inputs), step.exerciseName, resources.circuitSpoken(step))
+            StepHeader(strings.stepLabel(step, inputs), step.exerciseName, strings.circuitSpoken(step))
             StepNotes(step.notes)
         },
         middle = {
@@ -39,7 +46,7 @@ internal fun ForTimeScreen(
             if (held != null) {
                 // Drawn still, and said so: a clock that stopped ticking reads as frozen to the eye only.
                 val time = formatClock(held.toDouble())
-                val stopped = stringResource(R.string.session_forTime_stopped, time)
+                val stopped = stringResource(Res.string.session_forTime_stopped, time)
                 Numeral(time, CLOCK_NUMERAL, Modifier.semantics { stateDescription = stopped })
             } else {
                 Numeral(formatClock(context.elapsed.toDouble()), CLOCK_NUMERAL, color = clockInk(context.paused))
@@ -47,8 +54,8 @@ internal fun ForTimeScreen(
             }
             val count =
                 pluralText(
-                    R.plurals.session_forTime_roundsOf,
-                    R.string.session_forTime_roundsOf_zero,
+                    Res.plurals.session_forTime_roundsOf,
+                    Res.string.session_forTime_roundsOf_zero,
                     target.toInt(),
                     "$rounds",
                 )
@@ -58,7 +65,7 @@ internal fun ForTimeScreen(
             IntervalLoad(context)
             if (held == null && capped && context.remaining <= LAST_MINUTE_SEC) {
                 Stepper(
-                    stringResource(R.string.session_interval_repsIntoRound, "${rounds + 1}"),
+                    stringResource(Res.string.session_interval_repsIntoRound, "${rounds + 1}"),
                     inputs.extraReps,
                     context,
                     onSet = context::setExtraReps,
@@ -67,7 +74,7 @@ internal fun ForTimeScreen(
         },
         controls = {
             if (held == null && rounds > 0) {
-                LoggedPanel(stringResource(R.string.session_logged_round, "$rounds")) {
+                LoggedPanel(stringResource(Res.string.session_logged_round, "$rounds")) {
                     context.setRounds(rounds - 1)
                 }
             }
@@ -85,13 +92,13 @@ private fun ForTimeRow(
     target: Long,
 ) {
     if (held) {
-        val undo = RowAction(stringResource(R.string.session_undo), null, { context.setRounds(target - 1) })
+        val undo = RowAction(stringResource(Res.string.session_undo), null, { context.setRounds(target - 1) })
         BottomRow(doneAction(context), back = { context.prev() }, side = undo)
     } else {
         // AMRAP's, sized for two digits and keeping the round in the main slot while paused (#566, #521).
         val round = rounds + 1
-        val twoDigits = ROUND_DIGITS.map { stringResource(R.string.session_amrap_roundDone, "$it$it") }
-        val label = stringResource(R.string.session_amrap_roundDone, "$round")
+        val twoDigits = ROUND_DIGITS.map { stringResource(Res.string.session_amrap_roundDone, "$it$it") }
+        val label = stringResource(Res.string.session_amrap_roundDone, "$round")
         val roundDone = RowAction(label, null, { context.setRounds(round) }, listOf(label) + twoDigits)
         BottomRow(roundDone, back = { context.prev() }, side = pauseAction(context))
     }

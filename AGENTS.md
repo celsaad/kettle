@@ -108,9 +108,11 @@ mistake here that cannot be fixed for anyone who has already installed it.
 - `native/android/` — the app: a Kotlin Multiplatform `:shared` module (the domain port), a
   Compose `:app`, `:ui`, the Compose Multiplatform module M8 moves the screens into (#407; empty but
   for its common `pluralText` until then, and nothing Android-only in its `commonMain`), and
-  `:strings`, which generates `:app`'s string resources and `:ui`'s `Res` from the locale bundles
-  on every build (never committed; plurals go through
-  `pluralText`, not `pluralStringResource`), `:theme`, which generates its Compose theme from
+  `:strings`, which generates `:ui`'s `Res` from the locale bundles on every build, and `:app`'s
+  `strings.xml` with only the few strings Android reads from XML (`PLATFORM_KEYS`; neither is ever
+  committed, a composable reads `Res` with `stringResource` and anything else through `Strings` in
+  `shell/i18n/`, and plurals go through `pluralText`, not `pluralStringResource`), `:theme`, which
+  generates its Compose theme from
   `theme.json` the same way and copies the fonts its `Fonts` names out of
   `native/android/theme/fonts` (committed, with their OFL licences), and `:art`, which turns `content/art/*.svg` into
   VectorDrawables and fails the build on any SVG outside the subset `content/art/README.md`

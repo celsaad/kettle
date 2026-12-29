@@ -2,8 +2,16 @@ package com.casco.kettle.shell.importer
 
 import com.casco.kettle.domain.AssistantBrief
 import com.casco.kettle.domain.Library
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.ShippedContent
+import com.casco.kettle.shell.i18n.Strings
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.import_brief_exercisesLabel
+import com.casco.kettle.ui.res.import_brief_inventoryHeading
+import com.casco.kettle.ui.res.import_brief_none
+import com.casco.kettle.ui.res.import_brief_programsLabel
+import com.casco.kettle.ui.res.import_brief_prompt
+import com.casco.kettle.ui.res.import_brief_schemaHeading
+import com.casco.kettle.ui.res.import_brief_workoutsLabel
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,15 +31,16 @@ class AssistantBriefWordsTest {
 
     @Test
     fun asksForAFormatAndNeverForTrainingContent() {
+        val strings = Strings()
         val words =
             AssistantBrief.Words(
-                prompt = app.getString(R.string.import_brief_prompt),
-                inventoryHeading = app.getString(R.string.import_brief_inventoryHeading),
-                exercisesLabel = app.getString(R.string.import_brief_exercisesLabel),
-                workoutsLabel = app.getString(R.string.import_brief_workoutsLabel),
-                programsLabel = app.getString(R.string.import_brief_programsLabel),
-                none = app.getString(R.string.import_brief_none),
-                schemaHeading = app.getString(R.string.import_brief_schemaHeading),
+                prompt = strings.getString(Res.string.import_brief_prompt),
+                inventoryHeading = strings.getString(Res.string.import_brief_inventoryHeading),
+                exercisesLabel = strings.getString(Res.string.import_brief_exercisesLabel),
+                workoutsLabel = strings.getString(Res.string.import_brief_workoutsLabel),
+                programsLabel = strings.getString(Res.string.import_brief_programsLabel),
+                none = strings.getString(Res.string.import_brief_none),
+                schemaHeading = strings.getString(Res.string.import_brief_schemaHeading),
             )
         val empty = Library(1, emptyList(), emptyList(), emptyList())
         val brief = AssistantBrief.build(empty, words, ShippedContent(app.assets).librarySchema()).lowercase()

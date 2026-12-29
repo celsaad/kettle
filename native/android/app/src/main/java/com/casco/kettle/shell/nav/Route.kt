@@ -1,10 +1,19 @@
 package com.casco.kettle.shell.nav
 
 import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.SessionParams
 import com.casco.kettle.shell.R
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.tabs_library
+import com.casco.kettle.ui.res.tabs_progress
+import com.casco.kettle.ui.res.tabs_sections_exercises
+import com.casco.kettle.ui.res.tabs_sections_overview
+import com.casco.kettle.ui.res.tabs_sections_programs
+import com.casco.kettle.ui.res.tabs_sections_sessions
+import com.casco.kettle.ui.res.tabs_sections_workouts
+import com.casco.kettle.ui.res.tabs_today
+import org.jetbrains.compose.resources.StringResource
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
@@ -46,12 +55,12 @@ enum class Destination(
 /** The tab bar's destinations, in bar order. */
 enum class Tab(
     val destination: Destination,
-    @StringRes val label: Int,
+    val label: StringResource,
     @DrawableRes val icon: Int,
 ) {
-    Today(Destination.Today, R.string.tabs_today, R.drawable.tab_today),
-    Library(Destination.Library, R.string.tabs_library, R.drawable.tab_library),
-    Progress(Destination.Progress, R.string.tabs_progress, R.drawable.tab_progress),
+    Today(Destination.Today, Res.string.tabs_today, R.drawable.tab_today),
+    Library(Destination.Library, Res.string.tabs_library, R.drawable.tab_library),
+    Progress(Destination.Progress, Res.string.tabs_progress, R.drawable.tab_progress),
     ;
 
     companion object {
@@ -271,13 +280,13 @@ const val SECTION = "section"
 enum class Section(
     val param: String,
     val tab: Tab,
-    @StringRes val label: Int,
+    val label: StringResource,
 ) {
-    WORKOUTS("workouts", Tab.Library, R.string.tabs_sections_workouts),
-    PROGRAMS("programs", Tab.Library, R.string.tabs_sections_programs),
-    EXERCISES("exercises", Tab.Library, R.string.tabs_sections_exercises),
-    OVERVIEW("overview", Tab.Progress, R.string.tabs_sections_overview),
-    SESSIONS("sessions", Tab.Progress, R.string.tabs_sections_sessions),
+    WORKOUTS("workouts", Tab.Library, Res.string.tabs_sections_workouts),
+    PROGRAMS("programs", Tab.Library, Res.string.tabs_sections_programs),
+    EXERCISES("exercises", Tab.Library, Res.string.tabs_sections_exercises),
+    OVERVIEW("overview", Tab.Progress, Res.string.tabs_sections_overview),
+    SESSIONS("sessions", Tab.Progress, Res.string.tabs_sections_sessions),
     ;
 
     companion object {

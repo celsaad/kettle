@@ -4,10 +4,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.res.stringResource
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.DialogAction
 import com.casco.kettle.shell.theme.KettleAlertDialog
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.unsaved_discard
+import com.casco.kettle.ui.res.unsaved_discardBody
+import com.casco.kettle.ui.res.unsaved_discardTitle
+import com.casco.kettle.ui.res.unsaved_discardTitleUnnamed
+import com.casco.kettle.ui.res.unsaved_keepEditing
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Lets the navigator ask the stacked screen this is read in what it holds unsaved (#569), so a link that
@@ -38,13 +43,13 @@ internal fun ArrivalConfirm(navigator: Navigator) {
     val held = navigator.confirming ?: return
     // The name is the user's, interpolated rather than translated.
     val title =
-        held.name?.let { stringResource(R.string.unsaved_discardTitle, it) }
-            ?: stringResource(R.string.unsaved_discardTitleUnnamed)
+        held.name?.let { stringResource(Res.string.unsaved_discardTitle, it) }
+            ?: stringResource(Res.string.unsaved_discardTitleUnnamed)
     KettleAlertDialog(
         title = title,
-        body = stringResource(R.string.unsaved_discardBody),
+        body = stringResource(Res.string.unsaved_discardBody),
         onDismissRequest = navigator::keepEditing,
-        confirm = DialogAction(stringResource(R.string.unsaved_discard), navigator::discardAndArrive),
-        dismiss = DialogAction(stringResource(R.string.unsaved_keepEditing), navigator::keepEditing),
+        confirm = DialogAction(stringResource(Res.string.unsaved_discard), navigator::discardAndArrive),
+        dismiss = DialogAction(stringResource(Res.string.unsaved_keepEditing), navigator::keepEditing),
     )
 }

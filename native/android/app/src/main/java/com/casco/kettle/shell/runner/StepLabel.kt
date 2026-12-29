@@ -1,12 +1,28 @@
 package com.casco.kettle.shell.runner
 
-import android.content.res.Resources
 import com.casco.kettle.domain.IntervalVariant
 import com.casco.kettle.domain.RunnerStep
 import com.casco.kettle.domain.StepInputs
 import com.casco.kettle.domain.isMinute
 import com.casco.kettle.domain.jsNumber
-import com.casco.kettle.shell.R
+import com.casco.kettle.shell.i18n.Strings
+import com.casco.kettle.shell.timeline.circuitWord
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.format_metres
+import com.casco.kettle.ui.res.session_circuit_accessibility
+import com.casco.kettle.ui.res.session_header_amrap
+import com.casco.kettle.ui.res.session_header_cardio
+import com.casco.kettle.ui.res.session_header_circuit
+import com.casco.kettle.ui.res.session_header_emomInterval
+import com.casco.kettle.ui.res.session_header_emomMinute
+import com.casco.kettle.ui.res.session_header_forTime
+import com.casco.kettle.ui.res.session_header_forTimeFinished
+import com.casco.kettle.ui.res.session_header_hold
+import com.casco.kettle.ui.res.session_header_loadedDistance
+import com.casco.kettle.ui.res.session_header_reps
+import com.casco.kettle.ui.res.session_header_rest
+import com.casco.kettle.ui.res.session_header_work
+import org.jetbrains.compose.resources.StringResource
 
 // The step header's label line (#409), and what a reader hears for it inside a circuit.
 
@@ -16,7 +32,7 @@ import com.casco.kettle.shell.R
  * An AMRAP's is the round under way, which only its [inputs] know (#417); a for time's counts it against
  * the target, or says the run is finished once the last round has stopped the clock (#649).
  */
-fun Resources.stepLabel(
+fun Strings.stepLabel(
     step: RunnerStep,
     inputs: StepInputs,
 ): String {
@@ -25,7 +41,7 @@ fun Resources.stepLabel(
     // Placeholders by name, alphabetically: circuit, index, total.
     if (circuit != null) {
         return getString(
-            R.string.session_header_circuit,
+            Res.string.session_header_circuit,
             circuitWord(circuit.name),
             "${circuit.round}",
             "${circuit.rounds}",
@@ -33,20 +49,20 @@ fun Resources.stepLabel(
     }
     return when (step) {
         is RunnerStep.Reps -> {
-            getString(R.string.session_header_reps, "${step.setIndex}", "${step.setTotal}")
+            getString(Res.string.session_header_reps, "${step.setIndex}", "${step.setTotal}")
         }
 
         is RunnerStep.Hold -> {
-            getString(R.string.session_header_hold, "${step.setIndex}", "${step.setTotal}")
+            getString(Res.string.session_header_hold, "${step.setIndex}", "${step.setTotal}")
         }
 
         is RunnerStep.LoadedDistance -> {
-            val distance = getString(R.string.format_metres, jsNumber(step.distanceMeters))
-            getString(R.string.session_header_loadedDistance, distance, "${step.setIndex}", "${step.setTotal}")
+            val distance = getString(Res.string.format_metres, jsNumber(step.distanceMeters))
+            getString(Res.string.session_header_loadedDistance, distance, "${step.setIndex}", "${step.setTotal}")
         }
 
         is RunnerStep.Rest -> {
-            getString(R.string.session_header_rest)
+            getString(Res.string.session_header_rest)
         }
 
         is RunnerStep.Interval -> {
@@ -55,7 +71,7 @@ fun Resources.stepLabel(
     }
 }
 
-private fun Resources.intervalLabel(
+private fun Strings.intervalLabel(
     step: RunnerStep.Interval,
     inputs: StepInputs,
 ): String {
@@ -63,30 +79,30 @@ private fun Resources.intervalLabel(
     val total = "${step.setTotal}"
     val round = inputs.roundsCompleted + 1
     return when (step.variant) {
-        IntervalVariant.HIIT -> getString(R.string.session_header_work, index, total)
+        IntervalVariant.HIIT -> getString(Res.string.session_header_work, index, total)
         IntervalVariant.EMOM -> getString(emomLabel(step), index, total)
-        IntervalVariant.AMRAP -> getString(R.string.session_header_amrap, "$round")
+        IntervalVariant.AMRAP -> getString(Res.string.session_header_amrap, "$round")
         IntervalVariant.FOR_TIME -> forTimeLabel(step, inputs, round)
-        IntervalVariant.CARDIO -> getString(R.string.session_header_cardio)
+        IntervalVariant.CARDIO -> getString(Res.string.session_header_cardio)
     }
 }
 
-private fun Resources.forTimeLabel(
+private fun Strings.forTimeLabel(
     step: RunnerStep.Interval,
     inputs: StepInputs,
     round: Long,
 ): String {
-    if (inputs.finishedAtSec != null) return getString(R.string.session_header_forTimeFinished)
+    if (inputs.finishedAtSec != null) return getString(Res.string.session_header_forTimeFinished)
     val target = step.targetRounds ?: 1
-    return getString(R.string.session_header_forTime, "${minOf(round, target)}", "$target")
+    return getString(Res.string.session_header_forTime, "${minOf(round, target)}", "$target")
 }
 
 /** "Minute" only where an interval is one; a 40-second EMOM counts intervals. */
-private fun emomLabel(step: RunnerStep.Interval): Int =
+private fun emomLabel(step: RunnerStep.Interval): StringResource =
     if (step.isMinute) {
-        R.string.session_header_emomMinute
+        Res.string.session_header_emomMinute
     } else {
-        R.string.session_header_emomInterval
+        Res.string.session_header_emomInterval
     }
 
 /**
@@ -95,11 +111,11 @@ private fun emomLabel(step: RunnerStep.Interval): Int =
  * carries the position of the work it follows, and a description replaces the words it describes, so a
  * reader would hear the finished member's position and never "Rest".
  */
-fun Resources.circuitSpoken(step: RunnerStep): String? =
+fun Strings.circuitSpoken(step: RunnerStep): String? =
     step.circuit?.takeIf { step !is RunnerStep.Rest }?.let {
         // Placeholders by name, alphabetically: circuit, index, member, memberTotal, total.
         getString(
-            R.string.session_circuit_accessibility,
+            Res.string.session_circuit_accessibility,
             circuitWord(it.name),
             "${it.round}",
             "${it.member}",
@@ -107,11 +123,3 @@ fun Resources.circuitSpoken(step: RunnerStep): String? =
             "${it.rounds}",
         )
     }
-
-/**
- * A circuit's own name, verbatim (#699), or the word "Circuit" where it has none or only spaces: what its
- * labels open with. The runner's screens still read R through Resources; the Res twin is
- * `shell/timeline/CircuitWord.kt`'s, and the two merge when the runner moves to Res (#593).
- */
-fun Resources.circuitWord(name: String?): String =
-    name?.takeIf { it.isNotBlank() } ?: getString(R.string.session_circuit_word)

@@ -4,11 +4,16 @@ import androidx.compose.runtime.Composable
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.jsNumber
 import com.casco.kettle.domain.toDisplayWeight
-import org.jetbrains.compose.resources.stringResource
 
-/** A stored weight in the reader's own unit with its unit, "60 kg". The runner has its own until #593. */
+/** A stored weight in the reader's own unit with its unit, "60 kg". */
 @Composable
 fun weightText(
     kg: Double,
     units: UnitSystem,
-): String = "${jsNumber(toDisplayWeight(kg, units))} ${stringResource(weightUnitName(units))}"
+): String = strings().weightText(kg, units)
+
+/** [weightText] as a plain function, for words said outside a composition too. */
+fun Strings.weightText(
+    kg: Double,
+    units: UnitSystem,
+): String = "${jsNumber(toDisplayWeight(kg, units))} ${getString(weightUnit(units))}"

@@ -38,12 +38,21 @@ class LocalePreviewsTest {
         assertShown("保存", "「Turkish get-up」を完全に削除します。", "0セッション", "1セッション", "2セッション")
 
     @Test
-    fun `the catalogue lists every key in the English bundle, plurals with their zero branch`() {
+    fun `the catalogue lists every key in the English bundle, plurals with their zero branch and fallback`() {
         val locales = File(checkNotNull(System.getProperty("kettle.localesDir")) { "set by Gradle" })
         val expected =
             parseBundle(locales.resolve("en.json").readText())
-                .flatMap { if (it is PluralEntry) listOf(it.name, "${it.name}_zero") else listOf(it.name) }
-                .toSet()
+                .flatMap {
+                    if (it is PluralEntry) {
+                        listOf(
+                            it.name,
+                            "${it.name}_zero",
+                            "${it.name}_other",
+                        )
+                    } else {
+                        listOf(it.name)
+                    }
+                }.toSet()
 
         assertEquals(expected, generatedResources().map { it.first }.toSet())
     }

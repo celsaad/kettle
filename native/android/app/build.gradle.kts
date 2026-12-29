@@ -27,7 +27,7 @@ android {
         versionCode = providers.gradleProperty("kettle.versionCode").get().toInt()
         versionName = providers.gradleProperty("kettle.versionName").get()
         // Lowercase, as the launcher has always shown it. A placeholder rather than a string resource,
-        // so `R.string` stays the strings generated from the bundles.
+        // so `R.string` stays the ones generated from the bundles.
         manifestPlaceholders["appName"] = "kettle"
     }
 
@@ -303,7 +303,7 @@ dependencies {
 
     implementation(project(":shared"))
     // The Compose Multiplatform UI M8 moves the screens into (#407). Until they move, `:app` reads its
-    // `Res` (the strings, #590-#593) beside `R`.
+    // strings from there (`Res`); `R` keeps only the few Android reads from XML.
     implementation(project(":ui"))
     stringsGenerator(project(":strings"))
     themeGenerator(project(":theme"))

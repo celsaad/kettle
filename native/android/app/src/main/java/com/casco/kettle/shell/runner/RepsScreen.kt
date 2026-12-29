@@ -26,8 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -50,10 +48,36 @@ import com.casco.kettle.domain.repsTarget
 import com.casco.kettle.domain.toDisplayWeight
 import com.casco.kettle.domain.weightStep
 import com.casco.kettle.shell.R
+import com.casco.kettle.shell.i18n.strings
+import com.casco.kettle.shell.i18n.weightText
 import com.casco.kettle.shell.i18n.weightUnit
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_decrease
+import com.casco.kettle.ui.res.common_increase
+import com.casco.kettle.ui.res.session_reps_addLoad
+import com.casco.kettle.ui.res.session_reps_adoptPrevious
+import com.casco.kettle.ui.res.session_reps_bodyweightAbbr
+import com.casco.kettle.ui.res.session_reps_decreaseLoad
+import com.casco.kettle.ui.res.session_reps_effortLabel
+import com.casco.kettle.ui.res.session_reps_increaseLoad
+import com.casco.kettle.ui.res.session_reps_lastRound
+import com.casco.kettle.ui.res.session_reps_loadAccessibilityBodyweight
+import com.casco.kettle.ui.res.session_reps_loadAccessibilityHeaded
+import com.casco.kettle.ui.res.session_reps_loadAccessibilityWeighted
+import com.casco.kettle.ui.res.session_reps_loadLabel
+import com.casco.kettle.ui.res.session_reps_logSet
+import com.casco.kettle.ui.res.session_reps_repsDone
+import com.casco.kettle.ui.res.session_reps_repsDoneAccessibility
+import com.casco.kettle.ui.res.session_reps_repsDoneAimTarget
+import com.casco.kettle.ui.res.session_reps_repsDoneTarget
+import com.casco.kettle.ui.res.session_reps_repsLabel
+import com.casco.kettle.ui.res.session_reps_tryLoad
+import com.casco.kettle.ui.res.units_kgSpoken
+import com.casco.kettle.ui.res.units_lbSpoken
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Reps: no clock, so no Pause. The numerals open the pad and the −/+ nudge; the load is in the user's
@@ -70,11 +94,11 @@ internal fun RepsScreen(
         // From 840dp the exercise, its load and Log set go left of the counter (#684).
         split = true,
         top = {
-            val resources = LocalResources.current
+            val strings = strings()
             StepHeader(
-                resources.stepLabel(step, context.snapshot.inputs),
+                strings.stepLabel(step, context.snapshot.inputs),
                 step.exerciseName,
-                resources.circuitSpoken(step),
+                strings.circuitSpoken(step),
             )
             // In a short room the load comes straight after the name, ahead of Sets, Swap and the note
             // (#721): at 320×480dp and 200% text, Log set on its own line over Back left the scroll room
@@ -95,7 +119,7 @@ internal fun RepsScreen(
                 val load = loadVisibility(step, context)
                 when {
                     !inCircuit || load.visible -> LoadControl(context)
-                    else -> OutlinedPill(stringResource(R.string.session_reps_addLoad), load.reveal)
+                    else -> OutlinedPill(stringResource(Res.string.session_reps_addLoad), load.reveal)
                 }
                 LastTimeRow(step, context)
             }
@@ -109,7 +133,7 @@ internal fun RepsScreen(
             // What the member did last round, the reference a circuit moves by (#478).
             readings.lastRoundReps?.let { reps ->
                 val round = (step.circuit?.round ?: 1) - 1
-                Secondary(stringResource(R.string.session_reps_lastRound, "$reps", "$round"))
+                Secondary(stringResource(Res.string.session_reps_lastRound, "$reps", "$round"))
             }
         },
         controls = {
@@ -119,7 +143,7 @@ internal fun RepsScreen(
         bottom = {
             BottomRow(
                 RowAction(
-                    stringResource(R.string.session_reps_logSet),
+                    stringResource(Res.string.session_reps_logSet),
                     null,
                     context::advance,
                 ),
@@ -133,9 +157,9 @@ private fun spokenUnit(units: UnitSystem) =
     if (units ==
         UnitSystem.IMPERIAL
     ) {
-        R.string.units_lbSpoken
+        Res.string.units_lbSpoken
     } else {
-        R.string.units_kgSpoken
+        Res.string.units_kgSpoken
     }
 
 /**
@@ -150,9 +174,9 @@ private fun LastTimeRow(
     step: RunnerStep.Reps,
     context: StepContext,
 ) {
-    val resources = LocalResources.current
+    val strings = strings()
     val previous = context.readings.previous as? PreviousSet.Reps
-    val text = previous?.let { resources.previousSetText(it, context.units) }
+    val text = previous?.let { strings.previousSetText(it, context.units) }
     val kg = previous?.weightKg?.takeIf { it > 0 }
     val tryKg = context.readings.tryKg
     // Bodyweight at the top of the range, in Try's place, which it never shares (#714): it names the
@@ -169,7 +193,7 @@ private fun LastTimeRow(
                     style = KettleType.small.copy(color = runnerColors.textSecondary),
                     description =
                         stringResource(
-                            R.string.session_reps_adoptPrevious,
+                            Res.string.session_reps_adoptPrevious,
                             stringResource(spokenUnit(context.units)),
                             jsNumber(toDisplayWeight(kg, context.units)),
                         ),
@@ -182,7 +206,7 @@ private fun LastTimeRow(
         Box(Modifier.weight(1f)) { PreviousRow(text, context.readings.beatsBest, adopt) }
         if (tryKg != null) {
             OutlinedPill(
-                stringResource(R.string.session_reps_tryLoad, resources.weightText(tryKg, context.units)),
+                stringResource(Res.string.session_reps_tryLoad, strings.weightText(tryKg, context.units)),
                 { context.pickLoad(tryKg, step.targetReps) },
             )
         }
@@ -195,10 +219,10 @@ private fun RepsCounter(
     step: RunnerStep.Reps,
     context: StepContext,
 ) {
-    val resources = LocalResources.current
+    val strings = strings()
     val reps = context.snapshot.inputs.reps
-    val label = stringResource(R.string.session_reps_repsLabel)
-    val padLabel = stringResource(R.string.session_reps_repsDone)
+    val label = stringResource(Res.string.session_reps_repsLabel)
+    val padLabel = stringResource(Res.string.session_reps_repsDone)
     val set = { value: Long -> context.setReps(maxOf(0, value)) }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         // The target above the stepper, as the canvas draws it, not inside it: between − and + it widened the
@@ -208,12 +232,12 @@ private fun RepsCounter(
         val target = repsTargetText(repsTarget(step))
         val aim = context.readings.repProgression as? RepProgression.Aim
         Secondary(
-            aim?.let { stringResource(R.string.session_reps_repsDoneAimTarget, "${it.reps}", target) }
-                ?: stringResource(R.string.session_reps_repsDoneTarget, target),
+            aim?.let { stringResource(Res.string.session_reps_repsDoneAimTarget, "${it.reps}", target) }
+                ?: stringResource(Res.string.session_reps_repsDoneTarget, target),
             Modifier.padding(bottom = REPS_LABEL_GAP),
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(STEPPER_GAP)) {
-            SymbolButton(R.drawable.icon_remove, stringResource(R.string.common_decrease, label), {
+            SymbolButton(R.drawable.icon_remove, stringResource(Res.string.common_decrease, label), {
                 set(reps - 1)
             }, look = SymbolLook.Big)
             Column(
@@ -225,13 +249,13 @@ private fun RepsCounter(
                         )
                     }.semantics {
                         contentDescription =
-                            resources.getString(R.string.session_reps_repsDoneAccessibility, "$reps")
+                            strings.getString(Res.string.session_reps_repsDoneAccessibility, "$reps")
                     },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Numeral("$reps", REPS_NUMERAL)
             }
-            SymbolButton(R.drawable.icon_add, stringResource(R.string.common_increase, label), {
+            SymbolButton(R.drawable.icon_add, stringResource(Res.string.common_increase, label), {
                 set(reps + 1)
             }, look = SymbolLook.Big)
         }
@@ -253,22 +277,22 @@ internal fun LoadControl(
     val kg = context.snapshot.inputs.weightKg
     val display = toDisplayWeight(kg, units)
     val unit = stringResource(weightUnit(units))
-    val padLabel = heading ?: stringResource(R.string.session_reps_loadLabel)
+    val padLabel = heading ?: stringResource(Res.string.session_reps_loadLabel)
     val load =
         if (kg > 0) {
             stringResource(
-                R.string.session_reps_loadAccessibilityWeighted,
+                Res.string.session_reps_loadAccessibilityWeighted,
                 stringResource(spokenUnit(units)),
                 jsNumber(display),
             )
         } else {
-            stringResource(R.string.session_reps_loadAccessibilityBodyweight)
+            stringResource(Res.string.session_reps_loadAccessibilityBodyweight)
         }
     // Each locale punctuates the join: Japanese takes 、 where English takes a comma.
-    val description = heading?.let { stringResource(R.string.session_reps_loadAccessibilityHeaded, it, load) } ?: load
+    val description = heading?.let { stringResource(Res.string.session_reps_loadAccessibilityHeaded, it, load) } ?: load
     val set = { value: Double -> context.setWeight(fromDisplayWeight(maxOf(0.0, value), units)) }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.two)) {
-        SymbolButton(R.drawable.icon_remove, stringResource(R.string.session_reps_decreaseLoad), {
+        SymbolButton(R.drawable.icon_remove, stringResource(Res.string.session_reps_decreaseLoad), {
             set(display - weightStep(units))
         }, look = SymbolLook.Load)
         Column(
@@ -291,7 +315,7 @@ internal fun LoadControl(
                         ) { append(" $unit") }
                     }
                 } else {
-                    AnnotatedString(stringResource(R.string.session_reps_bodyweightAbbr))
+                    AnnotatedString(stringResource(Res.string.session_reps_bodyweightAbbr))
                 },
                 style = KettleType.title,
                 color = runnerColors.text,
@@ -299,7 +323,7 @@ internal fun LoadControl(
                 maxLines = 1,
             )
         }
-        SymbolButton(R.drawable.icon_add, stringResource(R.string.session_reps_increaseLoad), {
+        SymbolButton(R.drawable.icon_add, stringResource(Res.string.session_reps_increaseLoad), {
             set(display + weightStep(units))
         }, look = SymbolLook.Load)
     }
@@ -316,7 +340,7 @@ internal fun LoadControl(
 private fun EffortTrack(context: StepContext) {
     val picked = context.snapshot.inputs.rpe
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.one)) {
-        Secondary(stringResource(R.string.session_reps_effortLabel))
+        Secondary(stringResource(Res.string.session_reps_effortLabel))
         Row(
             Modifier
                 .fillMaxWidth()

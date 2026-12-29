@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.runner
 
-import android.content.res.Resources
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,8 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -38,14 +35,35 @@ import com.casco.kettle.domain.holdTarget
 import com.casco.kettle.domain.jsNumber
 import com.casco.kettle.domain.repsTarget
 import com.casco.kettle.shell.R
-import com.casco.kettle.shell.i18n.pluralText
+import com.casco.kettle.shell.i18n.Strings
+import com.casco.kettle.shell.i18n.strings
 import com.casco.kettle.shell.i18n.timeText
+import com.casco.kettle.shell.i18n.weightText
 import com.casco.kettle.shell.list.ListHeaderRule
 import com.casco.kettle.shell.list.ListRow
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.format_metres
+import com.casco.kettle.ui.res.session_done
+import com.casco.kettle.ui.res.session_header_sets
+import com.casco.kettle.ui.res.session_setsSheet_add
+import com.casco.kettle.ui.res.session_setsSheet_added
+import com.casco.kettle.ui.res.session_setsSheet_count
+import com.casco.kettle.ui.res.session_setsSheet_count_zero
+import com.casco.kettle.ui.res.session_setsSheet_footer
+import com.casco.kettle.ui.res.session_setsSheet_footer_zero
+import com.casco.kettle.ui.res.session_setsSheet_loadedSet
+import com.casco.kettle.ui.res.session_setsSheet_logged
+import com.casco.kettle.ui.res.session_setsSheet_now
+import com.casco.kettle.ui.res.session_setsSheet_planned
+import com.casco.kettle.ui.res.session_setsSheet_remove
+import com.casco.kettle.ui.res.session_setsSheet_summary
+import com.casco.kettle.ui.res.session_setsSheet_summary_zero
+import org.jetbrains.compose.resources.stringResource
 
 // The Sets sheet (#410): this exercise's sets this session, logged, now and planned, where a set is
 // added or the last planned one removed. The same AddSet and DropSet as the −/+ it replaces, and their
@@ -140,7 +158,7 @@ internal fun SetsButton(open: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.one),
     ) {
-        Text(stringResource(R.string.session_header_sets), style = SlotLabel, color = runnerColors.textSecondary)
+        Text(stringResource(Res.string.session_header_sets), style = SlotLabel, color = runnerColors.textSecondary)
         TypeIcon(R.drawable.icon_expand, KettleType.small, runnerColors.textSecondary)
     }
 }
@@ -167,17 +185,17 @@ internal fun SetsSheet(
                 Secondary(
                     if (planned != null) {
                         pluralText(
-                            R.plurals.session_setsSheet_summary,
-                            R.string.session_setsSheet_summary_zero,
+                            Res.plurals.session_setsSheet_summary,
+                            Res.string.session_setsSheet_summary_zero,
                             total,
                             "$planned",
                         )
                     } else {
-                        pluralText(R.plurals.session_setsSheet_count, R.string.session_setsSheet_count_zero, total)
+                        pluralText(Res.plurals.session_setsSheet_count, Res.string.session_setsSheet_count_zero, total)
                     },
                 )
             }
-            FilledPill(stringResource(R.string.session_done), onClose)
+            FilledPill(stringResource(Res.string.session_done), onClose)
         }
         Column {
             model.rows.forEachIndexed { index, row ->
@@ -187,14 +205,18 @@ internal fun SetsSheet(
             }
         }
         OutlineButton(
-            stringResource(R.string.session_setsSheet_add),
+            stringResource(Res.string.session_setsSheet_add),
             { context.addSet() },
             Modifier.fillMaxWidth().padding(top = Spacing.one),
             look = ButtonLook.Compact,
         )
         if (planned != null) {
             Secondary(
-                pluralText(R.plurals.session_setsSheet_footer, R.string.session_setsSheet_footer_zero, planned.toInt()),
+                pluralText(
+                    Res.plurals.session_setsSheet_footer,
+                    Res.string.session_setsSheet_footer_zero,
+                    planned.toInt(),
+                ),
                 Modifier.padding(top = Spacing.two),
             )
         }
@@ -209,20 +231,20 @@ private fun SetRowView(
     context: StepContext,
     removable: Boolean,
 ) {
-    val resources = LocalResources.current
+    val strings = strings()
     val (main, status) =
         when (row) {
             is SetRow.Logged -> {
-                resources.loggedText(row.set, context) to R.string.session_setsSheet_logged
+                strings.loggedText(row.set, context) to Res.string.session_setsSheet_logged
             }
 
             is SetRow.Now -> {
-                resources.plannedText(step, context) to R.string.session_setsSheet_now
+                strings.plannedText(step, context) to Res.string.session_setsSheet_now
             }
 
             is SetRow.Planned -> {
-                resources.plannedText(step, context) to
-                    if (row.added) R.string.session_setsSheet_added else R.string.session_setsSheet_planned
+                strings.plannedText(step, context) to
+                    if (row.added) Res.string.session_setsSheet_added else Res.string.session_setsSheet_planned
             }
         }
     ListRow {
@@ -239,7 +261,7 @@ private fun SetRowView(
         }
         if (removable) {
             OutlinedPill(
-                stringResource(R.string.session_setsSheet_remove),
+                stringResource(Res.string.session_setsSheet_remove),
                 { context.dropSet() },
             )
         }
@@ -289,7 +311,7 @@ private fun SetDot(row: SetRow) {
 }
 
 /** What a logged set was: "10 × 48.5 lb", "8 reps" for bodyweight (a bare number read as nothing), "45 s". */
-private fun Resources.loggedText(
+private fun Strings.loggedText(
     set: PreviousSet,
     context: StepContext,
 ): String =
@@ -299,7 +321,7 @@ private fun Resources.loggedText(
             if (kg == null) {
                 reps(set.reps)
             } else {
-                getString(R.string.session_setsSheet_loadedSet, "${set.reps}", weightText(kg, context.units))
+                getString(Res.string.session_setsSheet_loadedSet, "${set.reps}", weightText(kg, context.units))
             }
         }
 
@@ -316,7 +338,7 @@ private fun Resources.loggedText(
     }
 
 /** A set still to do: its load and rep range for reps ("48.5 lb · 8–12"), its target for a hold. */
-private fun Resources.plannedText(
+private fun Strings.plannedText(
     step: WorkStep,
     context: StepContext,
 ): String =
@@ -325,7 +347,7 @@ private fun Resources.plannedText(
             context.snapshot.inputs.weightKg
                 .takeIf { it > 0 }
         listOfNotNull(
-            getString(R.string.format_metres, jsNumber(step.distanceMeters)),
+            getString(Res.string.format_metres, jsNumber(step.distanceMeters)),
             kg?.let {
                 weightText(it, context.units)
             },

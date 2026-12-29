@@ -17,16 +17,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.unit.dp
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.form.SheetColumn
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_cancel
+import com.casco.kettle.ui.res.common_done
+import com.casco.kettle.ui.res.import_importButton
+import com.casco.kettle.ui.res.import_importItems
+import com.casco.kettle.ui.res.import_importItems_zero
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Pinned below the scroll rather than its last child: a re-imported library renders a row per id and a
@@ -46,14 +51,14 @@ internal fun Footer(importer: Importer) {
         Row(SheetColumn, horizontalArrangement = Arrangement.spacedBy(Spacing.three - 4.dp)) {
             if (importer.applied != null) {
                 FooterButton(
-                    stringResource(R.string.common_done),
+                    stringResource(Res.string.common_done),
                     Modifier.weight(1f),
                     primary = true,
                     onClick = importer.close,
                 )
             } else {
                 FooterButton(
-                    stringResource(R.string.common_cancel),
+                    stringResource(Res.string.common_cancel),
                     Modifier.weight(1f),
                     primary = false,
                     onClick = importer.close,
@@ -67,9 +72,9 @@ internal fun Footer(importer: Importer) {
                         ?.size
                 FooterButton(
                     count?.takeIf { it > 0 }?.let {
-                        pluralText(R.plurals.import_importItems, R.string.import_importItems_zero, it)
+                        pluralText(Res.plurals.import_importItems, Res.string.import_importItems_zero, it)
                     }
-                        ?: stringResource(R.string.import_importButton),
+                        ?: stringResource(Res.string.import_importButton),
                     Modifier.weight(PRIMARY_WEIGHT),
                     primary = true,
                     enabled = importer.canMerge,

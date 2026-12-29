@@ -1,14 +1,30 @@
 package com.casco.kettle.shell.runner
 
-import android.content.res.Resources
 import com.casco.kettle.domain.SessionEntry
 import com.casco.kettle.domain.TimelineStop
 import com.casco.kettle.domain.WorkUnit
 import com.casco.kettle.domain.jsNumber
-import com.casco.kettle.shell.R
+import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.shell.i18n.formatClock
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.i18n.timeText
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.session_amrap_rounds
+import com.casco.kettle.ui.res.session_amrap_rounds_zero
+import com.casco.kettle.ui.res.session_comingUp_afterLastRound
+import com.casco.kettle.ui.res.session_comingUp_afterRound
+import com.casco.kettle.ui.res.session_comingUp_noRestBetween
+import com.casco.kettle.ui.res.session_comingUp_reps
+import com.casco.kettle.ui.res.session_comingUp_reps_zero
+import com.casco.kettle.ui.res.session_comingUp_restBetween
+import com.casco.kettle.ui.res.session_comingUp_rests
+import com.casco.kettle.ui.res.session_comingUp_thenRound
+import com.casco.kettle.ui.res.session_comingUp_thenRound_zero
+import com.casco.kettle.ui.res.session_comingUp_thenRounds
+import com.casco.kettle.ui.res.session_comingUp_thenRounds_zero
+import com.casco.kettle.ui.res.session_end_done
+import com.casco.kettle.ui.res.session_upcoming_detail
+import com.casco.kettle.ui.res.summary_cardioDistance
 
 // The words on Coming up's stops (#415). Logged values come from the session file as written; counts
 // from the steps, and targets from `ComingUpTargets.kt`'s own lines (#479).
@@ -18,7 +34,7 @@ import com.casco.kettle.shell.i18n.timeText
  * Null without an entry (work that logged nothing), which the tick alone then says: its planned count
  * would read as work done.
  */
-internal fun Resources.doneDetail(
+internal fun Strings.doneDetail(
     stop: TimelineStop.Exercise,
     entry: SessionEntry?,
 ): String? =
@@ -37,8 +53,8 @@ internal fun Resources.doneDetail(
 
         is SessionEntry.Amrap -> {
             pluralText(
-                R.plurals.session_amrap_rounds,
-                R.string.session_amrap_rounds_zero,
+                Res.plurals.session_amrap_rounds,
+                Res.string.session_amrap_rounds_zero,
                 entry.roundsCompleted.toInt(),
             )
         }
@@ -49,17 +65,17 @@ internal fun Resources.doneDetail(
                 formatClock(entry.elapsedSec)
             } else {
                 pluralText(
-                    R.plurals.session_amrap_rounds,
-                    R.string.session_amrap_rounds_zero,
+                    Res.plurals.session_amrap_rounds,
+                    Res.string.session_amrap_rounds_zero,
                     entry.roundsCompleted.toInt(),
                 )
             }
         }
 
         is SessionEntry.Cardio -> {
-            entry.distanceMeters?.takeIf { it > 0 }?.let { getString(R.string.summary_cardioDistance, jsNumber(it)) }
+            entry.distanceMeters?.takeIf { it > 0 }?.let { getString(Res.string.summary_cardioDistance, jsNumber(it)) }
                 ?: entry.durationSec?.let(::formatClock)
-                ?: getString(R.string.session_end_done)
+                ?: getString(Res.string.session_end_done)
         }
 
         is SessionEntry.Hiit -> {
@@ -76,7 +92,7 @@ internal fun Resources.doneDetail(
     }
 
 /** A circuit member done this round, its round's own value: "12 reps", "30 s". */
-internal fun Resources.roundValue(
+internal fun Strings.roundValue(
     entry: SessionEntry?,
     round: Long,
 ): String? {
@@ -84,7 +100,7 @@ internal fun Resources.roundValue(
     return when (entry) {
         is SessionEntry.Reps -> {
             entry.sets.getOrNull(index)?.let {
-                pluralText(R.plurals.session_comingUp_reps, R.string.session_comingUp_reps_zero, it.reps.toInt())
+                pluralText(Res.plurals.session_comingUp_reps, Res.string.session_comingUp_reps_zero, it.reps.toInt())
             }
         }
 
@@ -102,18 +118,18 @@ internal fun Resources.roundValue(
  * "No rest between moves · 1:00 after each round": the rest between moves always said, none included,
  * and the rest after each round only when there is one.
  */
-internal fun Resources.loopRests(stop: TimelineStop.Loop): String {
+internal fun Strings.loopRests(stop: TimelineStop.Loop): String {
     val moves =
-        stop.betweenMovesSec?.let { getString(R.string.session_comingUp_restBetween, formatClock(it)) }
-            ?: getString(R.string.session_comingUp_noRestBetween)
+        stop.betweenMovesSec?.let { getString(Res.string.session_comingUp_restBetween, formatClock(it)) }
+            ?: getString(Res.string.session_comingUp_noRestBetween)
     val rounds =
-        stop.afterRoundSec?.let { getString(R.string.session_comingUp_afterRound, formatClock(it)) }
+        stop.afterRoundSec?.let { getString(Res.string.session_comingUp_afterRound, formatClock(it)) }
             ?: return moves
-    return getString(R.string.session_comingUp_rests, moves, rounds)
+    return getString(Res.string.session_comingUp_rests, moves, rounds)
 }
 
 /** "Then round 3: all 3 again", "Then rounds 3–5: all 3 again", or null on the last. */
-internal fun Resources.thenRounds(stop: TimelineStop.Loop): String? {
+internal fun Strings.thenRounds(stop: TimelineStop.Loop): String? {
     val next = stop.round + 1
     val members = stop.members.size
     return when {
@@ -122,13 +138,18 @@ internal fun Resources.thenRounds(stop: TimelineStop.Loop): String? {
         }
 
         next == stop.lastRound -> {
-            pluralText(R.plurals.session_comingUp_thenRound, R.string.session_comingUp_thenRound_zero, members, "$next")
+            pluralText(
+                Res.plurals.session_comingUp_thenRound,
+                Res.string.session_comingUp_thenRound_zero,
+                members,
+                "$next",
+            )
         }
 
         else -> {
             pluralText(
-                R.plurals.session_comingUp_thenRounds,
-                R.string.session_comingUp_thenRounds_zero,
+                Res.plurals.session_comingUp_thenRounds,
+                Res.string.session_comingUp_thenRounds_zero,
                 members,
                 "$next",
                 "${stop.lastRound}",
@@ -138,23 +159,23 @@ internal fun Resources.thenRounds(stop: TimelineStop.Loop): String? {
 }
 
 /** "After round 3" under End, when the circuit's last round is what ends the workout (#479). */
-internal fun Resources.afterLastRound(last: TimelineStop?): String? {
+internal fun Strings.afterLastRound(last: TimelineStop?): String? {
     val round =
         when (last) {
             is TimelineStop.Loop -> last.lastRound
             is TimelineStop.Circuit -> last.rounds
             else -> return null
         }
-    return getString(R.string.session_comingUp_afterLastRound, "$round")
+    return getString(Res.string.session_comingUp_afterLastRound, "$round")
 }
 
-private fun Resources.withCount(
+private fun Strings.withCount(
     stop: TimelineStop.Exercise,
     count: Int,
     values: String,
-): String = getString(R.string.session_upcoming_detail, stepCount(stop.unit, count) ?: "$count", values)
+): String = getString(Res.string.session_upcoming_detail, stepCount(stop.unit, count) ?: "$count", values)
 
-private fun Resources.stepCount(
+private fun Strings.stepCount(
     unit: WorkUnit?,
     count: Int,
 ): String? {

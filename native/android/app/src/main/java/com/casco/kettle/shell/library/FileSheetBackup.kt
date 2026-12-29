@@ -21,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Session
@@ -68,13 +67,12 @@ internal fun BackupRow(
     backup: BackupActions,
 ) {
     val colors = KettleTheme.colors
-    val resources = LocalResources.current
     var message by remember { mutableStateOf<BackupMessage?>(null) }
     var backingUp by remember { mutableStateOf(false) }
     var asking by remember { mutableStateOf(false) }
     val chooseFolder = {
         message = null
-        scope.launch { message = choose(backup, save, resources) }
+        scope.launch { message = choose(backup, save) }
     }
     val label = folderUri?.let(::backupFolderLabel)
     ListRowSeparator()
@@ -88,7 +86,7 @@ internal fun BackupRow(
             message = null
             backingUp = true
             scope.launch {
-                message = backUpNow(backup, uri, log, resources)
+                message = backUpNow(backup, uri, log)
                 backingUp = false
             }
         }

@@ -6,15 +6,28 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.AssistantBrief
 import com.casco.kettle.domain.Library
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.ShippedContent
 import com.casco.kettle.shell.form.SmallButton
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_copied
+import com.casco.kettle.ui.res.import_brief_exercisesLabel
+import com.casco.kettle.ui.res.import_brief_inventoryHeading
+import com.casco.kettle.ui.res.import_brief_none
+import com.casco.kettle.ui.res.import_brief_programsLabel
+import com.casco.kettle.ui.res.import_brief_prompt
+import com.casco.kettle.ui.res.import_brief_schemaHeading
+import com.casco.kettle.ui.res.import_brief_workoutsLabel
+import com.casco.kettle.ui.res.import_copyBriefDetail
+import com.casco.kettle.ui.res.import_copyBriefInstead
+import com.casco.kettle.ui.res.import_copyFailed
+import com.casco.kettle.ui.res.import_shareBrief
+import com.casco.kettle.ui.res.import_shareFailed
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * What goes out to an assistant before there's any YAML to bring in: the share sheet, and the
@@ -38,16 +51,16 @@ internal fun AssistantBlock(
     // sheet and the clipboard, so the two payloads can't drift.
     val brief = { AssistantBrief.build(library, words, schema) }
     PickBox(
-        stringResource(R.string.import_shareBrief),
-        stringResource(R.string.import_copyBriefDetail),
+        stringResource(Res.string.import_shareBrief),
+        stringResource(Res.string.import_copyBriefDetail),
         onClick = { importer.handoff.share(brief()) },
     )
     Column(
         Modifier.padding(top = Spacing.three - 2.dp),
         verticalArrangement = Arrangement.spacedBy(Spacing.one + 2.dp),
     ) {
-        CopyAction(importer.handoff, CopyTarget.Brief, stringResource(R.string.import_copyBriefInstead), brief)
-        if (importer.handoff.shareFailed) Note(stringResource(R.string.import_shareFailed))
+        CopyAction(importer.handoff, CopyTarget.Brief, stringResource(Res.string.import_copyBriefInstead), brief)
+        if (importer.handoff.shareFailed) Note(stringResource(Res.string.import_shareFailed))
     }
 }
 
@@ -55,13 +68,13 @@ internal fun AssistantBlock(
 @Composable
 internal fun briefWords() =
     AssistantBrief.Words(
-        prompt = stringResource(R.string.import_brief_prompt),
-        inventoryHeading = stringResource(R.string.import_brief_inventoryHeading),
-        exercisesLabel = stringResource(R.string.import_brief_exercisesLabel),
-        workoutsLabel = stringResource(R.string.import_brief_workoutsLabel),
-        programsLabel = stringResource(R.string.import_brief_programsLabel),
-        none = stringResource(R.string.import_brief_none),
-        schemaHeading = stringResource(R.string.import_brief_schemaHeading),
+        prompt = stringResource(Res.string.import_brief_prompt),
+        inventoryHeading = stringResource(Res.string.import_brief_inventoryHeading),
+        exercisesLabel = stringResource(Res.string.import_brief_exercisesLabel),
+        workoutsLabel = stringResource(Res.string.import_brief_workoutsLabel),
+        programsLabel = stringResource(Res.string.import_brief_programsLabel),
+        none = stringResource(Res.string.import_brief_none),
+        schemaHeading = stringResource(Res.string.import_brief_schemaHeading),
     )
 
 /**
@@ -78,8 +91,8 @@ internal fun CopyAction(
 ) {
     val confirmed = handoff.confirmed(target)
     SmallButton(
-        if (confirmed) stringResource(R.string.common_copied) else idle,
+        if (confirmed) stringResource(Res.string.common_copied) else idle,
         KettleTheme.colors.textSecondary,
     ) { handoff.copy(target, text()) }
-    if (handoff.failed(target)) Note(stringResource(R.string.import_copyFailed))
+    if (handoff.failed(target)) Note(stringResource(Res.string.import_copyFailed))
 }

@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -24,10 +23,34 @@ import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.SwapChoices
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.rankByName
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.library.exerciseTarget
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.exerciseForm_type_amrap
+import com.casco.kettle.ui.res.exerciseForm_type_cardio
+import com.casco.kettle.ui.res.exerciseForm_type_emom
+import com.casco.kettle.ui.res.exerciseForm_type_forTime
+import com.casco.kettle.ui.res.exerciseForm_type_hiit
+import com.casco.kettle.ui.res.exerciseForm_type_hold
+import com.casco.kettle.ui.res.exerciseForm_type_loadedDistance
+import com.casco.kettle.ui.res.exerciseForm_type_reps
+import com.casco.kettle.ui.res.exerciseForm_type_rest
+import com.casco.kettle.ui.res.session_swap_also_amrap
+import com.casco.kettle.ui.res.session_swap_also_cardio
+import com.casco.kettle.ui.res.session_swap_also_emom
+import com.casco.kettle.ui.res.session_swap_also_forTime
+import com.casco.kettle.ui.res.session_swap_also_hiit
+import com.casco.kettle.ui.res.session_swap_also_hold
+import com.casco.kettle.ui.res.session_swap_also_loadedDistance
+import com.casco.kettle.ui.res.session_swap_also_reps
+import com.casco.kettle.ui.res.session_swap_keep
+import com.casco.kettle.ui.res.session_swap_otherMeta
+import com.casco.kettle.ui.res.session_swap_otherTypes
+import com.casco.kettle.ui.res.session_swap_replacing
+import com.casco.kettle.ui.res.session_swap_title
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The swap sheet (#417), as the canvas draws it: what's swapped and for how long, search always there,
@@ -46,20 +69,20 @@ internal fun SwapSheet(
     val same = remember(choices, query) { rankByName(choices.same, query) { it.name } }
     val other = remember(choices, query) { rankByName(choices.other, query) { it.name } }
     val name = choices.current.name
-    val title = stringResource(R.string.session_swap_title, name)
+    val title = stringResource(Res.string.session_swap_title, name)
     // The backdrop still closes it, but unnamed: Keep below is the same way out, as on End early.
     OverlaySheet(null, onCancel, title) {
         Column {
             Text(title, Modifier.semantics { heading() }, style = KettleType.heading, color = runnerColors.text)
             Text(
-                stringResource(R.string.session_swap_replacing),
+                stringResource(Res.string.session_swap_replacing),
                 style = KettleType.small,
                 color = runnerColors.textSecondary,
             )
         }
         PickerSearch(query) { query = it }
         val alsoLabel = stringResource(alsoLabel(choices.current.config))
-        val otherLabel = stringResource(R.string.session_swap_otherTypes)
+        val otherLabel = stringResource(Res.string.session_swap_otherTypes)
         LazyColumn(Modifier.heightIn(max = OPTIONS_MAX_HEIGHT)) {
             if (same.isEmpty() && other.isEmpty()) {
                 item { NoMatches(query) }
@@ -68,7 +91,7 @@ internal fun SwapSheet(
             group(otherLabel, other, units, typed = true, onSelect)
         }
         OutlineButton(
-            stringResource(R.string.session_swap_keep, name),
+            stringResource(Res.string.session_swap_keep, name),
             onCancel,
             Modifier.fillMaxWidth(),
             look = ButtonLook.Compact,
@@ -116,7 +139,7 @@ private fun planText(
         exerciseTarget(if (config is ExerciseConfig.Reps) config.copy(targetWeightKg = null) else config, units)
     return if (typed) {
         stringResource(
-            R.string.session_swap_otherMeta,
+            Res.string.session_swap_otherMeta,
             summary,
             stringResource(typeLabel(config)),
         )
@@ -125,37 +148,37 @@ private fun planText(
     }
 }
 
-private fun alsoLabel(config: ExerciseConfig): Int =
+private fun alsoLabel(config: ExerciseConfig): StringResource =
     when (config) {
-        is ExerciseConfig.Reps -> R.string.session_swap_also_reps
+        is ExerciseConfig.Reps -> Res.string.session_swap_also_reps
 
-        is ExerciseConfig.TimedHold -> R.string.session_swap_also_hold
+        is ExerciseConfig.TimedHold -> Res.string.session_swap_also_hold
 
-        is ExerciseConfig.Hiit -> R.string.session_swap_also_hiit
+        is ExerciseConfig.Hiit -> Res.string.session_swap_also_hiit
 
-        is ExerciseConfig.Emom -> R.string.session_swap_also_emom
+        is ExerciseConfig.Emom -> Res.string.session_swap_also_emom
 
-        is ExerciseConfig.Amrap -> R.string.session_swap_also_amrap
+        is ExerciseConfig.Amrap -> Res.string.session_swap_also_amrap
 
-        is ExerciseConfig.ForTime -> R.string.session_swap_also_forTime
+        is ExerciseConfig.ForTime -> Res.string.session_swap_also_forTime
 
-        is ExerciseConfig.LoadedDistance -> R.string.session_swap_also_loadedDistance
+        is ExerciseConfig.LoadedDistance -> Res.string.session_swap_also_loadedDistance
 
         // A rest is never swapped (swapChoices leaves it out); cardio is what's left.
-        is ExerciseConfig.Cardio, is ExerciseConfig.Rest -> R.string.session_swap_also_cardio
+        is ExerciseConfig.Cardio, is ExerciseConfig.Rest -> Res.string.session_swap_also_cardio
     }
 
-private fun typeLabel(config: ExerciseConfig): Int =
+private fun typeLabel(config: ExerciseConfig): StringResource =
     when (config) {
-        is ExerciseConfig.Reps -> R.string.exerciseForm_type_reps
-        is ExerciseConfig.TimedHold -> R.string.exerciseForm_type_hold
-        is ExerciseConfig.Hiit -> R.string.exerciseForm_type_hiit
-        is ExerciseConfig.Emom -> R.string.exerciseForm_type_emom
-        is ExerciseConfig.Amrap -> R.string.exerciseForm_type_amrap
-        is ExerciseConfig.ForTime -> R.string.exerciseForm_type_forTime
-        is ExerciseConfig.LoadedDistance -> R.string.exerciseForm_type_loadedDistance
-        is ExerciseConfig.Cardio -> R.string.exerciseForm_type_cardio
-        is ExerciseConfig.Rest -> R.string.exerciseForm_type_rest
+        is ExerciseConfig.Reps -> Res.string.exerciseForm_type_reps
+        is ExerciseConfig.TimedHold -> Res.string.exerciseForm_type_hold
+        is ExerciseConfig.Hiit -> Res.string.exerciseForm_type_hiit
+        is ExerciseConfig.Emom -> Res.string.exerciseForm_type_emom
+        is ExerciseConfig.Amrap -> Res.string.exerciseForm_type_amrap
+        is ExerciseConfig.ForTime -> Res.string.exerciseForm_type_forTime
+        is ExerciseConfig.LoadedDistance -> Res.string.exerciseForm_type_loadedDistance
+        is ExerciseConfig.Cardio -> Res.string.exerciseForm_type_cardio
+        is ExerciseConfig.Rest -> Res.string.exerciseForm_type_rest
     }
 
 private val OPTIONS_MAX_HEIGHT = 360.dp

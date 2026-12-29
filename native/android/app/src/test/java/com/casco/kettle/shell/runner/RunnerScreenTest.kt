@@ -40,6 +40,7 @@ import com.casco.kettle.domain.SessionEntry
 import com.casco.kettle.domain.Workout
 import com.casco.kettle.domain.WorkoutBlock
 import com.casco.kettle.domain.buildSteps
+import com.casco.kettle.shell.i18n.Strings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -696,17 +697,17 @@ class RunnerScreenTest : RunnerScreenHarness() {
 
     @Test
     fun `a step's announcement is in the reader's language, a hold's its end and a rest's its configured seconds`() {
-        val resources = compose.activity.resources
+        val strings = Strings()
         val hold = buildSteps(Workout("w", "W", listOf(block(plank))), exercises).first() as RunnerStep.Hold
-        assertEquals("Prancha, série 1 de 2, segure 30 segundos", resources.announcement(hold))
+        assertEquals("Prancha, série 1 de 2, segure 30 segundos", strings.announcement(hold))
         val resting =
             started(plan(block(squat))).advanced().let {
                 it.after(RunnerCommand.AddRestSeconds(30.0, it.snapshot.visit))
             }
-        assertEquals("Descanso, 90 segundos", resources.announcement(resting.snapshot.step!!))
+        assertEquals("Descanso, 90 segundos", strings.announcement(resting.snapshot.step!!))
         // A reps set says the reps it opened on, from last time, rather than the bottom of the range.
         val set = buildSteps(Workout("w", "W", listOf(block(bench))), exercises).first() as RunnerStep.Reps
-        assertEquals("Supino, série 1 de 2, alvo 10 repetições", resources.announcement(set, 10))
+        assertEquals("Supino, série 1 de 2, alvo 10 repetições", strings.announcement(set, 10))
     }
 
     private fun finished(

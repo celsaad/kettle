@@ -13,10 +13,14 @@ import com.casco.kettle.domain.HISTORY_BACKUP_NAME
 import com.casco.kettle.domain.Session
 import com.casco.kettle.domain.isoInstant
 import com.casco.kettle.domain.serializeSessionArchiveYaml
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.storage.sessionFile
 import com.casco.kettle.storage.writeAtomically
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.settings_shareHistoryTitle
+import com.casco.kettle.ui.res.settings_shareLibraryTitle
+import com.casco.kettle.ui.res.settings_shareSessionTitle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -35,7 +39,7 @@ class FileShare(
     private val activity: Activity,
     private val paths: StoragePaths,
 ) {
-    fun library(): String? = share(paths.library, activity.getString(R.string.settings_shareLibraryTitle))
+    fun library(): String? = share(paths.library, Strings().getString(Res.string.settings_shareLibraryTitle))
 
     /** The file [sessionFile] names, which refuses an id that would reach outside the log. */
     fun session(id: String): String? {
@@ -45,7 +49,7 @@ class FileShare(
             } catch (error: IOException) {
                 return error.reason()
             }
-        return share(file, activity.getString(R.string.settings_shareSessionTitle, id))
+        return share(file, Strings().getString(Res.string.settings_shareSessionTitle, id))
     }
 
     /**
@@ -61,7 +65,7 @@ class FileShare(
         } catch (error: IOException) {
             return error.reason()
         }
-        return share(file, activity.getString(R.string.settings_shareHistoryTitle))
+        return share(file, Strings().getString(Res.string.settings_shareHistoryTitle))
     }
 
     /**

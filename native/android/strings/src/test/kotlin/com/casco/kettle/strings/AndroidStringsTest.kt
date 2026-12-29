@@ -212,4 +212,29 @@ class AndroidStringsTest {
         val error = assertThrows<IllegalArgumentException> { line("See \$t(common.save)") }
         assertEquals("k: \$t(...) nesting is i18next syntax the generator can't translate", error.message)
     }
+
+    @Test
+    fun `only the keys asked for are written, in every language`() {
+        val bundles =
+            mapOf(
+                "en" to """{ "a": "Next", "b": "Start" }""",
+                "pt" to """{ "a": "Próximo", "b": "Iniciar" }""",
+            )
+
+        val written = generateResources(bundles, only = setOf("b"))
+
+        assertEquals(setOf("values", "values-pt"), written.keys)
+        assertTrue("Iniciar" in written.getValue("values-pt"))
+        assertTrue(written.values.none { "name=\"a\"" in it })
+    }
+
+    @Test
+    fun `a key asked for that no bundle has fails the build`() {
+        val error =
+            assertThrows<IllegalArgumentException> {
+                generateResources(mapOf("en" to """{ "a": "Next" }"""), only = setOf("renamed"))
+            }
+
+        assertTrue("renamed" in error.message.orEmpty())
+    }
 }

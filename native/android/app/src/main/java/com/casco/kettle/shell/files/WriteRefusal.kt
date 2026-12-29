@@ -1,11 +1,14 @@
 package com.casco.kettle.shell.files
 
-import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import com.casco.kettle.domain.MAX_YAML_CODE_POINTS
-import com.casco.kettle.shell.R
 import com.casco.kettle.storage.LibraryTooLargeException
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_deleteFailed
+import com.casco.kettle.ui.res.common_libraryTooLarge
+import com.casco.kettle.ui.res.common_saveFailed
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import java.io.IOException
 
 /**
@@ -56,16 +59,14 @@ internal suspend fun libraryWriteOrRefusal(write: suspend () -> Unit): LibraryWr
 internal fun LibraryItemOutcome.Refused.text(): String =
     refusal.text(
         when (action) {
-            LibraryItemOutcome.Action.Save -> R.string.common_saveFailed
-            LibraryItemOutcome.Action.Delete -> R.string.common_deleteFailed
+            LibraryItemOutcome.Action.Save -> Res.string.common_saveFailed
+            LibraryItemOutcome.Action.Delete -> Res.string.common_deleteFailed
         },
     )
 
 /** [this] in words: the disk's detail inside [framing] ("Couldn't save: {{detail}}"), or the size's own. */
 @Composable
-internal fun LibraryWriteRefusal.text(
-    @StringRes framing: Int,
-): String =
+internal fun LibraryWriteRefusal.text(framing: StringResource): String =
     when (this) {
         is LibraryWriteRefusal.Disk -> {
             stringResource(framing, detail)
@@ -73,7 +74,7 @@ internal fun LibraryWriteRefusal.text(
 
         LibraryWriteRefusal.TooLarge -> {
             stringResource(
-                R.string.common_libraryTooLarge,
+                Res.string.common_libraryTooLarge,
                 MAX_YAML_CODE_POINTS / BYTES_PER_MB,
             )
         }

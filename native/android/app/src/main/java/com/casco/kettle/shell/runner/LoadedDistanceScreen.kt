@@ -4,10 +4,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
 import com.casco.kettle.domain.PreviousSet
 import com.casco.kettle.domain.RunnerStep
 import com.casco.kettle.shell.i18n.formatClock
+import com.casco.kettle.shell.i18n.strings
 import com.casco.kettle.shell.theme.Spacing
 
 /**
@@ -20,14 +20,14 @@ internal fun LoadedDistanceScreen(
     step: RunnerStep.LoadedDistance,
     context: StepContext,
 ) {
-    val resources = LocalResources.current
+    val strings = strings()
     val readings = context.readings
     StepLayout(
         top = {
             StepHeader(
-                resources.stepLabel(step, context.snapshot.inputs),
+                strings.stepLabel(step, context.snapshot.inputs),
                 step.exerciseName,
-                resources.circuitSpoken(step),
+                strings.circuitSpoken(step),
             )
             // In a short room the load comes straight after the name (#730), as the reps step's does (#721):
             // at 200% text the two-line step label, the name and Sets and Swap filled the scroll on their own,
@@ -37,7 +37,7 @@ internal fun LoadedDistanceScreen(
             StepNotes(step.notes)
             PreviousRow(
                 (readings.previous as? PreviousSet.LoadedDistance)?.let {
-                    resources.previousSetText(it, context.units, step.distanceMeters)
+                    strings.previousSetText(it, context.units, step.distanceMeters)
                 },
                 readings.beatsBest,
             )

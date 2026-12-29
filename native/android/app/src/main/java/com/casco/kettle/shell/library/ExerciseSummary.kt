@@ -7,7 +7,7 @@ import com.casco.kettle.domain.jsNumber
 import com.casco.kettle.domain.toDisplayWeight
 import com.casco.kettle.shell.i18n.timeRange
 import com.casco.kettle.shell.i18n.timeText
-import com.casco.kettle.shell.i18n.weightUnitName
+import com.casco.kettle.shell.i18n.weightUnit
 import com.casco.kettle.ui.i18n.pluralText
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.format_metres
@@ -136,7 +136,7 @@ internal fun weightSuffix(
     } else {
         stringResource(
             Res.string.summary_repsWeight,
-            stringResource(weightUnitName(units)),
+            stringResource(weightUnit(units)),
             jsNumber(toDisplayWeight(kg, units)),
         )
     }

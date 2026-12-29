@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.settings
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -38,12 +36,14 @@ import com.casco.kettle.shell.theme.Chevron
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 // Settings' building blocks, RN's Settings' Section, Segmented and ActionRow.
 
 @Composable
 internal fun Section(
-    @StringRes title: Int,
+    title: StringResource,
     content: @Composable () -> Unit,
 ) = Column(Modifier.padding(top = Spacing.four)) {
     // A sentence-case heading in ink, as Settings' board draws its sections (#486), where these were RN's
@@ -87,7 +87,7 @@ internal fun Outcome(
  */
 @Composable
 internal fun <T> Segmented(
-    options: List<Pair<T, Int>>,
+    options: List<Pair<T, StringResource>>,
     selected: T,
     onSelect: (T) -> Unit,
 ) = SegmentedText(options.map { (value, label) -> value to stringResource(label) }, selected, onSelect)

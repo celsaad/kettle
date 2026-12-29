@@ -4,34 +4,44 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.res.Resources
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.casco.kettle.shell.R
+import com.casco.kettle.shell.i18n.Strings
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.session_notification_cuesChannel
+import com.casco.kettle.ui.res.session_notification_holdTitle
+import com.casco.kettle.ui.res.session_notification_idleEndBody
+import com.casco.kettle.ui.res.session_notification_idleEndTitle
+import com.casco.kettle.ui.res.session_notification_intervalTitle
+import com.casco.kettle.ui.res.session_notification_ongoingChannel
+import com.casco.kettle.ui.res.session_notification_restTitle
+import com.casco.kettle.ui.res.session_notification_timeUpTitle
+import com.casco.kettle.ui.res.session_notification_workoutComplete
 
 // The runner's two notifications (#296): the ongoing one the foreground service has to show, and the
 // alert posted when a step ends by itself while the runner isn't on screen. Local only: nothing here
 // transmits (AGENTS.md → "Platform constraints").
 
 fun alertTitle(
-    resources: Resources,
+    strings: Strings,
     title: StepEndTitle,
 ): String =
-    resources.getString(
+    strings.getString(
         when (title) {
-            StepEndTitle.REST -> R.string.session_notification_restTitle
-            StepEndTitle.HOLD -> R.string.session_notification_holdTitle
-            StepEndTitle.INTERVAL -> R.string.session_notification_intervalTitle
-            StepEndTitle.TIME_UP -> R.string.session_notification_timeUpTitle
+            StepEndTitle.REST -> Res.string.session_notification_restTitle
+            StepEndTitle.HOLD -> Res.string.session_notification_holdTitle
+            StepEndTitle.INTERVAL -> Res.string.session_notification_intervalTitle
+            StepEndTitle.TIME_UP -> Res.string.session_notification_timeUpTitle
         },
     )
 
 fun alertBody(
-    resources: Resources,
+    strings: Strings,
     alert: StepEndAlert,
-): String = alert.nextName ?: resources.getString(R.string.session_notification_workoutComplete)
+): String = alert.nextName ?: strings.getString(Res.string.session_notification_workoutComplete)
 
 /** The ongoing notification, built from [content]. Tapping it reopens the runner, attached ([open]). */
 fun ongoingNotification(
@@ -103,8 +113,8 @@ fun stepEndNotification(
         .Builder(context, CUES_CHANNEL)
         .setSmallIcon(R.drawable.notification_icon)
         .setColor(ContextCompat.getColor(context, R.color.notification_icon_color))
-        .setContentTitle(alertTitle(context.resources, alert.title))
-        .setContentText(alertBody(context.resources, alert))
+        .setContentTitle(alertTitle(Strings(), alert.title))
+        .setContentText(alertBody(Strings(), alert))
         .setContentIntent(open)
         .setAutoCancel(true)
         .setSilent(true)
@@ -125,10 +135,10 @@ fun idleEndNotification(
         .Builder(context, CUES_CHANNEL)
         .setSmallIcon(R.drawable.notification_icon)
         .setColor(ContextCompat.getColor(context, R.color.notification_icon_color))
-        .setContentTitle(context.getString(R.string.session_notification_idleEndTitle))
-        .setContentText(context.getString(R.string.session_notification_idleEndBody))
+        .setContentTitle(Strings().getString(Res.string.session_notification_idleEndTitle))
+        .setContentText(Strings().getString(Res.string.session_notification_idleEndBody))
         .setStyle(
-            NotificationCompat.BigTextStyle().bigText(context.getString(R.string.session_notification_idleEndBody)),
+            NotificationCompat.BigTextStyle().bigText(Strings().getString(Res.string.session_notification_idleEndBody)),
         ).setContentIntent(open)
         .setAutoCancel(true)
         .setSilent(true)
@@ -146,14 +156,14 @@ fun createRunnerChannels(context: Context) {
     manager.createNotificationChannel(
         NotificationChannelCompat
             .Builder(ONGOING_CHANNEL, NotificationManagerCompat.IMPORTANCE_LOW)
-            .setName(context.getString(R.string.session_notification_ongoingChannel))
+            .setName(Strings().getString(Res.string.session_notification_ongoingChannel))
             .setShowBadge(false)
             .build(),
     )
     manager.createNotificationChannel(
         NotificationChannelCompat
             .Builder(CUES_CHANNEL, NotificationManagerCompat.IMPORTANCE_HIGH)
-            .setName(context.getString(R.string.session_notification_cuesChannel))
+            .setName(Strings().getString(Res.string.session_notification_cuesChannel))
             .build(),
     )
 }

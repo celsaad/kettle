@@ -34,16 +34,18 @@ import com.casco.kettle.domain.resolveRunnerPlan
 import com.casco.kettle.domain.resumeRunner
 import com.casco.kettle.domain.resumedPlan
 import com.casco.kettle.shell.MainActivity
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.DiskFiles
 import com.casco.kettle.shell.files.LibraryAdopt
 import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.nav.routeParams
 import com.casco.kettle.shell.nav.runnerStartFrom
 import com.casco.kettle.shell.settings.backUpFinishedSession
 import com.casco.kettle.shell.widget.NextUpWidgetRefresh
 import com.casco.kettle.storage.writeSessionFile
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.session_notification_getReady
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -252,7 +254,7 @@ class RunnerService : Service() {
         if (session == null) return
         when (view) {
             is RunnerView.Active -> {
-                notifyIfAllowed(ONGOING_ID, ongoingNotification(this, ongoingContent(resources, view), openRunner()))
+                notifyIfAllowed(ONGOING_ID, ongoingNotification(this, ongoingContent(Strings(), view), openRunner()))
             }
 
             // The shade's notification and the wake lock go with the session; the service waits only for
@@ -405,10 +407,10 @@ private fun Context.recoveryNow(): FoundRecovery? =
 /** What the shade shows for the instant before the plan has resolved. */
 private fun Context.placeholder(): Notification {
     val content =
-        RunnerHost.active?.let { ongoingContent(resources, it) }
+        RunnerHost.active?.let { ongoingContent(Strings(), it) }
             ?: OngoingContent(
                 applicationInfo.loadLabel(packageManager).toString(),
-                getString(R.string.session_notification_getReady),
+                Strings().getString(Res.string.session_notification_getReady),
                 null,
                 null,
             )

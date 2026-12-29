@@ -19,8 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.expand
@@ -33,10 +31,26 @@ import com.casco.kettle.domain.RunnerCommand
 import com.casco.kettle.domain.RunnerPlan
 import com.casco.kettle.domain.RunnerStep
 import com.casco.kettle.domain.workProgress
-import com.casco.kettle.shell.R
+import com.casco.kettle.shell.i18n.strings
 import com.casco.kettle.shell.theme.DialogAction
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_close
+import com.casco.kettle.ui.res.session_adhoc_addExercise
+import com.casco.kettle.ui.res.session_adhoc_addShort
+import com.casco.kettle.ui.res.session_adhoc_body
+import com.casco.kettle.ui.res.session_adhoc_title
+import com.casco.kettle.ui.res.session_finish_label
+import com.casco.kettle.ui.res.session_nothingToRun_body
+import com.casco.kettle.ui.res.session_nothingToRun_title
+import com.casco.kettle.ui.res.session_restDay_body
+import com.casco.kettle.ui.res.session_restDay_title
+import com.casco.kettle.ui.res.session_tooLong_body
+import com.casco.kettle.ui.res.session_tooLong_startAnyway
+import com.casco.kettle.ui.res.session_tooLong_title
+import com.casco.kettle.ui.res.session_upcoming_hint
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * A running session: the header, the circuit crumb and the step on screen, or the ad-hoc parked
@@ -57,10 +71,12 @@ internal fun Frame(
         if (view.snapshot.adhoc) {
             Notice(
                 hidden,
-                stringResource(R.string.session_adhoc_title),
-                stringResource(R.string.session_adhoc_body),
-                DialogAction(stringResource(R.string.session_adhoc_addExercise)) { controls.open(Overlay.ADD_PICKER) },
-                DialogAction(stringResource(R.string.session_finish_label)) {
+                stringResource(Res.string.session_adhoc_title),
+                stringResource(Res.string.session_adhoc_body),
+                DialogAction(
+                    stringResource(Res.string.session_adhoc_addExercise),
+                ) { controls.open(Overlay.ADD_PICKER) },
+                DialogAction(stringResource(Res.string.session_finish_label)) {
                     controls.send(RunnerCommand.Finish(view.snapshot.visit))
                 },
             )
@@ -103,7 +119,7 @@ private fun Header(
         WorkoutName(view, upcomingOpen, Modifier.weight(1f)) { controls.open(Overlay.UPCOMING) }
         // Ad-hoc only: a planned workout knows what it holds, and here it's the only way to queue anything.
         if (snapshot.adhoc) {
-            TextControl(stringResource(R.string.session_adhoc_addShort), { controls.open(Overlay.ADD_PICKER) })
+            TextControl(stringResource(Res.string.session_adhoc_addShort), { controls.open(Overlay.ADD_PICKER) })
         }
         EndPill(controls.confirmFinish)
     }
@@ -120,8 +136,8 @@ private fun WorkoutName(
     modifier: Modifier,
     openUpcoming: () -> Unit,
 ) {
-    val resources = LocalResources.current
-    val hint = stringResource(R.string.session_upcoming_hint)
+    val strings = strings()
+    val hint = stringResource(Res.string.session_upcoming_hint)
     Row(
         modifier
             .heightIn(min = MinTarget)
@@ -138,7 +154,7 @@ private fun WorkoutName(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.one),
     ) {
-        TopBarName(resources.sessionName(view.plan.workout?.name), Modifier.weight(1f, fill = false))
+        TopBarName(strings.sessionName(view.plan.workout?.name), Modifier.weight(1f, fill = false))
         Chevron()
     }
 }
@@ -150,7 +166,7 @@ private fun WorkoutName(
  */
 @Composable
 internal fun EndPill(onClick: () -> Unit) {
-    OutlinedPill(stringResource(R.string.session_finish_label), onClick, minWidth = END_WIDTH)
+    OutlinedPill(stringResource(Res.string.session_finish_label), onClick, minWidth = END_WIDTH)
 }
 
 /**
@@ -220,13 +236,13 @@ internal fun Before(
     plan: RunnerPlan,
     actions: RunnerActions,
 ) {
-    val close = DialogAction(stringResource(R.string.common_close), actions.leave)
+    val close = DialogAction(stringResource(Res.string.common_close), actions.leave)
     when (plan) {
         RunnerPlan.RestWeek -> {
             Notice(
                 Modifier,
-                stringResource(R.string.session_restDay_title),
-                stringResource(R.string.session_restDay_body),
+                stringResource(Res.string.session_restDay_title),
+                stringResource(Res.string.session_restDay_body),
                 close,
             )
         }
@@ -234,8 +250,8 @@ internal fun Before(
         is RunnerPlan.NoSteps -> {
             Notice(
                 Modifier,
-                stringResource(R.string.session_nothingToRun_title),
-                stringResource(R.string.session_nothingToRun_body, plan.workout.name),
+                stringResource(Res.string.session_nothingToRun_title),
+                stringResource(Res.string.session_nothingToRun_body, plan.workout.name),
                 close,
             )
         }
@@ -244,14 +260,14 @@ internal fun Before(
         is RunnerPlan.TooLong -> {
             Notice(
                 Modifier,
-                stringResource(R.string.session_tooLong_title),
+                stringResource(Res.string.session_tooLong_title),
                 stringResource(
-                    R.string.session_tooLong_body,
+                    Res.string.session_tooLong_body,
                     plan.plan.workout
                         ?.name
                         .orEmpty(),
                 ),
-                DialogAction(stringResource(R.string.session_tooLong_startAnyway), actions.startAnyway),
+                DialogAction(stringResource(Res.string.session_tooLong_startAnyway), actions.startAnyway),
                 close,
             )
         }

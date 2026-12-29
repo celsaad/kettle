@@ -25,22 +25,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.ShippedContent
 import com.casco.kettle.shell.form.SheetColumn
 import com.casco.kettle.shell.i18n.deviceUnitSystem
-import com.casco.kettle.shell.i18n.pluralText
 import com.casco.kettle.shell.nav.LocalReachable
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.i18n.pluralText
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.import_chooseFile
+import com.casco.kettle.ui.res.import_chooseFileDetail
+import com.casco.kettle.ui.res.import_packs_sourceDetail
+import com.casco.kettle.ui.res.import_pastedLines
+import com.casco.kettle.ui.res.import_pastedLines_zero
+import com.casco.kettle.ui.res.import_pastedTitle
+import com.casco.kettle.ui.res.import_pickedFrom
+import com.casco.kettle.ui.res.import_title
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Import (#244), as RN's Import screen: a file, a paste or a starter pack, previewed, then merged by id
@@ -101,7 +109,7 @@ fun ImportScreen(
         ) {
             Column(SheetColumn) {
                 Text(
-                    stringResource(R.string.import_title),
+                    stringResource(Res.string.import_title),
                     Modifier.semantics { heading() },
                     style = KettleType.subtitle,
                     color = KettleTheme.colors.text,
@@ -133,8 +141,8 @@ private fun Body(
         // thing here and the least likely to be wanted.
         if (packsFirst) StarterPacks(content, importer)
         PickBox(
-            stringResource(R.string.import_chooseFile),
-            stringResource(R.string.import_chooseFileDetail),
+            stringResource(Res.string.import_chooseFile),
+            stringResource(Res.string.import_chooseFileDetail),
             onClick = { importer.pickFile() },
             busy = importer.busy,
         )
@@ -168,8 +176,8 @@ private fun Sources(
     when (start) {
         ImportStart.File -> {
             PickBox(
-                stringResource(R.string.import_chooseFile),
-                stringResource(R.string.import_chooseFileDetail),
+                stringResource(Res.string.import_chooseFile),
+                stringResource(Res.string.import_chooseFileDetail),
                 onClick = { importer.pickFile() },
                 busy = importer.busy,
             )
@@ -199,17 +207,17 @@ private fun SourceCard(source: ImportSource) {
         when (source) {
             is ImportSource.File -> {
                 source.name to
-                    stringResource(R.string.import_pickedFrom, sizeLabel(source.sizeBytes))
+                    stringResource(Res.string.import_pickedFrom, sizeLabel(source.sizeBytes))
             }
 
             is ImportSource.Pasted -> {
-                stringResource(R.string.import_pastedTitle) to
-                    pluralText(R.plurals.import_pastedLines, R.string.import_pastedLines_zero, source.lines)
+                stringResource(Res.string.import_pastedTitle) to
+                    pluralText(Res.plurals.import_pastedLines, Res.string.import_pastedLines_zero, source.lines)
             }
 
             is ImportSource.Pack -> {
                 packName(source.id) to
-                    stringResource(R.string.import_packs_sourceDetail)
+                    stringResource(Res.string.import_packs_sourceDetail)
             }
         }
     Column(

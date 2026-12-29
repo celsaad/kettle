@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
@@ -37,6 +36,10 @@ import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.common_close
+import com.casco.kettle.ui.res.common_dragHandle
+import org.jetbrains.compose.resources.stringResource
 
 /** The row the grabber and × centre on, as RN's `ModalHeader` measured it: its button set its height. */
 private val ROW = 32.dp
@@ -97,7 +100,7 @@ private fun Close(
     modifier: Modifier,
 ) {
     val colors = KettleTheme.colors
-    val label = stringResource(R.string.common_close)
+    val label = stringResource(Res.string.common_close)
     val icon = with(LocalDensity.current) { CLOSE_ICON.toDp() }.coerceAtMost(TARGET)
     Box(
         modifier
@@ -136,7 +139,7 @@ private fun Grabber(
     drag: GrabberDrag,
     modifier: Modifier,
 ) {
-    val label = stringResource(R.string.common_dragHandle)
+    val label = stringResource(Res.string.common_dragHandle)
     val close = {
         onBack()
         true

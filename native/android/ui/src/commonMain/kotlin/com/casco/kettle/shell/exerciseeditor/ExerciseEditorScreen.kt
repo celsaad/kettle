@@ -20,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
@@ -47,6 +46,7 @@ import com.casco.kettle.shell.form.EditorTitleBar
 import com.casco.kettle.shell.form.RefusalAction
 import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.i18n.knownEquipmentNames
+import com.casco.kettle.shell.i18n.readerLocale
 import com.casco.kettle.shell.library.EXERCISE_PARAM
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.nav.Destination
@@ -126,7 +126,7 @@ fun ExerciseEditorScreen(
     files: LatestFiles,
     actions: ExerciseEditorActions,
 ) {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = readerLocale()
     val units = files.preferences?.unitSystem ?: deviceUnitSystem(locale)
     val library = files.library
     val scope = rememberCoroutineScope()

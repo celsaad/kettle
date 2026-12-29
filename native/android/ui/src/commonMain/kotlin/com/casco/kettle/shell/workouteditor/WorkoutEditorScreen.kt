@@ -32,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -69,6 +68,7 @@ import com.casco.kettle.shell.form.FormField
 import com.casco.kettle.shell.form.RefusalAction
 import com.casco.kettle.shell.form.SheetColumn
 import com.casco.kettle.shell.i18n.deviceUnitSystem
+import com.casco.kettle.shell.i18n.readerLocale
 import com.casco.kettle.shell.list.AsideHeading
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.nav.Destination
@@ -151,7 +151,7 @@ fun WorkoutEditorScreen(
     files: LatestFiles,
     actions: WorkoutEditorActions,
 ) {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = readerLocale()
     val units = files.preferences?.unitSystem ?: deviceUnitSystem(locale)
     // Nothing before the library is read, so a workout that is there is never offered as new.
     val library = files.library ?: return

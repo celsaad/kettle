@@ -337,7 +337,7 @@ internal fun configProblemText(problem: ConfigProblem): String =
         }
     }
 
-internal val ExerciseType.label: StringResource
+val ExerciseType.label: StringResource
     get() =
         when (this) {
             ExerciseType.Reps -> Res.string.exerciseForm_type_reps
@@ -351,7 +351,7 @@ internal val ExerciseType.label: StringResource
             ExerciseType.Rest -> Res.string.exerciseForm_type_rest
         }
 
-internal val FieldName.label: StringResource
+val FieldName.label: StringResource
     get() =
         when (this) {
             FieldName.Work -> Res.string.exerciseForm_field_work

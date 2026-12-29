@@ -28,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
@@ -52,6 +51,7 @@ import com.casco.kettle.shell.describe.equipmentListText
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.i18n.deviceUnitSystem
+import com.casco.kettle.shell.i18n.readerLocale
 import com.casco.kettle.shell.list.FieldShape
 import com.casco.kettle.shell.list.ListHeaderRule
 import com.casco.kettle.shell.list.ListRow
@@ -123,7 +123,7 @@ fun LibraryScreen(
 ) {
     val listState = rememberLazyListState()
     ScrollsToTopOnReselect(Tab.Library, reselected, listState)
-    val units = files.preferences?.unitSystem ?: deviceUnitSystem(LocalConfiguration.current.locales[0])
+    val units = files.preferences?.unitSystem ?: deviceUnitSystem(readerLocale())
 
     var query by rememberSaveable { mutableStateOf("") }
     // An index into Filters, since a class doesn't survive saved state.

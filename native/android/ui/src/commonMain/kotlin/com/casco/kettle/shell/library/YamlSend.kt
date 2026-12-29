@@ -12,17 +12,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.casco.kettle.shell.form.SmallButton
 import com.casco.kettle.shell.list.TextAction
-import com.casco.kettle.shell.system.confirmCopy
-import com.casco.kettle.shell.system.copyToClipboard
-import com.casco.kettle.shell.system.openLink
-import com.casco.kettle.shell.system.shareText
+import com.casco.kettle.shell.system.LocalSystemActions
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
@@ -62,8 +57,7 @@ private enum class SendOutcome(
 @Composable
 internal fun SendActions(yaml: String) {
     val colors = KettleTheme.colors
-    val context = LocalContext.current
-    val view = LocalView.current
+    val system = LocalSystemActions.current
     var outcome by remember { mutableStateOf<SendOutcome?>(null) }
     // Bumped by every outcome, so a second Copy inside two seconds restarts the timer, not inherits it.
     var said by remember { mutableIntStateOf(0) }
@@ -72,8 +66,8 @@ internal fun SendActions(yaml: String) {
     val shareCopied = stringResource(Res.string.yamlView_shareCopied)
     val linkCopied = stringResource(Res.string.yamlView_linkCopied)
     val copy = { landed: SendOutcome ->
-        val took = context.copyToClipboard(yaml)
-        if (took) view.confirmCopy(if (landed == SendOutcome.ShareCopied) shareCopied else copied)
+        val took = system.copy(yaml)
+        if (took) system.confirmCopy(if (landed == SendOutcome.ShareCopied) shareCopied else copied)
         outcome = if (took) landed else SendOutcome.CopyFailed
         said++
     }
@@ -85,7 +79,7 @@ internal fun SendActions(yaml: String) {
         ) { copy(SendOutcome.Copied) }
         // A sheet that won't open copies instead, and says so: the document still leaves.
         SmallButton(stringResource(Res.string.yamlView_share), colors.text, Modifier.weight(1f)) {
-            if (context.shareText(yaml)) outcome = null else copy(SendOutcome.ShareCopied)
+            if (system.shareText(yaml)) outcome = null else copy(SendOutcome.ShareCopied)
         }
     }
     outcome?.let {
@@ -110,9 +104,9 @@ internal fun SendActions(yaml: String) {
         color = colors.textSecondary,
     )
     TextAction(stringResource(Res.string.yamlView_formatLink), KettleType.smallMedium, colors.text, onClick = {
-        if (!context.openLink(FORMAT_URL)) {
-            val took = context.copyToClipboard(FORMAT_URL)
-            if (took) view.confirmCopy(linkCopied)
+        if (!system.openLink(FORMAT_URL)) {
+            val took = system.copy(FORMAT_URL)
+            if (took) system.confirmCopy(linkCopied)
             outcome = if (took) SendOutcome.LinkCopied else SendOutcome.CopyFailed
             said++
         }
@@ -120,7 +114,7 @@ internal fun SendActions(yaml: String) {
 }
 
 /** The format reference the site publishes, the copy an outside author reads. */
-internal const val FORMAT_URL = "https://celsaad.github.io/kettle/format.html"
+const val FORMAT_URL = "https://celsaad.github.io/kettle/format.html"
 
 private const val COPIED_FOR_MS = 2000L
 

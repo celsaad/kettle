@@ -44,7 +44,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** The Library tab (#413): "Library" and a + that makes whatever the section shows, over its sections. */
 @Composable
-internal fun LibraryTab(route: Route) {
+fun LibraryTab(route: Route) {
     val navigator = LocalNavigator.current
     val section = route.section(Tab.Library) ?: return
     val new = NEW.getValue(section)

@@ -15,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.casco.kettle.domain.Exercise
@@ -38,6 +37,7 @@ import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.form.EditIconButton
 import com.casco.kettle.shell.home.weekLabel
 import com.casco.kettle.shell.i18n.deviceUnitSystem
+import com.casco.kettle.shell.i18n.readerLocale
 import com.casco.kettle.shell.list.ListHeaderRule
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.LocalNavigator
@@ -89,7 +89,7 @@ fun WorkoutPreviewScreen(
     onEdit: (String) -> Unit,
 ) {
     val library = files.library
-    val units = files.preferences?.unitSystem ?: deviceUnitSystem(LocalConfiguration.current.locales[0])
+    val units = files.preferences?.unitSystem ?: deviceUnitSystem(readerLocale())
     val plan =
         remember(start, library) {
             library?.let { if (start is RunnerStart.Planned) resolveRunnerPlan(start, it) else RunnerPlan.Missing }

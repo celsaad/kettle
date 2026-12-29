@@ -28,6 +28,7 @@ import com.casco.kettle.domain.parseLibraryYaml
 import com.casco.kettle.domain.serializeLibraryYaml
 import com.casco.kettle.shell.files.FakeStoredFiles
 import com.casco.kettle.shell.files.LatestFiles
+import com.casco.kettle.shell.system.ShellServices
 import com.casco.kettle.shell.theme.KettleTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,7 +55,11 @@ class LibraryYamlScreenTest {
     ) {
         val latest =
             LatestFiles(files, CoroutineScope(Dispatchers.Unconfined), io = Dispatchers.Unconfined).apply { reread() }
-        compose.setContent { KettleTheme(darkTheme = false) { LibraryYamlScreen(latest, exerciseId) } }
+        compose.setContent {
+            KettleTheme(darkTheme = false) {
+                ShellServices { LibraryYamlScreen(latest, exerciseId) }
+            }
+        }
     }
 
     /** Exercise detail's YAML (#444): the one exercise as a complete file, so a copy imports on its own. */

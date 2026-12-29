@@ -12,7 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -34,6 +33,7 @@ import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.unitsOrDevice
 import com.casco.kettle.shell.history.entryResultText
 import com.casco.kettle.shell.i18n.formatMonthDay
+import com.casco.kettle.shell.i18n.readerLocale
 import com.casco.kettle.shell.list.ListRow
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.nav.Destination
@@ -130,7 +130,7 @@ internal fun ProgressSection(
     }
     val progress = trend.progress
     val readings = Readings(progress.kind, files.unitsOrDevice(), progress.timeLine)
-    val dates = Dates(LocalConfiguration.current.locales[0], zone)
+    val dates = Dates(readerLocale(), zone)
     Headline(progress, readings, dates)
     ChartCard(
         progress,
@@ -212,7 +212,7 @@ internal fun RecentSessions(
     val history = remember(log, exerciseId) { exerciseHistory(log.logged, exerciseId) }
     if (history.isEmpty()) return
     val colors = KettleTheme.colors
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = readerLocale()
     SectionHeading(stringResource(Res.string.exerciseDetail_recent))
     history.forEach { entry ->
         ListRowSeparator()

@@ -41,7 +41,7 @@ import com.casco.kettle.domain.AssistantBrief
 import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.Session
-import com.casco.kettle.shell.export.FileShare
+import com.casco.kettle.shell.export.SheetFileShare
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.ShippedContent
@@ -122,7 +122,7 @@ fun FileSheetRoute() {
     val activity = LocalActivity.current ?: return
     val navigator = LocalNavigator.current
     val paths = remember { StoragePaths(activity.filesDir) }
-    val share = remember { FileShare(activity, paths) }
+    val share = remember { SheetFileShare(activity, paths) }
     val backup = rememberBackupActions(activity, paths)
     val canChooseFolder = rememberCanChooseFolder(activity)
     val content = remember { ShippedContent(activity.assets) }

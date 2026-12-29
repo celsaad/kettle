@@ -15,8 +15,9 @@ import org.junit.jupiter.api.Test
  * it mattered: the published reference shipped with `emom` taking `rounds` instead of
  * `total_minutes` and `amrap` missing its required `time_cap_sec`, plausible enough to read as right
  * and refused on import. So each table is parsed and diffed against the schema file's config fields:
- * their names and whether each is optional, the two things a reader copies literally. Ranges, units
- * and prose are still the author's.
+ * their names, whether each is optional, and whether it takes whole numbers only (`int`), which the
+ * published page once claimed of a `rest_sec` that takes any number. Ranges, units and prose are
+ * still the author's.
  *
  * The product plan's type table names fields in prose ("work sec, rest sec") rather than as the
  * format spells them, so it isn't a mirror this can read.
@@ -29,6 +30,7 @@ class FormatMirrorsTest {
     private data class Field(
         val name: String,
         val optional: Boolean,
+        val whole: Boolean,
     )
 
     /** Each exercise type's config fields, from the schema file the assistant brief carries. */
@@ -48,12 +50,19 @@ class FormatMirrorsTest {
                         ?.map { it.jsonPrimitive.content }
                         .orEmpty()
                         .toSet()
-                val fields = config["properties"]?.jsonObject?.keys.orEmpty()
+                val fields = config["properties"]?.jsonObject.orEmpty()
                 properties
                     .path("type")
                     .getValue("const")
                     .jsonPrimitive.content to
-                    fields.map { Field(it, it !in required) }.sortedBy { it.name }.toList()
+                    fields
+                        .map { (name, schema) ->
+                            val type =
+                                schema.jsonObject
+                                    .getValue("type")
+                                    .jsonPrimitive.content
+                            Field(name, name !in required, type == "integer")
+                        }.sortedBy { it.name }
             }
 
     private fun JsonObject.path(vararg keys: String): JsonObject =
@@ -74,7 +83,7 @@ class FormatMirrorsTest {
             found[type!!] =
                 Regex("""`([a-z_]+)`\s*\(([^)]*)\)""")
                     .findAll(cells[2])
-                    .map { Field(it.groupValues[1], "optional" in it.groupValues[2]) }
+                    .map { field(it.groupValues[1], it.groupValues[2]) }
                     .sortedBy { it.name }
                     .toList()
         }
@@ -100,14 +109,20 @@ class FormatMirrorsTest {
             .distinctBy { (type, _) -> type }
             .associate { (type, table) -> type to configFields(table) }
 
-    /** A row's field is its first cell's `<code>`, optional when its second cell says so. */
+    /** A field as its mirror words it: both say `optional`, and `int` for a whole number. */
+    private fun field(
+        name: String,
+        constraints: String,
+    ) = Field(name, "optional" in constraints, WHOLE.containsMatchIn(constraints))
+
+    /** A row's field is its first cell's `<code>`, and its second cell is what the page says of it. */
     private fun configFields(table: String): List<Field> =
         TABLE_ROW
             .findAll(table)
             .mapNotNull { row ->
                 val cells = TABLE_CELL.findAll(row.groupValues[1]).map { it.groupValues[1] }.toList()
                 val name = cells.firstOrNull()?.let { FIELD_CODE.find(it)?.groupValues?.get(1) }
-                name?.let { Field(it, "optional" in cells.getOrElse(1) { "" }) }
+                name?.let { field(it, cells.getOrElse(1) { "" }) }
             }.sortedBy { it.name }
             .toList()
 
@@ -200,8 +215,9 @@ class FormatMirrorsTest {
         /** `| type | fields | notes |` splits into five, both ends empty. */
         const val MIN_ROW_CELLS = 4
 
-        /** The format's eight, also what the seed demonstrates (`ShippedSeedTest`). */
+        /** How many types the format has, also what the seed demonstrates (`ShippedSeedTest`). */
         const val EXERCISE_TYPES = 9
+        val WHOLE = Regex("""\bint\b""")
         val TABLE_ROW = Regex("""<tr>([\s\S]*?)</tr>""")
         val TABLE_CELL = Regex("""<td>([\s\S]*?)</td>""")
         val FIELD_CODE = Regex("<code>([a-z_]+)</code>")

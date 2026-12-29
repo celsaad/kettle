@@ -130,6 +130,13 @@
 <span class="y-k">programs</span><span class="y-p">:</span> <span class="y-p">[]</span> <span class="y-c"># multi-week schedules (required key; may be empty)</span></code></pre>
               </div>
               <p>
+                <strong>Two mistakes are easy to miss.</strong> A key the format doesn't have is dropped without a message:
+                misspell an optional field, <code class="inl">target_wieght: 60</code> say, and the exercise imports without
+                it. And text that YAML reads as a number needs quotes: <code class="inl">day: 1</code> or
+                <code class="inl">name: 300</code> is refused, where <code class="inl">day: "1"</code> and
+                <code class="inl">day: Day 1</code> are fine.
+              </p>
+              <p>
                 Order inside a list is meaningful: workout blocks and program days run top to bottom. Everything is
                 referenced by <code class="inl">id</code>, so a workout points at an exercise's id rather than repeating its
                 definition.
@@ -349,7 +356,7 @@
                     </tr>
                     <tr>
                       <td><code>rest_sec</code></td>
-                      <td>int ≥ 0</td>
+                      <td>number ≥ 0</td>
                       <td>Rest between sets, in seconds.</td>
                     </tr>
                   </tbody>
@@ -448,9 +455,10 @@
 
               <h3>for_time</h3>
               <p>
-                A fixed amount of work done as fast as possible, scored by the time it took: <code>rounds</code> rounds of
-                the same movements, which go in <code>notes</code>. The clock counts up, each round is a tap, and the last
-                tap stops it. A cap, when given, ends the run unfinished at the rounds reached.
+                A fixed amount of work done as fast as possible, scored by the time it took:
+                <code class="inl">rounds</code> rounds of the same movements, which go in <code class="inl">notes</code>. The
+                clock counts up, each round is a tap, and the last tap stops it. A cap, when given, ends the run unfinished
+                at the rounds reached.
               </p>
               <div class="table-scroll" tabindex="0" role="region" aria-label="for_time config fields">
                 <table class="ref">
@@ -482,18 +490,19 @@
               </div>
 
               <h3>timed_hold</h3>
-              <p>Hold a position — to a target, or for as long as you can. Planks, hangs, wall sits, loaded carries.</p>
+              <p>Hold a position — to a target, or for as long as you can. Planks, hangs, wall sits.</p>
               <p>
                 Both targets are optional, and which you give decides when the set stops. The runner always counts
                 <em>up</em> — the number on screen is the number written to your log — so the targets set the end, not the
-                display. With <code>hold_sec_min</code> alone the hold ends there; with a range it ends at
-                <code>hold_sec_max</code>, marking the minimum part-way along the bar and chiming as you cross it. Either way
-                you get a 3-2-1 of ticks into the end, so you can prepare the dismount without looking at the phone.
+                display. With <code class="inl">hold_sec_min</code> alone the hold ends there; with a range it ends at
+                <code class="inl">hold_sec_max</code>, marking the minimum part-way along the bar and chiming as you cross
+                it. Either way you get a 3-2-1 of ticks into the end, so you can prepare the dismount without looking at the
+                phone.
               </p>
               <p>
                 Omit both and the hold never ends by itself — it counts until you tap <strong>Done</strong>, which is how you
                 write “hold as long as you can” and the only way a hold PR shows up in your history.
-                <code>hold_sec_max</code> on its own is refused: a range needs both ends.
+                <code class="inl">hold_sec_max</code> on its own is refused: a range needs both ends.
               </p>
               <div class="table-scroll" tabindex="0" role="region" aria-label="timed_hold config fields">
                 <table class="ref">
@@ -741,6 +750,15 @@
                       <td>How many times the circuit cycles its members.</td>
                     </tr>
                     <tr>
+                      <td><code>blocks[].id</code></td>
+                      <td>string · optional</td>
+                      <td>—</td>
+                      <td>
+                        A circuit's own key, needed only for a program's <code>block</code> override to target it. Means
+                        nothing on an exercise block.
+                      </td>
+                    </tr>
+                    <tr>
                       <td><code>blocks[].name</code></td>
                       <td>string · optional</td>
                       <td>—</td>
@@ -777,12 +795,19 @@
               </div>
               <div class="callout">
                 <p>
-                  <strong>A circuit member runs once per round, whatever its own config says.</strong> The circuit's
-                  <code class="inl">rounds</code> is the only thing that repeats a member — a
-                  <code class="inl">reps</code> member's own <code class="inl">sets</code> is ignored inside a circuit, and
-                  its <code class="inl">rest_sec</code> is not inserted between visits. So
+                  <strong>A circuit visits each member once per round, and a visit is one set.</strong> A
+                  <code class="inl">reps</code>, <code class="inl">timed_hold</code> or
+                  <code class="inl">loaded_distance</code> member's own <code class="inl">sets</code> is ignored inside a
+                  circuit, and its <code class="inl">rest_sec</code> is not inserted between visits. So
                   <code class="inl">pushups</code> with <code class="inl">sets: 3</code> in a 3-round circuit does 3 visits,
                   not 9.
+                </p>
+                <p>
+                  <strong>The other types run in full on every visit.</strong> A <code class="inl">hiit</code> member with
+                  <code class="inl">rounds: 8</code> in a 3-round circuit is 24 work intervals, with its own
+                  <code class="inl">rest_sec</code> between the 8 of each visit. <code class="inl">emom</code>,
+                  <code class="inl">amrap</code>, <code class="inl">for_time</code>, <code class="inl">cardio</code> and
+                  <code class="inl">rest</code> members run whole each time too.
                 </p>
               </div>
 
@@ -838,7 +863,7 @@
               <div class="callout">
                 <p>
                   <strong>Don't set an exercise's own <code class="inl">rest_sec</code> to 0 to express a pairing.</strong>
-                  Per the rule above, a circuit member's own <code class="inl">sets</code> and
+                  Per the rule above, a <code class="inl">reps</code> member's own <code class="inl">sets</code> and
                   <code class="inl">rest_sec</code> are ignored — so <code class="inl">chinups</code> keeps whatever values
                   make sense for it on its own, in some other workout. Editing them changes that exercise everywhere it's
                   used, and the pairing still won't happen.
@@ -1038,6 +1063,15 @@
                 <li>Items you have that <strong>aren't in the file</strong> are left untouched.</li>
               </ul>
               <p>
+                <strong
+                  >A workout's exercises, a program's workouts and every <code class="inl">next</code> have to exist once the
+                  file is merged in</strong
+                >, in the same file or already in your library. One that names an <code class="inl">id</code> found in
+                neither refuses the whole import, naming it. An override is looser: one whose
+                <code class="inl">exercise</code> or <code class="inl">block</code> isn't in that week's workout still
+                imports, changes nothing, and is shown as not applied.
+              </p>
+              <p>
                 Your session history is never part of the library file and is never affected by an import — it lives in a
                 separate log of its own. That's what makes it safe to accept a file from anywhere: worst case, you replace
                 some definitions you can edit back.
@@ -1167,7 +1201,9 @@
               <h2 id="assistant">Using an assistant</h2>
               <p>
                 Because this format is documented and schema-checked, you can have any AI assistant generate a program and
-                paste the result straight into Kettle. A workable prompt:
+                paste the result straight into Kettle. The best start is in the app: on the Import screen, tap
+                <strong>Send the format to an assistant</strong>. It carries the schema and the ids already in your library,
+                so the reply can build on exercises you have. Without the app to hand, paste this page instead:
               </p>
               <div class="callout">
                 <p>
@@ -1178,7 +1214,8 @@
               </div>
               <p>
                 Import the reply. Kettle validates it against the schema on your device and merges by
-                <code class="inl">id</code>; anything invalid is reported rather than silently accepted. Then edit by hand —
+                <code class="inl">id</code>; a file that breaks the schema is refused with the reason. What it lets through
+                is above: a key it doesn't know is dropped, and an override that can't apply is ignored. Then edit by hand —
                 it's a file you can read.
               </p>
               <p>
@@ -1251,36 +1288,44 @@
     </footer>
 
     <script>
-      // Sticky in-page nav highlight. Passive, respects reduced-motion via CSS.
+      // Sticky in-page nav highlight: the last heading scrolled past, in either direction. Positions
+      // rather than an IntersectionObserver, which only hears of a heading crossing its band, so
+      // scrolling back up into a section kept the next one lit.
       (function () {
-        var links = Array.prototype.slice.call(document.querySelectorAll('.doc-nav a'));
-        var map = {};
-        links.forEach(function (a) {
-          var id = a.getAttribute('href').slice(1);
-          var el = document.getElementById(id);
-          if (el) map[id] = a;
+        var entries = [];
+        document.querySelectorAll('.doc-nav a').forEach(function (a) {
+          var heading = document.getElementById(a.getAttribute('href').slice(1));
+          if (heading) entries.push({ link: a, heading: heading });
         });
-        var ids = Object.keys(map);
-        if (!ids.length || !('IntersectionObserver' in window)) return;
-        function clear() {
-          links.forEach(function (a) {
-            a.removeAttribute('aria-current');
+        if (!entries.length) return;
+        // Just below where a followed link lands its heading (scroll-margin-top: 90px).
+        var LINE = 120;
+        var current = null;
+        var queued = false;
+        function update() {
+          queued = false;
+          var next = null;
+          entries.forEach(function (e) {
+            if (e.heading.getBoundingClientRect().top <= LINE) next = e.link;
           });
+          // The last section is too short to reach the line on a tall screen.
+          var root = document.documentElement;
+          if (window.scrollY > 0 && window.scrollY + window.innerHeight >= root.scrollHeight - 2) {
+            next = entries[entries.length - 1].link;
+          }
+          if (next === current) return;
+          if (current) current.removeAttribute('aria-current');
+          if (next) next.setAttribute('aria-current', 'true');
+          current = next;
         }
-        var io = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (e) {
-              if (e.isIntersecting) {
-                clear();
-                map[e.target.id].setAttribute('aria-current', 'true');
-              }
-            });
-          },
-          { rootMargin: '-80px 0px -70% 0px', threshold: 0 },
-        );
-        ids.forEach(function (id) {
-          io.observe(document.getElementById(id));
-        });
+        function queue() {
+          if (queued) return;
+          queued = true;
+          requestAnimationFrame(update);
+        }
+        window.addEventListener('scroll', queue, { passive: true });
+        window.addEventListener('resize', queue, { passive: true });
+        update();
       })();
     </script>
   </body>

@@ -13,7 +13,7 @@ literal YAML keys (snake_case) — the app maps them to camelCase internally.
 
 For whole worked programs rather than field-by-field rules, `site/examples/*.yaml` holds four
 complete libraries (published at `celsaad.github.io/kettle/examples.html`) that between them use
-every type and structure documented here.
+every type but `loaded_distance`, with circuits, supersets, rest days and overrides.
 
 ## File shape
 
@@ -23,7 +23,7 @@ version: 1
 exercises:
   - id: <slug>
     name: <display name>
-    type: <one of the 7 types below>
+    type: <one of the types below>
     config:
       ...
     notes: <optional freeform coaching cue>
@@ -69,6 +69,10 @@ programs:
   else still needs `workouts: []` and `programs: []`, or it's refused with a schema error naming the
   missing one. (Their *contents* are what's optional — see merge-by-id at the bottom.)
 - `version: 1` is required at the top level.
+- **A key the format doesn't have is dropped without a message.** Misspell an optional field,
+  `target_wieght: 60` say, and the exercise imports without it.
+- **Text that YAML reads as a number needs quotes.** `day: 1` or `name: 300` is refused, where
+  `day: "1"` and `day: Day 1` are fine.
 - `notes` is optional on every exercise — a freeform string for a coaching cue ("stop 2 reps shy of
   failure") or a video link.
 - `equipment` is optional on every exercise — the items it needs at hand. See [Equipment](#equipment).
@@ -209,15 +213,13 @@ workouts:
   "Circuit": a workout of four circuits then reads as a warm-up, two series and a finisher rather
   than four "Circuit"s. It is never translated and needn't be unique; leave it out and the label
   says "Circuit". A superset is a circuit — see "Supersets" below.
-- **A circuit member contributes exactly one visit per round, regardless of its own config.** The
-  circuit's `rounds` is the only thing that repeats a member — a `reps` member's own `sets` (or a
-  `timed_hold` member's own `sets`) is ignored inside a circuit, and no inter-set rest from the
-  member's own `rest_sec` is inserted between visits (only the circuit's own rest fields apply
-  between members/rounds). So `pushups` with `sets: 3` used as a circuit member still runs once per
-  round, not 3 times per round — a 3-round circuit does 3 total pushup visits, not 9. This means
-  every exercise type is fair game as a circuit member (a `reps`/`timed_hold`/`loaded_distance` member just does one
-  set worth of work per visit; `hiit`/`emom`/`amrap`/`cardio` members run their own full internal
-  timing once per visit, since those types don't have a "sets" concept to ignore).
+- **A circuit visits each member once per round, and a visit is one set.** A `reps`, `timed_hold` or
+  `loaded_distance` member's own `sets` is ignored inside a circuit, and its `rest_sec` is not
+  inserted between visits (only the circuit's own rest fields apply between members and rounds). So
+  `pushups` with `sets: 3` in a 3-round circuit does 3 visits, not 9.
+- **The other types run in full on every visit.** A `hiit` member with `rounds: 8` in a 3-round
+  circuit is 24 work intervals, with its own `rest_sec` between the 8 of each visit. `emom`, `amrap`,
+  `for_time`, `cardio` and `rest` members run whole each time too. Every type can be a member.
 - `id` on a circuit block is optional — set it only if you want a program week's `overrides` to be
   able to target this circuit's own `rounds`/rest fields (see Programs below). It's meaningless on a
   `type: exercise` block, which has no params of its own beyond the `duration_sec` override.
@@ -250,8 +252,8 @@ after the last pair. The three fields map onto how you'd say it out loud:
 Two consequences of the circuit rules above are worth spelling out, because they're the ones that
 bite:
 
-- **`rounds` carries the set count, not the members' own `sets`.** A circuit member is visited once
-  per round whatever its config says, so `chinups` keeps whatever `sets` and `rest_sec` make sense
+- **`rounds` carries the set count, not the members' own `sets`.** A `reps` member does one
+  set per round whatever its config says, so `chinups` keeps whatever `sets` and `rest_sec` make sense
   for it *on its own*, in some other workout — those values are simply ignored here. Don't edit an
   exercise's `rest_sec` to `0` to express a pairing; that changes the exercise everywhere it's used,
   and the pairing still won't happen.
@@ -309,6 +311,9 @@ programs:
   exercise — whose field is `target_reps_min` — imports, changes nothing, and is shown as not
   applied. A block override may only target a circuit's own `rounds`,
   `rest_between_exercises_sec` and `rest_between_rounds_sec`; anything else is ignored the same way.
+- **An override whose target isn't found is ignored too.** Import checks a workout's exercises, a
+  program's workouts and every `next`, but not an override's `exercise` or `block`: one that isn't
+  in that week's workout, misspelled say, imports, changes nothing, and is shown as not applied.
 - A block override only makes sense against a `type: circuit` block that has an `id`; it has nothing
   to patch on a `type: exercise` block (use an exercise override for that instead).
 - **Week numbers are taken literally, not as a schedule to fill in.** The example above jumps 1 → 3 →

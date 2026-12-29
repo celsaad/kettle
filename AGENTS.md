@@ -306,8 +306,9 @@ The mirrors have tests of their own, and it's worth knowing exactly where they s
   every complete sample in `authoring-exercises-yaml.md` and `product-plan.md`, through `:shared`'s
   real `parseLibraryYaml`. A sample teaching a shape the importer refuses fails the build.
 - Its `FormatMirrorsTest` parses the **type tables** in the markdown reference and in
-  `site/format.html` and diffs the field names and optional flags against `library-schema.json`. So
-  a renamed, invented or missing config field fails the build in both mirrors. The product plan's
+  `site/format.html` and diffs the field names, optional flags and whole-number fields (`int`)
+  against `library-schema.json`. So a renamed, invented or missing config field, or a fraction
+  refused on the page and accepted by the app, fails the build in both mirrors. The product plan's
   type table names fields in prose, so it is a mirror only by eye.
 - **Ranges, units and prose are still unchecked.** `(>0)` versus `(≥0)`, "in kilograms", and every
   sentence around the tables are on you.

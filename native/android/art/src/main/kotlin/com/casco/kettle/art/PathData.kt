@@ -1,9 +1,14 @@
 package com.casco.kettle.art
 
-/** One path command and what follows it, up to the next. `e` is an exponent's, never a command. */
-private val COMMAND = Regex("""([A-DF-Za-df-z])([^A-DF-Za-df-z]*)""")
+private const val SPACE = """[ \t\r\n]*"""
 
-private val PATH_NUMBER = Regex("""[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?""")
+private const val SEPARATOR = "$SPACE,?$SPACE"
+
+/**
+ * A number as Compose reads one, which is SVG's but for a leading `+`. Atomic, so `30` can't be split into
+ * two to make up a count.
+ */
+private const val PATH_NUMBER = """(?>-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)"""
 
 private const val FLAG = "flag"
 
@@ -20,44 +25,34 @@ private val ARGUMENTS =
         "T" to "x y",
         "A" to "rx ry rotation $FLAG $FLAG x y",
         "Z" to "",
-    ).mapValues { (_, names) -> names.split(' ').filter(String::isNotEmpty) }
+    )
+
+/** Each command's arguments as a pattern. An arc's flag is one digit, so it may run into what follows. */
+private val PATTERNS =
+    ARGUMENTS.mapValues { (_, names) ->
+        val once = names.split(' ').joinToString(SEPARATOR) { if (it == FLAG) "[01]" else PATH_NUMBER }
+        Regex(if (names.isEmpty()) SPACE else "$SPACE$once(?:$SEPARATOR$once)*$SPACE")
+    }
+
+/** One path command and what follows it, up to the next. `e` is an exponent's, never a command. */
+private val COMMAND = Regex("""([A-DF-Za-df-z])([^A-DF-Za-df-z]*)""")
+
+private val MOVE_FIRST = Regex("""$SPACE[Mm]""")
 
 /**
- * What is wrong with [data] as SVG path syntax, or null. Compose, which draws the result, reads past what
- * it can't use, so a number dropped from an arc would ship the drawing with that stroke missing.
+ * What is wrong with [data] as SVG path syntax, or null. Compose, which draws the result, drops what it
+ * can't read and draws the rest, so a number missing from an arc would ship the drawing without that
+ * stroke.
  */
 internal fun pathDataProblem(data: String): String? {
-    val commands = COMMAND.findAll(data).toList()
-    val startsWithMove = data.trimStart().startsWith("M", ignoreCase = true)
-    return if (startsWithMove) {
-        commands.firstNotNullOfOrNull { commandProblem(it.groupValues[1], it.groupValues[2]) }
-    } else {
-        "it has to start with a move"
-    }
-}
-
-private fun commandProblem(
-    command: String,
-    rest: String,
-): String? {
-    val takes = ARGUMENTS[command.uppercase()] ?: return "$command is no command"
-    val numbers = PATH_NUMBER.findAll(rest).map { it.value }.toList()
-    val complete = if (takes.isEmpty()) numbers.isEmpty() else numbers.isNotEmpty() && numbers.size % takes.size == 0
-    return when {
-        PATH_NUMBER.replace(rest, "").any { it != ',' && !it.isWhitespace() } -> {
-            "$command takes only numbers"
-        }
-
-        !complete -> {
-            "$command takes ${takes.size} numbers, not ${numbers.size}"
-        }
-
-        numbers.withIndex().any { (i, number) -> takes[i % takes.size] == FLAG && number !in setOf("0", "1") } -> {
-            "$command's flags are 0 or 1"
-        }
-
-        else -> {
-            null
+    if (MOVE_FIRST.matchAt(data, 0) == null) return "it has to start with a move"
+    return COMMAND.findAll(data).firstNotNullOfOrNull { match ->
+        val (command, rest) = match.destructured
+        val takes = ARGUMENTS[command.uppercase()]
+        when {
+            takes == null -> "$command is no command"
+            PATTERNS.getValue(command.uppercase()).matches(rest) -> null
+            else -> "$command takes ${takes.ifEmpty { "nothing" }}, not \"${rest.trim()}\""
         }
     }
 }

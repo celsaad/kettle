@@ -111,6 +111,12 @@ class GeneratedArtTest {
             "M20,40 L",
             "M20,40 C1,2 3,4 5",
             "M20,40 H1-.",
+            "M20,40 L+5,6",
+            "M20,40 L,30,40",
+            "M20,40 L30,,40",
+            "M20,40 L30,40,",
+            "M20,40 L30\u00A040",
+            "\u00A0M20,40 L30,40",
             "M20,40 Z4",
             "M20,40 X4",
             "L20,40",
@@ -124,8 +130,8 @@ class GeneratedArtTest {
     }
 
     @Test
-    fun `path data may repeat a command unwritten, run numbers together and use exponents`() {
-        val data = "m1,2 3,4 l-1-2.5.5 1e1 a7 7 0 0 1 1.2.3 7,7,0,1,0,4,4 c1,2 3,4 5,6z"
+    fun `path data may repeat a command unwritten, run numbers and flags together and use exponents`() {
+        val data = "m1,2 3,4 l-1-2.5.5 1e+1 a7 7 0 0 1 1.2.3 7,7,0,1,0,4,4 7 7 0 011.2.3 c1,2 3,4 5,6z"
         assertTrue("android:pathData=\"$data\"" in drawable("""<path d="$data"/>"""))
     }
 

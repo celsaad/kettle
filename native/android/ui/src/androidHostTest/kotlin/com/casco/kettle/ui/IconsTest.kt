@@ -37,12 +37,12 @@ class IconsTest {
     fun `every icon leaves ink on its 24dp canvas`() {
         val icons = Res.allDrawableResources.filterKeys { !it.startsWith("art_") }
         val painters = mutableMapOf<String, Painter>()
-        val viewports = mutableMapOf<String, Float>()
+        val viewports = mutableMapOf<String, Pair<Float, Float>>()
         compose.setContent {
             for ((name, icon) in icons) {
                 key(name) {
                     painters[name] = painterResource(icon)
-                    viewports[name] = vectorResource(icon).viewportWidth
+                    viewports[name] = vectorResource(icon).run { viewportWidth to viewportHeight }
                 }
             }
         }
@@ -52,7 +52,7 @@ class IconsTest {
         assertEquals(icons.keys, painters.keys)
         for ((name, painter) in painters) {
             // Material Symbols' own units, or the design canvas's: another would draw it cropped or small.
-            assertTrue(name, viewports[name] in setOf(24f, 960f))
+            assertTrue(name, viewports[name] in setOf(24f to 24f, 960f to 960f))
             val size = Size(SIDE.toFloat(), SIDE.toFloat())
             assertEquals(name, size * compose.density.density, painter.intrinsicSize)
             val bitmap = ImageBitmap(SIDE, SIDE)

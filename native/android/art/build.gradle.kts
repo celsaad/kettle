@@ -1,7 +1,8 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// The generator that turns content/art/*.svg into VectorDrawables, so the exercise drawings stay
-// single-sourced while both UIs exist. `:app` runs it at build time; nothing it writes is committed.
+// The generator that turns content/art/*.svg into VectorDrawables, so the exercise drawings have one
+// source. `:ui` runs it for the drawings and `:app` for the lookup, at build time; nothing it writes is
+// committed.
 plugins {
     alias(libs.plugins.kotlin.jvm)
 }

@@ -33,7 +33,6 @@ import com.casco.kettle.domain.shownText
 import com.casco.kettle.domain.stepping
 import com.casco.kettle.domain.storedWeightKg
 import com.casco.kettle.domain.typing
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.form.DurationButton
 import com.casco.kettle.shell.form.StepButton
 import com.casco.kettle.shell.theme.KettleTheme
@@ -45,6 +44,8 @@ import com.casco.kettle.ui.res.common_increase
 import com.casco.kettle.ui.res.exerciseEditor_repsHint
 import com.casco.kettle.ui.res.exerciseEditor_repsTo
 import com.casco.kettle.ui.res.exerciseEditor_storedAs
+import com.casco.kettle.ui.res.icon_add
+import com.casco.kettle.ui.res.icon_remove
 import com.casco.kettle.ui.res.library_targetReps
 import org.jetbrains.compose.resources.stringResource
 
@@ -177,7 +178,7 @@ private fun Stepper(
     Row(verticalAlignment = Alignment.CenterVertically) {
         val shown = draft.shownText(field)
         StepButton(
-            R.drawable.icon_remove,
+            Res.drawable.icon_remove,
             stringResource(Res.string.common_decrease, label),
             draft.canStep(field, -1),
             shown,
@@ -198,7 +199,7 @@ private fun Stepper(
             }
         }
         StepButton(
-            R.drawable.icon_add,
+            Res.drawable.icon_add,
             stringResource(Res.string.common_increase, label),
             draft.canStep(field, +1),
             shown,

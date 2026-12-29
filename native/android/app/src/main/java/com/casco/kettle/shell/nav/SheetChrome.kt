@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
@@ -32,13 +31,14 @@ import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.common_close
 import com.casco.kettle.ui.res.common_dragHandle
+import com.casco.kettle.ui.res.icon_close
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The row the grabber and × centre on, as RN's `ModalHeader` measured it: its button set its height. */
@@ -117,7 +117,7 @@ private fun Close(
                 .border(1.dp, colors.lineStrong, CircleShape),
         )
         Icon(
-            painterResource(R.drawable.icon_close),
+            painterResource(Res.drawable.icon_close),
             contentDescription = null,
             modifier = Modifier.size(icon).testTag(CLOSE_ICON_TAG),
             tint = colors.textSecondary,

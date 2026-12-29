@@ -56,10 +56,17 @@ val repoRoot: Directory by rootProject.extra
 /** The locale bundles, read in place, as `:app` reads them. */
 val localesDir: Directory = repoRoot.dir("locales")
 
+/** What a generator task runs on, as `:app`'s: a project's runtime jar, resolved here and never published. */
+fun generatorClasspath(name: String): Configuration =
+    configurations.create(name) {
+        isCanBeConsumed = false
+        attributes { attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME)) }
+    }
+
 /**
- * `:strings` in its Compose dialect, writing `Res`'s strings into a build directory that
- * `compose.resources` reads as part of `commonMain`, so nothing generated is committed, as with
- * `:app`'s `R`. Up to date until a bundle or the generator changes.
+ * `:strings` in its Compose dialect, writing `Res`'s strings into a build directory
+ * ([gatherComposeResources] reads it), so nothing generated is committed. Up to date until a bundle or
+ * the generator changes.
  */
 abstract class GenerateComposeStrings : JavaExec() {
     @get:InputDirectory
@@ -70,13 +77,15 @@ abstract class GenerateComposeStrings : JavaExec() {
     abstract val output: DirectoryProperty
 }
 
-val stringsGenerator: Configuration =
-    configurations.create("stringsGenerator") {
-        isCanBeConsumed = false
-        attributes { attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME)) }
-    }
+val stringsGenerator = generatorClasspath("stringsGenerator")
+val themeGenerator = generatorClasspath("themeGenerator")
+val artGenerator = generatorClasspath("artGenerator")
 
-dependencies { stringsGenerator(project(":strings")) }
+dependencies {
+    stringsGenerator(project(":strings"))
+    themeGenerator(project(":theme"))
+    artGenerator(project(":art"))
+}
 
 val generateComposeStrings =
     tasks.register<GenerateComposeStrings>("generateComposeStrings") {
@@ -87,11 +96,78 @@ val generateComposeStrings =
         argumentProviders.add { listOf("--compose", locales.get().asFile.path, output.get().asFile.path) }
     }
 
+/**
+ * The faces `theme.json`'s `Fonts` names, copied out of `theme/fonts` by `:theme`, which fails naming one
+ * that isn't there. `:app` generates the families that read them.
+ */
+abstract class GenerateFonts : JavaExec() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val theme: RegularFileProperty
+
+    /** The whole fonts directory, since which faces are read is theme.json's to say. */
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val fonts: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+}
+
+val generateFonts =
+    tasks.register<GenerateFonts>("generateFonts") {
+        classpath = themeGenerator
+        mainClass.set("com.casco.kettle.theme.MainKt")
+        theme.set(repoRoot.file("theme.json"))
+        // Committed with their OFL licences, since the build reads nothing a JS install provides (see the
+        // fonts entry in docs/decisions.md).
+        fonts.set(rootProject.layout.projectDirectory.dir("theme/fonts"))
+        output.set(layout.buildDirectory.dir("generated/fonts/composeResources"))
+        argumentProviders.add { listOf("--fonts") + listOf(theme, fonts, output).map { it.get().asFile.path } }
+    }
+
+/** Each drawing in `content/art/` as a VectorDrawable, which `Res` reads on every platform, by `:art`. */
+abstract class GenerateDrawings : JavaExec() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val map: RegularFileProperty
+
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val drawings: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+}
+
+val generateDrawings =
+    tasks.register<GenerateDrawings>("generateDrawings") {
+        classpath = artGenerator
+        mainClass.set("com.casco.kettle.art.MainKt")
+        map.set(repoRoot.file("content/art.json"))
+        drawings.set(repoRoot.dir("content/art"))
+        output.set(layout.buildDirectory.dir("generated/art/composeResources"))
+        argumentProviders.add { listOf("--drawables") + listOf(map, drawings, output).map { it.get().asFile.path } }
+    }
+
+/**
+ * Everything `Res` holds, in the one directory `compose.resources` takes per source set: what the three
+ * generators write, and the hand-drawn icons committed in `commonMain`'s own `composeResources`. Two
+ * files of one name fail rather than one winning.
+ */
+val gatherComposeResources =
+    tasks.register<Sync>("gatherComposeResources") {
+        from(generateComposeStrings, generateFonts, generateDrawings)
+        from("src/commonMain/composeResources")
+        into(layout.buildDirectory.dir("generated/composeResources"))
+        duplicatesStrategy = DuplicatesStrategy.FAIL
+    }
+
 compose.resources {
     packageOfResClass = "com.casco.kettle.ui.res"
     // `:app` reads it until the screens move here, which is the whole of Phase 1.
     publicResClass = true
-    customDirectory("commonMain", generateComposeStrings.flatMap { it.output })
+    customDirectory("commonMain", layout.dir(gatherComposeResources.map { it.destinationDir }))
 }
 
 /** The same bundles, for the round-trip test, as `:app`'s `LocaleBundles`. */

@@ -10,10 +10,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.TypeIcon
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.icon_edit
 
 /**
  * The pencil beside a detail screen's title, Program detail's and Workout preview's. Icon-only, so it
@@ -31,6 +32,6 @@ internal fun EditIconButton(
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        TypeIcon(R.drawable.icon_edit, KettleType.heading, KettleTheme.colors.textSecondary)
+        TypeIcon(Res.drawable.icon_edit, KettleType.heading, KettleTheme.colors.textSecondary)
     }
 }

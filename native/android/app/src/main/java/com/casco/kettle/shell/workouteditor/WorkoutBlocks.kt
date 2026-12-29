@@ -15,11 +15,11 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.UnitSystem
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.TypeIcon
 import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.icon_drag
 import com.casco.kettle.ui.res.workoutEditor_moveDown
 import com.casco.kettle.ui.res.workoutEditor_moveUp
 import com.casco.kettle.ui.res.workoutEditor_positionOf
@@ -80,7 +80,7 @@ internal fun Grip(
                     )
             },
         contentAlignment = Alignment.Center,
-    ) { TypeIcon(R.drawable.icon_drag, KettleType.heading, KettleTheme.colors.textSecondary) }
+    ) { TypeIcon(Res.drawable.icon_drag, KettleType.heading, KettleTheme.colors.textSecondary) }
 }
 
 private val GripSize = 48.dp

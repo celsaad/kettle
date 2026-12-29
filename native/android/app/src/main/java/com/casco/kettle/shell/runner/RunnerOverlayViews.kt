@@ -60,7 +60,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.nav.SheetMaxWidth
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.RunnerPalette
@@ -70,6 +69,7 @@ import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.common_cancel
 import com.casco.kettle.ui.res.common_delete
 import com.casco.kettle.ui.res.common_dragHandle
+import com.casco.kettle.ui.res.icon_backspace
 import com.casco.kettle.ui.res.session_numberPad_dismiss
 import com.casco.kettle.ui.res.session_numberPad_set
 import kotlinx.coroutines.Job
@@ -306,7 +306,7 @@ private fun PadKey(
         val style = KettleType.heading.copy(fontSize = KEY_LABEL)
         when (key) {
             is PadKeyKind.Character -> Text(key.char.toString(), style = style, color = runnerColors.text)
-            PadKeyKind.Backspace -> TypeIcon(R.drawable.icon_backspace, style, runnerColors.text)
+            PadKeyKind.Backspace -> TypeIcon(Res.drawable.icon_backspace, style, runnerColors.text)
         }
     }
 }

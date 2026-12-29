@@ -33,7 +33,6 @@ import com.casco.kettle.domain.ImportPreview
 import com.casco.kettle.domain.LibraryItemKind
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.collapsed
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.list.ListRowMinHeight
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.theme.Chevron
@@ -43,6 +42,7 @@ import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
 import com.casco.kettle.ui.i18n.pluralText
 import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.icon_warning
 import com.casco.kettle.ui.res.import_applied_announcement
 import com.casco.kettle.ui.res.import_applied_newCount
 import com.casco.kettle.ui.res.import_applied_newCount_zero
@@ -178,7 +178,7 @@ private fun RowScope.CountTile(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.one), verticalAlignment = Alignment.CenterVertically) {
-            if (warn) TypeIcon(R.drawable.icon_warning, KettleType.default, tint)
+            if (warn) TypeIcon(Res.drawable.icon_warning, KettleType.default, tint)
             Text("$count", style = KettleType.subtitle, color = tint)
         }
         Text(noun, style = KettleType.small, color = colors.textSecondary)
@@ -287,7 +287,7 @@ private fun ItemRow(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.half),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    TypeIcon(R.drawable.icon_warning, KettleType.small, colors.accentText)
+                    TypeIcon(Res.drawable.icon_warning, KettleType.small, colors.accentText)
                     Text(
                         pluralText(Res.plurals.import_clearsCount, Res.string.import_clearsCount_zero, clears),
                         style = KettleType.small,

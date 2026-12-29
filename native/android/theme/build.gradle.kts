@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// The generator that turns theme.json into a Compose theme, so colors and spacing stay
-// single-sourced while both UIs exist. `:app` runs it at build time; nothing it writes is committed.
+// The generator that turns theme.json into a Compose theme, so colors, spacing and type have one source.
+// `:app` runs it for the Kotlin and `:ui` for the fonts, at build time; nothing it writes is committed.
 plugins {
     alias(libs.plugins.kotlin.jvm)
 }

@@ -125,5 +125,5 @@ are whichever of black and white contrasts more with it, so this follows from th
 ## `Fonts` and `Type`
 
 `Fonts` names each face by the role `Type` uses it in, as its Google Fonts name; `:theme` copies each
-named face out of `native/android/theme/fonts` into the app's resources. `Type` is the type scale
+named face out of `native/android/theme/fonts` into `Res`, `:ui`'s resources. `Type` is the type scale
 `KettleType` is generated from, and a `font` role `Fonts` doesn't list fails the native build.

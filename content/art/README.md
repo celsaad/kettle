@@ -1,7 +1,7 @@
 # Exercise art
 
-One line drawing per shipped exercise, as plain SVG: the `:art` module turns each file into an
-Android VectorDrawable on every build.
+One line drawing per shipped exercise, as plain SVG: the `:art` module turns each file into a
+VectorDrawable on every build, the format `:ui`'s `Res` draws on Android and iOS alike.
 `../art.json` says which exercise gets which drawing. The notes on individual strokes stay in the
 files as XML comments; what follows is the set as a whole.
 
@@ -20,13 +20,13 @@ Every file is the same shell:
 Inside it, only `<path d>`, `<circle cx cy r>` and `<g transform>`, where the transform is
 `translate(x y)` optionally followed by `rotate(deg)` and `scale(s)`. That is the subset `:art` can
 turn into a VectorDrawable, and it **fails the Android build** on anything else, so a drawing exported
-from an editor needs cleaning up before it lands.
+from an editor needs cleaning up before it lands. A path command with a number missing fails
+it too, as does anything else Compose would read past: a leading `+`, or an arc's flags run together.
 
 - **One colour, set once.** The root `<g>`'s `currentColor` is the only colour in a file, and
   nothing else sets `stroke` or `fill` (`:art` refuses any other attribute on a child, so it holds
   that). It is what lets one file serve the light theme, the dark theme and the always-dark runner:
-  Android tints, and iOS uses template rendering. A fixed colour anywhere vanishes on one of the
-  three.
+  Compose tints it, on both platforms. A fixed colour anywhere vanishes on one of the three.
 - **One canvas.** The same viewBox for the whole set is what keeps separately drawn figures looking
   like one style: a figure drawn 1.4× larger than its neighbours is the drift you notice first when
   they're seen together. It is landscape because the movements are: a push-up, a row and a carry are

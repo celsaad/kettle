@@ -38,7 +38,6 @@ import com.casco.kettle.domain.withId
 import com.casco.kettle.domain.withName
 import com.casco.kettle.domain.withRounds
 import com.casco.kettle.domain.withoutMember
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.form.DurationButton
 import com.casco.kettle.shell.form.FieldKind
 import com.casco.kettle.shell.form.FieldOptions
@@ -56,6 +55,9 @@ import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.common_close
 import com.casco.kettle.ui.res.common_decrease
 import com.casco.kettle.ui.res.common_increase
+import com.casco.kettle.ui.res.icon_add
+import com.casco.kettle.ui.res.icon_edit
+import com.casco.kettle.ui.res.icon_remove
 import com.casco.kettle.ui.res.workoutEditor_addId
 import com.casco.kettle.ui.res.workoutEditor_addToCircuit
 import com.casco.kettle.ui.res.workoutEditor_blockIdInputPlaceholder
@@ -229,7 +231,7 @@ private fun Rounds(
     // The buttons draw their own outlines, as everywhere else they step; a box round them doubled it.
     Row(verticalAlignment = Alignment.CenterVertically) {
         StepButton(
-            R.drawable.icon_remove,
+            Res.drawable.icon_remove,
             stringResource(Res.string.common_decrease, label),
             circuit.rounds > 1,
             "${circuit.rounds}",
@@ -244,7 +246,7 @@ private fun Rounds(
             textAlign = TextAlign.Center,
         )
         StepButton(
-            R.drawable.icon_add,
+            Res.drawable.icon_add,
             stringResource(Res.string.common_increase, label),
             circuit.rounds < MAX_ROUNDS,
             "${circuit.rounds}",
@@ -301,7 +303,7 @@ private fun IdAndRemove(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            TypeIcon(R.drawable.icon_edit, KettleType.small, colors.textSecondary)
+            TypeIcon(Res.drawable.icon_edit, KettleType.small, colors.textSecondary)
         }
         TextAction(
             stringResource(Res.string.workoutEditor_removeCircuit),

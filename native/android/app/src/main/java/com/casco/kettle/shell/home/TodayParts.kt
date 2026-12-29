@@ -22,7 +22,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.formatLongDate
 import com.casco.kettle.shell.list.ListRow
 import com.casco.kettle.shell.list.RowStartButton
@@ -33,6 +32,7 @@ import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.common_settings
+import com.casco.kettle.ui.res.icon_settings
 import com.casco.kettle.ui.res.today_allWorkouts
 import com.casco.kettle.ui.res.today_emptySession
 import com.casco.kettle.ui.res.today_emptySessionDetail
@@ -88,7 +88,7 @@ internal fun TitleRow(
                     .border(1.dp, colors.lineStrong, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                TypeIcon(R.drawable.icon_settings, KettleType.default, colors.text)
+                TypeIcon(Res.drawable.icon_settings, KettleType.default, colors.text)
             }
         }
     }

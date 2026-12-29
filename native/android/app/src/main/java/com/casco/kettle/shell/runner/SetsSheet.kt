@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,6 +23,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -34,7 +36,6 @@ import com.casco.kettle.domain.canDropSet
 import com.casco.kettle.domain.holdTarget
 import com.casco.kettle.domain.jsNumber
 import com.casco.kettle.domain.repsTarget
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.shell.i18n.strings
 import com.casco.kettle.shell.i18n.timeText
@@ -48,6 +49,7 @@ import com.casco.kettle.shell.theme.TypeIcon
 import com.casco.kettle.ui.i18n.pluralText
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.format_metres
+import com.casco.kettle.ui.res.icon_expand
 import com.casco.kettle.ui.res.session_done
 import com.casco.kettle.ui.res.session_header_sets
 import com.casco.kettle.ui.res.session_setsSheet_add
@@ -159,7 +161,7 @@ internal fun SetsButton(open: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.one),
     ) {
         Text(stringResource(Res.string.session_header_sets), style = SlotLabel, color = runnerColors.textSecondary)
-        TypeIcon(R.drawable.icon_expand, KettleType.small, runnerColors.textSecondary)
+        TypeIcon(Res.drawable.icon_expand, KettleType.small, runnerColors.textSecondary)
     }
 }
 
@@ -364,8 +366,11 @@ private fun Strings.plannedText(
 private val DOT = 28.dp
 private val DOT_EDGE = 1.5.dp
 private val DOT_PAD = 7.dp
-private val DotNumber =
-    KettleType.smallMedium.copy(
-        lineHeight = KettleType.smallMedium.fontSize,
-        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
-    )
+private val DotNumber: TextStyle
+    @Composable
+    @ReadOnlyComposable
+    get() =
+        KettleType.smallMedium.copy(
+            lineHeight = KettleType.smallMedium.fontSize,
+            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+        )

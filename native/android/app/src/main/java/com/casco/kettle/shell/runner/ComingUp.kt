@@ -27,7 +27,6 @@ import com.casco.kettle.domain.SessionEntry
 import com.casco.kettle.domain.StopState
 import com.casco.kettle.domain.TimelineStop
 import com.casco.kettle.domain.comingUpTimeline
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.formatClock
 import com.casco.kettle.shell.i18n.strings
 import com.casco.kettle.shell.theme.KettleType
@@ -36,6 +35,7 @@ import com.casco.kettle.shell.timeline.circuitWord
 import com.casco.kettle.ui.i18n.pluralText
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.common_close
+import com.casco.kettle.ui.res.icon_close
 import com.casco.kettle.ui.res.session_comingUp_circuitRounds
 import com.casco.kettle.ui.res.session_comingUp_circuitRounds_zero
 import com.casco.kettle.ui.res.session_comingUp_done
@@ -90,7 +90,7 @@ internal fun ComingUp(
                 }
             }
             SymbolButton(
-                R.drawable.icon_close,
+                Res.drawable.icon_close,
                 stringResource(Res.string.common_close),
                 onClose,
                 look = SymbolLook.Close,

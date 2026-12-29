@@ -48,7 +48,6 @@ import com.casco.kettle.domain.MatchedBy
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.matchSpans
 import com.casco.kettle.domain.rankByNameThen
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.describe.equipmentListText
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
@@ -77,6 +76,7 @@ import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
 import com.casco.kettle.ui.i18n.pluralText
 import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.icon_filter
 import com.casco.kettle.ui.res.library_filterAll
 import com.casco.kettle.ui.res.library_filterAllTypes
 import com.casco.kettle.ui.res.library_filterAmrap
@@ -271,7 +271,7 @@ private fun TypeFilter(
             horizontalArrangement = Arrangement.spacedBy(Spacing.one + 2.dp),
         ) {
             // Decorative: the button is named by its words and its state; the icon says filter (#486).
-            TypeIcon(R.drawable.icon_filter, KettleType.smallMedium, colors.text)
+            TypeIcon(Res.drawable.icon_filter, KettleType.smallMedium, colors.text)
             Text(
                 if (all) stringResource(Res.string.library_filterType) else chosen,
                 style = KettleType.smallMedium,

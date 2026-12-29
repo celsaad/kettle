@@ -29,13 +29,13 @@ import com.casco.kettle.domain.ProgramPosition
 import com.casco.kettle.domain.SlotPlace
 import com.casco.kettle.domain.StripSlot
 import com.casco.kettle.domain.weekStrip
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.Chevron
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
 import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.icon_check
 import com.casco.kettle.ui.res.today_programWeek
 import com.casco.kettle.ui.res.today_strip_earlier
 import com.casco.kettle.ui.res.today_strip_label
@@ -168,7 +168,7 @@ private fun StripMark(
     val box = Modifier.size(MarkSize)
     when (mark) {
         SlotMark.Check -> {
-            TypeIcon(R.drawable.icon_check, KettleType.default, ink, box)
+            TypeIcon(Res.drawable.icon_check, KettleType.default, ink, box)
         }
 
         SlotMark.Dot -> {

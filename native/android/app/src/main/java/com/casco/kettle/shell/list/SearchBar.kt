@@ -18,11 +18,12 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.icon_search
 
 /**
  * The search box every list screen shares, one component since four copies of it drifted in RN. The
@@ -58,7 +59,7 @@ fun SearchBar(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.two),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TypeIcon(R.drawable.icon_search, KettleType.default, colors.textSecondary)
+                TypeIcon(Res.drawable.icon_search, KettleType.default, colors.textSecondary)
                 Box(Modifier.weight(1f)) {
                     // Inside the field's own node, which takes its name from it, as Material's does.
                     if (value.isEmpty()) {

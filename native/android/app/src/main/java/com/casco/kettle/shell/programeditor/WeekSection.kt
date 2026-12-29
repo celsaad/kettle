@@ -28,7 +28,6 @@ import com.casco.kettle.domain.DraftWeek
 import com.casco.kettle.domain.ProgramWeek
 import com.casco.kettle.domain.daysOf
 import com.casco.kettle.domain.freeDayLabel
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.list.ListRowMinHeight
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.list.ListRowVerticalPadding
@@ -41,6 +40,7 @@ import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
 import com.casco.kettle.ui.i18n.pluralText
 import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.icon_more
 import com.casco.kettle.ui.res.programEditor_addDay
 import com.casco.kettle.ui.res.programEditor_changeCount
 import com.casco.kettle.ui.res.programEditor_changeCount_zero
@@ -132,7 +132,7 @@ private fun WeekMenu(
                 .semantics { contentDescription = label },
             contentAlignment = Alignment.Center,
         ) {
-            TypeIcon(R.drawable.icon_more, KettleType.heading, KettleTheme.colors.textSecondary)
+            TypeIcon(Res.drawable.icon_more, KettleType.heading, KettleTheme.colors.textSecondary)
         }
         KettleDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             val item = @Composable { text: StringResource, enabled: Boolean, action: () -> Unit ->

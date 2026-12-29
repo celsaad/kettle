@@ -35,7 +35,6 @@ import com.casco.kettle.domain.durationParts
 import com.casco.kettle.domain.steppingMinutes
 import com.casco.kettle.domain.steppingSeconds
 import com.casco.kettle.domain.wholeSeconds
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.formatClock
 import com.casco.kettle.shell.theme.DialogAction
 import com.casco.kettle.shell.theme.KettleAlertDialog
@@ -56,6 +55,9 @@ import com.casco.kettle.ui.res.durationPicker_minutesSpoken_zero
 import com.casco.kettle.ui.res.durationPicker_seconds
 import com.casco.kettle.ui.res.durationPicker_secondsSpoken
 import com.casco.kettle.ui.res.durationPicker_secondsSpoken_zero
+import com.casco.kettle.ui.res.icon_add
+import com.casco.kettle.ui.res.icon_expand
+import com.casco.kettle.ui.res.icon_remove
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -87,7 +89,7 @@ internal fun DurationButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(clockText(seconds), style = KettleType.heading, color = colors.text)
-        TypeIcon(R.drawable.icon_expand, KettleType.small, colors.textSecondary)
+        TypeIcon(Res.drawable.icon_expand, KettleType.small, colors.textSecondary)
     }
     if (open) {
         DurationDialog(label, seconds, onDone = {
@@ -151,7 +153,7 @@ private fun PartStepper(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), style = KettleType.default, color = KettleTheme.colors.text)
         StepButton(
-            R.drawable.icon_remove,
+            Res.drawable.icon_remove,
             stringResource(Res.string.common_decrease, label),
             value = value,
         ) { step(-1) }
@@ -162,7 +164,7 @@ private fun PartStepper(
             color = KettleTheme.colors.text,
             textAlign = TextAlign.Center,
         )
-        StepButton(R.drawable.icon_add, stringResource(Res.string.common_increase, label), canAdd, value) { step(+1) }
+        StepButton(Res.drawable.icon_add, stringResource(Res.string.common_increase, label), canAdd, value) { step(+1) }
     }
 }
 

@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.runner
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
+import org.jetbrains.compose.resources.DrawableResource
 
 // The runner's controls, in the field's colours ([runnerColors]), and every one at least
 // [MinTarget] tall and its own target, which is #263's fix: the set row's −/+ were 26px, 4px apart,
@@ -40,7 +40,7 @@ import com.casco.kettle.shell.theme.TypeIcon
 /** An action in the bottom row: its words, a symbol beside or above them, and what a tap does. */
 internal class RowAction(
     val label: String,
-    @DrawableRes val icon: Int?,
+    val icon: DrawableResource?,
     val onClick: () -> Unit,
     /**
      * Every label the slot can show, sized for the widest: a toggle's slot that fitted only its current
@@ -180,7 +180,7 @@ internal fun TextControl(
  */
 internal data class SymbolLook(
     val size: Dp,
-    val symbolType: TextStyle = KettleType.heading,
+    val symbolType: TextStyle,
     val border: Dp = 1.dp,
     val filled: Boolean = false,
     val placement: CirclePlacement = CirclePlacement.CENTRE,
@@ -188,17 +188,31 @@ internal data class SymbolLook(
 ) {
     companion object {
         /** The set row's −/+, 26 drawn. */
-        val Small = SymbolLook(26.dp, KettleType.smallMedium)
+        val Small: SymbolLook
+            @Composable
+            @ReadOnlyComposable
+            get() = SymbolLook(26.dp, KettleType.smallMedium)
 
         /** The load's −/+, the canvas's rounded squares beside the 40sp load (#410). */
-        val Load =
-            SymbolLook(56.dp, KettleType.title.copy(fontSize = 22.sp), HeavyBorder, shape = RoundedCornerShape(16.dp))
+        val Load: SymbolLook
+            @Composable
+            @ReadOnlyComposable
+            get() {
+                val symbol = KettleType.title.copy(fontSize = 22.sp)
+                return SymbolLook(56.dp, symbol, HeavyBorder, shape = RoundedCornerShape(16.dp))
+            }
 
         /** Coming up's ×: the app's sheet close, in runner colours. */
-        val Close = SymbolLook(32.dp, KettleType.code.copy(fontSize = KettleType.heading.fontSize), filled = true)
+        val Close: SymbolLook
+            @Composable
+            @ReadOnlyComposable
+            get() = SymbolLook(32.dp, KettleType.code.copy(fontSize = KettleType.heading.fontSize), filled = true)
 
         /** Reps' big −/+. */
-        val Big = SymbolLook(60.dp, KettleType.title.copy(fontSize = 28.sp), HeavyBorder)
+        val Big: SymbolLook
+            @Composable
+            @ReadOnlyComposable
+            get() = SymbolLook(60.dp, KettleType.title.copy(fontSize = 28.sp), HeavyBorder)
     }
 }
 
@@ -225,7 +239,7 @@ internal enum class CirclePlacement(
  */
 @Composable
 internal fun SymbolButton(
-    @DrawableRes symbol: Int,
+    symbol: DrawableResource,
     description: String,
     onClick: () -> Unit,
     enabled: Boolean = true,

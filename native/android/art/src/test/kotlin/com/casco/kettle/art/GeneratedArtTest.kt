@@ -4,8 +4,10 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.assertTimeoutPreemptively
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import java.time.Duration
 
 class GeneratedArtTest {
     /** A drawing in the shell every file shares, with [body] inside the root group. */
@@ -100,6 +102,48 @@ class GeneratedArtTest {
 
     /** The build's failure message for a drawing whose root group holds [body]. */
     private fun refusal(body: String) = assertThrows<IllegalArgumentException> { drawable(body) }.message.orEmpty()
+
+    /** Each would draw with the stroke missing, not fail, once it reached Compose's parser. */
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "M20,40 A7,7 0 0 1 30",
+            "M20,40 A7,7 0 2 1 30,40",
+            "M20,40 A7,7 0 01 30,40",
+            "M20,40 A7,7 0 0 1 4,4 7,7 0 0130,40",
+            "M20,40 L30",
+            "M20,40 L",
+            "M20,40 C1,2 3,4 5",
+            "M20,40 H1-.",
+            "M20,40 L+5,6",
+            "M20,40 L,30,40",
+            "M20,40 L30,,40",
+            "M20,40 L30,40,",
+            "M20,40 L30\u00A040",
+            "\u00A0M20,40 L30,40",
+            "M20,40 Z4",
+            "M20,40 X4",
+            "L20,40",
+            "4 M20,40",
+            "",
+        ],
+    )
+    fun `refuses path data with a command short of its numbers, naming the file and the data`(data: String) {
+        val message = refusal("""<path d="$data"/>""")
+        assertTrue("plank.svg" in message && "d=\"$data\"" in message, message)
+    }
+
+    @Test
+    fun `a badly spaced path is refused at once, rather than hanging the build`() {
+        val data = "M1,2 C" + List(41) { "1" }.joinToString(" ".repeat(12))
+        assertTimeoutPreemptively(Duration.ofSeconds(5)) { refusal("""<path d="$data"/>""") }
+    }
+
+    @Test
+    fun `path data may repeat a command unwritten, run numbers together and use exponents`() {
+        val data = "m1,2 3,4 l-1-2.5.5 1e+1 a7 7 0 0 1 1.2.3 7,7,0,1,0,4,4 c1,2 3,4 5,6z"
+        assertTrue("android:pathData=\"$data\"" in drawable("""<path d="$data"/>"""))
+    }
 
     @ParameterizedTest
     @ValueSource(
@@ -209,19 +253,21 @@ class GeneratedArtTest {
             // Generated from content/art.json by :art. Edit art.json, not this file.
             package com.casco.kettle.shell.art
 
-            import com.casco.kettle.shell.R
             import com.casco.kettle.ui.res.Res
+            import com.casco.kettle.ui.res.art_easy_cardio
+            import com.casco.kettle.ui.res.art_plank
             import com.casco.kettle.ui.res.exerciseArt_easy_cardio
             import com.casco.kettle.ui.res.exerciseArt_gym_cooldown
             import com.casco.kettle.ui.res.exerciseArt_plank
+            import org.jetbrains.compose.resources.DrawableResource
             import org.jetbrains.compose.resources.StringResource
 
             /** Each exercise id with a drawing, and the drawable :art generated for it. */
-            internal val artDrawables: Map<String, Int> =
+            internal val artDrawables: Map<String, DrawableResource> =
                 mapOf(
-                    "easy-cardio" to R.drawable.art_easy_cardio,
-                    "gym-cooldown" to R.drawable.art_easy_cardio,
-                    "plank" to R.drawable.art_plank,
+                    "easy-cardio" to Res.drawable.art_easy_cardio,
+                    "gym-cooldown" to Res.drawable.art_easy_cardio,
+                    "plank" to Res.drawable.art_plank,
                 )
 
             /**

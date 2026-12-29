@@ -27,7 +27,6 @@ import com.casco.kettle.domain.RunnerStep
 import com.casco.kettle.domain.WorkStep
 import com.casco.kettle.domain.isMinute
 import com.casco.kettle.domain.jsNumber
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.shell.i18n.formatClock
 import com.casco.kettle.shell.i18n.strings
@@ -37,6 +36,9 @@ import com.casco.kettle.ui.i18n.pluralText
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.common_decrease
 import com.casco.kettle.ui.res.common_increase
+import com.casco.kettle.ui.res.icon_add
+import com.casco.kettle.ui.res.icon_remove
+import com.casco.kettle.ui.res.icon_stop
 import com.casco.kettle.ui.res.session_amrap_roundDone
 import com.casco.kettle.ui.res.session_amrap_rounds
 import com.casco.kettle.ui.res.session_amrap_rounds_zero
@@ -157,7 +159,7 @@ private fun RepsThisMinute(
 /** An EMOM minute's Done: rest out the minute on screen. Logging is still the minute's clock, or Skip. */
 @Composable
 private fun minuteDoneAction(context: StepContext) =
-    RowAction(stringResource(Res.string.session_done), R.drawable.icon_stop, context.controls.minute.restOut)
+    RowAction(stringResource(Res.string.session_done), Res.drawable.icon_stop, context.controls.minute.restOut)
 
 /** What the rest after an EMOM's Done counts down to: the next minute, or the step's end after the last. */
 private fun Strings.nextStartsIn(step: RunnerStep.Interval): String {
@@ -357,7 +359,7 @@ internal fun Stepper(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.two),
         ) {
-            SymbolButton(R.drawable.icon_remove, stringResource(Res.string.common_decrease, name), {
+            SymbolButton(Res.drawable.icon_remove, stringResource(Res.string.common_decrease, name), {
                 set(value - 1)
             }, look = SymbolLook.Load)
             Column(
@@ -384,7 +386,7 @@ internal fun Stepper(
                 // scroll on a short screen, the clock out of sight.
                 Numeral("$value", STEPPER_VALUE, color = runnerColors.text)
             }
-            SymbolButton(R.drawable.icon_add, stringResource(Res.string.common_increase, name), {
+            SymbolButton(Res.drawable.icon_add, stringResource(Res.string.common_increase, name), {
                 set(value + 1)
             }, look = SymbolLook.Load)
         }

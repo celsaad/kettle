@@ -15,10 +15,10 @@ private val LocalKettleDark = staticCompositionLocalOf { false }
 
 /**
  * The shell's theme, and the Compose side of RN's `useTheme`: screens read tokens through
- * [KettleTheme.colors] and [KettleType], whose bundled fonts exist only inside it. Material components get a scheme mapped from the same tokens, so a bare
- * `Surface` or `Text` already lands on the right background and ink. [darkTheme] is a parameter
- * rather than always the system's because the RN shell has a manual override, which native reads from
- * the preferences file once it owns that (M3 on).
+ * [KettleTheme.colors] and [KettleType], whose bundled fonts exist only inside it. Material components
+ * get a scheme mapped from the same tokens, so a bare `Surface` or `Text` already lands on the right
+ * background and ink. [darkTheme] is a parameter rather than always the system's because the RN shell
+ * has a manual override, which native reads from the preferences file once it owns that (M3 on).
  */
 @Composable
 fun KettleTheme(

@@ -28,7 +28,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Exercise
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.art.ExerciseArt
 import com.casco.kettle.shell.art.hasArt
 import com.casco.kettle.shell.describe.EquipmentList
@@ -51,6 +50,7 @@ import com.casco.kettle.ui.res.exerciseDetail_edit
 import com.casco.kettle.ui.res.exerciseDetail_equipment
 import com.casco.kettle.ui.res.exerciseDetail_missing
 import com.casco.kettle.ui.res.exerciseDetail_yaml
+import com.casco.kettle.ui.res.icon_code
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
@@ -236,7 +236,7 @@ private fun OutlinedPill(
         horizontalArrangement = Arrangement.spacedBy(Spacing.one + 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (code) TypeIcon(R.drawable.icon_code, style, colors.text)
+        if (code) TypeIcon(Res.drawable.icon_code, style, colors.text)
         Text(label, style = style, color = colors.text)
     }
 }

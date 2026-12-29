@@ -1,10 +1,11 @@
 package com.casco.kettle.shell.nav
 
-import androidx.annotation.DrawableRes
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.SessionParams
-import com.casco.kettle.shell.R
 import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.tab_library
+import com.casco.kettle.ui.res.tab_progress
+import com.casco.kettle.ui.res.tab_today
 import com.casco.kettle.ui.res.tabs_library
 import com.casco.kettle.ui.res.tabs_progress
 import com.casco.kettle.ui.res.tabs_sections_exercises
@@ -13,6 +14,7 @@ import com.casco.kettle.ui.res.tabs_sections_programs
 import com.casco.kettle.ui.res.tabs_sections_sessions
 import com.casco.kettle.ui.res.tabs_sections_workouts
 import com.casco.kettle.ui.res.tabs_today
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
@@ -56,11 +58,11 @@ enum class Destination(
 enum class Tab(
     val destination: Destination,
     val label: StringResource,
-    @DrawableRes val icon: Int,
+    val icon: DrawableResource,
 ) {
-    Today(Destination.Today, Res.string.tabs_today, R.drawable.tab_today),
-    Library(Destination.Library, Res.string.tabs_library, R.drawable.tab_library),
-    Progress(Destination.Progress, Res.string.tabs_progress, R.drawable.tab_progress),
+    Today(Destination.Today, Res.string.tabs_today, Res.drawable.tab_today),
+    Library(Destination.Library, Res.string.tabs_library, Res.drawable.tab_library),
+    Progress(Destination.Progress, Res.string.tabs_progress, Res.drawable.tab_progress),
     ;
 
     companion object {

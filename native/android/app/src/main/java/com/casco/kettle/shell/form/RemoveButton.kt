@@ -13,10 +13,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.TypeIcon
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.icon_close
 
 /** The ✕ that removes [label]'s thing: icon-only, so named, and a 44dp target round a small icon. */
 @Composable
@@ -33,6 +34,6 @@ internal fun RemoveButton(
         .semantics { contentDescription = label }
         .alpha(if (enabled) 1f else DISABLED_ALPHA),
     contentAlignment = Alignment.Center,
-) { TypeIcon(R.drawable.icon_close, KettleType.default, KettleTheme.colors.textSecondary) }
+) { TypeIcon(Res.drawable.icon_close, KettleType.default, KettleTheme.colors.textSecondary) }
 
 private const val DISABLED_ALPHA = 0.4f

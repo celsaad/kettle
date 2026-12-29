@@ -1184,7 +1184,8 @@ decision assembled across several commits. Open work belongs in the sections at 
     the directory's README.
   - **The fonts** are the fourth (#264). `theme.json`'s `Fonts` names each role's face by its Google
     Fonts name (`SpaceGrotesk_600SemiBold`), and `:theme` copies those faces out of
-    `native/android/theme/fonts` into a generated `res/font` beside the families it emits. **The TTFs
+    `native/android/theme/fonts` into `:ui`'s generated `composeResources/font` (`:app`'s `res/font`
+    until #594), and emits the families that read them through `Res`. **The TTFs
     are committed there, with each family's OFL `LICENSE_FONT`** (#357). Until M7 they were read out
     of `node_modules/@expo-google-fonts`, since the native build needed a JS install for the RN AAR
     anyway; with RN gone the native build reads nothing a JS install provides, and a font package

@@ -25,7 +25,6 @@ import com.casco.kettle.domain.equipmentMatchKey
 import com.casco.kettle.domain.equipmentSuggestions
 import com.casco.kettle.domain.knownEquipment
 import com.casco.kettle.domain.resolveEquipment
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.form.FieldKind
 import com.casco.kettle.shell.form.FieldOptions
 import com.casco.kettle.shell.form.FormField
@@ -51,6 +50,7 @@ import com.casco.kettle.ui.res.exerciseEditor_equipmentTooLong_zero
 import com.casco.kettle.ui.res.exerciseEditor_equipmentTooMany
 import com.casco.kettle.ui.res.exerciseEditor_equipmentTooMany_zero
 import com.casco.kettle.ui.res.exerciseEditor_equipmentYours
+import com.casco.kettle.ui.res.icon_add
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -211,7 +211,7 @@ private fun SuggestionRow(
     ),
 ) {
     ListRow {
-        TypeIcon(R.drawable.icon_add, KettleType.default, KettleTheme.colors.textSecondary)
+        TypeIcon(Res.drawable.icon_add, KettleType.default, KettleTheme.colors.textSecondary)
         Column(Modifier.weight(1f)) {
             Text(name, style = KettleType.rowLabel, color = KettleTheme.colors.text)
             Text(source, style = KettleType.small, color = KettleTheme.colors.textSecondary)

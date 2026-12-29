@@ -1,16 +1,18 @@
 package com.casco.kettle.shell.theme
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
-import com.casco.kettle.shell.R
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.icon_chevron
+import com.casco.kettle.ui.res.icon_expand
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 
 /**
  * A Material Symbols vector where a `Text` used to draw a glyph (#267), drawn one em of [style] across:
@@ -20,7 +22,7 @@ import com.casco.kettle.shell.R
  */
 @Composable
 fun TypeIcon(
-    @DrawableRes icon: Int,
+    icon: DrawableResource,
     style: TextStyle,
     color: Color,
     modifier: Modifier = Modifier,
@@ -40,7 +42,7 @@ fun Chevron(
     modifier: Modifier = Modifier,
     expanded: Boolean = false,
 ) = TypeIcon(
-    if (expanded) R.drawable.icon_expand else R.drawable.icon_chevron,
+    if (expanded) Res.drawable.icon_expand else Res.drawable.icon_chevron,
     KettleType.default,
     KettleTheme.colors.textSecondary,
     modifier,

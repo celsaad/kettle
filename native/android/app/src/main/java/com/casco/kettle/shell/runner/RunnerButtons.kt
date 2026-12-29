@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.runner
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.shell.theme.TypeIcon
+import org.jetbrains.compose.resources.DrawableResource
 
 // The runner's controls, in the field's colours ([runnerColors]), and every one at least
 // [MinTarget] tall and its own target, which is #263's fix: the set row's −/+ were 26px, 4px apart,
@@ -40,7 +40,7 @@ import com.casco.kettle.shell.theme.TypeIcon
 /** An action in the bottom row: its words, a symbol beside or above them, and what a tap does. */
 internal class RowAction(
     val label: String,
-    @DrawableRes val icon: Int?,
+    val icon: DrawableResource?,
     val onClick: () -> Unit,
     /**
      * Every label the slot can show, sized for the widest: a toggle's slot that fitted only its current
@@ -239,7 +239,7 @@ internal enum class CirclePlacement(
  */
 @Composable
 internal fun SymbolButton(
-    @DrawableRes symbol: Int,
+    symbol: DrawableResource,
     description: String,
     onClick: () -> Unit,
     enabled: Boolean = true,

@@ -33,7 +33,6 @@ import com.casco.kettle.domain.confirmOverride
 import com.casco.kettle.domain.overrideNote
 import com.casco.kettle.domain.overrideTargets
 import com.casco.kettle.domain.steppingRounds
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.describe.overrideLines
 import com.casco.kettle.shell.exerciseeditor.configProblemText
 import com.casco.kettle.shell.exerciseeditor.fieldName
@@ -54,6 +53,8 @@ import com.casco.kettle.ui.res.common_cancel
 import com.casco.kettle.ui.res.common_decrease
 import com.casco.kettle.ui.res.common_increase
 import com.casco.kettle.ui.res.exerciseForm_field_rounds
+import com.casco.kettle.ui.res.icon_add
+import com.casco.kettle.ui.res.icon_remove
 import com.casco.kettle.ui.res.overrideEditor_addOverride
 import com.casco.kettle.ui.res.overrideEditor_circuit
 import com.casco.kettle.ui.res.overrideEditor_circuitTitle
@@ -303,7 +304,7 @@ private fun RoundsStepper(
     val shown = text.ifEmpty { "1" }
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.one), verticalAlignment = Alignment.CenterVertically) {
         StepButton(
-            R.drawable.icon_remove,
+            Res.drawable.icon_remove,
             stringResource(Res.string.common_decrease, label),
             value = shown,
         ) { onStep(-1) }
@@ -314,7 +315,11 @@ private fun RoundsStepper(
             color = colors.text,
             textAlign = TextAlign.Center,
         )
-        StepButton(R.drawable.icon_add, stringResource(Res.string.common_increase, label), value = shown) { onStep(1) }
+        StepButton(
+            Res.drawable.icon_add,
+            stringResource(Res.string.common_increase, label),
+            value = shown,
+        ) { onStep(1) }
     }
 }
 

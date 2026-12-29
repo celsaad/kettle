@@ -19,7 +19,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.home.WorkoutsRoute
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.LocalNavigator
@@ -36,6 +35,7 @@ import com.casco.kettle.shell.theme.TypeIcon
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.build_newWorkout
 import com.casco.kettle.ui.res.file_title
+import com.casco.kettle.ui.res.icon_add
 import com.casco.kettle.ui.res.library_newExercise
 import com.casco.kettle.ui.res.library_title
 import com.casco.kettle.ui.res.programs_newProgram
@@ -121,7 +121,7 @@ private fun NewButton(
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.size(40.dp).clip(CircleShape).background(colors.accent), contentAlignment = Alignment.Center) {
-            TypeIcon(R.drawable.icon_add, KettleType.heading, colors.onAccent)
+            TypeIcon(Res.drawable.icon_add, KettleType.heading, colors.onAccent)
         }
     }
 }

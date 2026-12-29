@@ -1,7 +1,7 @@
 # Exercise art
 
-One line drawing per shipped exercise, as plain SVG: the `:art` module turns each file into an
-Android VectorDrawable on every build.
+One line drawing per shipped exercise, as plain SVG: the `:art` module turns each file into a
+VectorDrawable on every build, the format `:ui`'s `Res` draws on Android and iOS alike.
 `../art.json` says which exercise gets which drawing. The notes on individual strokes stay in the
 files as XML comments; what follows is the set as a whole.
 

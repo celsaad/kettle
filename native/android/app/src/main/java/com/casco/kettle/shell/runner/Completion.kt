@@ -38,7 +38,6 @@ import com.casco.kettle.domain.sessionInRounds
 import com.casco.kettle.domain.sessionRecords
 import com.casco.kettle.domain.sessionSetCount
 import com.casco.kettle.domain.withoutZeroWork
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.history.entryResultText
 import com.casco.kettle.shell.home.weekLabel
 import com.casco.kettle.shell.i18n.strings
@@ -51,6 +50,7 @@ import com.casco.kettle.shell.theme.TypeIcon
 import com.casco.kettle.shell.theme.rememberWidestText
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.format_minutes
+import com.casco.kettle.ui.res.icon_check
 import com.casco.kettle.ui.res.session_complete_againstLastTime
 import com.casco.kettle.ui.res.session_complete_dayDone
 import com.casco.kettle.ui.res.session_complete_done
@@ -109,7 +109,7 @@ private fun Heading(view: RunnerView.Completed) {
     val week = session.programWeek
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.one)) {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.one), verticalAlignment = Alignment.CenterVertically) {
-            TypeIcon(R.drawable.icon_check, KettleType.smallMedium, runnerColors.text)
+            TypeIcon(Res.drawable.icon_check, KettleType.smallMedium, runnerColors.text)
             Text(
                 if (week != null) {
                     stringResource(Res.string.session_complete_dayDone, weekLabel(week, session.programDay))

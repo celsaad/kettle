@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.rankByName
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.list.ListRow
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
@@ -44,6 +43,7 @@ import com.casco.kettle.shell.theme.TypeIcon
 import com.casco.kettle.shell.theme.rememberWidestText
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.common_cancel
+import com.casco.kettle.ui.res.icon_search
 import com.casco.kettle.ui.res.session_adhoc_noMatches
 import com.casco.kettle.ui.res.session_adhoc_pickerBody
 import com.casco.kettle.ui.res.session_adhoc_pickerTitle
@@ -151,7 +151,7 @@ internal fun PickerSearch(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.two),
             ) {
                 // Decorative: the field is named by its description, and the icon says nothing more.
-                TypeIcon(R.drawable.icon_search, KettleType.default, runnerColors.textSecondary)
+                TypeIcon(Res.drawable.icon_search, KettleType.default, runnerColors.textSecondary)
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) Text(label, style = textStyle, color = runnerColors.textSecondary)
                     field()

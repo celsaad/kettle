@@ -47,7 +47,6 @@ import com.casco.kettle.domain.repsFromLastTime
 import com.casco.kettle.domain.repsTarget
 import com.casco.kettle.domain.toDisplayWeight
 import com.casco.kettle.domain.weightStep
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.strings
 import com.casco.kettle.shell.i18n.weightText
 import com.casco.kettle.shell.i18n.weightUnit
@@ -57,6 +56,9 @@ import com.casco.kettle.shell.theme.TypeIcon
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.common_decrease
 import com.casco.kettle.ui.res.common_increase
+import com.casco.kettle.ui.res.icon_add
+import com.casco.kettle.ui.res.icon_check
+import com.casco.kettle.ui.res.icon_remove
 import com.casco.kettle.ui.res.session_reps_addLoad
 import com.casco.kettle.ui.res.session_reps_adoptPrevious
 import com.casco.kettle.ui.res.session_reps_bodyweightAbbr
@@ -237,7 +239,7 @@ private fun RepsCounter(
             Modifier.padding(bottom = REPS_LABEL_GAP),
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(STEPPER_GAP)) {
-            SymbolButton(R.drawable.icon_remove, stringResource(Res.string.common_decrease, label), {
+            SymbolButton(Res.drawable.icon_remove, stringResource(Res.string.common_decrease, label), {
                 set(reps - 1)
             }, look = SymbolLook.Big)
             Column(
@@ -255,7 +257,7 @@ private fun RepsCounter(
             ) {
                 Numeral("$reps", REPS_NUMERAL)
             }
-            SymbolButton(R.drawable.icon_add, stringResource(Res.string.common_increase, label), {
+            SymbolButton(Res.drawable.icon_add, stringResource(Res.string.common_increase, label), {
                 set(reps + 1)
             }, look = SymbolLook.Big)
         }
@@ -292,7 +294,7 @@ internal fun LoadControl(
     val description = heading?.let { stringResource(Res.string.session_reps_loadAccessibilityHeaded, it, load) } ?: load
     val set = { value: Double -> context.setWeight(fromDisplayWeight(maxOf(0.0, value), units)) }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.two)) {
-        SymbolButton(R.drawable.icon_remove, stringResource(Res.string.session_reps_decreaseLoad), {
+        SymbolButton(Res.drawable.icon_remove, stringResource(Res.string.session_reps_decreaseLoad), {
             set(display - weightStep(units))
         }, look = SymbolLook.Load)
         Column(
@@ -323,7 +325,7 @@ internal fun LoadControl(
                 maxLines = 1,
             )
         }
-        SymbolButton(R.drawable.icon_add, stringResource(Res.string.session_reps_increaseLoad), {
+        SymbolButton(Res.drawable.icon_add, stringResource(Res.string.session_reps_increaseLoad), {
             set(display + weightStep(units))
         }, look = SymbolLook.Load)
     }
@@ -378,7 +380,7 @@ private fun EffortOption(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.half),
         ) {
-            if (selected) TypeIcon(R.drawable.icon_check, KettleType.small, runnerColors.text)
+            if (selected) TypeIcon(Res.drawable.icon_check, KettleType.small, runnerColors.text)
             Text(jsNumber(option), style = SlotLabel, color = runnerColors.text)
         }
     }

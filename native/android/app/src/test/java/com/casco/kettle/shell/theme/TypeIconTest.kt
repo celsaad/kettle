@@ -22,7 +22,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.casco.kettle.shell.R
+import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.icon_chevron
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,7 +41,7 @@ class TypeIconTest {
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(DENSITY, fontScale)) {
                 Box(Modifier.testTag(BOX)) {
-                    TypeIcon(R.drawable.icon_chevron, TextStyle(fontSize = 16.sp), Color.Gray)
+                    TypeIcon(Res.drawable.icon_chevron, TextStyle(fontSize = 16.sp), Color.Gray)
                 }
             }
         }

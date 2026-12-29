@@ -23,13 +23,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Exercise
 import com.casco.kettle.domain.toggledMember
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.exerciseeditor.NewExerciseActions
 import com.casco.kettle.shell.exerciseeditor.NewExerciseForm
 import com.casco.kettle.shell.exerciseeditor.NewExerciseFormState
@@ -39,9 +37,11 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.icon_check
 import com.casco.kettle.ui.res.workoutEditor_addCircuitCount
 import com.casco.kettle.ui.res.workoutEditor_newExercise
 import com.casco.kettle.ui.res.workoutEditor_selectAtLeast2
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -265,7 +265,7 @@ private fun CheckBox(checked: Boolean) {
         contentAlignment = Alignment.Center,
     ) {
         // Sized to its box, not to the type: the box doesn't grow with the reader's text, so neither can it.
-        if (checked) Icon(painterResource(R.drawable.icon_check), null, Modifier.size(16.dp), tint = colors.onAccent)
+        if (checked) Icon(painterResource(Res.drawable.icon_check), null, Modifier.size(16.dp), tint = colors.onAccent)
     }
 }
 

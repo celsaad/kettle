@@ -33,6 +33,11 @@ fun main(args: Array<String>) {
         val dir = out.resolve("drawable").apply { mkdirs() }
         for ((name, xml) in art.drawables) dir.resolve("$name.xml").writeText(xml)
     } else {
-        out.resolve(OUTPUT_PACKAGE.replace('.', '/')).apply { mkdirs() }.resolve("ArtDrawables.kt").writeText(art.lookup)
+        out
+            .resolve(
+                OUTPUT_PACKAGE.replace('.', '/'),
+            ).apply { mkdirs() }
+            .resolve("ArtDrawables.kt")
+            .writeText(art.lookup)
     }
 }

@@ -25,7 +25,6 @@ import com.casco.kettle.domain.DraftWeek
 import com.casco.kettle.domain.ProgramWeek
 import com.casco.kettle.domain.withDay
 import com.casco.kettle.domain.withNotes
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.form.FieldKind
 import com.casco.kettle.shell.form.FieldOptions
 import com.casco.kettle.shell.form.FormField
@@ -39,6 +38,8 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.ui.res.Res
+import com.casco.kettle.ui.res.icon_down
+import com.casco.kettle.ui.res.icon_up
 import com.casco.kettle.ui.res.programEditor_changesHint
 import com.casco.kettle.ui.res.programEditor_changesTitle
 import com.casco.kettle.ui.res.programEditor_dayLabel
@@ -158,12 +159,12 @@ private fun DayMoves(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         StepButton(
-            R.drawable.icon_up,
+            Res.drawable.icon_up,
             stringResource(Res.string.programEditor_moveDayUp, label),
             !place.first,
         ) { onMove(-1) }
         StepButton(
-            R.drawable.icon_down,
+            Res.drawable.icon_down,
             stringResource(Res.string.programEditor_moveDayDown, label),
             !place.last,
         ) { onMove(+1) }

@@ -20,7 +20,6 @@ import com.casco.kettle.domain.DiffValue
 import com.casco.kettle.domain.FieldChange
 import com.casco.kettle.domain.FieldUnit
 import com.casco.kettle.domain.UnitSystem
-import com.casco.kettle.shell.R
 import com.casco.kettle.shell.describe.equipmentListText
 import com.casco.kettle.shell.exerciseeditor.label
 import com.casco.kettle.shell.form.unitSuffix
@@ -34,6 +33,7 @@ import com.casco.kettle.ui.res.format_metres
 import com.casco.kettle.ui.res.format_minutes
 import com.casco.kettle.ui.res.format_seconds
 import com.casco.kettle.ui.res.format_weight
+import com.casco.kettle.ui.res.icon_warning
 import com.casco.kettle.ui.res.import_diff_blocks
 import com.casco.kettle.ui.res.import_diff_blocksEdited
 import com.casco.kettle.ui.res.import_diff_cleared
@@ -104,7 +104,7 @@ private fun DiffRow(
         label = { Text(label, it, style = KettleType.small, color = colors.textSecondary) },
     ) {
         Text("$was → $now", Modifier.weight(1f, fill = false), style = KettleType.small, color = colors.text)
-        if (cleared) TypeIcon(R.drawable.icon_warning, KettleType.small, colors.accentText)
+        if (cleared) TypeIcon(Res.drawable.icon_warning, KettleType.small, colors.accentText)
     }
 }
 

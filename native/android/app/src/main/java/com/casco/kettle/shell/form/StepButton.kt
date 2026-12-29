@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.form
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -19,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.TypeIcon
+import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * A − or + on a stepper: named by [label], since its icon says nothing, in a 44dp target. [value] is
@@ -27,7 +27,7 @@ import com.casco.kettle.shell.theme.TypeIcon
  */
 @Composable
 internal fun StepButton(
-    @DrawableRes icon: Int,
+    icon: DrawableResource,
     label: String,
     enabled: Boolean = true,
     value: String? = null,

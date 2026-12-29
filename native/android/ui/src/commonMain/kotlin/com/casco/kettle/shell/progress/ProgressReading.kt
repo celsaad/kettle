@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.ExerciseProgress
+import com.casco.kettle.shell.i18n.PlatformLocale
 import com.casco.kettle.shell.i18n.formatFullDate
 import com.casco.kettle.shell.i18n.formatMonthDay
 import com.casco.kettle.shell.theme.KettleTheme
@@ -29,7 +30,6 @@ import com.casco.kettle.ui.res.exerciseProgress_newBest
 import com.casco.kettle.ui.res.exerciseProgress_since
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
-import java.util.Locale
 import kotlin.time.Instant
 
 /*
@@ -114,7 +114,7 @@ internal fun ChartCard(
 
 /** Dates in the reader's locale and zone. */
 internal class Dates(
-    val locale: Locale,
+    val locale: PlatformLocale,
     private val zone: TimeZone,
 ) {
     fun monthDay(at: Instant) = formatMonthDay(at, locale, zone)

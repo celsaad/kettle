@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
@@ -57,6 +56,7 @@ import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.i18n.firstWeekday
+import com.casco.kettle.shell.i18n.readerLocale
 import com.casco.kettle.shell.library.EXERCISE_PARAM
 import com.casco.kettle.shell.list.ListRow
 import com.casco.kettle.shell.list.ListRowMinHeight
@@ -103,7 +103,7 @@ fun StatsRoute() {
         time.zone,
         // The locale's calendar, as expo-localization reads RN's from the default locale, which the
         // configuration carries; read through it so a locale change is seen.
-        firstWeekday(LocalConfiguration.current.locales[0]),
+        firstWeekday(readerLocale()),
         open = LocalNavigator.current::push,
     )
 }
@@ -133,7 +133,7 @@ fun StatsScreen(
 ) {
     val log = files.sessionLog
     val exercises = files.library?.exercises.orEmpty()
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = readerLocale()
     val units = files.preferences?.unitSystem ?: deviceUnitSystem(locale)
 
     Box(

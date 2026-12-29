@@ -16,13 +16,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.shell.i18n.formatLongDate
+import com.casco.kettle.shell.i18n.readerLocale
 import com.casco.kettle.shell.list.ListRow
 import com.casco.kettle.shell.list.RowStartButton
 import com.casco.kettle.shell.list.StartGlyph
@@ -56,7 +56,7 @@ internal fun TitleRow(
 ) {
     val colors = KettleTheme.colors
     val settings = stringResource(Res.string.common_settings)
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = readerLocale()
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(

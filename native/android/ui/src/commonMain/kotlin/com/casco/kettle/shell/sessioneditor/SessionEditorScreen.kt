@@ -23,7 +23,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -57,6 +56,7 @@ import com.casco.kettle.shell.history.entryResultText
 import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.i18n.formatClock
 import com.casco.kettle.shell.i18n.formatMonthDay
+import com.casco.kettle.shell.i18n.readerLocale
 import com.casco.kettle.shell.library.ExerciseBadge
 import com.casco.kettle.shell.nav.Unsaved
 import com.casco.kettle.shell.nav.UnsavedChanges
@@ -116,7 +116,7 @@ fun SessionEditorScreen(
     zone: TimeZone,
     actions: SessionEditorActions,
 ) {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = readerLocale()
     val library = files.library ?: EmptyLibrary
     val logged = files.sessionLog?.logged
     // The units the editor opened in, from the read that brought the log, kept while it's open (#569): a
@@ -194,7 +194,7 @@ private fun Subtitle(
     zone: TimeZone,
 ) {
     val day = sessionStartDay(session, zone) ?: return
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = readerLocale()
     // The workout's own name, interpolated rather than translated.
     val name = workoutNameFor(session, library) ?: stringResource(Res.string.format_adHocSession)
     Secondary(

@@ -42,6 +42,7 @@ import com.casco.kettle.domain.CalendarBox
 import com.casco.kettle.domain.CalendarLevel
 import com.casco.kettle.domain.CalendarWeek
 import com.casco.kettle.domain.calendarCells
+import com.casco.kettle.shell.i18n.PlatformLocale
 import com.casco.kettle.shell.i18n.formatMonthDay
 import com.casco.kettle.shell.i18n.formatNarrowWeekday
 import com.casco.kettle.shell.theme.KettleColors
@@ -57,7 +58,6 @@ import com.casco.kettle.ui.res.analytics_calendarWeekLabel
 import com.casco.kettle.ui.res.analytics_calendarWeekLabel_zero
 import com.casco.kettle.ui.res.analytics_hoursMinutes
 import org.jetbrains.compose.resources.stringResource
-import java.util.Locale
 import kotlin.math.ceil
 
 /**
@@ -76,7 +76,7 @@ import kotlin.math.ceil
 @Composable
 fun TrainingCalendar(
     weeks: List<CalendarWeek>,
-    locale: Locale,
+    locale: PlatformLocale,
 ) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current

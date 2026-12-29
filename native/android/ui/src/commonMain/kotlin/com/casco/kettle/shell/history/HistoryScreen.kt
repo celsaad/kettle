@@ -25,7 +25,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.HistorySessionView
 import com.casco.kettle.domain.HistoryStats
@@ -42,14 +41,14 @@ import com.casco.kettle.domain.historyStats
 import com.casco.kettle.domain.historyWeeks
 import com.casco.kettle.domain.recordsAtTheTime
 import com.casco.kettle.domain.startOfWeek
-import com.casco.kettle.shell.export.logShareRefused
-import com.casco.kettle.shell.export.rememberFileShare
+import com.casco.kettle.shell.export.LocalFileShare
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.unitsOrDevice
 import com.casco.kettle.shell.files.writeOrRefusal
 import com.casco.kettle.shell.i18n.firstWeekday
 import com.casco.kettle.shell.i18n.formatDayRange
+import com.casco.kettle.shell.i18n.readerLocale
 import com.casco.kettle.shell.list.AsideHeading
 import com.casco.kettle.shell.list.ListHeaderRule
 import com.casco.kettle.shell.list.ListRowSeparator
@@ -61,8 +60,7 @@ import com.casco.kettle.shell.nav.LocalTabReselects
 import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.ScrollsToTopOnReselect
 import com.casco.kettle.shell.nav.Tab
-import com.casco.kettle.shell.runner.RunnerHost
-import com.casco.kettle.shell.runner.RunnerView
+import com.casco.kettle.shell.runner.LocalRunningSession
 import com.casco.kettle.shell.stats.rememberStatsTime
 import com.casco.kettle.shell.theme.DialogAction
 import com.casco.kettle.shell.theme.KettleAlertDialog
@@ -109,26 +107,27 @@ import kotlin.time.Instant
 @Composable
 fun HistoryRoute() {
     val files = LocalLatestFiles.current
-    val share = rememberFileShare()
+    val share = LocalFileShare.current
     val scope = rememberCoroutineScope()
-    val runner by RunnerHost.view.collectAsState()
+    val runner = LocalRunningSession.current
+    val runningId by runner.ids.collectAsState(runner.id)
     val navigator = LocalNavigator.current
     val time = rememberStatsTime()
     HistoryScreen(
         files,
-        HistoryTime(time.now, time.zone, firstWeekday(LocalConfiguration.current.locales[0])),
+        HistoryTime(time.now, time.zone, firstWeekday(readerLocale())),
         LocalTabReselects.current,
         HistoryActions(
             open = navigator::push,
             export = { id ->
                 scope.launch {
                     val sheet = share ?: return@launch
-                    logShareRefused(sheet.session(id))
+                    sheet.logRefused(sheet.session(id))
                 }
             },
             start = { navigator.openRunner(RunnerStart.Planned(it)) },
         ),
-        runningId = (runner as? RunnerView.Running)?.session?.id,
+        runningId = runningId,
     )
 }
 
@@ -402,7 +401,7 @@ private fun ListTop(
  */
 @Composable
 private fun weekTitles(time: HistoryTime): (LocalDate?) -> String {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = readerLocale()
     val thisWeek = stringResource(Res.string.history_thisWeek)
     val undated = stringResource(Res.string.history_undated)
     val today = time.now.toLocalDateTime(time.zone).date

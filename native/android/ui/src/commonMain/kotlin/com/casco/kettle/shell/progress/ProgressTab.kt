@@ -23,7 +23,7 @@ import org.jetbrains.compose.resources.stringResource
  * has room for both (#685). [content] draws a section, a parameter so a test can stand in for the screens.
  */
 @Composable
-internal fun ProgressTab(
+fun ProgressTab(
     route: Route,
     content: @Composable (Section) -> Unit = { if (it == Section.OVERVIEW) StatsRoute() else HistoryRoute() },
 ) {

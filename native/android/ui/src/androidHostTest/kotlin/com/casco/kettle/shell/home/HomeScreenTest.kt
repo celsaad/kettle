@@ -3,6 +3,7 @@ package com.casco.kettle.shell.home
 import androidx.activity.FullyDrawnReporter
 import androidx.activity.FullyDrawnReporterOwner
 import androidx.activity.compose.LocalFullyDrawnReporterOwner
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
@@ -55,6 +56,7 @@ import com.casco.kettle.shell.nav.Section
 import com.casco.kettle.shell.nav.Tab
 import com.casco.kettle.shell.nav.routeParams
 import com.casco.kettle.shell.programdetail.PROGRAM_ID_PARAM
+import com.casco.kettle.shell.system.LocalDrawnReport
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.today_previewAction
@@ -117,7 +119,10 @@ class HomeScreenTest {
 
     private fun showLatest(latest: LatestFiles) =
         compose.setContent {
-            CompositionLocalProvider(LocalFullyDrawnReporterOwner provides reporter) {
+            CompositionLocalProvider(
+                LocalFullyDrawnReporterOwner provides reporter,
+                LocalDrawnReport provides { ready -> ReportDrawnWhen { ready } },
+            ) {
                 KettleTheme(darkTheme = false) {
                     HomeScreen(
                         latest,

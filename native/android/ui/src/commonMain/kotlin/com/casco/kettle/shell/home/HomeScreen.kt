@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.home
 
-import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,10 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.testTagsAsResourceId
 import com.casco.kettle.domain.NextUp
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.UnitSystem
@@ -28,6 +24,7 @@ import com.casco.kettle.domain.offThePlan
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.i18n.deviceUnitSystem
+import com.casco.kettle.shell.i18n.readerLocale
 import com.casco.kettle.shell.library.rememberProgramPlaces
 import com.casco.kettle.shell.list.ListRowSeparator
 import com.casco.kettle.shell.nav.Destination
@@ -39,6 +36,7 @@ import com.casco.kettle.shell.nav.Section
 import com.casco.kettle.shell.nav.Tab
 import com.casco.kettle.shell.nav.routeParams
 import com.casco.kettle.shell.programdetail.PROGRAM_ID_PARAM
+import com.casco.kettle.shell.system.LocalDrawnReport
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
 import kotlinx.coroutines.flow.Flow
@@ -58,10 +56,10 @@ fun HomeRoute() {
  * row's start passes a bare workout. [open] pushes a route and [startRunner] opens the runner (#302);
  * both parameters, so a test hears each route opened and each start.
  *
- * It is the screen the app's start waits for. The activity's `reportFullyDrawn`, the startup
- * benchmark's end point, waits for the library as well as the first frame, since a frame without it
- * isn't Home drawn, as RN Home's marker didn't report before it either. The splash goes on the read
- * alone, in the shell (`SplashExit`).
+ * It is the screen the app's start waits for. [LocalDrawnReport], which the app hands on to the activity's
+ * `reportFullyDrawn`, the startup benchmark's end point, waits for the library as well as the first
+ * frame, since a frame without it isn't Home drawn, as RN Home's marker didn't report before it either.
+ * The splash goes on the read alone, in the shell (`SplashExit`).
  *
  * [reselected] carries taps on the tab already showing; one on Today scrolls back to the top.
  */
@@ -77,7 +75,7 @@ fun HomeScreen(
     ScrollsToTopOnReselect(Tab.Today, reselected, listState)
     val library = files.library
     val log = files.sessionLog
-    ReportDrawnWhen { library != null }
+    LocalDrawnReport.current(library != null)
 
     // Logged, not raw: the same sessions rememberProgramPlaces reads the card from.
     val sessions = log?.logged.orEmpty()
@@ -89,9 +87,9 @@ fun HomeScreen(
             library?.let { offThePlan(it, sessions, except = (nextUp as? NextUp.Queued)?.workout?.id) }.orEmpty()
         }
     val hasWorkouts = library?.workouts.orEmpty().isNotEmpty()
-    val units = files.preferences?.unitSystem ?: deviceUnitSystem(LocalConfiguration.current.locales[0])
+    val units = files.preferences?.unitSystem ?: deviceUnitSystem(readerLocale())
 
-    Box(Modifier.fillMaxSize().statusBarsPadding().homeScreenTag(), contentAlignment = Alignment.TopCenter) {
+    Box(Modifier.fillMaxSize().statusBarsPadding().testTag(HOME_SCREEN_TAG), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             Modifier.widthIn(max = MaxContentWidth).fillMaxWidth(),
             state = listState,
@@ -174,8 +172,8 @@ private fun WhatsNext(
     )
 }
 
-/** The benchmark's uiautomator finds Home by this, as it found RN Home's testID. */
-private fun Modifier.homeScreenTag() = semantics { testTagsAsResourceId = true }.testTag(HOME_SCREEN_TAG)
-
-/** What `StartupBenchmark` waits for. The two share no code, so change both. */
+/**
+ * What `StartupBenchmark` waits for: the benchmark's uiautomator finds Home by this, as it found RN Home's
+ * testID, once the app has made it a resource id. The two share no code, so change both.
+ */
 private const val HOME_SCREEN_TAG = "home-screen"

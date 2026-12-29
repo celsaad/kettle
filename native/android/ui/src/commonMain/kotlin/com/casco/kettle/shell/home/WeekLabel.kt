@@ -11,13 +11,13 @@ import org.jetbrains.compose.resources.stringResource
  * tested it for truth: the schema takes `day: ""`.
  */
 @Composable
-internal fun weekLabel(
+fun weekLabel(
     number: Long,
     day: String?,
 ): String = weekLabel(stringResource(Res.string.programs_week, number.toString()), day)
 
 /** [weekLabel] as a plain function, for the home-screen widget. */
-internal fun Strings.weekLabel(
+fun Strings.weekLabel(
     number: Long,
     day: String?,
 ): String = weekLabel(getString(Res.string.programs_week, number.toString()), day)

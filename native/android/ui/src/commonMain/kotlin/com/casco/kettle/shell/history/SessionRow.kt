@@ -17,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
@@ -36,6 +35,7 @@ import com.casco.kettle.domain.StartAgain
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.shell.i18n.formatMonthDay
 import com.casco.kettle.shell.i18n.formatShortWeekday
+import com.casco.kettle.shell.i18n.readerLocale
 import com.casco.kettle.shell.list.ListRowMinHeight
 import com.casco.kettle.shell.list.ListRowVerticalPadding
 import com.casco.kettle.shell.list.TextAction
@@ -154,7 +154,7 @@ internal data class RowState(
  */
 @Composable
 internal fun dayColumnWidth(): Dp {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = readerLocale()
     // Any seven consecutive days are the seven weekdays.
     val weekdays =
         remember(locale) {
@@ -172,7 +172,7 @@ private fun DayColumn(
     row: HistorySessionView,
     width: Dp,
 ) = Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally) {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = readerLocale()
     Text(
         row.day
             ?.day
@@ -216,7 +216,7 @@ private fun PrBadge() {
  */
 @Composable
 internal fun sessionDate(row: HistorySessionView): String {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = readerLocale()
     return row.day?.let { formatMonthDay(it, locale) }.orEmpty()
 }
 

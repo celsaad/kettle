@@ -18,7 +18,7 @@ plus a local session log, one file per session. No server, no account.
 - `./gradlew build` from `native/android` — every module's tests, ktlint, detekt, Android lint and
   compiler warnings, all failing on any finding. **Keep it at zero warnings.** A finding you
   genuinely can't fix wants a one-line suppression naming the reason, not a new accepted baseline.
-  On a Mac it also runs `:shared`'s conformance corpus on the iOS simulator (#368), so it needs Xcode
+  On a Mac it also runs `:shared`'s conformance corpus and `:ui`'s iOS tests on the simulator (#368), so it needs Xcode
   and an iOS simulator runtime there; Linux and Windows leave the iOS targets out.
   It covers more than the app: `:repo-checks` holds the docs, the site and the store copy, so a
   prose-only change runs it too. It needs no `pnpm install`, since it reads the repo's plain files
@@ -106,12 +106,7 @@ mistake here that cannot be fixed for anyone who has already installed it.
   #640): Android's backup and phone-to-phone transfer must carry the library and log.
 
 - `native/android/` — the app: a Kotlin Multiplatform `:shared` module (the domain port), a
-  Compose `:app`, `:ui`, the Compose Multiplatform module M8 moves the screens into (#407; so far what they
-  share: `theme`, `list`, `form`, `art`, `i18n`, `timeline`, `describe`, the back stack's state in `nav` and
-  the files' in `files`). Moved code keeps its `com.casco.kettle.shell` package, so a `shell/…` path here can
-  be in either module. `:ui`'s `commonMain` takes nothing Android-only and never reaches back into `:app`:
-  a platform service is an interface `:app` passes in (`StoredFiles`), and `expect`/`actual` is only for a
-  gap in the language (`PlatformFormats.kt`). Then
+  Compose `:app`, `:ui`, the Compose Multiplatform module M8 moves the screens into (#407), and
   `:strings`, which generates `:ui`'s `Res` from the locale bundles on every build, and `:app`'s
   `strings.xml` with only the few strings Android reads from XML (`PLATFORM_KEYS`; neither is ever
   committed, a composable reads `Res` with `stringResource` and anything else through `Strings` in
@@ -124,6 +119,12 @@ mistake here that cannot be fixed for anyone who has already installed it.
   (launcher, splash, notification and widget images). `KettleType`'s styles are read in composition,
   under a `KettleTheme`: `Res` hands out a font nowhere else, and outside one they fall back to the
   platform's.
+  `:ui` holds what the screens share so far: `theme`, `list`, `form`, `art`, `i18n`, `timeline`,
+  `describe`, the back stack's state in `nav` and the files' in `files`. Moved code keeps its
+  `com.casco.kettle.shell` package, so a `shell/…` path here can be in either module. `:ui`'s `commonMain`
+  takes nothing Android-only and never reaches back into `:app`: a platform service is an interface `:app`
+  passes in (`StoredFiles`), and `expect`/`actual` is only for a gap in the language
+  (`PlatformFormats.kt`).
   `gradlew build` from that directory compiles, tests and lints it, and ktlint, detekt and Android
   lint hold the zero-warning rule; `gradlew ktlintFormat` is its `pnpm run format`.
   The version is `gradle.properties`' (`kettle.versionCode` / `kettle.versionName`, which `/bump`

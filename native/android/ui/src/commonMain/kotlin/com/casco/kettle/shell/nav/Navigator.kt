@@ -62,7 +62,7 @@ class Navigator(
     /** The bar shows on a tab, with nothing over it. */
     val barShown: Boolean get() = entries.isEmpty() && runner == null
 
-    /** Hears every move, before and after: the shell animates from it ([ShellMotion]). */
+    /** Hears every move, before and after: the shell animates from it (`ShellMotion`). */
     var moves: MoveListener? = null
 
     /** Where the shell is: which of the tabs, the sheet and the runner shows. */

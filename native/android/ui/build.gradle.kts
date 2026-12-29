@@ -324,47 +324,55 @@ val composeFromBom: Configuration =
 dependencies {
     composeFromBom(platform(libs.compose.bom))
     composeFromBom(libs.compose.ui)
+    composeFromBom(libs.compose.material3)
 }
 
-/** The resolved `androidx.compose.ui:ui` in [configuration], as a provider the configuration cache keeps. */
-fun composeUiVersion(configuration: String): Provider<String> =
+/** The resolved `androidx.compose.[group]:[name]` in [configuration], as a provider the configuration cache keeps. */
+fun composeVersion(
+    configuration: String,
+    group: String,
+    name: String,
+): Provider<String> =
     configurations.getByName(configuration).incoming.resolutionResult.rootComponent.map { root ->
         val seen = mutableSetOf(root)
         val queue = ArrayDeque(listOf(root))
         while (queue.isNotEmpty()) {
             val component = queue.removeFirst()
             val id = component.moduleVersion
-            if (id?.group == "androidx.compose.ui" && id.name == "ui") return@map id.version
+            if (id?.group == "androidx.compose.$group" && id.name == name) return@map id.version
             component.dependencies
                 .filterIsInstance<org.gradle.api.artifacts.result.ResolvedDependencyResult>()
                 .map { it.selected }
                 .filter(seen::add)
                 .forEach(queue::addLast)
         }
-        error("androidx.compose.ui:ui isn't in $configuration")
+        error("androidx.compose.$group:$name isn't in $configuration")
     }
 
 abstract class CheckComposeAlignment : DefaultTask() {
+    /** Each library's version, by its name: material3 has a release line of its own on both sides. */
     @get:Input
-    abstract val fromCmp: Property<String>
+    abstract val fromCmp: MapProperty<String, String>
 
     @get:Input
-    abstract val fromBom: Property<String>
+    abstract val fromBom: MapProperty<String, String>
 
     @TaskAction
     fun check() {
         check(fromCmp.get() == fromBom.get()) {
-            "Compose Multiplatform resolves androidx.compose.ui ${fromCmp.get()} but the Compose BOM pins " +
+            "Compose Multiplatform resolves ${fromCmp.get()} but the Compose BOM pins " +
                 "${fromBom.get()}. Move composeBom in libs.versions.toml to the release that maps to " +
-                "composeMultiplatform, or the other way round."
+                "composeMultiplatform and composeMultiplatformMaterial3, or the other way round."
         }
     }
 }
 
 val checkComposeAlignment =
     tasks.register<CheckComposeAlignment>("checkComposeAlignment") {
-        fromCmp.set(composeUiVersion("androidRuntimeClasspath"))
-        fromBom.set(composeUiVersion("composeFromBom"))
+        for ((group, name) in listOf("ui" to "ui", "material3" to "material3")) {
+            fromCmp.put(name, composeVersion("androidRuntimeClasspath", group, name))
+            fromBom.put(name, composeVersion("composeFromBom", group, name))
+        }
     }
 
 tasks.named("check") { dependsOn(checkComposeAlignment) }

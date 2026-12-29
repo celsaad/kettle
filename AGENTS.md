@@ -86,10 +86,10 @@ mistake here that cannot be fixed for anyone who has already installed it.
   rules a pack has to respect; the prefixed-id one is the load-bearing one.
 - The session runner is native's since the flip release (#308): a headless engine in `:shared`
   (`RunnerEngine.kt`, with the step model in `RunnerSteps.kt`) that `:app`'s foreground service
-  (`shell/runner/RunnerService.kt`) owns and feeds the time, and the Compose runner over it. The
-  product plan calls timer reliability "the make-or-break issue"; treat the engine and the service as
-  high-risk and verify changes by running a real session (`scripts/session-check.sh`), not by
-  reasoning alone.
+  (`shell/runner/RunnerService.kt`) owns and feeds the time, and the Compose runner over it, in `:ui`,
+  which reaches the service through `RunnerControls`. The product plan calls timer reliability "the
+  make-or-break issue"; treat the engine and the service as high-risk and verify changes by running a
+  real session (`scripts/session-check.sh`), not by reasoning alone.
 - Routing is native's since #309 (`shell/nav/`: `Route.kt` is the route table, `Navigator.kt` the
   back stack and the runner's slot).
 - `site/` — the public landing site (GitHub Pages), plain static HTML with no build step. Not part of
@@ -119,8 +119,9 @@ mistake here that cannot be fixed for anyone who has already installed it.
   (launcher, splash, notification and widget images). `KettleType`'s styles are read in composition,
   under a `KettleTheme`: `Res` hands out a font nowhere else, and outside one they fall back to the
   platform's.
-  `:ui` holds the screens and what they share; still in `:app` are the runner (#600), the shell
-  itself (#601), the widget, and Android's side of what the screens ask for. Moved code keeps its
+  `:ui` holds the screens and what they share; still in `:app` are the shell itself (#601), the
+  runner's service and session behind its screens, the widget, and Android's side of what the screens ask
+  for. Moved code keeps its
   `com.casco.kettle.shell` package, so a `shell/…` path here can be in either module. `:ui`'s `commonMain`
   takes nothing Android-only and never reaches back into `:app`: a platform service is an interface `:app`
   passes in (`StoredFiles`), the ones a screen reads from a local all provided by `ShellServices`

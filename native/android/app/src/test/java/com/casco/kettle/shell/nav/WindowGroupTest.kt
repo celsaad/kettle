@@ -20,6 +20,13 @@ class WindowGroupTest {
         assertEquals(WidthGroup.Wide, group(1600, 900).width)
     }
 
+    /** The runner measures its own room, by the same two widths, with no `WindowSizeClass` to ask. */
+    @Test
+    fun `the widths the shared screens split at are Android's`() {
+        assertEquals(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND, MEDIUM_WIDTH_DP)
+        assertEquals(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND, WIDE_WIDTH_DP)
+    }
+
     @Test
     fun `short is under 480dp tall, whatever the width`() {
         assertEquals(WindowGroup(WidthGroup.Compact, short = true), group(411, 479))

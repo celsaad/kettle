@@ -61,6 +61,7 @@ import com.casco.kettle.ui.res.session_interval_thenRound
 import com.casco.kettle.ui.res.session_logged_round
 import com.casco.kettle.ui.res.session_stepperAccessibility
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToLong
 
 /**
  * HIIT, EMOM, AMRAP and cardio. A countdown's way out is a quiet "Skip", since its clock ends it; a
@@ -368,7 +369,7 @@ internal fun Stepper(
                     .heightIn(min = MinTarget)
                     .clickable(role = Role.Button) {
                         context.controls.openPad(
-                            PadRequest(name, value.toDouble(), false, null) { set(Math.round(it)) },
+                            PadRequest(name, value.toDouble(), false, null) { set(it.roundToLong()) },
                         )
                     }.semantics(mergeDescendants = true) { contentDescription = description },
                 horizontalAlignment = Alignment.CenterHorizontally,

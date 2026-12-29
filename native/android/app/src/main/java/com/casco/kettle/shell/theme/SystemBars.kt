@@ -1,15 +1,12 @@
 package com.casco.kettle.shell.theme
 
+import android.view.Window
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.core.view.WindowInsetsControllerCompat
 import com.casco.kettle.domain.Preferences
 import java.io.File
@@ -46,46 +43,15 @@ fun PreferredKettleTheme(
     // parameter's one use, and says what an exit is for.
     key(splashExits) {
         SideEffect {
-            if (window == null) return@SideEffect
-            WindowInsetsControllerCompat(window, window.decorView).apply {
-                isAppearanceLightStatusBars = darkIcons
-                isAppearanceLightNavigationBars = darkIcons
-            }
+            window?.setBarIcons(darkIcons)
         }
     }
-    KettleTheme(dark, content)
+    val setBarIcons: (Boolean) -> Unit = remember(window) { { window?.setBarIcons(it) } }
+    KettleTheme(dark) { CompositionLocalProvider(LocalBarIcons provides setBarIcons, content = content) }
 }
 
-/**
- * What the runner's field asks of the system bars' icons, held for the shell's theme to read
- * ([PreferredKettleTheme]); one per activity, provided as [LocalRunnerBars].
- */
-@Stable
-class RunnerBars {
-    var darkIcons by mutableStateOf(false)
-}
-
-/** The activity's [RunnerBars]; none in a screen's test, where the runner is the only view. */
-val LocalRunnerBars = staticCompositionLocalOf<RunnerBars?> { null }
-
-/**
- * The bars' icons over the runner's field, which decides them (`RunnerField.darkBarIcons`): over the
- * orange one light icons would measure 2.96:1. Set on the window at once, and handed to [RunnerBars],
- * whose change recomposes the shell's [PreferredKettleTheme] to the same value; once the runner
- * closes, `runnerShown` changing sets the shell's icons back. Cleared as it leaves, so the next
- * session's first frame can't show the last one's orange-field icons over its black count-in.
- */
-@Composable
-fun RunnerBarIcons(darkIcons: Boolean) {
-    val window = LocalActivity.current?.window
-    val runnerBars = LocalRunnerBars.current
-    DisposableEffect(runnerBars) { onDispose { runnerBars?.darkIcons = false } }
-    SideEffect {
-        runnerBars?.darkIcons = darkIcons
-        if (window == null) return@SideEffect
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            isAppearanceLightStatusBars = darkIcons
-            isAppearanceLightNavigationBars = darkIcons
-        }
+private fun Window.setBarIcons(dark: Boolean) =
+    WindowInsetsControllerCompat(this, decorView).run {
+        isAppearanceLightStatusBars = dark
+        isAppearanceLightNavigationBars = dark
     }
-}

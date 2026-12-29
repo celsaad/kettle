@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.shell.files.LocalLatestFiles
+import com.casco.kettle.shell.system.ShellServices
 import com.casco.kettle.shell.theme.KettleTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -64,7 +65,7 @@ class ShellPaneTest {
                             LocalLatestFiles provides readFiles(),
                             LocalSplashExit provides {},
                             LocalNavigator provides navigator,
-                        ) { KettleTheme(darkTheme = false) { Windowed(it) } }
+                        ) { KettleTheme(darkTheme = false) { ShellServices { Windowed(it) } } }
                     },
                 ) { route ->
                     when (route.destination) {

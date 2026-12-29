@@ -1,6 +1,7 @@
 package com.casco.kettle.shell.runner
 
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -36,6 +37,7 @@ import com.casco.kettle.domain.buildSteps
 import com.casco.kettle.domain.lastLogged
 import com.casco.kettle.domain.reduceRunner
 import com.casco.kettle.domain.startRunner
+import com.casco.kettle.shell.nav.LocalBackHandler
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.LocalRunnerBars
 import com.casco.kettle.shell.theme.RunnerBars
@@ -151,6 +153,7 @@ abstract class RunnerScreenHarness {
             CompositionLocalProvider(
                 LocalDensity provides Density(density.density, fontScale),
                 LocalRunnerBars provides runnerBars,
+                LocalBackHandler provides { onBack -> BackHandler(onBack = onBack) },
             ) {
                 Box(width?.let { Modifier.width(it) } ?: Modifier) { Screen() }
             }

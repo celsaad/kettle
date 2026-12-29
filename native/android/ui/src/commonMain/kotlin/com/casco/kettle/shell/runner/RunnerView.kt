@@ -45,7 +45,7 @@ sealed interface RunnerView {
         val context: RunnerContext = RunnerContext(),
     ) : Active
 
-    /** The session is over and written. Held until the completion screen's Done ([RunnerHost.dismiss]). */
+    /** The session is over and written. Held until the completion screen's Done ([RunnerControls.dismiss]). */
     data class Completed(
         val plan: RunnerPlan.Runnable,
         val session: Session,
@@ -54,4 +54,4 @@ sealed interface RunnerView {
 }
 
 /** `:shared`'s is internal to it; the runner's screens and notifications count in the same seconds. */
-internal const val MS_PER_SECOND = 1000L
+const val MS_PER_SECOND = 1000L

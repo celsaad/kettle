@@ -186,18 +186,6 @@ object RunnerHost {
     }
 }
 
-/** What [RunnerHost.leave] left the screen with. */
-enum class Leave {
-    /** Nothing runs or will: left, held for the session to come, or there was none. RN can take back. */
-    GONE,
-
-    /**
-     * The count-in ended first and the session runs (#318): the screen stays to show it, rather than
-     * hand back to RN with a session running unseen.
-     */
-    RUNNING,
-}
-
 /** Where [RunnerHost.open]'s start is before its session shows (#318). */
 private enum class PendingStart {
     NONE,

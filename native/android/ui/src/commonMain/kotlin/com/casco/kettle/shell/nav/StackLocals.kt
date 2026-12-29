@@ -66,3 +66,12 @@ val LocalDetailPane = compositionLocalOf<DetailPane?> { null }
  * it is left asks there too. The app passes its own in; outside one, as in a screen's own test, nothing.
  */
 val LocalSystemBack = staticCompositionLocalOf<() -> Unit> { {} }
+
+/**
+ * Takes the system's back while it is composed, ahead of whatever composed before it. The app passes its own
+ * in. Unprovided it throws rather than taking nothing: a back would then leave a running session unasked.
+ */
+val LocalBackHandler =
+    staticCompositionLocalOf<@Composable (onBack: () -> Unit) -> Unit> {
+        error("No back handler: the shell provides it")
+    }

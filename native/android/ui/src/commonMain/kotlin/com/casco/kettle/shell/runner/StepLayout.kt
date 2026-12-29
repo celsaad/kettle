@@ -32,7 +32,8 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.window.core.layout.WindowSizeClass
+import com.casco.kettle.shell.nav.MEDIUM_WIDTH_DP
+import com.casco.kettle.shell.nav.WIDE_WIDTH_DP
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
 
@@ -378,8 +379,8 @@ internal enum class RunnerFit { Compact, Medium, Wide }
 /** Under 600dp, 600–840dp, and 840dp and up: Android's width classes, measured on the runner's own room. */
 internal fun runnerFitOf(width: Dp) =
     when {
-        width.value >= WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND -> RunnerFit.Wide
-        width.value >= WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND -> RunnerFit.Medium
+        width.value >= WIDE_WIDTH_DP -> RunnerFit.Wide
+        width.value >= MEDIUM_WIDTH_DP -> RunnerFit.Medium
         else -> RunnerFit.Compact
     }
 

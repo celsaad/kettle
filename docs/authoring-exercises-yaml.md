@@ -13,7 +13,7 @@ literal YAML keys (snake_case) — the app maps them to camelCase internally.
 
 For whole worked programs rather than field-by-field rules, `site/examples/*.yaml` holds four
 complete libraries (published at `celsaad.github.io/kettle/examples.html`) that between them use
-every type and structure documented here.
+every type but `loaded_distance`, with circuits, supersets, rest days and overrides.
 
 ## File shape
 
@@ -23,7 +23,7 @@ version: 1
 exercises:
   - id: <slug>
     name: <display name>
-    type: <one of the 7 types below>
+    type: <one of the types below>
     config:
       ...
     notes: <optional freeform coaching cue>
@@ -69,6 +69,10 @@ programs:
   else still needs `workouts: []` and `programs: []`, or it's refused with a schema error naming the
   missing one. (Their *contents* are what's optional — see merge-by-id at the bottom.)
 - `version: 1` is required at the top level.
+- **A key the format doesn't have is dropped without a message.** Misspell an optional field,
+  `target_wieght: 60` say, and the exercise imports without it.
+- **Text that YAML reads as a number needs quotes.** `day: 1` or `name: 300` is refused, where
+  `day: "1"` and `day: Day 1` are fine.
 - `notes` is optional on every exercise — a freeform string for a coaching cue ("stop 2 reps shy of
   failure") or a video link.
 - `equipment` is optional on every exercise — the items it needs at hand. See [Equipment](#equipment).

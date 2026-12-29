@@ -1,10 +1,15 @@
 package com.casco.kettle.shell.widget
 
 import android.content.Intent
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.TextView
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi
+import androidx.glance.appwidget.GlanceRemoteViews
 import androidx.glance.appwidget.testing.unit.GlanceAppWidgetUnitTest
 import androidx.glance.appwidget.testing.unit.hasStartActivityClickAction
 import androidx.glance.appwidget.testing.unit.runGlanceAppWidgetUnitTest
@@ -14,8 +19,7 @@ import com.casco.kettle.domain.SessionParams
 import com.casco.kettle.shell.MainActivity
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.DarkColors
-import com.casco.kettle.shell.theme.KettleColors
-import com.casco.kettle.shell.theme.LightColors
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -106,17 +110,32 @@ class NextUpWidgetTest {
     @Test
     fun `an unreadable library opens Kettle`() = draw(WidgetState.Unreadable) { opens("Abrir o Kettle", "kettle:///") }
 
+    /** Drawn as the launcher draws it, since Glance's own test nodes don't carry a colour. */
+    @OptIn(ExperimentalGlanceRemoteViewsApi::class)
     @Test
-    fun `the picker's preview wears theme_json's light colours`() = assertPreviewColors(LightColors)
+    @Config(qualifiers = "pt-notnight")
+    fun `the words are the dark scheme's on a light phone`() {
+        val views =
+            runBlocking {
+                GlanceRemoteViews().compose(context, DpSize(320.dp, 180.dp)) { NextUpWidgetContent(queued) }
+            }
+        val drawn = views.remoteViews.apply(context, FrameLayout(context))
+        val found = ArrayList<View>()
+        drawn.findViewsWithText(found, "Push", View.FIND_VIEWS_WITH_TEXT)
+        assertEquals(listOf(DarkColors.text.toArgb()), found.map { (it as TextView).currentTextColor })
+    }
+
+    @Test
+    @Config(qualifiers = "notnight")
+    fun `the picker's preview wears theme_json's dark colours on a light phone`() = assertPreviewIsDark()
 
     @Test
     @Config(qualifiers = "night")
-    fun `the picker's preview wears theme_json's dark colours`() = assertPreviewColors(DarkColors)
+    fun `the picker's preview wears theme_json's dark colours on a dark phone`() = assertPreviewIsDark()
 
-    private fun assertPreviewColors(colors: KettleColors) =
+    private fun assertPreviewIsDark() =
         assertEquals(
-            listOf(colors.backgroundElement, colors.text, colors.textSecondary, colors.accent, colors.onAccent)
-                .map { it.toArgb() },
+            with(DarkColors) { listOf(backgroundElement, text, textSecondary, accent, onAccent) }.map { it.toArgb() },
             listOf(
                 R.color.widget_background,
                 R.color.widget_text,

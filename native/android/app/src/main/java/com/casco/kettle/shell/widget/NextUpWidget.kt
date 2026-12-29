@@ -25,7 +25,6 @@ import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
-import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -39,7 +38,9 @@ import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
+import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.shell.MainActivity
 import com.casco.kettle.shell.files.DiskFiles
@@ -53,7 +54,6 @@ import com.casco.kettle.shell.nav.routeParams
 import com.casco.kettle.shell.theme.DarkColors
 import com.casco.kettle.shell.theme.KettleColors
 import com.casco.kettle.shell.theme.KettleType
-import com.casco.kettle.shell.theme.LightColors
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.build_startAccessibility
 import com.casco.kettle.ui.res.format_listSeparator
@@ -267,7 +267,10 @@ private class Tap(
     val action: Action,
 )
 
-/** [title] over [details], one target. */
+/**
+ * [title] over [details], one target. Centred, except in a row with Start at its end, where the words lead from
+ * the other end.
+ */
 @Composable
 private fun Words(
     title: String,
@@ -276,27 +279,36 @@ private fun Words(
     tap: Tap,
     modifier: GlanceModifier = GlanceModifier.fillMaxSize(),
 ) {
+    val align = if (layout.start == StartPlace.Beside) TextAlign.Start else TextAlign.Center
     Column(
         modifier
             .clickable(tap.action)
             .semantics { contentDescription = tap.description }
             .padding(horizontal = WidgetLayout.Padding, vertical = WidgetLayout.verticalPadding(LocalSize.current)),
-        verticalAlignment = if (layout.start == StartPlace.Below) Alignment.Top else Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             title,
+            GlanceModifier.fillMaxWidth(),
             style =
                 TextStyle(
                     widgetColor { text },
                     fontSize = KettleType.heading.fontSize,
                     fontWeight = FontWeight.Bold,
+                    textAlign = align,
                 ),
             maxLines = layout.nameLines,
         )
         details.forEach {
             Text(
                 it,
-                style = TextStyle(widgetColor { textSecondary }, fontSize = KettleType.small.fontSize),
+                GlanceModifier.fillMaxWidth(),
+                style =
+                    TextStyle(
+                        widgetColor { textSecondary },
+                        fontSize = KettleType.small.fontSize,
+                        textAlign = align,
+                    ),
                 maxLines = 1,
             )
         }
@@ -320,23 +332,20 @@ private fun Message(
     ) {
         Text(
             line,
+            GlanceModifier.fillMaxWidth(),
             style =
                 TextStyle(
                     widgetColor { text },
                     fontSize = KettleType.small.fontSize,
+                    textAlign = TextAlign.Center,
                 ),
             maxLines = layout.messageLines,
         )
     }
 }
 
-/**
- * [token] of `theme.json`, by the phone's light or dark rather than the one pinned in Settings: the widget
- * sits on the launcher, among others that follow the phone. The launcher resolves it from Android 12; before
- * that it is settled as the widget draws, so a scheme changed since shows at the next refresh.
- */
-private fun widgetColor(token: KettleColors.() -> Color) =
-    ColorProvider(day = LightColors.token(), night = DarkColors.token())
+/** [token] of `theme.json`'s dark scheme, whatever the phone's or Settings' is: the widget is always dark. */
+private fun widgetColor(token: KettleColors.() -> Color) = ColorProvider(DarkColors.token())
 
 /** [route] opened as its `kettle://` link, so the widget adds no way in of its own. */
 private fun Context.open(route: Route): Action =

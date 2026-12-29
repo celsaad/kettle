@@ -93,9 +93,6 @@ private const val VIEW_BOX_NUMBERS = 4
 
 private val NUMBER = Regex("""-?(\d+\.?\d*|\.\d+)""")
 
-/** SVG path syntax as a vector's `pathData` reads it: commands, numbers, separators, nothing else. */
-private val PATH_DATA = Regex("""[MmLlHhVvCcSsQqTtAaZz\d.,\s+eE-]+""")
-
 private val TRANSFORM = Regex("""(translate|rotate|scale)\(([^)]*)\)""")
 
 /** The operations a `<group>` can express, in the only order it applies them. */
@@ -174,10 +171,9 @@ private class Drawing(
 
                 "path" -> {
                     expectAttributes(element, required = setOf("d"))
-                    element
-                        .getAttribute(
-                            "d",
-                        ).also { expect(PATH_DATA.matches(it)) { "<path> d=\"$it\" is not path data" } }
+                    element.getAttribute("d").also { data ->
+                        pathDataProblem(data)?.let { fail("<path> d=\"$data\" is not path data: $it") }
+                    }
                 }
 
                 "circle" -> {

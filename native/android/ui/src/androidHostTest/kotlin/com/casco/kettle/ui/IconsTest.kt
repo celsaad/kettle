@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.allDrawableResources
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.vectorResource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -23,7 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The hand-drawn icons in `composeResources`, painted for real. The build copies them unread, so XML
- * that `Res` can't parse, or an attribute it ignores, would otherwise first show on a screen. `:art`'s
+ * that `Res` can't parse, or a path it can't draw, would otherwise first show on a screen. `:art`'s
  * drawings are held by `:app`'s `ArtDrawablesTest`.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -33,17 +34,27 @@ class IconsTest {
     val compose = createComposeRule()
 
     @Test
-    fun `every icon leaves ink on its 24-unit canvas`() {
+    fun `every icon leaves ink on its 24dp canvas`() {
         val icons = Res.allDrawableResources.filterKeys { !it.startsWith("art_") }
         val painters = mutableMapOf<String, Painter>()
-        compose.setContent { for ((name, icon) in icons) key(name) { painters[name] = painterResource(icon) } }
+        val viewports = mutableMapOf<String, Float>()
+        compose.setContent {
+            for ((name, icon) in icons) {
+                key(name) {
+                    painters[name] = painterResource(icon)
+                    viewports[name] = vectorResource(icon).viewportWidth
+                }
+            }
+        }
         compose.waitForIdle()
 
         assertTrue(icons.isNotEmpty())
         assertEquals(icons.keys, painters.keys)
         for ((name, painter) in painters) {
-            assertEquals(name, 1f, painter.intrinsicSize.width / painter.intrinsicSize.height)
+            // Material Symbols' own units, or the design canvas's: another would draw it cropped or small.
+            assertTrue(name, viewports[name] in setOf(24f, 960f))
             val size = Size(SIDE.toFloat(), SIDE.toFloat())
+            assertEquals(name, size * compose.density.density, painter.intrinsicSize)
             val bitmap = ImageBitmap(SIDE, SIDE)
             CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap), size) {
                 with(painter) { draw(size) }

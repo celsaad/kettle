@@ -27,9 +27,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Every drawable `:art` generated, read back through `Res` as a screen reads it. Nothing in the build
- * checks a vector's `pathData`, so one that can't be read would otherwise fail on the first screen to
- * draw it. `:art` holds the SVG side; this holds what it wrote.
+ * Every drawable `:art` generated, read back through `Res` as a screen reads it. `:art` holds the SVG
+ * side; this holds what it wrote.
  */
 @RunWith(RobolectricTestRunner::class)
 class ArtDrawablesTest {
@@ -72,8 +71,9 @@ class ArtDrawablesTest {
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun everyDrawingLeavesInkOnTheCanvas() {
-        // Painted for real, as `ExerciseArt` paints it. Until #594 this inflated each through the
-        // framework, which refused a malformed arc Compose's parser reads; nothing draws them that way now.
+        // Painted for real, as `ExerciseArt` paints it. Compose's parser drops a malformed command and
+        // draws the rest, so `:art` refuses those itself (`GeneratedArtTest`); this holds the whole way
+        // through to ink.
         val size = Size(120f, 96f)
         val painters = forEachDrawing { painterResource(it) }
         assertEquals(artDrawables.keys, painters.keys)

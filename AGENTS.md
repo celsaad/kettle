@@ -106,8 +106,8 @@ mistake here that cannot be fixed for anyone who has already installed it.
   #640): Android's backup and phone-to-phone transfer must carry the library and log.
 
 - `native/android/` — the app: a Kotlin Multiplatform `:shared` module (the domain port), a
-  Compose `:app`, `:ui`, the Compose Multiplatform module M8 moves the screens into (#407; empty but
-  for its common `pluralText` until then, and nothing Android-only in its `commonMain`), and
+  Compose `:app`, `:ui`, the Compose Multiplatform module M8 moves the screens into (#407; only
+  its common `pluralText` and what `Res` holds until then, and nothing Android-only in its `commonMain`), and
   `:strings`, which generates `:ui`'s `Res` from the locale bundles on every build, and `:app`'s
   `strings.xml` with only the few strings Android reads from XML (`PLATFORM_KEYS`; neither is ever
   committed, a composable reads `Res` with `stringResource` and anything else through `Strings` in

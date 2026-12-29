@@ -101,6 +101,34 @@ class GeneratedArtTest {
     /** The build's failure message for a drawing whose root group holds [body]. */
     private fun refusal(body: String) = assertThrows<IllegalArgumentException> { drawable(body) }.message.orEmpty()
 
+    /** Each would draw with the stroke missing, not fail, once it reached Compose's parser. */
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "M20,40 A7,7 0 0 1 30",
+            "M20,40 A7,7 0 2 1 30,40",
+            "M20,40 L30",
+            "M20,40 L",
+            "M20,40 C1,2 3,4 5",
+            "M20,40 H1-.",
+            "M20,40 Z4",
+            "M20,40 X4",
+            "L20,40",
+            "4 M20,40",
+            "",
+        ],
+    )
+    fun `refuses path data with a command short of its numbers, naming the file and the data`(data: String) {
+        val message = refusal("""<path d="$data"/>""")
+        assertTrue("plank.svg" in message && "d=\"$data\"" in message, message)
+    }
+
+    @Test
+    fun `path data may repeat a command unwritten, run numbers together and use exponents`() {
+        val data = "m1,2 3,4 l-1-2.5.5 1e1 a7 7 0 0 1 1.2.3 7,7,0,1,0,4,4 c1,2 3,4 5,6z"
+        assertTrue("android:pathData=\"$data\"" in drawable("""<path d="$data"/>"""))
+    }
+
     @ParameterizedTest
     @ValueSource(
         strings = [

@@ -36,13 +36,13 @@ class SharedLibraryTest {
     @Test
     fun `a text file shared by its stream is the file`() {
         val intent = send("text/plain").putExtra(Intent.EXTRA_STREAM, file)
-        assertEquals(SharedLibrary.File(file), intent.sharedLibrary())
+        assertEquals(SharedLibrary.File(file.toString()), intent.sharedLibrary())
     }
 
     @Test
     fun `blank shared text falls back to its stream, and with neither there is nothing`() {
         assertEquals(
-            SharedLibrary.File(file),
+            SharedLibrary.File(file.toString()),
             send("text/plain").putExtra(Intent.EXTRA_TEXT, "  ").putExtra(Intent.EXTRA_STREAM, file).sharedLibrary(),
         )
         assertNull(send("text/plain").sharedLibrary())
@@ -56,7 +56,7 @@ class SharedLibraryTest {
     @Test
     fun `a file opened as text or YAML is the file`() {
         for (type in listOf("text/plain", "application/x-yaml", "application/yaml", "text/yaml", "Text/YAML")) {
-            assertEquals(type, SharedLibrary.File(file), view(file, type).sharedLibrary())
+            assertEquals(type, SharedLibrary.File(file.toString()), view(file, type).sharedLibrary())
         }
     }
 
@@ -120,7 +120,7 @@ class SharedLibraryTest {
     @Test
     fun `a stream wins over the text beside it`() {
         val intent = send("text/plain").putExtra(Intent.EXTRA_TEXT, "plan.yaml").putExtra(Intent.EXTRA_STREAM, file)
-        assertEquals(SharedLibrary.File(file), intent.sharedLibrary())
+        assertEquals(SharedLibrary.File(file.toString()), intent.sharedLibrary())
     }
 
     /** A styled `CharSequence` comes back null when read as a `String`. */
@@ -136,7 +136,7 @@ class SharedLibraryTest {
      */
     @Test
     fun `a file opened with no type is taken, and one typed otherwise is not`() {
-        assertEquals(SharedLibrary.File(file), view(file, null).sharedLibrary())
+        assertEquals(SharedLibrary.File(file.toString()), view(file, null).sharedLibrary())
         assertNull(view(file, "application/octet-stream").sharedLibrary())
     }
 

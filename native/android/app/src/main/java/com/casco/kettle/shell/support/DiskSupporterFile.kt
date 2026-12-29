@@ -7,15 +7,6 @@ import com.casco.kettle.storage.writeAtomically
 import java.io.File
 import java.io.IOException
 
-/** `supporter.json`, as a boundary Support's test can fake. Native is its only writer from M4 (#188). */
-interface SupporterFile {
-    /** Never throws: a missing, unreadable or refused file is the empty state. */
-    fun read(): SupporterState
-
-    /** Whether the write landed, so a tip that won't survive a restart can say so. */
-    fun write(state: SupporterState): Boolean
-}
-
 /**
  * [SupporterFile] where RN kept it. Native has been its only reader since the preferences flip (#238);
  * `conformance/supporter.yaml` still holds the format to the one 0.13 installs wrote.

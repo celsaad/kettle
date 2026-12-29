@@ -75,3 +75,5 @@ internal actual fun measuresInUsUnits(locale: PlatformLocale): Boolean =
 
 /** expo-localization's `USES_IMPERIAL`. */
 private val US_UNIT_REGIONS = setOf("US", "LR", "MM")
+
+actual fun languageTag(locale: PlatformLocale): String = locale.toLanguageTag()

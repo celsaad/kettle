@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.support
 
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,7 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.TipTier
 import com.casco.kettle.domain.TipTierOffer
-import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.system.LocalAppServices
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.MaxContentWidth
@@ -57,13 +56,11 @@ import com.casco.kettle.ui.res.support_title
 import com.casco.kettle.ui.res.support_whyPlay
 import org.jetbrains.compose.resources.stringResource
 
-/** What the route table draws at `/support`: the screen on the real file and Play. */
+/** What the route table draws at `/support`: the screen on the real file and store. */
 @Composable
 fun SupportRoute() {
-    val activity = LocalActivity.current ?: return
-    val file = remember { DiskSupporterFile(StoragePaths(activity.filesDir).supporter) }
-    val billing = remember { PlayTipBilling(activity) }
-    SupportScreen(file, billing)
+    val app = LocalAppServices.current
+    SupportScreen(app.supporter, remember(app) { app.tipBilling() })
 }
 
 /**

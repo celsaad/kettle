@@ -90,7 +90,10 @@ data class Route(
     val path: String
         get() {
             if (params.isEmpty()) return destination.path
-            val query = params.entries.joinToString("&") { (key, value) -> "${encode(key)}=${encode(value)}" }
+            val query =
+                params.entries.joinToString(
+                    "&",
+                ) { (key, value) -> "${percentEncode(key)}=${percentEncode(value)}" }
             return "${destination.path}?$query"
         }
 
@@ -187,7 +190,7 @@ private fun percentBytes(text: String): ByteArray? {
 }
 
 /** [text] with everything but RFC 3986's unreserved characters escaped, as [percentDecode] reads it. */
-private fun encode(text: String): String =
+internal fun percentEncode(text: String): String =
     buildString {
         for (byte in text.encodeToByteArray()) {
             val c = byte.toInt().toChar()

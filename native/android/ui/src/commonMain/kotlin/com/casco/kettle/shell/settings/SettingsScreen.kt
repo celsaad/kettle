@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.casco.kettle.domain.Preferences
@@ -25,10 +24,10 @@ import com.casco.kettle.domain.preferencesOrDefault
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.writeOrRefusal
 import com.casco.kettle.shell.i18n.deviceUnitSystem
+import com.casco.kettle.shell.i18n.readerLocale
 import com.casco.kettle.shell.nav.BackRow
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.Route
-import com.casco.kettle.shell.runner.RunnerHost
 import com.casco.kettle.shell.support.SupporterFile
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
@@ -86,12 +85,13 @@ class ReminderActions(
 
 /**
  * What Settings asks of the platform and the shell, as parameters so a test hears each one. [open]
- * pushes a route, Your file's or Support's.
+ * pushes a route, Your file's or Support's, and [idleEndChanged] tells a session under way its limit moved.
  */
 class SettingsActions(
     val contact: ContactActions,
     val reminder: ReminderActions,
     val open: (Route) -> Unit,
+    val idleEndChanged: () -> Unit,
 )
 
 /**
@@ -110,7 +110,7 @@ fun SettingsScreen(
     version: String?,
     actions: SettingsActions,
 ) {
-    val units = deviceUnitSystem(LocalConfiguration.current.locales[0])
+    val units = deviceUnitSystem(readerLocale())
     val preferences = preferencesOrDefault(files.preferences, units)
     val scope = rememberCoroutineScope()
     val save = remember(files, units, actions) { PreferencesSaver(files, units, scope) }
@@ -137,7 +137,7 @@ fun SettingsScreen(
                     color = KettleTheme.colors.text,
                 )
             }
-            PreferenceSections(preferences, save, actions.reminder)
+            PreferenceSections(preferences, save, actions)
             YourFile { actions.open(Route(Destination.YourFile)) }
             KettleSection(supporter, version, actions.contact) { actions.open(Route(Destination.Support)) }
             Footer(version)
@@ -150,8 +150,9 @@ fun SettingsScreen(
 private fun PreferenceSections(
     preferences: Preferences,
     save: PreferencesSaver,
-    reminder: ReminderActions,
+    actions: SettingsActions,
 ) {
+    val reminder = actions.reminder
     Appearance(preferences.themePreference) { theme -> save.launch { it.copy(themePreference = theme) } }
     Units(preferences.unitSystem) { chosen -> save.launch { it.copy(unitSystem = chosen) } }
     Switches(
@@ -165,7 +166,7 @@ private fun PreferenceSections(
     )
     IdleEnd(preferences.idleEndMinutes) { chosen ->
         // Once written, since the running session, if one, reads the limit from the file.
-        save.launch({ it.copy(idleEndMinutes = chosen) }) { RunnerHost.session?.limitChanged() }
+        save.launch({ it.copy(idleEndMinutes = chosen) }) { actions.idleEndChanged() }
     }
 }
 

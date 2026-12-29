@@ -57,6 +57,12 @@ class PlatformFormatsTest {
     }
 
     @Test
+    fun `a locale's tag is its language and region alone`() {
+        assertEquals("pt-BR", languageTag(pt))
+        assertEquals("en-US", languageTag(NSLocale("en_US@calendar=islamic-umalqura")))
+    }
+
+    @Test
     fun `the week and the units follow the region`() {
         assertEquals(DayOfWeek.SUNDAY, firstWeekday(en))
         assertEquals(DayOfWeek.MONDAY, firstWeekday(NSLocale("en_GB")))

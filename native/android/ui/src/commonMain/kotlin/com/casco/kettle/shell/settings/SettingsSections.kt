@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.settings
 
-import android.net.Uri
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -8,14 +7,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.toLowerCase
 import com.casco.kettle.domain.IDLE_END_CHOICES
 import com.casco.kettle.domain.Preferences
 import com.casco.kettle.domain.REST_DAY_REMINDER_DAYS
 import com.casco.kettle.domain.ThemePreference
 import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.shell.i18n.Strings
+import com.casco.kettle.shell.i18n.languageTag
+import com.casco.kettle.shell.i18n.readerLocale
 import com.casco.kettle.shell.nav.LocalUncovered
+import com.casco.kettle.shell.nav.percentEncode
 import com.casco.kettle.shell.support.SupporterFile
 import com.casco.kettle.ui.i18n.pluralText
 import com.casco.kettle.ui.res.Res
@@ -56,6 +59,7 @@ import com.casco.kettle.ui.res.support_row
 import com.casco.kettle.ui.res.support_rowDetail
 import com.casco.kettle.ui.res.support_rowDetailTipped
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 
@@ -65,9 +69,9 @@ internal fun Appearance(
     onSelect: (ThemePreference) -> Unit,
 ) = Section(Res.string.settings_appearance) {
     Segmented(APPEARANCE, preference, onSelect)
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = Locale(languageTag(readerLocale()))
     // The control's own words, lowercased, so the sentence names what the user just saw.
-    val words = APPEARANCE.associate { (value, label) -> value to stringResource(label).lowercase(locale) }
+    val words = APPEARANCE.associate { (value, label) -> value to stringResource(label).toLowerCase(locale) }
     val device = if (isSystemInDarkTheme()) ThemePreference.DARK else ThemePreference.LIGHT
     Caption(
         if (preference == ThemePreference.SYSTEM) {
@@ -201,7 +205,7 @@ private fun Contact(
             }
     }
     // Subject only: no body, no device, no logs, or a mail handoff becomes data collection.
-    val subject = Uri.encode(stringResource(Res.string.settings_contactSubject, version.orEmpty()))
+    val subject = percentEncode(stringResource(Res.string.settings_contactSubject, version.orEmpty()))
     ActionRow(
         stringResource(Res.string.settings_contactEmail),
         stringResource(Res.string.settings_contactEmailDetail),

@@ -3,6 +3,7 @@ package com.casco.kettle.shell.system
 import android.content.Context
 import android.view.View
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.ReportDrawnWhen
@@ -15,11 +16,18 @@ import com.casco.kettle.domain.Reslot
 import com.casco.kettle.shell.export.LocalFileShare
 import com.casco.kettle.shell.export.SheetFileShare
 import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.nav.LocalBackHandler
 import com.casco.kettle.shell.nav.LocalSystemBack
+import com.casco.kettle.shell.runner.HostRunnerControls
+import com.casco.kettle.shell.runner.LaunchSessionRecovery
+import com.casco.kettle.shell.runner.LocalRunnerControls
+import com.casco.kettle.shell.runner.LocalRunnerDevice
 import com.casco.kettle.shell.runner.LocalRunningSession
+import com.casco.kettle.shell.runner.LocalSessionRecovery
 import com.casco.kettle.shell.runner.RunnerHost
 import com.casco.kettle.shell.runner.RunnerView
 import com.casco.kettle.shell.runner.RunningSession
+import com.casco.kettle.shell.runner.ViewRunnerDevice
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -41,8 +49,12 @@ internal fun ShellServices(content: @Composable () -> Unit) {
         LocalSystemPickers provides remember(activity) { AndroidPickers(activity) },
         LocalAppServices provides remember(activity) { AndroidAppServices(activity) },
         LocalRunningSession provides HostRunningSession,
+        LocalRunnerControls provides remember(context) { HostRunnerControls(context) },
+        LocalRunnerDevice provides remember(view) { ViewRunnerDevice(view) },
+        LocalSessionRecovery provides remember(context) { LaunchSessionRecovery(context) },
         LocalDrawnReport provides { ready -> ReportDrawnWhen { ready } },
         LocalSystemBack provides remember(dispatcher) { { dispatcher?.onBackPressed() } },
+        LocalBackHandler provides { onBack -> BackHandler(onBack = onBack) },
         content = content,
     )
 }

@@ -1,7 +1,5 @@
 package com.casco.kettle.shell.runner
 
-import android.content.Context
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -9,17 +7,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import com.casco.kettle.domain.RunnerRecovery
-import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.recoveredStart
 import com.casco.kettle.domain.workoutNameFor
-import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
-import com.casco.kettle.shell.files.StoragePaths
 import com.casco.kettle.shell.i18n.strings
 import com.casco.kettle.shell.nav.LocalNavigator
-import com.casco.kettle.shell.settings.backUpFinishedSession
 import com.casco.kettle.shell.theme.DialogAction
 import com.casco.kettle.shell.theme.KettleAlertDialog
 import com.casco.kettle.ui.res.Res
@@ -29,17 +22,11 @@ import com.casco.kettle.ui.res.session_recovery_finishOnlyBody
 import com.casco.kettle.ui.res.session_recovery_resume
 import com.casco.kettle.ui.res.session_recovery_resumeBody
 import com.casco.kettle.ui.res.session_recovery_title
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The launch's prompt after process death (#307), while [LaunchRecovery] holds a session. Composed once,
+ * The launch's prompt after process death (#307), while [SessionRecovery] holds a session. Composed once,
  * in the shell, over whatever is showing; the dialog is its own window, so it covers RN's surface and
  * the tab bar too.
  *
@@ -52,32 +39,33 @@ import org.jetbrains.compose.resources.stringResource
 fun RecoveryPrompt() {
     // Before anything returns early: a Resume's wait for the runner outlives the prompt it was tapped in.
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
+    val recoveries = LocalSessionRecovery.current
     val files = LocalLatestFiles.current
     val navigator = LocalNavigator.current
-    val state by LaunchRecovery.state.collectAsState()
-    val found = state?.found
+    val interrupted by recoveries.changes.collectAsState(recoveries.current)
+    val found = interrupted?.recovery
     var failure by remember(found) { mutableStateOf<String?>(null) }
     var finishing by remember(found) { mutableStateOf(false) }
     if (found == null) return
-    val inert = finishing || state is RecoveryState.Resuming
-    val session = found.recovery.session
+    val inert = finishing || interrupted?.resuming == true
+    val session = found.session
     val library = files.library
     val name = strings().sessionName(library?.let { workoutNameFor(session, it) } ?: session.workout)
     RecoveryDialog(
-        found.recovery,
+        found,
         name,
         failure,
         inert,
         RecoveryAnswers(
             resume = {
-                LaunchRecovery.resume(context)
-                scope.launch { openOnceResumed(recoveredStart(session), navigator::openRunner) }
+                recoveries.resume()
+                // A resume that failed puts the prompt back instead.
+                scope.launch { if (recoveries.resumed()) navigator.openRunner(recoveredStart(session)) }
             },
             finish = {
                 finishing = true
                 scope.launch {
-                    failure = finishFromPrompt(context, files, found)
+                    failure = recoveries.finish(found, files::writeSession)
                     finishing = false
                 }
             },
@@ -131,46 +119,3 @@ fun RecoveryDialog(
         dismiss = finish.takeIf { resumable },
     )
 }
-
-/**
- * The runner, opened once the service has answered the Resume with a session, running or, when its last
- * step ran out during the kill, completed. A resume that failed puts the prompt back instead.
- */
-private suspend fun openOnceResumed(
-    start: RunnerStart,
-    openRunner: (RunnerStart) -> Unit,
-) {
-    LaunchRecovery.state.first { it !is RecoveryState.Resuming }
-    when (RunnerHost.view.value) {
-        is RunnerView.Active, is RunnerView.Completed -> openRunner(start)
-        RunnerView.Idle -> Log.w(TAG, "The resume failed; the prompt is back")
-    }
-}
-
-/** Finish from the prompt, returning why the disk refused, if it did. */
-private suspend fun finishFromPrompt(
-    context: Context,
-    files: LatestFiles,
-    found: FoundRecovery,
-): String? {
-    val app = context.applicationContext
-    // Not cancelled with the prompt: a write that lands is shown only by the call that made it, so one
-    // cut off after the disk would leave the session running on screen until the app's next return.
-    return withContext(NonCancellable) {
-        LaunchRecovery.finish(
-            found,
-            write = files::writeSession,
-            // Off the prompt's scope: a backup the user's folder takes seconds over outlives it.
-            backUp = { background.launch { app.backUpFinishedSession() } },
-            next = {
-                withContext(Dispatchers.IO) {
-                    findRunnerRecovery(runnerStateDir(app.noBackupFilesDir), StoragePaths(app.filesDir).sessions)
-                }
-            },
-        )
-    }
-}
-
-private val background = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
-private const val TAG = "RecoveryPrompt"

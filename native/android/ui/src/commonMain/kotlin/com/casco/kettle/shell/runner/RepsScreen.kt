@@ -80,6 +80,7 @@ import com.casco.kettle.ui.res.session_reps_tryLoad
 import com.casco.kettle.ui.res.units_kgSpoken
 import com.casco.kettle.ui.res.units_lbSpoken
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToLong
 
 /**
  * Reps: no clock, so no Pause. The numerals open the pad and the −/+ nudge; the load is in the user's
@@ -247,7 +248,7 @@ private fun RepsCounter(
                     .sizeIn(minWidth = MinTarget, minHeight = MinTarget)
                     .clickable(role = Role.Button) {
                         context.controls.openPad(
-                            PadRequest(padLabel, reps.toDouble(), false, null) { set(Math.round(it)) },
+                            PadRequest(padLabel, reps.toDouble(), false, null) { set(it.roundToLong()) },
                         )
                     }.semantics {
                         contentDescription =

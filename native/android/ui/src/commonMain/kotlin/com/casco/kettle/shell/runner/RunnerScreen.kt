@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.runner
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -29,6 +28,7 @@ import com.casco.kettle.domain.UnitSystem
 import com.casco.kettle.domain.WorkStep
 import com.casco.kettle.domain.endProgress
 import com.casco.kettle.domain.swapChoices
+import com.casco.kettle.shell.nav.LocalBackHandler
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.RunnerBarIcons
 import com.casco.kettle.shell.theme.Spacing
@@ -182,7 +182,7 @@ private fun RunnerBack(
     actions: RunnerActions,
 ) {
     val current by rememberUpdatedState(entry)
-    BackHandler {
+    LocalBackHandler.current {
         val visit = ((current as? RunnerEntry.Attach)?.view as? RunnerView.Running)?.snapshot?.visit
         when (val action = backAction(current, visit?.let(openOn).orEmpty())) {
             is BackAction.Close -> close(action.overlay)

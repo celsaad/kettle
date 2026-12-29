@@ -435,8 +435,6 @@ private fun GraphicsLayerScope.draw(look: Look) {
 
 private val TOP_GAP = 12.dp
 
-/** The widest a sheet gets, centred on a wider screen; the runner's own sheets take it too. */
-internal val SheetMaxWidth = 640.dp
 private val RADIUS = 16.dp
 
 /** Material's scrim: black at 32%. Decorative, with nothing set on it, so no contrast pairing. */

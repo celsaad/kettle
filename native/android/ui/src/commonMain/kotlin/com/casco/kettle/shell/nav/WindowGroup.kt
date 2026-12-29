@@ -2,6 +2,7 @@ package com.casco.kettle.shell.nav
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.unit.dp
 
 /**
  * The window's size group (`docs/adaptive-layout-plan.md`): how wide it is, and whether it is short.
@@ -23,8 +24,17 @@ data class WindowGroup(
     }
 }
 
+/** Where [WidthGroup.Medium] starts, in dp: Android's own breakpoint, as `WindowSizeClass` has it. */
+const val MEDIUM_WIDTH_DP = 600
+
+/** Where [WidthGroup.Wide] starts, in dp, likewise. */
+const val WIDE_WIDTH_DP = 840
+
 /** Under 600dp, 600–840dp, and 840dp and up: Android's compact, medium and expanded-or-wider widths. */
 enum class WidthGroup { Compact, Medium, Wide }
 
 /** The group the shell read for its window; a phone's outside one, as in a screen's own test. */
 val LocalWindowGroup = compositionLocalOf { WindowGroup.Phone }
+
+/** The widest a sheet gets, centred on a wider screen; the runner's own sheets take it too. */
+val SheetMaxWidth = 640.dp

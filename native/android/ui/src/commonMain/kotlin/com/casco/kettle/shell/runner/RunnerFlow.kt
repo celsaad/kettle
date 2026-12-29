@@ -32,7 +32,7 @@ sealed interface RunnerEntry {
 /**
  * The route's entry. [view] is read before [plan], so a different workout pushed while one runs
  * attaches rather than drawing its own Rest week or Missing over the session. [opened] is whether this
- * route has asked the service already: `RunnerHost.active` is only set once the service publishes its
+ * route has asked the service already: its view is only `Active` once the service publishes its
  * count-in, so without it a recomposition or a second tap in between would start a second session,
  * and the Idle a leave publishes before RN pops the route would start a new one.
  *

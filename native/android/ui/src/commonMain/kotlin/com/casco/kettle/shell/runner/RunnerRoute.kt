@@ -1,13 +1,5 @@
 package com.casco.kettle.shell.runner
 
-import android.Manifest
-import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
-import android.view.HapticFeedbackConstants
-import android.view.accessibility.AccessibilityManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -20,10 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -34,11 +22,12 @@ import com.casco.kettle.domain.resolveRunnerPlan
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.shell.i18n.deviceUnitSystem
+import com.casco.kettle.shell.i18n.readerLocale
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.LocalNavigator
 import com.casco.kettle.shell.nav.Route
+import com.casco.kettle.shell.system.LocalSystemPickers
 import kotlinx.coroutines.delay
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * What the runner's slot draws (#302, #306), opened with [start], or with none for the library's first
@@ -46,10 +35,10 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 @Composable
 fun RunnerRoute(start: RunnerStart?) {
-    val context = LocalContext.current
+    val runner = LocalRunnerControls.current
     val files = LocalLatestFiles.current
     val navigator = LocalNavigator.current
-    val view by RunnerHost.view.collectAsState()
+    val view by runner.view.collectAsState()
     val plan = remember(start, files.library) { files.library?.let { resolveRunnerPlan(start, it) } }
     // Saved, so a configuration change mid-wait can't ask the service a second time.
     var opened by rememberSaveable { mutableStateOf(false) }
@@ -59,40 +48,37 @@ fun RunnerRoute(start: RunnerStart?) {
     var answered by rememberSaveable { mutableStateOf(false) }
     val entry = runnerEntry(view, plan, opened, answered)
     SideEffect { if (entry is RunnerEntry.Attach || entry is RunnerEntry.Complete) answered = true }
-    val notifications =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-            // Never blocking: a refusal only costs the shade's notification and the step alerts.
-        }
+    // Never blocking: a refusal only costs the shade's notification and the step alerts.
+    val askToNotify = LocalSystemPickers.current.rememberNotificationAsk()
     val ask = {
         opened = true
-        if (context.needsNotificationPermission()) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        askToNotify()
     }
     LaunchedEffect(entry) {
         when (entry) {
             RunnerEntry.Start -> {
                 ask()
-                RunnerHost.open(context, start)
+                runner.open(start)
             }
 
             // The service refused the start, which publishes nothing (the library changed under it, or
             // it couldn't read the file): leave rather than wait on a blank screen.
             RunnerEntry.Waiting -> {
                 delay(SERVICE_ANSWER_MS)
-                if (!answered && RunnerHost.view.value == RunnerView.Idle) leave(navigator::closeRunner)
+                if (!answered && runner.view.value == RunnerView.Idle) runner.leaveThen(navigator::closeRunner)
             }
 
             else -> {}
         }
     }
     // The alert's gate and the state file's flush both hang on this (#305).
-    LifecycleStartEffect(Unit) {
-        RunnerHost.setRunnerVisible(true)
-        onStopOrDispose { RunnerHost.setRunnerVisible(false) }
+    LifecycleStartEffect(runner) {
+        runner.setRunnerVisible(true)
+        onStopOrDispose { runner.setRunnerVisible(false) }
     }
     // Set when this screen sends Finish, so the completion it leads to doesn't buzz as an advance would.
-    val finishing = remember { AtomicBoolean(false) }
-    val locale = LocalConfiguration.current.locales[0]
-    val preferences = preferencesOrDefault(files.preferences, deviceUnitSystem(locale))
+    val finishing = remember { Finishing() }
+    val preferences = preferencesOrDefault(files.preferences, deviceUnitSystem(readerLocale()))
     RunnerWindow(
         keepAwake = entry is RunnerEntry.Attach || entry is RunnerEntry.Complete,
         finishing,
@@ -107,10 +93,10 @@ fun RunnerRoute(start: RunnerStart?) {
             library = files.library,
             backupFolder = preferences.backupFolderUri,
         ),
-        rememberSecond(view),
-        routeActions(finishing, navigator::closeRunner, navigator::push) { anyway ->
+        rememberSecond(runner, view),
+        runner.routeActions(finishing, navigator::closeRunner, navigator::push) { anyway ->
             ask()
-            RunnerHost.open(context, start, anyway)
+            runner.open(start, anyway)
         },
     )
 }
@@ -119,34 +105,34 @@ fun RunnerRoute(start: RunnerStart?) {
  * The shell's half of [RunnerActions]. [close] pops the runner's slot; [start] asks the service, "Start
  * anyway" with true.
  */
-private fun routeActions(
-    finishing: AtomicBoolean,
+private fun RunnerControls.routeActions(
+    finishing: Finishing,
     close: () -> Unit,
-    open: (Route) -> Unit,
+    push: (Route) -> Unit,
     start: (anyway: Boolean) -> Unit,
 ) = RunnerActions(
     send = { command ->
-        if (command is RunnerCommand.Finish) finishing.set(true)
-        RunnerHost.send(command)
+        if (command is RunnerCommand.Finish) finishing.sent = true
+        send(command)
     },
     startAnyway = { start(true) },
-    leave = { leave(close) },
+    leave = { leaveThen(close) },
     done = {
-        RunnerHost.dismiss()
+        dismiss()
         close()
     },
     // Done's way out, then the editor on what was just logged: the runner owns no file once it's done.
     editLog = { id ->
-        RunnerHost.dismiss()
+        dismiss()
         close()
-        open(Route(Destination.SessionEditor, mapOf("id" to id)))
+        push(Route(Destination.SessionEditor, mapOf("id" to id)))
     },
 )
 
 /** Leaving before a session runs: the service stops with nothing written, and [close] pops the slot. */
-private fun leave(close: () -> Unit) {
-    if (RunnerHost.leave() == Leave.RUNNING) return
-    RunnerHost.dismiss()
+private fun RunnerControls.leaveThen(close: () -> Unit) {
+    if (leave() == Leave.RUNNING) return
+    dismiss()
     close()
 }
 
@@ -158,38 +144,35 @@ private fun leave(close: () -> Unit) {
 @Composable
 private fun RunnerWindow(
     keepAwake: Boolean,
-    finishing: AtomicBoolean,
+    finishing: Finishing,
     soundsOn: Boolean,
 ) {
-    val view = LocalView.current
+    val runner = LocalRunnerControls.current
+    val device = LocalRunnerDevice.current
     // Read at each view, not when the collection started: Settings can turn sounds off mid-session.
     val sounds by rememberUpdatedState(soundsOn)
-    DisposableEffect(view, keepAwake) {
-        view.keepScreenOn = keepAwake
-        onDispose { view.keepScreenOn = false }
+    DisposableEffect(device, keepAwake) {
+        device.keepAwake(keepAwake)
+        onDispose { device.keepAwake(false) }
     }
     val lifecycle by rememberUpdatedState(LocalLifecycleOwner.current.lifecycle)
-    LaunchedEffect(view) {
+    LaunchedEffect(runner, device) {
         // Collected here rather than read in composition, which pauses while the app is stopped and then
         // sees every advance since at once: an advance made while nobody watches buzzes nobody.
         val haptics = AdvanceHaptics()
         var spoken: Pair<String, Long>? = null
-        RunnerHost.view.collect { shown ->
+        runner.view.collect { shown ->
             val watching = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
-            val buzz = haptics.buzzes(shown, watching = watching, finishing = finishing.get(), soundsOn = sounds)
-            if (buzz) view.performHapticFeedback(ADVANCE_HAPTIC)
+            val buzz = haptics.buzzes(shown, watching = watching, finishing = finishing.sent, soundsOn = sounds)
+            if (buzz) device.buzz()
             val snapshot = (shown as? RunnerView.Running)?.snapshot ?: return@collect
             val step = snapshot.step ?: return@collect
             // Once per visit, not whenever the sentence changes: it carries the reps the set opened on,
             // and keyed on the words, every −/+ tap would read the whole line again.
             val visit = snapshot.sessionId to snapshot.visit
-            if (visit != spoken && view.context.screenReaderOn()) {
+            if (visit != spoken && device.screenReaderOn) {
                 spoken = visit
-                val sentence = Strings().announcement(step, snapshot.inputs.reps)
-                // Deprecated from API 36 for live regions, which speak a node's own changing text; this
-                // sentence is on no node, and a hidden one for it would be one more stop to swipe past.
-                @Suppress("DEPRECATION")
-                view.announceForAccessibility(sentence)
+                device.announce(Strings().announcement(step, snapshot.inputs.reps))
             }
         }
     }
@@ -200,7 +183,10 @@ private fun RunnerWindow(
  * over when the engine's floor does. Draw-only: the service owns what is logged and when a step ends.
  */
 @Composable
-private fun rememberSecond(view: RunnerView): Long {
+private fun rememberSecond(
+    runner: RunnerControls,
+    view: RunnerView,
+): Long {
     val offset =
         when (view) {
             is RunnerView.Running -> view.snapshot.clock.let { it.phaseStartedAt + it.pausedMs }
@@ -208,32 +194,19 @@ private fun rememberSecond(view: RunnerView): Long {
             else -> 0L
         }
     val ticking = view is RunnerView.Active
-    return produceState(RunnerHost.now(), offset, ticking) {
-        value = RunnerHost.now()
+    return produceState(runner.now(), offset, ticking) {
+        value = runner.now()
         while (ticking) {
-            val now = RunnerHost.now()
+            val now = runner.now()
             value = now
-            delay(MS_PER_SECOND - Math.floorMod(now - offset, MS_PER_SECOND))
+            delay(MS_PER_SECOND - (now - offset).mod(MS_PER_SECOND))
         }
     }.value
 }
 
-private fun Context.needsNotificationPermission() =
-    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-        ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
-        PackageManager.PERMISSION_GRANTED
-
-private fun Context.screenReaderOn(): Boolean =
-    (getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager)?.isTouchExplorationEnabled == true
-
-/** CONFIRM is the medium tick from 30; below it, the closest the platform has. */
-private val ADVANCE_HAPTIC =
-    if (Build.VERSION.SDK_INT >=
-        Build.VERSION_CODES.R
-    ) {
-        HapticFeedbackConstants.CONFIRM
-    } else {
-        HapticFeedbackConstants.VIRTUAL_KEY
-    }
+/** Whether this screen has sent Finish. Read and set on the main thread only, and drawn by nothing. */
+private class Finishing {
+    var sent = false
+}
 
 private const val SERVICE_ANSWER_MS = 5000L

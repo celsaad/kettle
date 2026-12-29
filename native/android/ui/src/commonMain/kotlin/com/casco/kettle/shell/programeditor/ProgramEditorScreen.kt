@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.programeditor
 
-import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -29,8 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.font.FontFamily
@@ -69,6 +66,7 @@ import com.casco.kettle.shell.form.RefusalAction
 import com.casco.kettle.shell.form.SheetColumn
 import com.casco.kettle.shell.form.dashedBorder
 import com.casco.kettle.shell.i18n.deviceUnitSystem
+import com.casco.kettle.shell.i18n.readerLocale
 import com.casco.kettle.shell.list.AsideHeading
 import com.casco.kettle.shell.list.TextAction
 import com.casco.kettle.shell.nav.Destination
@@ -81,7 +79,8 @@ import com.casco.kettle.shell.nav.UnsavedChanges
 import com.casco.kettle.shell.nav.rememberCloseThis
 import com.casco.kettle.shell.programdetail.PROGRAM_ID_PARAM
 import com.casco.kettle.shell.programdetail.isProgramDetailOf
-import com.casco.kettle.shell.runner.RunnerHost
+import com.casco.kettle.shell.runner.LocalRunningSession
+import com.casco.kettle.shell.system.LocalSystemActions
 import com.casco.kettle.shell.theme.DialogAction
 import com.casco.kettle.shell.theme.KettleAlertDialog
 import com.casco.kettle.shell.theme.KettleTheme
@@ -128,7 +127,8 @@ fun ProgramEditorRoute(params: Map<String, String>) {
     val navigator = LocalNavigator.current
     val entry = LocalStackEntry.current
     val close = rememberCloseThis()
-    val context = LocalContext.current
+    val system = LocalSystemActions.current
+    val runner = LocalRunningSession.current
     ProgramEditorScreen(
         params["id"],
         LocalLatestFiles.current,
@@ -141,9 +141,9 @@ fun ProgramEditorRoute(params: Map<String, String>) {
             },
             close = close,
             // A toast, since the sheet has closed by then and the notice isn't worth stopping anyone for.
-            sessionsNotMoved = { count ->
-                Toast.makeText(context, sessionsNotMovedText(count), Toast.LENGTH_LONG).show()
-            },
+            sessionsNotMoved = { count -> system.notify(sessionsNotMovedText(count)) },
+            running = { runner.id },
+            reslotRunning = runner::reslot,
             // The editor goes with the Program detail it opened from, which would open on the gone id, and
             // nothing else does (#569): a link that pushed the editor over another editor leaves that one
             // its draft, and a share that arrived over this one since stays where it is. Only when that
@@ -190,8 +190,8 @@ class ProgramEditorActions(
     val close: () -> Unit,
     val deleted: () -> Unit,
     val sessionsNotMoved: suspend (Int) -> Unit = {},
-    val running: () -> String? = { RunnerHost.runningSessionId },
-    val reslotRunning: (Reslot) -> Unit = { RunnerHost.session?.reslot(it) },
+    val running: () -> String? = { null },
+    val reslotRunning: (Reslot) -> Unit = {},
 )
 
 /**
@@ -205,7 +205,7 @@ fun ProgramEditorScreen(
     files: LatestFiles,
     actions: ProgramEditorActions,
 ) {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = readerLocale()
     val units = files.preferences?.unitSystem ?: deviceUnitSystem(locale)
     // Nothing before the library is read, so a program that is there is never offered as new.
     val library = files.library ?: return

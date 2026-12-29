@@ -1,8 +1,9 @@
 package com.casco.kettle.art
 
-private const val SPACE = """[ \t\r\n]*"""
+/** Possessive, as the separator is: a wide gap split every way there is would hang the build on a bad path. */
+private const val SPACE = """[ \t\r\n]*+"""
 
-private const val SEPARATOR = "$SPACE,?$SPACE"
+private const val SEPARATOR = "$SPACE(?:,$SPACE)?+"
 
 /**
  * A number as Compose reads one, which is SVG's but for a leading `+`. Atomic, so `30` can't be split into
@@ -11,6 +12,12 @@ private const val SEPARATOR = "$SPACE,?$SPACE"
 private const val PATH_NUMBER = """(?>-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)"""
 
 private const val FLAG = "flag"
+
+/**
+ * An arc's flag, apart from what follows it. SVG lets the two run together, but Compose reads that only in
+ * a command's first arc and drops a repeat written so.
+ */
+private const val PATH_FLAG = """[01](?=[ \t\r\n,])"""
 
 /** What each path command takes, or takes again for each repeat it leaves unwritten. */
 private val ARGUMENTS =
@@ -27,10 +34,10 @@ private val ARGUMENTS =
         "Z" to "",
     )
 
-/** Each command's arguments as a pattern. An arc's flag is one digit, so it may run into what follows. */
+/** Each command's arguments as a pattern. */
 private val PATTERNS =
     ARGUMENTS.mapValues { (_, names) ->
-        val once = names.split(' ').joinToString(SEPARATOR) { if (it == FLAG) "[01]" else PATH_NUMBER }
+        val once = names.split(' ').joinToString(SEPARATOR) { if (it == FLAG) PATH_FLAG else PATH_NUMBER }
         Regex(if (names.isEmpty()) SPACE else "$SPACE$once(?:$SEPARATOR$once)*$SPACE")
     }
 

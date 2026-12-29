@@ -4,8 +4,10 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.assertTimeoutPreemptively
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import java.time.Duration
 
 class GeneratedArtTest {
     /** A drawing in the shell every file shares, with [body] inside the root group. */
@@ -107,6 +109,8 @@ class GeneratedArtTest {
         strings = [
             "M20,40 A7,7 0 0 1 30",
             "M20,40 A7,7 0 2 1 30,40",
+            "M20,40 A7,7 0 01 30,40",
+            "M20,40 A7,7 0 0 1 4,4 7,7 0 0130,40",
             "M20,40 L30",
             "M20,40 L",
             "M20,40 C1,2 3,4 5",
@@ -130,8 +134,14 @@ class GeneratedArtTest {
     }
 
     @Test
-    fun `path data may repeat a command unwritten, run numbers and flags together and use exponents`() {
-        val data = "m1,2 3,4 l-1-2.5.5 1e+1 a7 7 0 0 1 1.2.3 7,7,0,1,0,4,4 7 7 0 011.2.3 c1,2 3,4 5,6z"
+    fun `a badly spaced path is refused at once, rather than hanging the build`() {
+        val data = "M1,2 C" + List(41) { "1" }.joinToString(" ".repeat(12))
+        assertTimeoutPreemptively(Duration.ofSeconds(5)) { refusal("""<path d="$data"/>""") }
+    }
+
+    @Test
+    fun `path data may repeat a command unwritten, run numbers together and use exponents`() {
+        val data = "m1,2 3,4 l-1-2.5.5 1e+1 a7 7 0 0 1 1.2.3 7,7,0,1,0,4,4 c1,2 3,4 5,6z"
         assertTrue("android:pathData=\"$data\"" in drawable("""<path d="$data"/>"""))
     }
 

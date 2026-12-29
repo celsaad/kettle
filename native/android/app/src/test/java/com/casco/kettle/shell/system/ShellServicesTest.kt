@@ -28,16 +28,23 @@ import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.RouteContent
 import com.casco.kettle.shell.nav.shellRule
 import com.casco.kettle.shell.nav.showShell
+import com.casco.kettle.shell.runner.Cancellable
 import com.casco.kettle.shell.runner.LocalRunningSession
 import com.casco.kettle.shell.runner.PLANK
 import com.casco.kettle.shell.runner.RunnerHost
+import com.casco.kettle.shell.runner.RunnerLoop
+import com.casco.kettle.shell.runner.RunnerSession
+import com.casco.kettle.shell.runner.RunnerStateFile
 import com.casco.kettle.shell.runner.RunnerView
+import com.casco.kettle.shell.runner.RunningSession
 import com.casco.kettle.shell.runner.planOf
 import com.casco.kettle.shell.runner.started
+import com.casco.kettle.shell.runner.testEffects
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -51,7 +58,10 @@ class ShellServicesTest {
     val compose = shellRule()
 
     @After
-    fun idle() = RunnerHost.publish(RunnerView.Idle)
+    fun idle() {
+        RunnerHost.release(RunnerHost.session)
+        RunnerHost.publish(RunnerView.Idle)
+    }
 
     @Test
     fun `the screens see the session the runner is writing, and only while it runs`() {
@@ -71,6 +81,39 @@ class ShellServicesTest {
         RunnerHost.publish(RunnerView.Idle)
         compose.waitForIdle()
         assertEquals(null to null, seen.last())
+    }
+
+    @Test
+    fun `a new idle limit reaches the session the runner has`() {
+        var posts = 0
+        val loop =
+            object : RunnerLoop {
+                override fun post(block: () -> Unit) {
+                    posts++
+                }
+
+                override fun postDelayed(
+                    delayMs: Long,
+                    block: () -> Unit,
+                ) = Cancellable {}
+            }
+        val session =
+            RunnerSession(
+                planOf(PLANK),
+                null,
+                loop,
+                now = { 0L },
+                effects = testEffects(RunnerStateFile(compose.activity.cacheDir, loop), writeSession = {}),
+                publish = {},
+                idleLimitMs = { 0L },
+            )
+        assertTrue(RunnerHost.adopt(session))
+        lateinit var runner: RunningSession
+        compose.showShell(Navigator()) { runner = LocalRunningSession.current }
+
+        runner.idleEndChanged()
+
+        assertEquals(1, posts)
     }
 
     /** The startup benchmark's two hooks (#150), which otherwise only a run on a phone would miss. */
@@ -118,7 +161,7 @@ class ShellServicesTest {
         for ((destination, words) in mapOf(
             Destination.Support to "Support Kettle",
             Destination.YourFile to "Take it with you",
-            // Read from the APK's assets: the packs' names on the import screen.
+            // Its packs are read from the APK's assets, and a file missing there throws.
             Destination.Import to "Starter packs",
         )) {
             compose.runOnUiThread { route = Route(destination) }

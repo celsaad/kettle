@@ -51,13 +51,14 @@ private fun Intent.viewedLibrary(ownAuthority: String?): SharedLibrary? {
 /**
  * [uri] when it's another app's `content:` file: a `file:` path or `android.resource:` would be read
  * with Kettle's own access, a private file of its own included, and so would Kettle's own provider, which
- * no other app can be granted, so only a forged intent names it.
+ * no other app can be granted, so only a forged intent names it. Checked as parsed from its text, since that
+ * is how it's read (`readShared`): an opaque URI has no authority until then.
  */
 private fun fileUri(
     uri: Uri?,
     ownAuthority: String?,
 ): Uri? =
-    uri?.takeIf {
+    uri?.let { Uri.parse(it.toString()) }?.takeIf {
         // A user id before the authority, `0@…`, is stripped before the provider is found.
         it.scheme == ContentResolver.SCHEME_CONTENT && it.authority?.substringAfterLast('@') != ownAuthority
     }

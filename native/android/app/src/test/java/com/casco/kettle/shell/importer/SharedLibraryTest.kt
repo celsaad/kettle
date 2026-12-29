@@ -11,6 +11,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 
 /**
  * Which intents hand Kettle a library (#514), by the manifest's decided filters: `SEND` of `text/plain`,
@@ -99,6 +100,41 @@ class SharedLibraryTest {
         assertNull(inbox.take("true"))
         assertEquals(SharedLibrary.Text("version: 1"), inbox.take(token))
         assertNull(inbox.take(token))
+    }
+
+    /**
+     * An opaque `content:` URI has no authority to check until it's parsed again from its text, which is how it
+     * is read: then it named Kettle's own provider.
+     */
+    @Test
+    fun `an opaque URI naming Kettle's own file is not taken`() {
+        val own = "com.casco.kettle.shell.files"
+        val opaque =
+            Uri
+                .Builder()
+                .scheme("content")
+                .encodedOpaquePart("//$own/library/library.yaml")
+                .build()
+
+        assertNull(send("text/plain").putExtra(Intent.EXTRA_STREAM, opaque).sharedLibrary(ownAuthority = own))
+        assertNull(view(opaque, "text/yaml").sharedLibrary(ownAuthority = own))
+    }
+
+    /** Android 13 and lower keep a path escaped into the authority as it was built, so it names no provider yet. */
+    @Test
+    @Config(sdk = [33])
+    fun `an authority with Kettle's own hidden in it is not taken`() {
+        val own = "com.casco.kettle.shell.files"
+        val hidden =
+            Uri
+                .Builder()
+                .scheme("content")
+                .encodedAuthority("$own/library")
+                .encodedPath("/exercises.yaml")
+                .build()
+
+        assertNull(send("text/plain").putExtra(Intent.EXTRA_STREAM, hidden).sharedLibrary(ownAuthority = own))
+        assertNull(view(hidden, "text/yaml").sharedLibrary(ownAuthority = own))
     }
 
     /** The alias is exported, so an app can skip the filters: a `file:` path would be read as Kettle. */

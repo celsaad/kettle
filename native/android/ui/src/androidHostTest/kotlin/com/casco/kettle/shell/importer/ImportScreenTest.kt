@@ -55,15 +55,6 @@ class ImportScreenTest : ImportHarness() {
     // A cancel is a normal outcome, and reporting it as a failure would train the reader to ignore the
     // error line that matters.
     @Test
-    fun `names a file's size to one decimal, half up, with a point in any language`() {
-        picked = { FilePick.Picked("exercises.yaml", 1_280, serializeLibraryYaml(current)) }
-        show()
-        press("Escolher um arquivo")
-
-        compose.onNodeWithText("1.3 KB", substring = true).assertExists()
-    }
-
-    @Test
     fun `does nothing when the picker is dismissed`() {
         val files = chooseFile()
 
@@ -71,6 +62,15 @@ class ImportScreenTest : ImportHarness() {
         absent(NO_CHANGES)
         shown("Escolher um arquivo")
         files.nothingWritten()
+    }
+
+    @Test
+    fun `names a file's size to one decimal, half up, with a point in any language`() {
+        picked = { FilePick.Picked("exercises.yaml", 1_280, serializeLibraryYaml(current)) }
+        show()
+        press("Escolher um arquivo")
+
+        compose.onNodeWithText("1.3 KB", substring = true).assertExists()
     }
 
     @Test

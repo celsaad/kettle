@@ -1,5 +1,6 @@
 package com.casco.kettle.shell.files
 
+import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -56,3 +57,9 @@ object LibraryAdopt {
 
     private const val TAG = "LibraryAdopt"
 }
+
+/** [adoptTargetWeight] on the real files. */
+suspend fun Context.adoptTargetWeight(
+    exerciseId: String,
+    weightKg: Double,
+): Stamped<Library>? = DiskFiles(StoragePaths(filesDir)).adoptTargetWeight(exerciseId, weightKg)

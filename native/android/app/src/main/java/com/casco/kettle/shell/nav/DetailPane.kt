@@ -13,7 +13,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -67,19 +66,6 @@ fun Navigator.openInPane(route: Route) {
     closeBuried { true }
     replace(route)
 }
-
-/**
- * The pane, as Library's lists read it: the route it shows, null when it's empty, and [open], which a row
- * opens its detail with ([openInPane]). Null where there is no pane, and a list then pushes as it does on a
- * phone.
- */
-class DetailPane(
-    val shown: Route?,
-    val open: (Route) -> Unit,
-)
-
-/** The pane beside the list this is read in, or null for none ([DetailPane]). */
-val LocalDetailPane = compositionLocalOf<DetailPane?> { null }
 
 /**
  * The ids the pane drew, for the one leaving it: a back off the pane's detail empties the pane, where the

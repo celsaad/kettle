@@ -23,6 +23,7 @@ composeMultiplatform = "1.12.2"
 # CMP's material3 has a line of its own. 1.9.0 is the one that maps to Jetpack's 1.4.0, which `composeBom`
 # pins; the next stable, 1.13.0, maps to 1.5.0 (#595).
 composeMultiplatformMaterial3 = "1.9.0"
+cmpLifecycle = "2.9.6"
 activityCompose = "1.10.1"
 navigationCompose = "2.9.0"
 coreKtx = "1.17.0"
@@ -75,6 +76,8 @@ cmp-foundation = { module = "org.jetbrains.compose.foundation:foundation", versi
 cmp-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
 cmp-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
 cmp-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "composeMultiplatformMaterial3" }
+# Its lifecycle effects, which `:ui` had through CMP already: the version its `ui` asks for.
+cmp-lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "cmpLifecycle" }
 cmp-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
 # Robolectric runs JUnit 4 only, hence a second JUnit beside `:shared`'s Jupiter.
 junit4 = { module = "junit:junit", version.ref = "junit4" }

@@ -1,0 +1,73 @@
+package com.casco.kettle.shell.system
+
+import android.app.Activity
+import android.content.Context
+import android.view.View
+import android.widget.Toast
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.activity.compose.ReportDrawnWhen
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import com.casco.kettle.domain.Reslot
+import com.casco.kettle.shell.export.LocalFileShare
+import com.casco.kettle.shell.export.SheetFileShare
+import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.nav.LocalSystemBack
+import com.casco.kettle.shell.runner.LocalRunningSession
+import com.casco.kettle.shell.runner.RunnerHost
+import com.casco.kettle.shell.runner.RunnerView
+import com.casco.kettle.shell.runner.RunningSession
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+
+/**
+ * Android's half of what `:ui`'s screens ask for by interface (#407), provided to [content] in one place, so
+ * the activity and a test of the whole shell can't pass in different sets.
+ */
+@Composable
+internal fun ShellServices(content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val activity: Activity? = LocalActivity.current
+    val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    CompositionLocalProvider(
+        LocalSystemActions provides remember(context, view) { AndroidSystemActions(context, view) },
+        LocalFileShare provides remember(activity) { activity?.let { SheetFileShare(it, StoragePaths(it.filesDir)) } },
+        LocalRunningSession provides HostRunningSession,
+        LocalDrawnReport provides { ready -> ReportDrawnWhen { ready } },
+        LocalSystemBack provides remember(dispatcher) { { dispatcher?.onBackPressed() } },
+        content = content,
+    )
+}
+
+private class AndroidSystemActions(
+    private val context: Context,
+    private val view: View,
+) : SystemActions {
+    override fun copy(text: String) = context.copyToClipboard(text)
+
+    override fun confirmCopy(words: String) = view.confirmCopy(words)
+
+    override fun shareText(text: String) = context.shareText(text)
+
+    override fun openLink(url: String) = context.openLink(url)
+
+    override fun notify(words: String) = Toast.makeText(context, words, Toast.LENGTH_LONG).show()
+}
+
+/** [RunningSession] as [RunnerHost] has it. */
+private object HostRunningSession : RunningSession {
+    override val id: String? get() = RunnerHost.runningSessionId
+
+    override val ids: Flow<String?> =
+        RunnerHost.view.map { (it as? RunnerView.Running)?.session?.id }.distinctUntilChanged()
+
+    override fun reslot(change: Reslot) {
+        RunnerHost.session?.reslot(change)
+    }
+}

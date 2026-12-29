@@ -40,6 +40,7 @@ import com.casco.kettle.shell.runner.LaunchRecovery
 import com.casco.kettle.shell.runner.RunnerHost
 import com.casco.kettle.shell.runner.RunnerService
 import com.casco.kettle.shell.runner.runnerStateDir
+import com.casco.kettle.shell.system.ShellServices
 import com.casco.kettle.shell.theme.LocalRunnerBars
 import com.casco.kettle.shell.theme.PreferredKettleTheme
 import com.casco.kettle.shell.theme.RunnerBars
@@ -115,14 +116,16 @@ class MainActivity : ComponentActivity() {
                         LocalSplashExit provides splash::release,
                         LocalRunnerBars provides runnerBars,
                     ) {
-                        PreferredKettleTheme(
-                            preferences,
-                            latest = latestFiles.preferences,
-                            reread = navigator.barShown,
-                            runnerShown = navigator.runnerShown,
-                            splashExits = splash.exits,
-                            content = content,
-                        )
+                        ShellServices {
+                            PreferredKettleTheme(
+                                preferences,
+                                latest = latestFiles.preferences,
+                                reread = navigator.barShown,
+                                runnerShown = navigator.runnerShown,
+                                splashExits = splash.exits,
+                                content = content,
+                            )
+                        }
                     }
                 },
             )

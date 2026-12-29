@@ -42,7 +42,7 @@ import org.jetbrains.compose.resources.stringResource
 // Settings' building blocks, RN's Settings' Section, Segmented and ActionRow.
 
 @Composable
-internal fun Section(
+fun Section(
     title: StringResource,
     content: @Composable () -> Unit,
 ) = Column(Modifier.padding(top = Spacing.four)) {
@@ -60,7 +60,7 @@ internal fun Section(
 }
 
 @Composable
-internal fun Caption(
+fun Caption(
     text: String,
     modifier: Modifier = Modifier,
     accent: Boolean = false,
@@ -76,7 +76,7 @@ internal fun Caption(
  * TalkBack reads nothing back at all, and for a failure that's the whole message.
  */
 @Composable
-internal fun Outcome(
+fun Outcome(
     text: String,
     accent: Boolean,
 ) = Caption(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, accent)
@@ -86,7 +86,7 @@ internal fun Outcome(
  * which one holds. 48dp, never a fixed height, so it grows with the reader's text size.
  */
 @Composable
-internal fun <T> Segmented(
+fun <T> Segmented(
     options: List<Pair<T, StringResource>>,
     selected: T,
     onSelect: (T) -> Unit,
@@ -94,7 +94,7 @@ internal fun <T> Segmented(
 
 /** [Segmented] with its labels already worded, for one whose labels carry a value. */
 @Composable
-internal fun <T> SegmentedText(
+fun <T> SegmentedText(
     options: List<Pair<T, String>>,
     selected: T,
     onSelect: (T) -> Unit,
@@ -146,7 +146,7 @@ internal fun <T> SegmentedText(
  * One button, named by its own two texts.
  */
 @Composable
-internal fun ActionRow(
+fun ActionRow(
     title: String,
     detail: String,
     enabled: Boolean = true,
@@ -186,7 +186,7 @@ internal fun ActionRow(
  * Switch itself takes no clicks of its own.
  */
 @Composable
-internal fun SwitchRow(
+fun SwitchRow(
     title: String,
     detail: String,
     on: Boolean,

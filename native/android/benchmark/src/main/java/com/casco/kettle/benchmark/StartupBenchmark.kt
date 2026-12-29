@@ -14,7 +14,7 @@ import org.junit.runners.Parameterized
 /**
  * Cold start to a drawn home screen (#150, M2 in docs/native-migration-plan.md). The spike's adb numbers
  * stop at the first frame; this stops at native Home's `reportFullyDrawn` (`ReportDrawnWhen` in
- * `HomeScreen.kt`, #235), once the library has loaded and laid out. Read `timeToFullDisplayMs`, not
+ * `ShellServices.kt`, #235), once the library has loaded and laid out. Read `timeToFullDisplayMs`, not
  * `timeToInitialDisplayMs`. Today's app was a second target until #235 stubbed RN Home, and went with
  * RN at M7 (startup-benchmark.sh says why).
  *

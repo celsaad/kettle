@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.nav
 
-import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +32,7 @@ import org.jetbrains.compose.resources.stringResource
  * says only "Back", never the screen beneath: Exercise detail opens from Library and Progress both,
  * and a name read off the stack would go stale with the next way in.
  *
- * The tap is the system's back, through the activity's dispatcher, so a screen that asks before it is
+ * The tap is the system's back, through [LocalSystemBack], so a screen that asks before it is
  * left asks here too, and the navigator pops it as any other back.
  */
 @Composable
@@ -41,7 +40,7 @@ fun BackRow(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit = {},
 ) {
-    val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    val back = LocalSystemBack.current
     val label = stringResource(Res.string.common_back)
     val colors = KettleTheme.colors
     Row(
@@ -52,7 +51,7 @@ fun BackRow(
         Box(
             Modifier
                 .sizeIn(minWidth = TARGET, minHeight = TARGET)
-                .clickable(role = Role.Button) { dispatcher?.onBackPressed() }
+                .clickable(role = Role.Button) { back() }
                 .semantics { contentDescription = label },
             contentAlignment = Alignment.Center,
         ) {

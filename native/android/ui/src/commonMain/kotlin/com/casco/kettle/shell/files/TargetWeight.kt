@@ -1,9 +1,8 @@
 package com.casco.kettle.shell.files
 
-import android.content.Context
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.withTargetWeight
-import java.io.IOException
+import com.casco.kettle.storage.IOException
 
 /**
  * The runner's one-tap adopt (#220): kilograms straight off a logged set, set as that `reps` exercise's
@@ -30,9 +29,3 @@ suspend fun StoredFiles.adoptTargetWeight(
     } catch (_: IOException) {
         null
     }
-
-/** [adoptTargetWeight] on the real files. */
-suspend fun Context.adoptTargetWeight(
-    exerciseId: String,
-    weightKg: Double,
-): Stamped<Library>? = DiskFiles(StoragePaths(filesDir)).adoptTargetWeight(exerciseId, weightKg)

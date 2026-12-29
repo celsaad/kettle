@@ -20,6 +20,12 @@ here, next to what it describes.
 
 ## Unreleased
 
+Nothing since 0.22.0.
+
+---
+
+## 0.22.0 — versionCode 29, 29 December 2026
+
 ### What changed
 
 - **Name your circuits**: a circuit can have a name, such as Warm-up or Finisher, set in the workout
@@ -40,6 +46,29 @@ here, next to what it describes.
   an EMOM's "Reps this minute" now sits above the clock, and a loaded distance's load, on the set and
   as the next set's load during its rest, comes right after the exercise's name, rather than a scroll
   below the clock (#730).
+- **Drawings for eight Calisthenics Ladders exercises**: the harder push-ups, squats, bridges and the
+  rest that came without one in 0.21.0 now have their own (#729).
+
+### Play release notes
+
+Counted at 332 (en-US) and 389 (pt-BR), against a limit of 500. Re-count programmatically
+if you edit them rather than trusting these numbers — over-limit copy is a rejected upload, not a
+truncated one.
+
+Two blocks, as in 0.8.0 onwards: the Play listing does not carry ja-JP.
+
+```
+<en-US>
+What's new
+
+A home-screen widget shows what's next in your training: tap Start to begin. Circuits can have names, like Warm-up or Finisher. Timed holds now climb ladders too, and Calisthenics Ladders gains a plank ladder, plus drawings for eight exercises. With large text on a small screen, the reps and loads you log stay in view.
+</en-US>
+<pt-BR>
+Novidades
+
+Um widget na tela inicial mostra o que vem a seguir no seu treino: toque em Iniciar para começar. Circuitos podem ter nome, como Aquecimento ou Finalização. Isometrias agora também têm progressões, e o pacote Progressões de Calistenia ganha uma de prancha e desenhos para oito exercícios. Com texto grande em tela pequena, as repetições e cargas que você registra ficam à vista.
+</pt-BR>
+```
 
 ---
 

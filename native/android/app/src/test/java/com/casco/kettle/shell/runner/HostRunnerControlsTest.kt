@@ -62,9 +62,10 @@ class HostRunnerControlsTest {
             val sent = checkNotNull(shadowOf(app).nextStartedService)
             RunnerHost.startEnded()
 
-            val expected = RunnerService.startIntent(app, start, anyway)
-            assertEquals(expected.action, sent.action)
-            assertEquals(expected.extras?.toString(), sent.extras?.toString())
+            assertEquals(RunnerService.startIntent(app, start, anyway).action, sent.action)
+            // Spelled out, not read off [RunnerService.startIntent], which the host builds the intent with.
+            assertEquals(anyway, sent.getBooleanExtra("anyway", !anyway))
+            assertEquals("w", sent.getStringExtra("param.workoutId"))
         }
     }
 

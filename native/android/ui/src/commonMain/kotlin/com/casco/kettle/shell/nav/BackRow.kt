@@ -40,7 +40,7 @@ fun BackRow(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit = {},
 ) {
-    val back = LocalSystemBack.current
+    val back = LocalSystemBack.current ?: {}
     val label = stringResource(Res.string.common_back)
     val colors = KettleTheme.colors
     Row(

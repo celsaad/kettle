@@ -58,7 +58,7 @@ internal fun ShellServices(content: @Composable () -> Unit) {
         LocalRunnerDevice provides remember(view) { ViewRunnerDevice(view) },
         LocalSessionRecovery provides remember(context) { LaunchSessionRecovery(context) },
         LocalDrawnReport provides { ready -> ReportDrawnWhen { ready } },
-        LocalSystemBack provides remember(dispatcher) { { dispatcher?.onBackPressed() } },
+        LocalSystemBack provides remember(dispatcher) { dispatcher?.let { { it.onBackPressed() } } },
         LocalBackHandler provides { onBack -> BackHandler(onBack = onBack) },
         LocalPredictiveBack provides { enabled, onBack -> GestureBack(enabled, onBack) },
         LocalWindowGroup provides currentWindowGroup(),

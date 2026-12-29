@@ -11,25 +11,33 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.serializeLibraryYaml
 import com.casco.kettle.shell.files.FakeStoredFiles
 import com.casco.kettle.shell.files.LatestFiles
+import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.importer.IMPORT_SHARED_PARAM
 import com.casco.kettle.shell.importer.SharedLibraryInbox
 import com.casco.kettle.shell.importer.sharedLibrary
-import com.casco.kettle.shell.nav.AppRouteContent
 import com.casco.kettle.shell.nav.Destination
+import com.casco.kettle.shell.nav.LocalNavigator
 import com.casco.kettle.shell.nav.LocalPredictiveBack
 import com.casco.kettle.shell.nav.LocalWindowGroup
 import com.casco.kettle.shell.nav.Navigator
 import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.RouteContent
+import com.casco.kettle.shell.nav.ShellView
 import com.casco.kettle.shell.nav.WidthGroup
 import com.casco.kettle.shell.nav.WindowGroup
 import com.casco.kettle.shell.nav.shellRule
@@ -46,17 +54,19 @@ import com.casco.kettle.shell.runner.RunningSession
 import com.casco.kettle.shell.runner.planOf
 import com.casco.kettle.shell.runner.started
 import com.casco.kettle.shell.runner.testEffects
+import com.casco.kettle.shell.theme.KettleTheme
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 
 /** What only the app's own wiring can break: the screens' suites pass in their own of each. */
 @RunWith(RobolectricTestRunner::class)
@@ -123,14 +133,29 @@ class ShellServicesTest {
         assertEquals(1, posts)
     }
 
-    /** The shell lays its tabs out by this (#659), and reads a phone's where nobody says otherwise. */
+    /** The shell lays its tabs out by this (#659), and a foldable opens under it with no new activity. */
     @Test
-    @Config(qualifiers = "w700dp-h400dp")
-    fun `the shell is told the size of its own window`() {
+    fun `the shell is told its window's size, and again as it changes`() {
+        var size by mutableStateOf(IntSize(700, 400))
         lateinit var group: WindowGroup
-        compose.showShell(Navigator()) { group = LocalWindowGroup.current }
-
+        compose.setContent {
+            val real = LocalWindowInfo.current
+            val window =
+                remember(real) {
+                    object : WindowInfo by real {
+                        override val containerSize get() = size
+                    }
+                }
+            CompositionLocalProvider(LocalWindowInfo provides window, LocalDensity provides Density(1f)) {
+                ShellServices { group = LocalWindowGroup.current }
+            }
+        }
+        compose.waitForIdle()
         assertEquals(WindowGroup(WidthGroup.Medium, short = true), group)
+
+        size = IntSize(900, 900)
+        compose.waitForIdle()
+        assertEquals(WindowGroup(WidthGroup.Wide, short = false), group)
     }
 
     @Test
@@ -159,6 +184,48 @@ class ShellServicesTest {
         assertEquals(1, taken)
     }
 
+    @Test
+    fun `a cancelled back gesture is not taken`() {
+        var cancelled = 0
+        var taken = 0
+        compose.showShell(Navigator()) {
+            LocalPredictiveBack.current(true) { progress ->
+                try {
+                    progress.collect {}
+                    taken++
+                } catch (stopped: CancellationException) {
+                    cancelled++
+                    throw stopped
+                }
+            }
+        }
+        val dispatcher = compose.activity.onBackPressedDispatcher
+        compose.runOnUiThread {
+            dispatcher.dispatchOnBackStarted(BackEventCompat(0f, 0f, 0f, BackEventCompat.EDGE_LEFT))
+        }
+        compose.waitForIdle()
+
+        compose.runOnUiThread { dispatcher.dispatchOnBackCancelled() }
+        compose.waitForIdle()
+
+        assertEquals(1, cancelled)
+        assertEquals(0, taken)
+    }
+
+    /** Held at a tab's root, back would never leave the app. */
+    @Test
+    fun `back is left to the system while the shell has nothing to close`() {
+        var closable by mutableStateOf(true)
+        compose.showShell(Navigator()) { LocalPredictiveBack.current(closable) { it.collect {} } }
+        val dispatcher = compose.activity.onBackPressedDispatcher
+        assertTrue(dispatcher.hasEnabledCallbacks())
+
+        compose.runOnUiThread { closable = false }
+        compose.waitForIdle()
+
+        assertFalse(dispatcher.hasEnabledCallbacks())
+    }
+
     /** The startup benchmark's two hooks (#150), which otherwise only a run on a phone would miss. */
     @Test
     fun `Home reports itself drawn once its library is read, under a resource id`() {
@@ -172,11 +239,20 @@ class ShellServicesTest {
                 override fun library() = Library(1, emptyList(), emptyList(), emptyList())
             }
         val latest = LatestFiles(files, CoroutineScope(Dispatchers.Unconfined), io = Dispatchers.Unconfined)
-        compose.showShell(Navigator(), latest) {
-            CompositionLocalProvider(LocalFullyDrawnReporterOwner provides reporter) {
-                AppRouteContent(Route(Destination.Today))
-            }
+        val navigator = Navigator()
+        // The view as the app builds it, with the screens it draws when it is given none.
+        compose.runOnUiThread {
+            compose.activity.setContentView(
+                ShellView(compose.activity, navigator, theme = { shell ->
+                    CompositionLocalProvider(
+                        LocalLatestFiles provides latest,
+                        LocalNavigator provides navigator,
+                        LocalFullyDrawnReporterOwner provides reporter,
+                    ) { KettleTheme(darkTheme = false) { ShellServices(shell) } }
+                }),
+            )
         }
+        compose.waitForIdle()
         assertEquals(0, drawn)
 
         compose.runOnUiThread { latest.reread() }

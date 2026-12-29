@@ -48,7 +48,7 @@ class ShellView(
 
 /** The route table, Home's tag a resource id for the startup benchmark's uiautomator, which can't read a test tag. */
 @Composable
-internal fun AppRouteContent(route: Route) =
+private fun AppRouteContent(route: Route) =
     if (route.destination == Destination.Today) {
         Box(Modifier.semantics { testTagsAsResourceId = true }, propagateMinConstraints = true) { RouteContent(route) }
     } else {

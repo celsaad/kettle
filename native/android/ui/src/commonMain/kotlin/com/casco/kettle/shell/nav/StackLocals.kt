@@ -63,10 +63,11 @@ class DetailPane(
 val LocalDetailPane = compositionLocalOf<DetailPane?> { null }
 
 /**
- * The system's back, as [BackRow] presses it: through whatever is listening, so a screen that asks before
- * it is left asks there too. The app passes its own in; outside one, as in a screen's own test, nothing.
+ * The system's back, as [BackRow] and the sheet's own controls press it: through whatever is listening, so a
+ * screen that asks before it is left asks there too. The app passes its own in. Null outside one: the shell
+ * then goes back itself, and a [BackRow] drawn alone in a test does nothing.
  */
-val LocalSystemBack = staticCompositionLocalOf<() -> Unit> { {} }
+val LocalSystemBack = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 /**
  * Takes the system's back while it is composed, ahead of whatever composed before it. The app passes its own
@@ -84,5 +85,5 @@ val LocalBackHandler =
  */
 val LocalPredictiveBack =
     staticCompositionLocalOf<@Composable (enabled: Boolean, onBack: suspend (progress: Flow<Float>) -> Unit) -> Unit> {
-        error("No predictive back: the shell provides it")
+        error("No predictive back: the app provides it")
     }

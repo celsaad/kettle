@@ -14,8 +14,6 @@ import com.casco.kettle.domain.SessionParams
 import com.casco.kettle.shell.MainActivity
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.theme.DarkColors
-import com.casco.kettle.shell.theme.KettleColors
-import com.casco.kettle.shell.theme.LightColors
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -107,16 +105,16 @@ class NextUpWidgetTest {
     fun `an unreadable library opens Kettle`() = draw(WidgetState.Unreadable) { opens("Abrir o Kettle", "kettle:///") }
 
     @Test
-    fun `the picker's preview wears theme_json's light colours`() = assertPreviewColors(LightColors)
+    @Config(qualifiers = "notnight")
+    fun `the picker's preview wears theme_json's dark colours on a light phone`() = assertPreviewIsDark()
 
     @Test
     @Config(qualifiers = "night")
-    fun `the picker's preview wears theme_json's dark colours`() = assertPreviewColors(DarkColors)
+    fun `the picker's preview wears theme_json's dark colours on a dark phone`() = assertPreviewIsDark()
 
-    private fun assertPreviewColors(colors: KettleColors) =
+    private fun assertPreviewIsDark() =
         assertEquals(
-            listOf(colors.backgroundElement, colors.text, colors.textSecondary, colors.accent, colors.onAccent)
-                .map { it.toArgb() },
+            with(DarkColors) { listOf(backgroundElement, text, textSecondary, accent, onAccent) }.map { it.toArgb() },
             listOf(
                 R.color.widget_background,
                 R.color.widget_text,

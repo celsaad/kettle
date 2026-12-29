@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import kotlinx.coroutines.flow.Flow
 
 // What a stacked screen can read of its place on the stack. The shell provides them (`StackedScreens`).
 
@@ -74,4 +75,14 @@ val LocalSystemBack = staticCompositionLocalOf<() -> Unit> { {} }
 val LocalBackHandler =
     staticCompositionLocalOf<@Composable (onBack: () -> Unit) -> Unit> {
         error("No back handler: the shell provides it")
+    }
+
+/**
+ * Takes the system's back, while enabled, as a gesture that can be followed: what it is given collects how
+ * far the finger has gone, 0 to 1, and returns once the back is let go, or is cancelled with the gesture.
+ * A back with no gesture has nothing to collect. The app passes its own in, on Android predictive back.
+ */
+val LocalPredictiveBack =
+    staticCompositionLocalOf<@Composable (enabled: Boolean, onBack: suspend (progress: Flow<Float>) -> Unit) -> Unit> {
+        error("No predictive back: the shell provides it")
     }

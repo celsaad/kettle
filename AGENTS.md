@@ -106,7 +106,7 @@ mistake here that cannot be fixed for anyone who has already installed it.
   #640): Android's backup and phone-to-phone transfer must carry the library and log.
 
 - `native/android/` — the app: a Kotlin Multiplatform `:shared` module (the domain port), a
-  Compose `:app`, `:ui`, the Compose Multiplatform module M8 moves the screens into (#407), and
+  Compose `:app`, `:ui`, the Compose Multiplatform module both apps draw from (M8, #407), and
   `:strings`, which generates `:ui`'s `Res` from the locale bundles on every build, and `:app`'s
   `strings.xml` with only the few strings Android reads from XML (`PLATFORM_KEYS`; neither is ever
   committed, a composable reads `Res` with `stringResource` and anything else through `Strings` in
@@ -119,14 +119,14 @@ mistake here that cannot be fixed for anyone who has already installed it.
   (launcher, splash, notification and widget images). `KettleType`'s styles are read in composition,
   under a `KettleTheme`: `Res` hands out a font nowhere else, and outside one they fall back to the
   platform's.
-  `:ui` holds the screens and what they share; still in `:app` are the shell itself (#601), the
-  runner's service and session behind its screens, the widget, and Android's side of what the screens
-  ask for. Moved code keeps its `com.casco.kettle.shell` package, so a `shell/…` path here can be in
-  either module. `:ui`'s `commonMain` takes nothing Android-only and never reaches back into `:app`: a
-  platform service is an interface `:app` passes in (`StoredFiles`), the ones a screen reads from a
-  local all provided by `ShellServices` (`system/ShellServices.kt`), but for the system bars' icons
-  (`LocalBarIcons`), which the theme that sets them provides, and `expect`/`actual` is only for a gap
-  in the language (`PlatformFormats.kt`).
+  `:ui` holds the whole UI, the shell and its back stack included. `:app` hosts it (`MainActivity`,
+  `ShellView`) and keeps the runner's service and session behind its screens, the widget, the splash,
+  and Android's side of what the screens ask for. Moved code keeps its `com.casco.kettle.shell`
+  package, so a `shell/…` path here can be in either module. `:ui`'s `commonMain` takes nothing
+  Android-only and never reaches back into `:app`: a platform service is an interface `:app` passes in
+  (`StoredFiles`), the ones a screen reads from a local all provided by `ShellServices`
+  (`system/ShellServices.kt`), but for the system bars' icons (`LocalBarIcons`), which the theme that
+  sets them provides, and `expect`/`actual` is only for a gap in the language (`PlatformFormats.kt`).
   `gradlew build` from that directory compiles, tests and lints it, and ktlint, detekt and Android
   lint hold the zero-warning rule; `gradlew ktlintFormat` is its `pnpm run format`.
   The version is `gradle.properties`' (`kettle.versionCode` / `kettle.versionName`, which `/bump`

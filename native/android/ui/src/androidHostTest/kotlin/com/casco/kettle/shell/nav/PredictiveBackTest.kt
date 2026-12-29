@@ -1,5 +1,6 @@
 package com.casco.kettle.shell.nav
 
+import android.view.View
 import androidx.activity.BackEventCompat
 import androidx.compose.material3.Text
 import androidx.compose.runtime.DisposableEffect
@@ -26,7 +27,7 @@ class PredictiveBackTest {
     val compose = shellRule()
 
     private lateinit var navigator: Navigator
-    private lateinit var shell: ShellView
+    private lateinit var shell: View
 
     /** The stand-ins composed now, by name, and where each was laid out. */
     private val alive = mutableSetOf<String>()

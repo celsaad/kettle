@@ -1,11 +1,13 @@
 package com.casco.kettle.shell.system
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.view.View
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -17,7 +19,10 @@ import com.casco.kettle.shell.export.LocalFileShare
 import com.casco.kettle.shell.export.SheetFileShare
 import com.casco.kettle.shell.files.StoragePaths
 import com.casco.kettle.shell.nav.LocalBackHandler
+import com.casco.kettle.shell.nav.LocalPredictiveBack
 import com.casco.kettle.shell.nav.LocalSystemBack
+import com.casco.kettle.shell.nav.LocalWindowGroup
+import com.casco.kettle.shell.nav.currentWindowGroup
 import com.casco.kettle.shell.runner.HostRunnerControls
 import com.casco.kettle.shell.runner.LaunchSessionRecovery
 import com.casco.kettle.shell.runner.LocalRunnerControls
@@ -55,9 +60,19 @@ internal fun ShellServices(content: @Composable () -> Unit) {
         LocalDrawnReport provides { ready -> ReportDrawnWhen { ready } },
         LocalSystemBack provides remember(dispatcher) { { dispatcher?.onBackPressed() } },
         LocalBackHandler provides { onBack -> BackHandler(onBack = onBack) },
+        LocalPredictiveBack provides { enabled, onBack -> GestureBack(enabled, onBack) },
+        LocalWindowGroup provides currentWindowGroup(),
         content = content,
     )
 }
+
+/** Android's predictive back, as the shell follows it ([LocalPredictiveBack]). */
+@SuppressLint("NoCollectCallFound") // [onBack] collects them, in the shell, where lint can't see it.
+@Composable
+private fun GestureBack(
+    enabled: Boolean,
+    onBack: suspend (progress: Flow<Float>) -> Unit,
+) = PredictiveBackHandler(enabled) { events -> onBack(events.map { it.progress }) }
 
 private class AndroidSystemActions(
     private val context: Context,

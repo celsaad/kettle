@@ -5,8 +5,12 @@ import android.content.Context
 import android.graphics.Rect
 import android.os.Build
 import android.view.View
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.AbstractComposeView
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 
 /**
  * The app's one view (#377): the [Shell] composition, the tabs, the pushed screens, the sheet and the
@@ -18,7 +22,7 @@ class ShellView(
     context: Context,
     private val navigator: Navigator,
     private val theme: @Composable (content: @Composable () -> Unit) -> Unit,
-    private val content: @Composable (Route) -> Unit = { RouteContent(it) },
+    private val content: @Composable (Route) -> Unit = { AppRouteContent(it) },
 ) : AbstractComposeView(context) {
     @Composable
     override fun Content() = theme { Shell(navigator, content) }
@@ -41,3 +45,12 @@ class ShellView(
         if (!refusesPlatformFocus) super.focusableViewAvailable(v)
     }
 }
+
+/** The route table, Home's tag a resource id for the startup benchmark's uiautomator, which can't read a test tag. */
+@Composable
+internal fun AppRouteContent(route: Route) =
+    if (route.destination == Destination.Today) {
+        Box(Modifier.semantics { testTagsAsResourceId = true }, propagateMinConstraints = true) { RouteContent(route) }
+    } else {
+        RouteContent(route)
+    }

@@ -33,7 +33,7 @@ const val WIDE_WIDTH_DP = 840
 /** Under 600dp, 600–840dp, and 840dp and up: Android's compact, medium and expanded-or-wider widths. */
 enum class WidthGroup { Compact, Medium, Wide }
 
-/** The group the shell read for its window; a phone's outside one, as in a screen's own test. */
+/** The group of the window the shell is in, as the app reads it; a phone's outside one, as in a screen's own test. */
 val LocalWindowGroup = compositionLocalOf { WindowGroup.Phone }
 
 /** The widest a sheet gets, centred on a wider screen; the runner's own sheets take it too. */

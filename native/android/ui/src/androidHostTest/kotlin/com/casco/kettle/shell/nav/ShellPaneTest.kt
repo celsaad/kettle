@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
@@ -23,7 +24,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.shell.files.LocalLatestFiles
-import com.casco.kettle.shell.system.ShellServices
 import com.casco.kettle.shell.theme.KettleTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -57,21 +57,17 @@ class ShellPaneTest {
         // As [showShell] lays it out, with the window's width the test's to set.
         compose.runOnUiThread {
             val shell =
-                ShellView(
-                    compose.activity,
-                    navigator,
-                    theme = {
+                ComposeView(compose.activity).apply {
+                    setContent {
                         CompositionLocalProvider(
                             LocalLatestFiles provides readFiles(),
                             LocalSplashExit provides {},
                             LocalNavigator provides navigator,
-                        ) { KettleTheme(darkTheme = false) { ShellServices { Windowed(it) } } }
-                    },
-                ) { route ->
-                    when (route.destination) {
-                        Destination.Library -> ListStandIn()
-                        Destination.ExerciseDetail, Destination.ProgramDetail -> DetailStandIn(route)
-                        else -> Text(standInName(route))
+                        ) {
+                            KettleTheme(darkTheme = false) {
+                                Windowed { ShellTestServices { Shell(navigator) { StandIn(it) } } }
+                            }
+                        }
                     }
                 }
             compose.activity.setContentView(shell)
@@ -99,6 +95,14 @@ class ShellPaneTest {
             }
         CompositionLocalProvider(LocalWindowInfo provides window, content)
     }
+
+    @Composable
+    private fun StandIn(route: Route) =
+        when (route.destination) {
+            Destination.Library -> ListStandIn()
+            Destination.ExerciseDetail, Destination.ProgramDetail -> DetailStandIn(route)
+            else -> Text(standInName(route))
+        }
 
     @Composable
     private fun ListStandIn() {

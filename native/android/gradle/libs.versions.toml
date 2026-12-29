@@ -26,7 +26,8 @@ composeMultiplatformMaterial3 = "1.9.0"
 # The version `composeMultiplatform`'s `ui` asks for: move it with that one.
 cmpLifecycle = "2.9.6"
 activityCompose = "1.10.1"
-navigationCompose = "2.9.0"
+# Of CMP's own releases, the one built on `cmpLifecycle`: move it with that one.
+cmpNavigation = "2.9.2"
 coreKtx = "1.17.0"
 coreSplashscreen = "1.2.0"
 kotlinxCoroutines = "1.10.2"
@@ -79,6 +80,8 @@ cmp-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview
 cmp-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "composeMultiplatformMaterial3" }
 # Its lifecycle effects, which `:ui` had through CMP already.
 cmp-lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "cmpLifecycle" }
+# The tabs' `NavHost`: Jetpack's own on Android.
+cmp-navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "cmpNavigation" }
 cmp-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
 # Robolectric runs JUnit 4 only, hence a second JUnit beside `:shared`'s Jupiter.
 junit4 = { module = "junit:junit", version.ref = "junit4" }
@@ -86,7 +89,6 @@ robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectr
 # A test constraint only, never a dependency: `:app`'s build file says why.
 espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "espresso" }
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }

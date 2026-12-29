@@ -1,9 +1,8 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 
-// The Compose Multiplatform UI both apps will share (M8, #407): the screens move here from `:app`
-// over Phase 1, and the iOS app hosts them in Phase 2. What they all share is here since #595: the theme,
-// `Res`, the lists and forms, the back stack's state and the files' (`LatestFiles`).
+// The Compose Multiplatform UI both apps share (M8, #407): the shell, its back stack, every screen, the
+// theme and `Res`. `:app` hosts it on Android, and the iOS app will in Phase 2.
 // Only `:app`'s platform pieces stay behind, reached through interfaces it passes in, so nothing
 // Android-only may enter `commonMain`; the iOS targets are here from the first PR to hold that.
 plugins {
@@ -45,6 +44,7 @@ kotlin {
             implementation(libs.cmp.foundation)
             implementation(libs.cmp.material3)
             implementation(libs.cmp.lifecycle.runtime.compose)
+            implementation(libs.cmp.navigation.compose)
             // The workout editor's block drag (#242). Nothing it adds touches the network (#226).
             implementation(libs.reorderable)
             // `ShippedContent`'s two lists. `:shared` reads its JSON with it too.
@@ -260,7 +260,7 @@ val gatherComposeResources =
 
 compose.resources {
     packageOfResClass = "com.casco.kettle.ui.res"
-    // `:app` reads it until the screens move here, which is the whole of Phase 1.
+    // `:app` reads it too, for the notifications, the widget and the reminder.
     publicResClass = true
     customDirectory("commonMain", layout.dir(gatherComposeResources.map { it.destinationDir }))
 }

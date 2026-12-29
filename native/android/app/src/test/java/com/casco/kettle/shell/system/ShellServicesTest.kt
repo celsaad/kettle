@@ -2,6 +2,7 @@ package com.casco.kettle.shell.system
 
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.BackEventCompat
 import androidx.activity.FullyDrawnReporter
 import androidx.activity.FullyDrawnReporterOwner
 import androidx.activity.compose.LocalFullyDrawnReporterOwner
@@ -22,10 +23,15 @@ import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.importer.IMPORT_SHARED_PARAM
 import com.casco.kettle.shell.importer.SharedLibraryInbox
 import com.casco.kettle.shell.importer.sharedLibrary
+import com.casco.kettle.shell.nav.AppRouteContent
 import com.casco.kettle.shell.nav.Destination
+import com.casco.kettle.shell.nav.LocalPredictiveBack
+import com.casco.kettle.shell.nav.LocalWindowGroup
 import com.casco.kettle.shell.nav.Navigator
 import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.RouteContent
+import com.casco.kettle.shell.nav.WidthGroup
+import com.casco.kettle.shell.nav.WindowGroup
 import com.casco.kettle.shell.nav.shellRule
 import com.casco.kettle.shell.nav.showShell
 import com.casco.kettle.shell.runner.Cancellable
@@ -50,6 +56,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 /** What only the app's own wiring can break: the screens' suites pass in their own of each. */
 @RunWith(RobolectricTestRunner::class)
@@ -116,6 +123,42 @@ class ShellServicesTest {
         assertEquals(1, posts)
     }
 
+    /** The shell lays its tabs out by this (#659), and reads a phone's where nobody says otherwise. */
+    @Test
+    @Config(qualifiers = "w700dp-h400dp")
+    fun `the shell is told the size of its own window`() {
+        lateinit var group: WindowGroup
+        compose.showShell(Navigator()) { group = LocalWindowGroup.current }
+
+        assertEquals(WindowGroup(WidthGroup.Medium, short = true), group)
+    }
+
+    @Test
+    fun `a back gesture is followed, and taken once it is let go`() {
+        val followed = mutableListOf<Float>()
+        var taken = 0
+        compose.showShell(Navigator()) {
+            LocalPredictiveBack.current(true) { progress ->
+                progress.collect { followed += it }
+                taken++
+            }
+        }
+        val dispatcher = compose.activity.onBackPressedDispatcher
+
+        fun at(progress: Float) = BackEventCompat(0f, 0f, progress, BackEventCompat.EDGE_LEFT)
+        compose.runOnUiThread { dispatcher.dispatchOnBackStarted(at(0f)) }
+        for (progress in listOf(0.25f, 0.5f)) {
+            compose.runOnUiThread { dispatcher.dispatchOnBackProgressed(at(progress)) }
+            compose.waitForIdle()
+        }
+        assertEquals(listOf(0.25f, 0.5f), followed.filter { it > 0f })
+        assertEquals(0, taken)
+
+        compose.runOnUiThread { dispatcher.onBackPressed() }
+        compose.waitForIdle()
+        assertEquals(1, taken)
+    }
+
     /** The startup benchmark's two hooks (#150), which otherwise only a run on a phone would miss. */
     @Test
     fun `Home reports itself drawn once its library is read, under a resource id`() {
@@ -131,7 +174,7 @@ class ShellServicesTest {
         val latest = LatestFiles(files, CoroutineScope(Dispatchers.Unconfined), io = Dispatchers.Unconfined)
         compose.showShell(Navigator(), latest) {
             CompositionLocalProvider(LocalFullyDrawnReporterOwner provides reporter) {
-                RouteContent(Route(Destination.Today))
+                AppRouteContent(Route(Destination.Today))
             }
         }
         assertEquals(0, drawn)

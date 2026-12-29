@@ -6,6 +6,7 @@ import com.casco.kettle.domain.RunnerCommand
 import com.casco.kettle.domain.RunnerRecovery
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.Session
+import com.casco.kettle.domain.SessionParams
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -53,18 +54,18 @@ class HostRunnerControlsTest {
         session.begin()
     }
 
-    private fun startedAnyway(anyway: Boolean): Boolean {
-        controls.open(RunnerStart.Adhoc, anyway)
-        val sent = checkNotNull(shadowOf(app).nextStartedService)
-        RunnerHost.startEnded()
-        assertEquals(RunnerService.startIntent(app, RunnerStart.Adhoc, anyway).action, sent.action)
-        return sent.getBooleanExtra("anyway", !anyway)
-    }
-
     @Test
-    fun `open starts the service, saying whether it was Start anyway`() {
-        assertEquals(false, startedAnyway(false))
-        assertEquals(true, startedAnyway(true))
+    fun `open starts the service on the workout asked for, saying whether it was Start anyway`() {
+        val start = RunnerStart.Planned(SessionParams.Workout("w"))
+        for (anyway in listOf(false, true)) {
+            controls.open(start, anyway)
+            val sent = checkNotNull(shadowOf(app).nextStartedService)
+            RunnerHost.startEnded()
+
+            val expected = RunnerService.startIntent(app, start, anyway)
+            assertEquals(expected.action, sent.action)
+            assertEquals(expected.extras?.toString(), sent.extras?.toString())
+        }
     }
 
     @Test

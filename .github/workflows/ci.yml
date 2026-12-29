@@ -43,9 +43,18 @@ jobs:
   # (locales/, theme.json, content/, the sounds) and nothing a JS install provides, so
   # this job is the fresh-clone check that it stays that way. The conformance tests read the repo's own
   # conformance/, whose goldens :shared writes, so a behaviour change without its golden fails here.
-  native:
+  #
+  # `build` is Gradle's `check` plus `assemble`, and each half gets a runner of its own: on one, the
+  # tests and lint shared four cores with the release and benchmark APKs, each compiled and shrunk by R8.
+  # Together they run every task `build` does, so nothing is checked less.
+  native-build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      # A failure in one half says nothing about the other, so both report.
+      fail-fast: false
+      matrix:
+        task: [check, assemble]
     defaults:
       run:
         working-directory: native/android
@@ -79,6 +88,7 @@ jobs:
       # SDK) and every `@Config(sdk = ...)` in the tests, so no other edit writes a new entry, and one
       # that adds an SDK does. The prefix restore keeps the jars it didn't change.
       - name: Name Robolectric's SDK set
+        if: matrix.task == 'check'
         id: robolectric
         run: |
           set=$(
@@ -89,29 +99,45 @@ jobs:
           echo "key=$(printf '%s' "$set" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
       - name: Restore Robolectric's SDK jars
+        if: matrix.task == 'check'
         uses: actions/cache@v6
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ steps.robolectric.outputs.key }}
           restore-keys: robolectric-
 
-      - name: Build, lint and test
-        run: ./gradlew build
+      - name: Run ${{ matrix.task }}
+        run: ./gradlew ${{ matrix.task }}
 
       # Which suites ran, which were skipped as unported, and what a failing case got instead.
       - name: Upload reports
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: native-reports
+          name: native-reports-${{ matrix.task }}
           # The root's own reports too: ktlint lints the root build scripts there.
           path: |
             native/android/build/reports/
             native/android/*/build/reports/
 
+  # The one check master's branch protection requires for both halves. `always()` because a job skipped
+  # over a failed need counts as passing there, so it has to run and fail itself.
+  native:
+    needs: native-build
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require both halves
+        env:
+          RESULT: ${{ needs.native-build.result }}
+        run: |
+          echo "native-build: $RESULT"
+          [ "$RESULT" = success ]
+
   # The iOS targets of `:shared` (#368) and `:ui` (#589, M8): the klibs for a device and the simulator,
   # and the conformance corpus run on the simulator, read in place from the checkout as the JVM reads it.
-  # The Linux job above leaves the iOS targets out (gradle.properties), so only this job needs a Mac. It
+  # The Linux jobs above leave the iOS targets out (gradle.properties), so only this job needs a Mac. It
   # runs on every PR: until M8 a PR reaching nothing `:shared` built skipped it (`ios-changes`, #691), and
   # with `:ui` in it every Compose and string change reaches iOS too.
   # Xcode 27.2 is past Kotlin 2.4's tested range, and that was decided on #403: any compatibility warning
@@ -128,7 +154,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # As the Linux job: Gradle runs on 17. 21 is :app's test toolchain, unused by these tasks, kept so a
+      # As the Linux jobs: Gradle runs on 17. 21 is :app's test toolchain, unused by these tasks, kept so a
       # task added here that reaches :app finds it.
       - uses: actions/setup-java@v6
         with:

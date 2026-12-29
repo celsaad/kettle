@@ -37,7 +37,7 @@ jobs:
       - name: Format
         run: pnpm run format:check
 
-  # The native app (docs/native-migration-plan.md): `./gradlew build` over every project, which is
+  # The native app (docs/native-migration-plan.md): what `./gradlew build` runs over every project:
   # each one's tests, ktlint, detekt, Android lint and compiler warnings, all failing on any finding,
   # the zero-warning rule AGENTS.md sets. No Node: the build reads the repo's plain files
   # (locales/, theme.json, content/, the sounds) and nothing a JS install provides, so

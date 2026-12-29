@@ -13,8 +13,8 @@ kotlin {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
     // M8's groundwork (#368): devices and the Apple-silicon simulator. No `iosX64`, since no Intel Mac
-    // builds or tests it. Only a Mac can compile these; on Linux KGP skips them, so CI's Linux job
-    // never needs one.
+    // builds or tests it. Only a Mac can compile these; on Linux KGP skips them, so CI's Linux jobs
+    // never need one.
     iosArm64()
     iosSimulatorArm64()
 

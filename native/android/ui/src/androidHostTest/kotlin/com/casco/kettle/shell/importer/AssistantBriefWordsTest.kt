@@ -2,7 +2,7 @@ package com.casco.kettle.shell.importer
 
 import com.casco.kettle.domain.AssistantBrief
 import com.casco.kettle.domain.Library
-import com.casco.kettle.shell.files.ShippedContent
+import com.casco.kettle.shell.files.shippedContent
 import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.import_brief_exercisesLabel
@@ -16,7 +16,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 
 /**
  * The ownership line from the decision log, as a test rather than a comment: the app supplies the
@@ -27,8 +26,6 @@ import org.robolectric.RuntimeEnvironment
  */
 @RunWith(RobolectricTestRunner::class)
 class AssistantBriefWordsTest {
-    private val app = RuntimeEnvironment.getApplication()
-
     @Test
     fun asksForAFormatAndNeverForTrainingContent() {
         val strings = Strings()
@@ -43,7 +40,7 @@ class AssistantBriefWordsTest {
                 schemaHeading = strings.getString(Res.string.import_brief_schemaHeading),
             )
         val empty = Library(1, emptyList(), emptyList(), emptyList())
-        val brief = AssistantBrief.build(empty, words, ShippedContent(app.assets).librarySchema()).lowercase()
+        val brief = AssistantBrief.build(empty, words, shippedContent.librarySchema()).lowercase()
 
         val training = listOf("program for", "hypertrophy", "strength training", "sets of", "beginner", "goal")
         assertEquals(emptyList<String>(), training.filter { it in brief })

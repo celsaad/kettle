@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.library
 
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -41,13 +39,12 @@ import com.casco.kettle.domain.AssistantBrief
 import com.casco.kettle.domain.ExerciseConfig
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.Session
-import com.casco.kettle.shell.export.SheetFileShare
+import com.casco.kettle.shell.export.LocalFileShare
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LocalLatestFiles
-import com.casco.kettle.shell.files.ShippedContent
-import com.casco.kettle.shell.files.StoragePaths
 import com.casco.kettle.shell.form.SheetColumn
 import com.casco.kettle.shell.i18n.deviceUnitSystem
+import com.casco.kettle.shell.i18n.readerLocale
 import com.casco.kettle.shell.importer.IMPORT_SHARE_FAILED_PARAM
 import com.casco.kettle.shell.importer.IMPORT_SOURCE_PARAM
 import com.casco.kettle.shell.importer.ImportStart
@@ -62,9 +59,9 @@ import com.casco.kettle.shell.settings.Caption
 import com.casco.kettle.shell.settings.ExportActions
 import com.casco.kettle.shell.settings.Outcome
 import com.casco.kettle.shell.settings.PreferencesSaver
-import com.casco.kettle.shell.settings.rememberBackupActions
-import com.casco.kettle.shell.settings.rememberCanChooseFolder
-import com.casco.kettle.shell.system.shareText
+import com.casco.kettle.shell.system.LocalAppServices
+import com.casco.kettle.shell.system.LocalSystemActions
+import com.casco.kettle.shell.system.LocalSystemPickers
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
@@ -116,24 +113,22 @@ class FileSheetActions(
     val schema: () -> String,
 )
 
-/** What the route table draws at `Destination.YourFile`: the sheet on SAF, the share sheet and the shell. */
+/** What the route table draws at `Destination.YourFile`: the sheet on the system's pickers and the shell. */
 @Composable
 fun FileSheetRoute() {
-    val activity = LocalActivity.current ?: return
+    val share = LocalFileShare.current ?: return
     val navigator = LocalNavigator.current
-    val paths = remember { StoragePaths(activity.filesDir) }
-    val share = remember { SheetFileShare(activity, paths) }
-    val backup = rememberBackupActions(activity, paths)
-    val canChooseFolder = rememberCanChooseFolder(activity)
-    val content = remember { ShippedContent(activity.assets) }
-    val packs = remember { content.packs().map { it.id } }
+    val system = LocalSystemActions.current
+    val content = LocalAppServices.current.content
+    val backup = LocalSystemPickers.current.rememberBackup()
+    val packs = remember(content) { content.packs().map { it.id } }
     val actions =
-        remember(backup, navigator) {
+        remember(backup, navigator, share, system, content) {
             FileSheetActions(
                 open = navigator::push,
                 export = ExportActions(library = share::library, history = share::history),
-                backup = backup.takeIf { canChooseFolder },
-                shareText = activity::shareText,
+                backup = backup,
+                shareText = system::shareText,
                 schema = content::librarySchema,
             )
         }
@@ -193,7 +188,7 @@ fun FileSheetScreen(
             // reinstalling needs to know before, not after.
             val backup = actions.backup
             if (backup != null) {
-                val units = deviceUnitSystem(LocalConfiguration.current.locales[0])
+                val units = deviceUnitSystem(readerLocale())
                 val save = remember(files, units) { PreferencesSaver(files, units, scope) }
                 BackupRow(files.preferences?.backupFolderUri, files.sessionLog?.sessions, save, scope, backup)
                 Caption(stringResource(Res.string.settings_backupWhat))

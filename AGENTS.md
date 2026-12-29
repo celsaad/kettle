@@ -81,7 +81,7 @@ mistake here that cannot be fixed for anyone who has already installed it.
   each type so a new user sees them all, and the type ships a pack exercise too, for existing
   installs. A new pack is a directory, a `packs.json` entry, its import-screen row
   (`import.packs.<id>.name`/`.detail` in all three bundles), and a line in `StarterPacks.kt`'s
-  `packStrings`; `ContentPacksTest` fails when the first three disagree, `:app` won't compile
+  `packStrings`; `ContentPacksTest` fails when the first three disagree, `:ui` won't compile
   without the row, and `ImportScreenTest` fails without the line. See the decision log for the four
   rules a pack has to respect; the prefixed-id one is the load-bearing one.
 - The session runner is native's since the flip release (#308): a headless engine in `:shared`
@@ -119,8 +119,8 @@ mistake here that cannot be fixed for anyone who has already installed it.
   (launcher, splash, notification and widget images). `KettleType`'s styles are read in composition,
   under a `KettleTheme`: `Res` hands out a font nowhere else, and outside one they fall back to the
   platform's.
-  `:ui` holds the screens and what they share; still in `:app` are the runner, Settings and the file
-  sheet, the importer, support and the shell itself (#599 to #601 move them). Moved code keeps its
+  `:ui` holds the screens and what they share; still in `:app` are the runner (#600), the shell
+  itself (#601), the widget, and Android's side of what the screens ask for. Moved code keeps its
   `com.casco.kettle.shell` package, so a `shell/…` path here can be in either module. `:ui`'s `commonMain`
   takes nothing Android-only and never reaches back into `:app`: a platform service is an interface `:app`
   passes in (`StoredFiles`), the ones a screen reads from a local all provided by `ShellServices`

@@ -12,6 +12,7 @@ import com.casco.kettle.domain.withTipRecorded
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -20,6 +21,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Clock
 
 /** What the store part of the screen shows. */
 sealed interface StoreState {
@@ -41,7 +43,7 @@ enum class Outcome { PENDING, FAILED, NOT_SAVED }
 
 /** What a test changes about [TipJar]: its clock, where the file is written, and its patience. */
 data class TipJarRuntime(
-    val now: () -> Long = System::currentTimeMillis,
+    val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     val io: CoroutineDispatcher = Dispatchers.IO,
     /** How long any one store call may take before it counts as no answer. */
     val patienceMs: Long = STORE_PATIENCE_MS,

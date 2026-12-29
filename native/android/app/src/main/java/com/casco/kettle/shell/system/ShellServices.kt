@@ -1,6 +1,5 @@
 package com.casco.kettle.shell.system
 
-import android.app.Activity
 import android.content.Context
 import android.view.View
 import android.widget.Toast
@@ -33,11 +32,14 @@ import kotlinx.coroutines.flow.map
 internal fun ShellServices(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val view = LocalView.current
-    val activity: Activity? = LocalActivity.current
+    // Only an activity shows the shell, and its pickers and Play answer to one.
+    val activity = checkNotNull(LocalActivity.current) { "The shell is an activity's" }
     val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     CompositionLocalProvider(
         LocalSystemActions provides remember(context, view) { AndroidSystemActions(context, view) },
-        LocalFileShare provides remember(activity) { activity?.let { SheetFileShare(it, StoragePaths(it.filesDir)) } },
+        LocalFileShare provides remember(activity) { SheetFileShare(activity, StoragePaths(activity.filesDir)) },
+        LocalSystemPickers provides remember(activity) { AndroidPickers(activity) },
+        LocalAppServices provides remember(activity) { AndroidAppServices(activity) },
         LocalRunningSession provides HostRunningSession,
         LocalDrawnReport provides { ready -> ReportDrawnWhen { ready } },
         LocalSystemBack provides remember(dispatcher) { { dispatcher?.onBackPressed() } },
@@ -50,6 +52,8 @@ private class AndroidSystemActions(
     private val view: View,
 ) : SystemActions {
     override fun copy(text: String) = context.copyToClipboard(text)
+
+    override fun readClipboard() = context.readClipboard()
 
     override fun confirmCopy(words: String) = view.confirmCopy(words)
 
@@ -69,5 +73,9 @@ private object HostRunningSession : RunningSession {
 
     override fun reslot(change: Reslot) {
         RunnerHost.session?.reslot(change)
+    }
+
+    override fun idleEndChanged() {
+        RunnerHost.session?.limitChanged()
     }
 }

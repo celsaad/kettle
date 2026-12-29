@@ -24,7 +24,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -32,6 +31,7 @@ import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.ShippedContent
 import com.casco.kettle.shell.form.SheetColumn
 import com.casco.kettle.shell.i18n.deviceUnitSystem
+import com.casco.kettle.shell.i18n.readerLocale
 import com.casco.kettle.shell.nav.LocalReachable
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
@@ -156,7 +156,7 @@ private fun Body(
     // Each source draws its own refusal; only a Merge that wouldn't write lands here, under the preview's card.
     RefusalAt(RefusalSite.Preview, importer)
     if (ready != null) {
-        val locale = LocalConfiguration.current.locales[0]
+        val locale = readerLocale()
         PreviewSection(ready.preview, files.preferences?.unitSystem ?: deviceUnitSystem(locale), importer)
     }
     applied?.let { Applied(it, importer) }
@@ -235,12 +235,18 @@ private fun SourceCard(source: ImportSource) {
 }
 
 /** RN's: bytes under a kilobyte, one decimal of kilobytes past it, the same in every language. */
-private fun sizeLabel(bytes: Long): String =
-    if (bytes < KILOBYTE) "$bytes B" else "${"%.1f".format(java.util.Locale.ROOT, bytes / KILOBYTE.toDouble())} KB"
+private fun sizeLabel(bytes: Long): String = if (bytes < KILOBYTE) "$bytes B" else "${kilobytes(bytes)} KB"
+
+/** [bytes] in kilobytes to one decimal, half up, with a point whatever the reader's language. */
+private fun kilobytes(bytes: Long): String {
+    val tenths = (bytes * TENTHS + KILOBYTE / 2) / KILOBYTE
+    return "${tenths / TENTHS}.${tenths % TENTHS}"
+}
 
 internal val BoxShape = RoundedCornerShape(14.dp)
 
 private const val KILOBYTE = 1024
+private const val TENTHS = 10
 
 /** How long a shared library waits for the library's first read before it's reviewed anyway. */
 private const val LIBRARY_WAIT_MS = 5_000L

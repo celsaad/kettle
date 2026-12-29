@@ -14,7 +14,7 @@ import org.robolectric.RuntimeEnvironment
  */
 @RunWith(RobolectricTestRunner::class)
 class ShippedContentTest {
-    private val content = ShippedContent(RuntimeEnvironment.getApplication().assets)
+    private val content = ShippedContent(AssetContent(RuntimeEnvironment.getApplication().assets))
 
     @Test
     fun theSeedStartsOnTheNoEquipmentProgram() {

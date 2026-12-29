@@ -17,7 +17,7 @@ import java.io.File
  */
 internal class ShippedLibraries {
     private val assets = RuntimeEnvironment.getApplication().assets
-    val content = ShippedContent(assets)
+    val content = ShippedContent(AssetContent(assets))
 
     /** One shipped library: [dir] under `content/`, and how the app reads it in a language. */
     class Shipped(

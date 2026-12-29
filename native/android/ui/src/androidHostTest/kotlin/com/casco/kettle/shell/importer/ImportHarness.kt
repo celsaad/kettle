@@ -31,14 +31,13 @@ import com.casco.kettle.domain.WorkoutBlock
 import com.casco.kettle.domain.serializeLibraryYaml
 import com.casco.kettle.shell.files.FakeStoredFiles
 import com.casco.kettle.shell.files.LatestFiles
-import com.casco.kettle.shell.files.ShippedContent
+import com.casco.kettle.shell.files.shippedContent
 import com.casco.kettle.shell.theme.KettleTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
 import org.junit.Assert.assertEquals
 import org.junit.Rule
-import org.robolectric.RuntimeEnvironment
 import java.io.IOException
 import java.util.Locale
 import java.util.concurrent.Executor
@@ -100,7 +99,7 @@ abstract class ImportHarness {
                 KettleTheme(darkTheme = false) {
                     ImportScreen(
                         latest,
-                        ShippedContent(RuntimeEnvironment.getApplication().assets),
+                        shippedContent,
                         ImportActions(
                             pickFile = {
                                 picks += 1

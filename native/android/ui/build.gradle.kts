@@ -47,6 +47,8 @@ kotlin {
             implementation(libs.cmp.lifecycle.runtime.compose)
             // The workout editor's block drag (#242). Nothing it adds touches the network (#226).
             implementation(libs.reorderable)
+            // `ShippedContent`'s two lists. `:shared` reads its JSON with it too.
+            implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
             // `api`: `Res` and `pluralText` hand out its `StringResource`s, and `:app` renders them.
             api(libs.cmp.components.resources)
@@ -272,6 +274,15 @@ class LocaleBundles(
     override fun asArguments() = listOf("-Dkettle.localesDir=${dir.asFile.absolutePath}")
 }
 
+/** `content/`, which the import screen's tests read as the app ships it. */
+class ShippedFiles(
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    val dir: Directory,
+) : CommandLineArgumentProvider {
+    override fun asArguments() = listOf("-Dkettle.contentDir=${dir.asFile.absolutePath}")
+}
+
 /** The same theme and its fonts, for the theme test to hold every generated token against its source. */
 class ThemeSource(
     @get:InputFile
@@ -298,6 +309,7 @@ class ScannedSources(
 // and the `jdk.internal.access` export its sandbox setup needs.
 tasks.withType<Test>().configureEach {
     jvmArgumentProviders.add(LocaleBundles(localesDir))
+    jvmArgumentProviders.add(ShippedFiles(repoRoot.dir("content")))
     jvmArgumentProviders.add(ThemeSource(themeFile, fontsDir))
     jvmArgumentProviders.add(ScannedSources(fileTree("src") + fileTree("../app/src/main/java")))
     javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })

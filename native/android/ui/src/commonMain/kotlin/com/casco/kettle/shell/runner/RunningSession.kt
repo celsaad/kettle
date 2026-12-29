@@ -18,6 +18,9 @@ interface RunningSession {
 
     /** Moves it, or the one the count-in is about to start, as a program's saved edit moved its slot. */
     fun reslot(change: Reslot)
+
+    /** Has it read the idle limit again, once Settings has written a new one. */
+    fun idleEndChanged()
 }
 
 /**

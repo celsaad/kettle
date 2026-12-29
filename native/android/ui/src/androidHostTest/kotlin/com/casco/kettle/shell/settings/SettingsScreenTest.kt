@@ -227,6 +227,15 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun `tells the session under way about the new limit`() {
+        show()
+
+        press("15 min")
+
+        assertEquals(1, actions.idleEnds)
+    }
+
+    @Test
     fun `turns the idle end off, and says a forgotten session stays open`() {
         show()
 
@@ -408,6 +417,7 @@ class SettingsScreenTest {
         var askedNotifications = 0
         val reminders = mutableListOf<Preferences>()
         val routes = mutableListOf<Route>()
+        var idleEnds = 0
 
         val settings =
             SettingsActions(
@@ -423,6 +433,7 @@ class SettingsScreenTest {
                 ),
                 ReminderActions(askNotifications = { askedNotifications += 1 }, changed = { reminders += it }),
                 open = { routes += it },
+                idleEndChanged = { idleEnds += 1 },
             )
     }
 

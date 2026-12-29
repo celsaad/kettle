@@ -8,13 +8,12 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performTextReplacement
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.serializeLibraryYaml
-import com.casco.kettle.shell.files.ShippedContent
+import com.casco.kettle.shell.files.shippedContent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
@@ -98,7 +97,7 @@ class ImportHandoffTest : ImportHarness() {
         show()
         press(COPY_BRIEF)
 
-        val schema = ShippedContent(RuntimeEnvironment.getApplication().assets).librarySchema().trimEnd()
+        val schema = shippedContent.librarySchema().trimEnd()
         assertTrue(copies.single().endsWith("```json\n$schema\n```"))
         assertTrue("\"\$schema\"" in schema)
     }

@@ -11,6 +11,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 
 /**
  * Which intents hand Kettle a library (#514), by the manifest's decided filters: `SEND` of `text/plain`,
@@ -36,13 +37,13 @@ class SharedLibraryTest {
     @Test
     fun `a text file shared by its stream is the file`() {
         val intent = send("text/plain").putExtra(Intent.EXTRA_STREAM, file)
-        assertEquals(SharedLibrary.File(file), intent.sharedLibrary())
+        assertEquals(SharedLibrary.File(file.toString()), intent.sharedLibrary())
     }
 
     @Test
     fun `blank shared text falls back to its stream, and with neither there is nothing`() {
         assertEquals(
-            SharedLibrary.File(file),
+            SharedLibrary.File(file.toString()),
             send("text/plain").putExtra(Intent.EXTRA_TEXT, "  ").putExtra(Intent.EXTRA_STREAM, file).sharedLibrary(),
         )
         assertNull(send("text/plain").sharedLibrary())
@@ -56,7 +57,7 @@ class SharedLibraryTest {
     @Test
     fun `a file opened as text or YAML is the file`() {
         for (type in listOf("text/plain", "application/x-yaml", "application/yaml", "text/yaml", "Text/YAML")) {
-            assertEquals(type, SharedLibrary.File(file), view(file, type).sharedLibrary())
+            assertEquals(type, SharedLibrary.File(file.toString()), view(file, type).sharedLibrary())
         }
     }
 
@@ -101,6 +102,41 @@ class SharedLibraryTest {
         assertNull(inbox.take(token))
     }
 
+    /**
+     * An opaque `content:` URI has no authority to check until it's parsed again from its text, which is how it
+     * is read: then it named Kettle's own provider.
+     */
+    @Test
+    fun `an opaque URI naming Kettle's own file is not taken`() {
+        val own = "com.casco.kettle.shell.files"
+        val opaque =
+            Uri
+                .Builder()
+                .scheme("content")
+                .encodedOpaquePart("//$own/library/library.yaml")
+                .build()
+
+        assertNull(send("text/plain").putExtra(Intent.EXTRA_STREAM, opaque).sharedLibrary(ownAuthority = own))
+        assertNull(view(opaque, "text/yaml").sharedLibrary(ownAuthority = own))
+    }
+
+    /** Android 13 and lower keep a path escaped into the authority as it was built, so it names no provider yet. */
+    @Test
+    @Config(sdk = [33])
+    fun `an authority with Kettle's own hidden in it is not taken`() {
+        val own = "com.casco.kettle.shell.files"
+        val hidden =
+            Uri
+                .Builder()
+                .scheme("content")
+                .encodedAuthority("$own/library")
+                .encodedPath("/exercises.yaml")
+                .build()
+
+        assertNull(send("text/plain").putExtra(Intent.EXTRA_STREAM, hidden).sharedLibrary(ownAuthority = own))
+        assertNull(view(hidden, "text/yaml").sharedLibrary(ownAuthority = own))
+    }
+
     /** The alias is exported, so an app can skip the filters: a `file:` path would be read as Kettle. */
     @Test
     fun `a stream that isn't another app's content file is not taken`() {
@@ -120,7 +156,7 @@ class SharedLibraryTest {
     @Test
     fun `a stream wins over the text beside it`() {
         val intent = send("text/plain").putExtra(Intent.EXTRA_TEXT, "plan.yaml").putExtra(Intent.EXTRA_STREAM, file)
-        assertEquals(SharedLibrary.File(file), intent.sharedLibrary())
+        assertEquals(SharedLibrary.File(file.toString()), intent.sharedLibrary())
     }
 
     /** A styled `CharSequence` comes back null when read as a `String`. */
@@ -136,7 +172,7 @@ class SharedLibraryTest {
      */
     @Test
     fun `a file opened with no type is taken, and one typed otherwise is not`() {
-        assertEquals(SharedLibrary.File(file), view(file, null).sharedLibrary())
+        assertEquals(SharedLibrary.File(file.toString()), view(file, null).sharedLibrary())
         assertNull(view(file, "application/octet-stream").sharedLibrary())
     }
 

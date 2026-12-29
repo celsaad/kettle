@@ -9,13 +9,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.casco.kettle.domain.Library
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.ShippedContent
+import com.casco.kettle.shell.i18n.languageTag
+import com.casco.kettle.shell.i18n.readerLocale
 import com.casco.kettle.shell.list.ListHeaderRule
 import com.casco.kettle.shell.list.ListRow
 import com.casco.kettle.shell.list.ListRowSeparator
@@ -56,9 +57,9 @@ internal fun StarterPacks(
     importer: Importer,
 ) {
     val colors = KettleTheme.colors
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = readerLocale()
     val packs =
-        remember(content, locale) { content.packs().map { it.id to content.pack(it.id, locale.toLanguageTag()) } }
+        remember(content, locale) { content.packs().map { it.id to content.pack(it.id, languageTag(locale)) } }
     // A kicker rather than a heading's size: at heading size it was a peer of the rows under it, not their title.
     Column(Modifier.padding(top = Spacing.three)) {
         Text(

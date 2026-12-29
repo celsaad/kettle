@@ -1,5 +1,6 @@
 package com.casco.kettle.shell.art
 
+import com.casco.kettle.shell.files.AssetContent
 import com.casco.kettle.shell.files.ShippedContent
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -22,7 +23,7 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 class ArtCoverageTest {
     private val assets = RuntimeEnvironment.getApplication().assets
-    private val content = ShippedContent(assets)
+    private val content = ShippedContent(AssetContent(assets))
 
     private val art = JSONObject(assets.open("art.json").bufferedReader().use { it.readText() })
     private val drawn: Set<String> =

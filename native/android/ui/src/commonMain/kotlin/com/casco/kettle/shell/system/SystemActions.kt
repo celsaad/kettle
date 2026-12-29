@@ -7,6 +7,9 @@ interface SystemActions {
     /** [text] onto the clipboard; false where it refused, so a control never claims a copy that didn't happen. */
     fun copy(text: String): Boolean
 
+    /** The clipboard's text, blank when it holds none, or null where it refused to be read. */
+    fun readClipboard(): String?
+
     /** Tells a screen reader a copy landed, in [words], where the system doesn't announce copies itself. */
     fun confirmCopy(words: String)
 

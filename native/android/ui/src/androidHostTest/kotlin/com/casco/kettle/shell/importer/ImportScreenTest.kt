@@ -65,6 +65,15 @@ class ImportScreenTest : ImportHarness() {
     }
 
     @Test
+    fun `names a file's size to one decimal, half up, with a point in any language`() {
+        picked = { FilePick.Picked("exercises.yaml", 1_280, serializeLibraryYaml(current)) }
+        show()
+        press("Escolher um arquivo")
+
+        compose.onNodeWithText("1.3 KB", substring = true).assertExists()
+    }
+
+    @Test
     fun `surfaces a YAML syntax error`() {
         picksText("exercises: [\n  - id: broken")
         val files = chooseFile()

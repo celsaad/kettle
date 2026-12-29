@@ -12,6 +12,7 @@ import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSDateIntervalFormatter
 import platform.Foundation.NSLocaleMeasurementSystem
 import platform.Foundation.dateWithTimeIntervalSince1970
+import platform.Foundation.localeIdentifier
 import kotlin.time.Instant
 
 // Compiled and tested from #595; no iOS app draws with it until M8's Phase 2.
@@ -82,3 +83,6 @@ internal actual fun measuresInUsUnits(locale: PlatformLocale): Boolean =
 private const val US_MEASURES = "U.S."
 
 private const val MILLIS_PER_SECOND = 1000.0
+
+/** The identifier without its `@calendar=…`, and with a tag's hyphens. */
+actual fun languageTag(locale: PlatformLocale): String = locale.localeIdentifier.substringBefore('@').replace('_', '-')

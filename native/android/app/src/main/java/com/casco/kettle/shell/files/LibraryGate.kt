@@ -56,7 +56,7 @@ object LibraryGate {
             app.resources.configuration.locales[0]
                 .toLanguageTag()
         try {
-            val seed = { ShippedContent(app.assets).seed(language) }
+            val seed = { ShippedContent(AssetContent(app.assets)).seed(language) }
             when (val prepared = prepareLibrary(paths.library, seed, sessions = paths.sessions)) {
                 PreparedLibrary.Found -> {}
 

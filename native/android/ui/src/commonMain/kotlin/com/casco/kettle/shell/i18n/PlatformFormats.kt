@@ -44,3 +44,6 @@ expect fun firstWeekday(locale: PlatformLocale): DayOfWeek
 
 /** Whether [locale] measures in US units. */
 internal expect fun measuresInUsUnits(locale: PlatformLocale): Boolean
+
+/** [locale] as a BCP 47 tag, like `pt-BR`: how the shipped libraries' tables are looked up. */
+expect fun languageTag(locale: PlatformLocale): String

@@ -7,6 +7,7 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.accessibility.AccessibilityManager
 import com.casco.kettle.domain.RunnerCommand
+import com.casco.kettle.domain.RunnerRecovery
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.Session
 import com.casco.kettle.shell.files.StoragePaths
@@ -94,8 +95,14 @@ internal class LaunchSessionRecovery(
         }
     }
 
-    override suspend fun finish(write: suspend (Session) -> Unit): String? {
-        val found = LaunchRecovery.state.value?.found ?: return null
+    override suspend fun finish(
+        asked: RunnerRecovery.Finishable,
+        write: suspend (Session) -> Unit,
+    ): String? {
+        val found =
+            LaunchRecovery.state.value
+                ?.found
+                ?.takeIf { it.recovery == asked } ?: return null
         val app = context.applicationContext
         // Not cancelled with the prompt: a write that lands is shown only by the call that made it, so one
         // cut off after the disk would leave the session running on screen until the app's next return.

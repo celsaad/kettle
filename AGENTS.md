@@ -120,13 +120,13 @@ mistake here that cannot be fixed for anyone who has already installed it.
   under a `KettleTheme`: `Res` hands out a font nowhere else, and outside one they fall back to the
   platform's.
   `:ui` holds the screens and what they share; still in `:app` are the shell itself (#601), the
-  runner's service and session behind its screens, the widget, and Android's side of what the screens ask
-  for. Moved code keeps its
-  `com.casco.kettle.shell` package, so a `shell/…` path here can be in either module. `:ui`'s `commonMain`
-  takes nothing Android-only and never reaches back into `:app`: a platform service is an interface `:app`
-  passes in (`StoredFiles`), the ones a screen reads from a local all provided by `ShellServices`
-  (`system/ShellServices.kt`), and `expect`/`actual` is only for a gap in the language
-  (`PlatformFormats.kt`).
+  runner's service and session behind its screens, the widget, and Android's side of what the screens
+  ask for. Moved code keeps its `com.casco.kettle.shell` package, so a `shell/…` path here can be in
+  either module. `:ui`'s `commonMain` takes nothing Android-only and never reaches back into `:app`: a
+  platform service is an interface `:app` passes in (`StoredFiles`), the ones a screen reads from a
+  local all provided by `ShellServices` (`system/ShellServices.kt`), but for the system bars' icons
+  (`LocalBarIcons`), which the theme that sets them provides, and `expect`/`actual` is only for a gap
+  in the language (`PlatformFormats.kt`).
   `gradlew build` from that directory compiles, tests and lints it, and ktlint, detekt and Android
   lint hold the zero-warning rule; `gradlew ktlintFormat` is its `pnpm run format`.
   The version is `gradle.properties`' (`kettle.versionCode` / `kettle.versionName`, which `/bump`

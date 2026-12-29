@@ -65,7 +65,7 @@ fun RecoveryPrompt() {
             finish = {
                 finishing = true
                 scope.launch {
-                    failure = recoveries.finish(files::writeSession)
+                    failure = recoveries.finish(found, files::writeSession)
                     finishing = false
                 }
             },

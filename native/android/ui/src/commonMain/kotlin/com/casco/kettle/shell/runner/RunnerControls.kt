@@ -96,10 +96,14 @@ interface SessionRecovery {
     suspend fun resumed(): Boolean
 
     /**
-     * [write]s the session finished, then lets go of it and runs the finish backup (#220). Returns why the
-     * disk refused, with the session left to ask about. Not cancelled with its caller.
+     * [write]s [asked]'s session finished, then lets go of it and runs the finish backup (#220). Returns why
+     * the disk refused, with the session left to ask about. Does nothing once [asked] isn't the one held: a
+     * late tap can't finish the next session, which nobody was asked about. Not cancelled with its caller.
      */
-    suspend fun finish(write: suspend (Session) -> Unit): String?
+    suspend fun finish(
+        asked: RunnerRecovery.Finishable,
+        write: suspend (Session) -> Unit,
+    ): String?
 }
 
 /** The app's [SessionRecovery]. The prompt can't be shown without it. */

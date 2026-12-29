@@ -94,7 +94,7 @@ They earn their place here twice:
 ## When it runs
 
 **On every merge to `master`**, skipping prose-only changes (`docs/`, `site/`, `store/`, any `.md`).
-It is the only signed release build CI runs (`ci.yml`'s `gradlew build` has no upload key), so it's
+It is the only signed release build CI runs (`ci.yml`'s `gradlew assemble` has no upload key), so it's
 what catches a dependency bump breaking the signed bundle.
 
 **Manually**, when you want an `.apk` or a build at a bumped `versionCode`:
@@ -145,7 +145,7 @@ Gradle time. Nothing is written into a file, so a failed build's tree is safe to
 That holds because `android.yml` passes `--no-configuration-cache`: `gradle.properties` turns the
 configuration cache on, and with it a configuration that read the passwords is written under
 `native/android/.gradle/`. A signed build run by hand wants the same flag.
-Everywhere else — a local `:app:build`, `ci.yml`'s `gradlew build` — release builds come out
+Everywhere else — a local `:app:build`, `ci.yml`'s `gradlew assemble` — release builds come out
 unsigned, which is harmless: an unsigned file installs nowhere and Play refuses it.
 
 The debug build type signs with the committed `app/debug.keystore`, the public template key every

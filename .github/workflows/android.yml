@@ -6,7 +6,7 @@ name: Android build
 
 on:
   # Merging a PR is a push to master, and that build proves the signed release build still works,
-  # which ci.yml's `gradlew build` doesn't: it has no upload key. Skipping the prose-only merges keeps
+  # which ci.yml's `gradlew assemble` doesn't: it has no upload key. Skipping the prose-only merges keeps
   # it from running for nothing.
   push:
     branches: [master]

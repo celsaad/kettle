@@ -20,6 +20,12 @@ here, next to what it describes.
 
 ## Unreleased
 
+Nothing since 0.22.1.
+
+---
+
+## 0.22.1 — versionCode 30, 29 December 2026
+
 ### What changed
 
 - **The home-screen widget's words are centred**: the workout, its week and its equipment sit in the
@@ -27,6 +33,27 @@ here, next to what it describes.
   the end of the row, still reads from the left (#753).
 - **The home-screen widget is always dark**, instead of following your phone's light or dark setting
   (#753).
+
+### Play release notes
+
+Counted at 156 (en-US) and 175 (pt-BR), against a limit of 500. Re-count programmatically
+if you edit them rather than trusting these numbers — over-limit copy is a rejected upload, not a
+truncated one.
+
+Two blocks, as in 0.8.0 onwards: the Play listing does not carry ja-JP.
+
+```
+<en-US>
+What's new
+
+The home-screen widget looks tidier: your next workout now sits centered above Start, and the widget is always dark, whatever your phone's theme.
+</en-US>
+<pt-BR>
+Novidades
+
+O widget da tela inicial está mais bonito: seu próximo treino agora fica centralizado acima de Iniciar, e o widget é sempre escuro, seja qual for o tema do celular.
+</pt-BR>
+```
 
 ---
 

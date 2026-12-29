@@ -7,7 +7,7 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:description="@string/widget_description"
-    android:initialLayout="@layout/glance_default_loading_layout"
+    android:initialLayout="@layout/next_up_widget_loading"
     android:maxResizeWidth="420dp"
     android:maxResizeHeight="240dp"
     android:minWidth="110dp"

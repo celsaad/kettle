@@ -24,8 +24,9 @@ here, next to what it describes.
 
 - **The home-screen widget's words are centred**: the workout, its week and its equipment sit in the
   middle of the space above Start, rather than in the top corner. A wide, short widget, with Start at
-  the end of the row, still reads from the left.
-- **The home-screen widget is always dark**, instead of following your phone's light or dark setting.
+  the end of the row, still reads from the left (#753).
+- **The home-screen widget is always dark**, instead of following your phone's light or dark setting
+  (#753).
 
 ---
 

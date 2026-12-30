@@ -40,6 +40,7 @@ import com.casco.kettle.shell.reminder.reconcileReminder
 import com.casco.kettle.shell.runner.LaunchRecovery
 import com.casco.kettle.shell.runner.RunnerHost
 import com.casco.kettle.shell.runner.RunnerService
+import com.casco.kettle.shell.runner.recoverAtLaunch
 import com.casco.kettle.shell.runner.runnerStateDir
 import com.casco.kettle.shell.system.ShellServices
 import com.casco.kettle.shell.theme.LocalRunnerBars
@@ -275,7 +276,7 @@ private fun attachRunner(navigator: Navigator) {
 /** The runner's adopt (#220), on the application's context: a write may outlive the activity that asked. */
 private fun Activity.connectAdoptToLibrary() {
     val app = applicationContext
-    LibraryAdopt.adoptTargetWeight = { id, kg -> app.adoptTargetWeight(id, kg) }
+    LibraryAdopt.adoptTargetWeight = { id, kg -> DiskFiles(storagePaths(app.filesDir)).adoptTargetWeight(id, kg) }
 }
 
 /**

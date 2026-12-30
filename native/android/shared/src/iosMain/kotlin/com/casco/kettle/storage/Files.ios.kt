@@ -31,7 +31,7 @@ import platform.posix.unlink
  * JVM's `readText` decodes it with replacement characters. [decodeToString] does what the JVM does, so
  * a damaged file reads the same on both and the parser, not the reader, is what refuses it.
  */
-internal actual fun readText(path: String): String {
+actual fun readText(path: String): String {
     val fd = open(path, O_RDONLY)
     if (fd < 0) throw refusal(path)
     return try {
@@ -64,7 +64,7 @@ private fun readAll(
     }
 }
 
-internal actual fun listFileNames(dir: String): List<String> {
+actual fun listFileNames(dir: String): List<String> {
     val manager = NSFileManager.defaultManager
     val names = manager.contentsOfDirectoryAtPath(dir, error = null).orEmpty()
     return names.filterIsInstance<String>().filter { name ->
@@ -76,7 +76,7 @@ internal actual fun listFileNames(dir: String): List<String> {
     }
 }
 
-internal actual fun fileExists(path: String): Boolean = access(path, F_OK) == 0
+actual fun fileExists(path: String): Boolean = access(path, F_OK) == 0
 
 internal actual fun fileSize(path: String): Long =
     memScoped {
@@ -84,7 +84,14 @@ internal actual fun fileSize(path: String): Long =
         if (stat(path, status.ptr) == 0) status.st_size else 0
     }
 
-internal actual fun deleteFile(path: String): Boolean = unlink(path) == 0
+internal actual fun fileModifiedAt(path: String): Long =
+    memScoped {
+        val status = alloc<stat>()
+        if (stat(path, status.ptr) != 0) return 0
+        status.st_mtimespec.tv_sec * MS_PER_SECOND + status.st_mtimespec.tv_nsec / NS_PER_MS
+    }
+
+actual fun deleteFile(path: String): Boolean = unlink(path) == 0
 
 internal actual fun renameFile(
     from: String,
@@ -98,3 +105,5 @@ internal fun refusal(path: String): IOException {
 }
 
 private const val CHUNK_BYTES = 64 * 1024
+private const val MS_PER_SECOND = 1000L
+private const val NS_PER_MS = 1_000_000L

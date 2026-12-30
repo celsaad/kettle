@@ -33,6 +33,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import java.io.File
 
 /**
  * The runner's screens on the service's own [RunnerHost] and [LaunchRecovery], as the shell wires them: what
@@ -125,7 +126,7 @@ class ShellRunnerTest {
         compose.waitForIdle()
 
         assertEquals(listOf(found.recovery.finished), written)
-        assertFalse(found.stateFile.exists())
+        assertFalse(File(found.stateFile).exists())
         compose.onNodeWithText("Workout interrupted").assertDoesNotExist()
     }
 
@@ -154,7 +155,10 @@ class ShellRunnerTest {
             compose.activity.cacheDir
                 .resolve("state.json")
                 .apply { writeText("{}") }
-        return FoundRecovery(stateFile, RunnerRecovery.Prompt(first.snapshot, first.session)).also(LaunchRecovery::ask)
+        return FoundRecovery(
+            stateFile.path,
+            RunnerRecovery.Prompt(first.snapshot, first.session),
+        ).also(LaunchRecovery::ask)
     }
 }
 

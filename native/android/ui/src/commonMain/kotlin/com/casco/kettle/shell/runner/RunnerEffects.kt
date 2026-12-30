@@ -1,12 +1,12 @@
 package com.casco.kettle.shell.runner
 
-import android.util.Log
 import com.casco.kettle.domain.RunnerCue
 import com.casco.kettle.domain.RunnerEffect
 import com.casco.kettle.domain.RunnerSnapshot
 import com.casco.kettle.domain.Session
 import com.casco.kettle.shell.files.SessionWrites
 import com.casco.kettle.shell.files.Stamped
+import com.casco.kettle.shell.system.ShellLog
 import kotlinx.coroutines.runBlocking
 
 /** The session's sounds, and whether the user has them on (`sessionSounds`), asked at each cue. */
@@ -39,6 +39,7 @@ class RunnerEffects(
     val alerts: StepAlerts,
     private val backUp: () -> Unit,
     private val adopt: (exerciseId: String, weightKg: Double) -> Unit,
+    val log: ShellLog,
 ) {
     /** [effects] from one transition, with [after], the snapshot it left. */
     fun carryOut(
@@ -62,7 +63,7 @@ class RunnerEffects(
             @Suppress("TooGenericExceptionCaught") e: Exception,
         ) {
             // Any failure, not just the disk's: the session outlives a bug in one effect (#297).
-            Log.w(TAG, "An effect failed; the session runs on", e)
+            log.warn(TAG, "An effect failed; the session runs on", e)
         }
     }
 

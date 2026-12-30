@@ -28,15 +28,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import java.io.File
 
 /**
  * The running session as the service hosts it (#305): the count-in it owns, the session it starts
  * after, the timer it sleeps on, and what the screen is shown. The engine's rules are `:shared`'s
  * tests; these are about driving it on one thread and a clock.
  */
-@RunWith(RobolectricTestRunner::class)
 class RunnerSessionTest {
     @get:Rule
     val folder = TemporaryFolder()
@@ -49,7 +47,7 @@ class RunnerSessionTest {
     private val adopted = mutableListOf<Pair<String, Double>>()
     private var failCues = false
     private var failClock = false
-    private val stateFile by lazy { RunnerStateFile(folder.root.resolve("runner"), loop) }
+    private val stateFile by lazy { RunnerStateFile(folder.root.resolve("runner").path, loop, NO_LOG) }
 
     private var idleMinutes = 30
     private var failLimit = false
@@ -317,7 +315,7 @@ class RunnerSessionTest {
         assertTrue(running.snapshot.clock.paused)
         assertTrue(views.none { it is RunnerView.CountingIn })
         assertTrue(cues.isEmpty())
-        val saved = decodeRunnerSnapshot(runnerStateFileFor(stateFile.dir, running.snapshot.sessionId).readText())
+        val saved = decodeRunnerSnapshot(File(runnerStateFileFor(stateFile.dir, running.snapshot.sessionId)).readText())
         assertEquals(running.snapshot, (saved as SnapshotRead.Read).snapshot)
 
         loop.advanceBy(600_000) // paused: nothing ends by itself
@@ -398,12 +396,16 @@ class RunnerSessionTest {
         assertEquals(emptyList<Pair<String, Double>>(), adopted)
 
         val aim = SessionAim(running.snapshot.sessionId, running.snapshot.visit)
-        assertTrue(sendSessionTap(sessionControlUri(aim, SessionControl.Advance), view, session::send))
+        assertTrue(session.tap(SessionTap(aim, SessionControl.Advance)))
         assertEquals(listOf("pullups" to 25.0), adopted)
     }
 
     // A forgotten session (#723). The engine's rules for which steps wait on the user are `:shared`'s
     // RunnerIdleTest; these are about the clock the session keeps for it.
+
+    /** Sends what a card's button asks of the session on screen; whether it went. The button's URI is `:app`'s. */
+    private fun RunnerSession.tap(tap: SessionTap): Boolean =
+        tap.command((view as RunnerView.Running).snapshot.sessionId)?.let(::send) != null
 
     /** A pull-ups session counted in and on its first set, which waits on the user. */
     private fun waiting(): RunnerSession =
@@ -479,7 +481,7 @@ class RunnerSessionTest {
 
         val running = view as RunnerView.Running
         val aim = SessionAim(running.snapshot.sessionId, running.snapshot.visit)
-        assertTrue(sendSessionTap(sessionControlUri(aim, SessionControl.Advance), view, session::send))
+        assertTrue(session.tap(SessionTap(aim, SessionControl.Advance)))
         // The tap logged the first set. Its rest runs its own clock, and the next set's clock starts as
         // the rest ends by itself, 90 seconds on.
         loop.advanceBy(REST + 30 * MINUTE - 1)

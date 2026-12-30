@@ -6,20 +6,22 @@ import java.io.IOException
 import java.nio.channels.FileChannel
 import java.nio.file.StandardOpenOption
 
-internal actual fun readText(path: String): String = File(path).readText()
+actual fun readText(path: String): String = File(path).readText()
 
-internal actual fun listFileNames(dir: String): List<String> =
+actual fun listFileNames(dir: String): List<String> =
     File(dir)
         .listFiles()
         .orEmpty()
         .filter { it.isFile }
         .map { it.name }
 
-internal actual fun fileExists(path: String): Boolean = File(path).exists()
+actual fun fileExists(path: String): Boolean = File(path).exists()
 
 internal actual fun fileSize(path: String): Long = File(path).length()
 
-internal actual fun deleteFile(path: String): Boolean = File(path).delete()
+internal actual fun fileModifiedAt(path: String): Long = File(path).lastModified()
+
+actual fun deleteFile(path: String): Boolean = File(path).delete()
 
 internal actual fun renameFile(
     from: String,

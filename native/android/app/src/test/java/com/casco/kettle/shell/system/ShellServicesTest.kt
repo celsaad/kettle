@@ -44,6 +44,7 @@ import com.casco.kettle.shell.nav.shellRule
 import com.casco.kettle.shell.nav.showShell
 import com.casco.kettle.shell.runner.Cancellable
 import com.casco.kettle.shell.runner.LocalRunningSession
+import com.casco.kettle.shell.runner.NO_LOG
 import com.casco.kettle.shell.runner.PLANK
 import com.casco.kettle.shell.runner.RunnerHost
 import com.casco.kettle.shell.runner.RunnerLoop
@@ -120,7 +121,7 @@ class ShellServicesTest {
                 null,
                 loop,
                 now = { 0L },
-                effects = testEffects(RunnerStateFile(compose.activity.cacheDir, loop), writeSession = {}),
+                effects = testEffects(RunnerStateFile(compose.activity.cacheDir.path, loop, NO_LOG), writeSession = {}),
                 publish = {},
                 idleLimitMs = { 0L },
             )

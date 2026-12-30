@@ -5,6 +5,7 @@ import com.casco.kettle.domain.RunnerSnapshot
 import com.casco.kettle.domain.RunnerStep
 import com.casco.kettle.domain.WorkStep
 import com.casco.kettle.domain.upcomingStep
+import kotlin.concurrent.Volatile
 
 /** The step-end alert's title, by the kind of step that ended (#296). */
 enum class StepEndTitle { REST, HOLD, INTERVAL, TIME_UP }

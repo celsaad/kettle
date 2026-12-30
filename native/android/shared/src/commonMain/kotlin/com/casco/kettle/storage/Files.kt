@@ -8,7 +8,7 @@ package com.casco.kettle.storage
  * The file's text as UTF-8, bytes that aren't decoded as replacement characters. Throws [IOException]
  * where it is missing or can't be read.
  */
-internal expect fun readText(path: String): String
+expect fun readText(path: String): String
 
 /** [readText], or null where it is missing or can't be read. */
 internal fun readTextOrNull(path: String): String? =
@@ -19,16 +19,19 @@ internal fun readTextOrNull(path: String): String? =
     }
 
 /** The names of the regular files in [dir], empty where it doesn't exist. Unsorted: callers sort. */
-internal expect fun listFileNames(dir: String): List<String>
+expect fun listFileNames(dir: String): List<String>
 
 /** Whether anything, a directory included, is at [path]. */
-internal expect fun fileExists(path: String): Boolean
+expect fun fileExists(path: String): Boolean
 
 /** The bytes in the file at [path], or 0 where there is none. */
 internal expect fun fileSize(path: String): Long
 
+/** When the file at [path] was last written, in epoch ms, or 0 where there is none. */
+internal expect fun fileModifiedAt(path: String): Long
+
 /** Deletes the file at [path]: false where the disk refused, or there was none. */
-internal expect fun deleteFile(path: String): Boolean
+expect fun deleteFile(path: String): Boolean
 
 /** Moves the file at [from] to [to], replacing any file there: false where the disk refused. */
 internal expect fun renameFile(

@@ -14,6 +14,9 @@ import java.io.File
 class DebugOnlyIdleLimitTest {
     private val app = File(repoRoot, "native/android/app/src")
 
+    /** Every module's sources that ship, or could: RunnerHost is `:ui`'s, and anything may import it. */
+    private val sources = listOf("app", "ui", "shared").map { File(repoRoot, "native/android/$it/src") }
+
     /** Any write: `x = …`, `x += …`, or the declaration's `x: Long? = …`, but not a comparison. */
     private val write = Regex("""idleLimitOverrideMs\s*(?::[^=]*)?[-+*/]?=(?!=)""")
 
@@ -26,18 +29,19 @@ class DebugOnlyIdleLimitTest {
                 !declaration.containsMatchIn(it)
         }
 
+    /** `debug`, and the suites: `test`, `androidHostTest`, `iosTest` and their like. */
+    private fun neverShips(sourceSet: String) = sourceSet == "debug" || sourceSet.endsWith("test", ignoreCase = true)
+
     @Test
     fun `only the debug build sets the idle limit override`() {
         val shipping =
-            app
-                .walkTopDown()
-                .filter { it.isFile && it.extension == "kt" }
-                .filterNot {
-                    it.relativeTo(app).path.let { path ->
-                        path.startsWith("debug") || path.startsWith("test")
-                    }
-                }.flatMap { file -> writes(file).map { "${file.relativeTo(app).path}: ${it.trim()}" } }
-                .toList()
+            sources.flatMap { root ->
+                root
+                    .walkTopDown()
+                    .filter { it.isFile && it.extension == "kt" }
+                    .filterNot { neverShips(it.relativeTo(root).invariantSeparatorsPath.substringBefore('/')) }
+                    .flatMap { file -> writes(file).map { "${file.relativeTo(root).path}: ${it.trim()}" } }
+            }
         assertEquals(emptyList<String>(), shipping)
         // And the debug receiver is where it's set, so a rename can't leave this test checking nothing.
         assertTrue(

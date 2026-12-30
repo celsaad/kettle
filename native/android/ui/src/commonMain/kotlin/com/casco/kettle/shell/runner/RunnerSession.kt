@@ -1,6 +1,8 @@
+// `AtomicReference`: the JVM's own there, and the one common form that keeps its ordering.
+@file:OptIn(ExperimentalAtomicApi::class)
+
 package com.casco.kettle.shell.runner
 
-import android.util.Log
 import com.casco.kettle.domain.CountIn
 import com.casco.kettle.domain.LoggedUnit
 import com.casco.kettle.domain.Reslot
@@ -17,7 +19,8 @@ import com.casco.kettle.domain.reduceRunner
 import com.casco.kettle.domain.reslotRunner
 import com.casco.kettle.domain.startRunner
 import com.casco.kettle.domain.updateCountIn
-import java.util.concurrent.atomic.AtomicReference
+import kotlin.concurrent.atomics.AtomicReference
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 /**
  * One session as the service hosts it (#305): the count-in it owns (#297), then #304's engine, fed
@@ -54,6 +57,9 @@ class RunnerSession(
     /** The limit for a forgotten session in ms, 0 for Off, asked each time a deadline is worked out. */
     private val idleLimitMs: () -> Long,
 ) {
+    /** Where the session's effects log their failures, the session logs its own. */
+    private val log = effects.log
+
     private var countIn: CountIn? = null
     private var state: RunnerState? = null
     private var timer: Cancellable? = null
@@ -83,7 +89,7 @@ class RunnerSession(
      */
     fun begin(rebuilt: RunnerTransition? = null) =
         loop.post {
-            if (phase.get() == Phase.LEFT) return@post
+            if (phase.load() == Phase.LEFT) return@post
             if (rebuilt == null) {
                 countIn = CountIn(now())
                 countInStep()
@@ -95,7 +101,7 @@ class RunnerSession(
             } catch (
                 @Suppress("TooGenericExceptionCaught") e: Exception,
             ) {
-                Log.w(TAG, "Couldn't resume the session", e)
+                log.warn(TAG, "Couldn't resume the session", e)
             }
         }
 
@@ -133,7 +139,7 @@ class RunnerSession(
                 @Suppress("TooGenericExceptionCaught") e: Exception,
             ) {
                 // Never thrown out, as a command's isn't (#297): the session keeps its old pair.
-                Log.w(TAG, "Moving the session with its slot failed; it keeps its old pair", e)
+                log.warn(TAG, "Moving the session with its slot failed; it keeps its old pair", e)
             }
         }
 
@@ -150,7 +156,7 @@ class RunnerSession(
                 show(RunnerView.Idle)
             }
         }
-        return phase.get() == Phase.LEFT
+        return phase.load() == Phase.LEFT
     }
 
     /** What the runner's screen reports (#306): alerts only while it isn't showing, a flush as it goes. */
@@ -173,7 +179,7 @@ class RunnerSession(
             } catch (
                 @Suppress("TooGenericExceptionCaught") e: Exception,
             ) {
-                Log.w(TAG, "Couldn't reschedule for the new idle limit", e)
+                log.warn(TAG, "Couldn't reschedule for the new idle limit", e)
             }
         }
 
@@ -192,7 +198,7 @@ class RunnerSession(
 
     private fun countInStep() {
         // Not after a leave whose own block is still queued: no tick for a count-in already left.
-        val counting = countIn?.takeIf { phase.get() != Phase.LEFT } ?: return
+        val counting = countIn?.takeIf { phase.load() != Phase.LEFT } ?: return
         try {
             val at = now()
             val update = updateCountIn(counting, at)
@@ -213,10 +219,10 @@ class RunnerSession(
         ) {
             // Nothing has been written unless the session started, so leaving costs nothing; a session
             // that did start keeps the state settle() left it in.
-            Log.w(TAG, "The count-in failed", e)
+            log.warn(TAG, "The count-in failed", e)
             if (state == null) {
                 // Ended as a leave does, so a leave after this one still says it left.
-                phase.set(Phase.LEFT)
+                phase.store(Phase.LEFT)
                 countIn = null
                 show(RunnerView.Idle)
             }
@@ -235,7 +241,7 @@ class RunnerSession(
         } catch (
             @Suppress("TooGenericExceptionCaught") e: Exception,
         ) {
-            Log.w(TAG, "A runner command failed; the last good state stands", e)
+            log.warn(TAG, "A runner command failed; the last good state stands", e)
         }
     }
 
@@ -311,7 +317,7 @@ class RunnerSession(
      */
     private fun idleLimit(): Long =
         runCatching(idleLimitMs)
-            .onFailure { Log.w(TAG, "Couldn't read the idle limit; leaving the session open", it) }
+            .onFailure { log.warn(TAG, "Couldn't read the idle limit; leaving the session open", it) }
             .getOrDefault(0L)
 
     private fun show(view: RunnerView) {

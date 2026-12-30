@@ -20,28 +20,16 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.casco.kettle.domain.ClockAnchor
-import com.casco.kettle.domain.IDLE_END_DEFAULT_MINUTES
-import com.casco.kettle.domain.Library
-import com.casco.kettle.domain.RunnerContext
-import com.casco.kettle.domain.RunnerPlan
-import com.casco.kettle.domain.RunnerRecovery
 import com.casco.kettle.domain.RunnerStart
-import com.casco.kettle.domain.RunnerTransition
-import com.casco.kettle.domain.idleLimitMsOf
-import com.casco.kettle.domain.preferencesOrDefault
-import com.casco.kettle.domain.recoveredStart
-import com.casco.kettle.domain.resolveRunnerPlan
-import com.casco.kettle.domain.resumeRunner
-import com.casco.kettle.domain.resumedPlan
 import com.casco.kettle.shell.MainActivity
 import com.casco.kettle.shell.files.DiskFiles
 import com.casco.kettle.shell.files.LibraryAdopt
 import com.casco.kettle.shell.files.storagePaths
 import com.casco.kettle.shell.i18n.Strings
-import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.nav.routeParams
 import com.casco.kettle.shell.nav.runnerStartFrom
 import com.casco.kettle.shell.settings.backUpFinishedSession
+import com.casco.kettle.shell.system.Logcat
 import com.casco.kettle.shell.widget.NextUpWidgetRefresh
 import com.casco.kettle.storage.writeSessionFile
 import com.casco.kettle.ui.res.Res
@@ -51,7 +39,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import java.io.File
 import java.util.Locale
 
 /**
@@ -117,14 +104,19 @@ class RunnerService : Service() {
             ACTION_START -> {
                 val start = runnerStartFrom(intent.params())
                 val anyway = intent.getBooleanExtra(EXTRA_ANYWAY, false)
-                loop.post { host({ DiskFiles(paths).startOpening(start, anyway) }, refused = RunnerHost::startEnded) }
+                loop.post {
+                    host(
+                        { DiskFiles(paths).startOpening(start, anyway, Locale.getDefault(), Logcat) },
+                        refused = RunnerHost::startEnded,
+                    )
+                }
             }
 
             ACTION_RESUME -> {
                 loop.post {
                     val now = anchor.wallAt(SystemClock.elapsedRealtime())
                     host(
-                        { DiskFiles(paths).resumeOpening(now) },
+                        { DiskFiles(paths).resumeOpening(now, Locale.getDefault(), Logcat) },
                         refused = { LaunchRecovery.resumeFailed(recoveryNow()) },
                     )
                 }
@@ -138,7 +130,7 @@ class RunnerService : Service() {
         RunnerHost.release(session)
         // A start this service was sent and never got to, so the next one isn't refused for it (#318).
         RunnerHost.startEnded()
-        RunnerHost.now = System::currentTimeMillis
+        RunnerHost.now = ::wallClock
         scope.cancel()
         loop.post {
             // Again behind whatever start was already queued here: one that got past [destroyed] and
@@ -160,7 +152,7 @@ class RunnerService : Service() {
      * checks again as it takes the new one. Nothing to run stops the service, after [refused].
      */
     private fun host(
-        open: () -> Opening?,
+        open: () -> RunnerOpening?,
         refused: () -> Unit,
     ) {
         if (destroyed || session != null || RunnerHost.active != null) {
@@ -232,7 +224,7 @@ class RunnerService : Service() {
         return RunnerEffects(
             writeSession = { writeSessionFile(paths.sessions, it) },
             onSessionWritten = { written -> main.post { RunnerHost.onSessionWritten?.invoke(written) } },
-            stateFile = RunnerStateFile(runnerStateDir(noBackupFilesDir), loop),
+            stateFile = RunnerStateFile(runnerStateDir(noBackupFilesDir).path, loop, Logcat),
             sounds = cues,
             alerts =
                 StepAlerts(
@@ -244,7 +236,8 @@ class RunnerService : Service() {
                 val app = applicationContext
                 background.launch { owner()?.backedUp(app.backUpFinishedSession()) }
             },
-            adopt = LibraryAdopt::adoptLoad,
+            adopt = { exerciseId, weightKg -> LibraryAdopt.adoptLoad(exerciseId, weightKg, Logcat) },
+            log = Logcat,
         )
     }
 
@@ -352,59 +345,6 @@ class RunnerService : Service() {
     }
 }
 
-/** What the service is asked to run: [plan] to count into, or, with [rebuilt], the launch's Resume. */
-private class Opening(
-    val plan: RunnerPlan.Runnable,
-    val start: RunnerStart?,
-    val context: RunnerContext,
-    val rebuilt: RunnerTransition? = null,
-)
-
-/** [start] read against the library as it is now, so the screen and the service can't run different plans. */
-private fun DiskFiles.startOpening(
-    start: RunnerStart?,
-    anyway: Boolean,
-): Opening? {
-    val plan =
-        when (val resolved = library()?.let { resolveRunnerPlan(start, it) }) {
-            is RunnerPlan.Runnable -> resolved
-            is RunnerPlan.TooLong -> resolved.plan.takeIf { anyway }
-            else -> null
-        }
-    return plan?.let { Opening(it, start, runnerContext(it)) }
-}
-
-/**
- * The session the launch's prompt is resuming (#307), rebuilt from its snapshot, caught up to [now]
- * and paused. The plan's name and pickers come from the library as it is now; its steps are the
- * snapshot's. Null for anything else, which leaves the files as they are for the prompt's Finish.
- */
-private fun DiskFiles.resumeOpening(now: Long): Opening? {
-    val resuming = LaunchRecovery.state.value as? RecoveryState.Resuming
-    val prompt = resuming?.found?.recovery as? RunnerRecovery.Prompt ?: return null
-    val plan = resumedPlan(prompt.session, prompt.snapshot, library() ?: NO_LIBRARY)
-    val context = runnerContext(plan)
-    return Opening(plan, recoveredStart(prompt.session), context, resumeRunner(prompt, now, context))
-}
-
-/**
- * What [plan]'s sets open from: the log as it is now, which can't hold the session being run since it
- * has no end yet, and the units as the screen reads them. A log that can't be read opens every set on
- * its target rather than refusing the session: last time is a nicety, the workout isn't.
- */
-private fun DiskFiles.runnerContext(plan: RunnerPlan.Runnable): RunnerContext =
-    RunnerContext(
-        runCatching { sessionLog().logged }
-            .onFailure { Log.w(TAG, "Couldn't read the log; sets open on their targets", it) }
-            .getOrDefault(emptyList()),
-        preferencesOrDefault(preferences(), deviceUnitSystem(Locale.getDefault())).unitSystem,
-        plan.loadsSetByProgram,
-    )
-
-/** What the launch's prompt would find now, for one put back up after a resume failed (#307). */
-private fun Context.recoveryNow(): FoundRecovery? =
-    findRunnerRecovery(runnerStateDir(noBackupFilesDir), File(storagePaths(filesDir).sessions))
-
 /** What the shade shows for the instant before the plan has resolved. */
 private fun Context.placeholder(): Notification {
     val content =
@@ -458,16 +398,5 @@ private const val ONGOING_ID = 3051
 private const val ALERT_ID = 3052
 private const val SOUNDS_TIMEOUT_MS = 1000L
 
-/** What a resume names its workout from when the library can't be read: the snapshot still has every step. */
-private val NO_LIBRARY = Library(1, emptyList(), emptyList(), emptyList())
 private const val WAKE_LOCK_CEILING_MS = 6 * 60 * 60 * 1000L
 private const val TAG = "RunnerService"
-
-/**
- * A forgotten session's limit in ms: the debug build's [override] while set (#744), which beats Settings'
- * Off too, else Settings' minutes, read only then, else the default where there's no preferences file.
- */
-internal fun idleLimitMs(
-    override: Long?,
-    minutes: () -> Int?,
-): Long = override ?: idleLimitMsOf(minutes() ?: IDLE_END_DEFAULT_MINUTES)

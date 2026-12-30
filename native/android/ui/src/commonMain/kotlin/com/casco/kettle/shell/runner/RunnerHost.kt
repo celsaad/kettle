@@ -1,20 +1,25 @@
+// `AtomicReference`: the JVM's own there, and the one common form that keeps its ordering.
+@file:OptIn(ExperimentalAtomicApi::class)
+
 package com.casco.kettle.shell.runner
 
-import android.content.Context
-import androidx.core.content.ContextCompat
 import com.casco.kettle.domain.RunnerCommand
-import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.Session
 import com.casco.kettle.shell.files.Stamped
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlin.concurrent.Volatile
+import kotlin.concurrent.atomics.AtomicReference
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.time.Clock
 
 /**
  * The running session, for the life of the process (#297): what the runner's screen observes and
- * sends commands to, whichever activity it's in, since [RunnerService] outlives any of them. One
- * session at a time: a runner opened while one runs attaches to it and its start is ignored.
+ * sends commands to, whatever shows it, since what hosts the session (Android's `RunnerService`)
+ * outlives any screen. One session at a time: a runner opened while one runs attaches to it and its
+ * start is ignored.
  */
 object RunnerHost {
     private val views = MutableStateFlow<RunnerView>(RunnerView.Idle)
@@ -22,19 +27,15 @@ object RunnerHost {
     /** Changes only on transitions (#295). */
     val view: StateFlow<RunnerView> = views.asStateFlow()
 
-    /** The service's, while it runs one. Set only by [adopt], cleared only by [release]. */
-    @Volatile internal var session: RunnerSession? = null
-        private set
-
     /**
-     * From [open] sending the start until the session it made first shows, or the service gives up
-     * (#318): the ~100 ms, up to the sounds' timeout, when nothing the screen can see says a session
-     * is coming, so [active] can't be what refuses a second start. Under [lock], since the main thread
-     * and the runner's both move it.
+     * The session and the start before it, as one value moved in one step ([move]), since the main thread
+     * and the runner's both move it: a leave sees the start on its way or the session it became, never
+     * neither.
      */
-    private var pending = PendingStart.NONE
+    private val held = AtomicReference(Held(null, PendingStart.NONE))
 
-    private val lock = Any()
+    /** The host's, while it runs one. Set only by [adopt], cleared only by [release]. */
+    val session: RunnerSession? get() = held.load().session
 
     @Volatile private var runnerVisible = false
 
@@ -63,23 +64,16 @@ object RunnerHost {
     val runningSessionId: String? get() = (views.value as? RunnerView.Running)?.session?.id
 
     /**
-     * Starts [start] in the service, which counts in and resolves it again itself, or attaches to
-     * the session already running and ignores [start]. Called from the visible runner, which is what
-     * lets a foreground service start (#293). [anyway] is "Start anyway" on a workout too long to run
-     * in full. Refused while a start is already on its way, whoever asked for it (#318).
+     * Has [send] ask the runner's host for a session, unless one runs, which the caller attaches to
+     * instead, or a start is already on its way, whoever asked for it (#318), or the launch's prompt is
+     * still unanswered (#307). A [send] that throws is a start that came to nothing.
      */
-    fun open(
-        context: Context,
-        start: RunnerStart?,
-        anyway: Boolean = false,
-    ) {
-        synchronized(lock) {
-            if (pending != PendingStart.NONE || active != null || LaunchRecovery.state.value != null) return
-            pending = PendingStart.SENT
+    fun open(send: () -> Unit) {
+        held.move {
+            if (it.pending != PendingStart.NONE || active != null || LaunchRecovery.state.value != null) return
+            it.copy(pending = PendingStart.SENT)
         }
-        runCatching { ContextCompat.startForegroundService(context, RunnerService.startIntent(context, start, anyway)) }
-            .onFailure { startEnded() }
-            .getOrThrow()
+        runCatching(send).onFailure { startEnded() }.getOrThrow()
     }
 
     fun send(command: RunnerCommand) {
@@ -91,15 +85,12 @@ object RunnerHost {
      * A leave before the service has a session is held for it (#318).
      */
     fun leave(): Leave {
-        val current =
-            synchronized(lock) {
-                if (pending == PendingStart.SENT || pending == PendingStart.LEFT) {
-                    pending = PendingStart.LEFT
-                    return Leave.GONE
-                }
-                session
+        val before =
+            held.move {
+                if (it.pending == PendingStart.SENT) it.copy(pending = PendingStart.LEFT) else it
             }
-        return if (current == null || current.leave()) Leave.GONE else Leave.RUNNING
+        if (before.pending == PendingStart.SENT || before.pending == PendingStart.LEFT) return Leave.GONE
+        return if (before.session?.leave() != false) Leave.GONE else Leave.RUNNING
     }
 
     /** What the runner's screen reports as it comes and goes (#306), held for a session started after. */
@@ -113,35 +104,33 @@ object RunnerHost {
         views.update { if (it is RunnerView.Completed) RunnerView.Idle else it }
     }
 
-    internal val visible: Boolean get() = runnerVisible
+    val visible: Boolean get() = runnerVisible
 
     /**
      * The service's new session, made the one the screen talks to and the start it answers over; a
      * leave held for it is applied now. False, adopting nothing, while one is already held: checked
      * on the runner's thread, which is the only one that adopts, so two starts can't begin two (#318).
      */
-    internal fun adopt(created: RunnerSession): Boolean {
-        val heldLeave =
-            synchronized(lock) {
-                if (session != null || active != null) return false
-                session = created
-                val held = pending == PendingStart.LEFT
+    fun adopt(created: RunnerSession): Boolean {
+        val before =
+            held.move {
+                if (it.session != null || active != null) return false
                 // Still starting until it first shows: a resume, which [open] didn't send, has none.
-                if (pending != PendingStart.NONE) pending = PendingStart.ADOPTED
-                held
+                val starting = it.pending != PendingStart.NONE
+                Held(created, if (starting) PendingStart.ADOPTED else PendingStart.NONE)
             }
-        if (heldLeave) created.leave()
+        if (before.pending == PendingStart.LEFT) created.leave()
         return true
     }
 
     /** [owned] is over with its service: no longer the session, unless a newer one already is. */
-    internal fun release(owned: RunnerSession?) {
-        synchronized(lock) { if (session === owned) session = null }
+    fun release(owned: RunnerSession?) {
+        held.move { if (it.session === owned) it.copy(session = null) else it }
     }
 
     /** The start [open] sent came to nothing (no plan, no foreground) or the service is gone. */
-    internal fun startEnded() {
-        synchronized(lock) { pending = PendingStart.NONE }
+    fun startEnded() {
+        held.move { it.copy(pending = PendingStart.NONE) }
     }
 
     /**
@@ -149,14 +138,14 @@ object RunnerHost {
      * a leave before the count-in has shown anything publishes Idle over Idle, which the service's
      * collector never sees, so without this the service stayed up behind Home with nothing to run.
      */
-    internal fun publisher(
+    fun publisher(
         owner: () -> RunnerSession?,
         stop: () -> Unit,
     ): (RunnerView) -> Unit =
         { view ->
             if (session === owner()) {
                 // Its first view, whatever it is, is the start answered: [active] or Idle say the rest.
-                synchronized(lock) { if (pending == PendingStart.ADOPTED) pending = PendingStart.NONE }
+                held.move { if (it.pending == PendingStart.ADOPTED) it.copy(pending = PendingStart.NONE) else it }
                 publish(view)
                 if (view == RunnerView.Idle) stop()
             }
@@ -168,8 +157,7 @@ object RunnerHost {
      * 0:00 for as long as the correction before it ended, or ended it with time still showing. The wall
      * clock while no service runs, when there's nothing timed to draw.
      */
-    @Volatile var now: () -> Long = System::currentTimeMillis
-        internal set
+    @Volatile var now: () -> Long = ::wallClock
 
     /**
      * A completion only ever follows a session that's active or already complete, so one arriving while
@@ -179,10 +167,35 @@ object RunnerHost {
      * that answer, which carries an outcome: a completion still pending can follow Idle, when a resume
      * after process death finds the last step ran out during the kill (#307).
      */
-    internal fun publish(view: RunnerView) {
+    fun publish(view: RunnerView) {
         // In one step: this runs on the runner's thread and dismiss() on the main one, and a separate read
         // and write let a Done land between them and the stale completion back in.
         views.update { if (view.isBackupAnswer() && it == RunnerView.Idle) it else view }
+    }
+}
+
+/** The clock [RunnerHost.now] reads while no session is hosted. */
+fun wallClock(): Long = Clock.System.now().toEpochMilliseconds()
+
+/** The session [RunnerHost] holds, and the start on its way to being one. */
+private data class Held(
+    val session: RunnerSession?,
+    /**
+     * From [RunnerHost.open] sending the start until the session it made first shows, or the host gives up
+     * (#318): the ~100 ms, up to the sounds' timeout, when nothing the screen can see says a session is
+     * coming, so [RunnerHost.active] can't be what refuses a second start.
+     */
+    val pending: PendingStart,
+)
+
+/**
+ * Moves this to what [next] makes of it, in one step, and returns what it was before. Run again where
+ * another thread moved it meanwhile, so [next] reads and does nothing else.
+ */
+private inline fun AtomicReference<Held>.move(next: (Held) -> Held): Held {
+    while (true) {
+        val before = load()
+        if (compareAndSet(before, next(before))) return before
     }
 }
 

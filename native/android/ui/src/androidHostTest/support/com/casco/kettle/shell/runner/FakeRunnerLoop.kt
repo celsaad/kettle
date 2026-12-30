@@ -2,6 +2,8 @@ package com.casco.kettle.shell.runner
 
 import com.casco.kettle.domain.RunnerCue
 import com.casco.kettle.domain.Session
+import com.casco.kettle.shell.system.ShellLog
+import com.casco.kettle.storage.listFileNames
 
 /**
  * [RunnerLoop] on a virtual clock: a post runs at once, a delayed one when [advanceBy] reaches it.
@@ -80,7 +82,11 @@ internal fun testEffects(
     alerts = StepAlerts(post = {}, cancel = {}, postIdleEnd = {}),
     backUp = backUp,
     adopt = adopt,
+    log = NO_LOG,
 )
+
+/** A log nobody reads. */
+internal val NO_LOG = ShellLog { _, _, _ -> }
 
 private val SILENT =
     object : CueSounds {
@@ -90,4 +96,4 @@ private val SILENT =
     }
 
 /** Whether a state file has been written and not since deleted, for whichever session. */
-internal fun RunnerStateFile.written(): Boolean = dir.listFiles().orEmpty().any { sessionIdOfStateFile(it) != null }
+internal fun RunnerStateFile.written(): Boolean = listFileNames(dir).any { sessionIdOfStateFile(it) != null }

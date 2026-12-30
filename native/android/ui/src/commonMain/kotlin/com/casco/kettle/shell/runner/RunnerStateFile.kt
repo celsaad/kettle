@@ -1,10 +1,12 @@
 package com.casco.kettle.shell.runner
 
-import android.util.Log
 import com.casco.kettle.domain.RunnerSnapshot
 import com.casco.kettle.domain.encodeRunnerSnapshot
+import com.casco.kettle.shell.system.ShellLog
+import com.casco.kettle.shell.system.warn
+import com.casco.kettle.storage.deleteFile
+import com.casco.kettle.storage.fileExists
 import com.casco.kettle.storage.writeAtomically
-import java.io.File
 
 /**
  * The running session's state file (#295): the snapshot as versioned JSON, so a session the process
@@ -19,8 +21,9 @@ import java.io.File
  * running in memory (#297): losing the rebuild is a smaller cost than losing the workout.
  */
 class RunnerStateFile(
-    val dir: File,
+    val dir: String,
     private val loop: RunnerLoop,
+    private val log: ShellLog,
     private val debounceMs: Long = DEBOUNCE_MS,
 ) {
     private var pending: RunnerSnapshot? = null
@@ -50,7 +53,7 @@ class RunnerStateFile(
     fun delete(sessionId: String) {
         dropPending()
         val file = runnerStateFileFor(dir, sessionId)
-        if (file.exists() && !file.delete()) Log.w(TAG, "Couldn't delete the runner's state file")
+        if (fileExists(file) && !deleteFile(file)) log.warn(TAG, "Couldn't delete the runner's state file")
     }
 
     private fun dropPending() {
@@ -61,33 +64,25 @@ class RunnerStateFile(
 
     private fun write(snapshot: RunnerSnapshot) {
         try {
-            writeAtomically(runnerStateFileFor(dir, snapshot.sessionId).path, encodeRunnerSnapshot(snapshot))
+            writeAtomically(runnerStateFileFor(dir, snapshot.sessionId), encodeRunnerSnapshot(snapshot))
         } catch (
             @Suppress("TooGenericExceptionCaught") e: Exception,
         ) {
             // Any failure, not just the disk's: the debounced write runs from its own timer, outside the
             // effects' guard, so nothing else would catch it (#297).
-            Log.w(TAG, "Couldn't write the runner's state file; the session runs on in memory", e)
+            log.warn(TAG, "Couldn't write the runner's state file; the session runs on in memory", e)
         }
     }
 }
 
-/**
- * Where the state files live: app-private and outside Auto Backup, since restoring a running
- * session's state onto another phone would offer to resume a workout nobody is doing. Named in one
- * place for the recovery at launch (#307) to read.
- */
-fun runnerStateDir(noBackupFilesDir: File): File = noBackupFilesDir.resolve("runner")
-
 /** Session [sessionId]'s state file in [dir]. Session ids already name files (`sessions/<id>.yaml`). */
 fun runnerStateFileFor(
-    dir: File,
+    dir: String,
     sessionId: String,
-): File = dir.resolve("$sessionId$STATE_SUFFIX")
+): String = "$dir/$sessionId$STATE_SUFFIX"
 
-/** The session [file] is the state file of, or null for anything else in the directory. */
-internal fun sessionIdOfStateFile(file: File): String? =
-    file.name.takeIf { file.isFile && it.endsWith(STATE_SUFFIX) }?.removeSuffix(STATE_SUFFIX)
+/** The session the file called [name] is the state file of, or null for anything else in the directory. */
+fun sessionIdOfStateFile(name: String): String? = name.takeIf { it.endsWith(STATE_SUFFIX) }?.removeSuffix(STATE_SUFFIX)
 
 // Not `.json.partial`, which is `writeAtomically`'s temporary: a reader must never take one for a state file.
 private const val STATE_SUFFIX = ".json"

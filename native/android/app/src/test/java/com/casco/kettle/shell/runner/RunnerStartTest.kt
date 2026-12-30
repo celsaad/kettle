@@ -30,7 +30,7 @@ class RunnerStartTest {
     private val app = ApplicationProvider.getApplicationContext<Application>()
     private val loop = FakeRunnerLoop()
     private val written = mutableListOf<Session>()
-    private val stateFile by lazy { RunnerStateFile(folder.root.resolve("runner"), loop) }
+    private val stateFile by lazy { RunnerStateFile(folder.root.resolve("runner").path, loop, NO_LOG) }
     private var stops = 0
 
     @After

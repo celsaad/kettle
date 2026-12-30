@@ -6,8 +6,8 @@ plus a local session log, one file per session. No server, no account.
 ## Commands
 
 **Node is here for oxfmt alone**, and its package manager is pnpm: `pnpm install`, never
-`npm install`, which ignores the lockfile. Everything else, every test included, is Gradle's, run from
-`native/android`.
+`npm install`, which ignores the lockfile. Everything else is Gradle's, run from `native/android`,
+and every test but the iPhone app's launch tests, which are `xcodebuild`'s (`native/ios/`, below).
 
 - `pnpm run format` — oxfmt, over `site/`, the JSON and the corpus. Run it instead of matching
   the style by hand, and never reach for `pnpm dlx prettier`, which has no config here and would

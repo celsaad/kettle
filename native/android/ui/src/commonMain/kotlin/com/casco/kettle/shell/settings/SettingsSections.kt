@@ -102,8 +102,8 @@ internal fun Units(
 
 /**
  * The two on-or-off settings as switches (#416), as the board draws them, under one heading: the
- * session's sounds and the rest-day reminder, which goes, from the heading
- * too, where [onReminder] is null.
+ * session's sounds and the rest-day reminder, which goes, from the heading too, where [onReminder] is
+ * null.
  */
 @Composable
 internal fun Switches(

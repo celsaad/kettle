@@ -60,7 +60,7 @@ scripts/native-dev.sh                            # build the .dev app, install i
 ```
 
 The iPhone app is `native/ios/Kettle.xcodeproj`, on a Mac with Xcode 27.3: open it and run it on a
-simulator. It builds the Kotlin itself. It browses and edits a library so far, and can't run a workout yet.
+simulator. It builds the Kotlin itself.
 
 The repo root is a small Node project as well, for one tool: oxfmt, which formats the site and the
 JSON.
@@ -78,7 +78,8 @@ content/                the shipped seed library, the content packs and the exer
 locales/                the en / pt / ja locale bundles
 theme.json              the theme's tokens, with theme-notes.md beside it for what JSON can't hold
 conformance/            the format's behaviour as data: YAML inputs and golden outputs
-native/android/         the app, and every test
+native/android/         the app, its Kotlin for both platforms, and all but the iPhone launch tests
+native/ios/             the Xcode project that opens it on an iPhone, and its launch tests
 site/                   the public landing site (GitHub Pages), static HTML, no build step
 store/                  Play listing copy and generated store graphics
 ```

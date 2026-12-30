@@ -9,7 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/** Foundation's half of `PlatformFormats`, which no iOS app calls yet: Android's is held by the screens' suites. */
+/** Foundation's half of `PlatformFormats`. Android's is held by the screens' suites, which run on it. */
 class PlatformFormatsTest {
     private val en = NSLocale("en_US")
     private val pt = NSLocale("pt_BR")

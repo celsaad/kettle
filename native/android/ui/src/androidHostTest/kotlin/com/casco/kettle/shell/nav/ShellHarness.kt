@@ -12,7 +12,6 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
-import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.RunnerRecovery
 import com.casco.kettle.domain.Session
 import com.casco.kettle.shell.files.LatestFiles
@@ -76,18 +75,11 @@ private fun GestureBack(
     onBack: suspend (progress: Flow<Float>) -> Unit,
 ) = PredictiveBackHandler(enabled) { events -> onBack(events.map { it.progress }) }
 
-/** The window's group by the breakpoints the app's reading is held to (`WindowGroupTest`). */
+/** The window's group, as `:ios` reads it. */
 @Composable
 private fun windowGroup(): WindowGroup {
     val size = LocalWindowInfo.current.containerSize
-    val (width, height) = with(LocalDensity.current) { size.width.toDp() to size.height.toDp() }
-    val group =
-        when {
-            width >= WIDE_WIDTH_DP.dp -> WidthGroup.Wide
-            width >= MEDIUM_WIDTH_DP.dp -> WidthGroup.Medium
-            else -> WidthGroup.Compact
-        }
-    return WindowGroup(group, short = height < 480.dp)
+    return with(LocalDensity.current) { windowGroupOf(size.width.toDp(), size.height.toDp()) }
 }
 
 private object NothingToRecover : SessionRecovery {

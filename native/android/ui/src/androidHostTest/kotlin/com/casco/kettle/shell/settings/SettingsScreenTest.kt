@@ -62,15 +62,16 @@ class SettingsScreenTest {
 
     private fun show(
         preferences: Preferences? = withFolder(null),
-        supporter: SupporterState = SupporterState.EMPTY,
+        supporter: SupporterState? = SupporterState.EMPTY,
         reads: CoroutineDispatcher = Dispatchers.Unconfined,
         version: String? = "9.9.9",
+        actions: SettingsActions = this.actions.settings,
     ) {
         files.stored = preferences
         latest = LatestFiles(files, CoroutineScope(reads), io = Dispatchers.Unconfined).apply { reread() }
         compose.setContent {
             KettleTheme(darkTheme = false) {
-                SettingsScreen(latest, FixedSupporter(supporter), version, actions.settings)
+                SettingsScreen(latest, supporter?.let(::FixedSupporter), version, actions)
             }
         }
     }
@@ -89,6 +90,24 @@ class SettingsScreenTest {
     private val isSwitch = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
 
     private val isButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
+
+    // what a platform without a tip jar or a reminder leaves out (#769)
+
+    @Test
+    fun `no tip jar leaves no Support row, and the rest of the block stays`() {
+        show(supporter = null)
+
+        missing("Apoie o Kettle")
+        text("Escrever para o desenvolvedor").assertExists()
+    }
+
+    @Test
+    fun `no reminder leaves its switch out, and Sounds stays`() {
+        show(actions = with(actions.settings) { SettingsActions(contact, null, open, idleEndChanged) })
+
+        missing("Lembrete para voltar a treinar")
+        sounds().assertExists()
+    }
 
     // session sounds
 

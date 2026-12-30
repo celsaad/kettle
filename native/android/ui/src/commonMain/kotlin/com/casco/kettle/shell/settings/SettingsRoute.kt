@@ -22,15 +22,17 @@ fun SettingsRoute() {
         remember(files, navigator, app, system, runner, askNotifications) {
             SettingsActions(
                 ContactActions(openLink = system::openLink, copy = system::copy),
-                ReminderActions(
-                    askNotifications = askNotifications,
-                    // Kept in step with the setting just written, once the log has been read (#236): before the
-                    // first read there's no newest session to anchor on, and that read reconciles instead.
-                    changed = { preferences -> files.sessionLog?.let { app.reconcileReminder(it, preferences) } },
-                ),
+                app.reminder?.let { reminder ->
+                    ReminderActions(
+                        askNotifications = askNotifications,
+                        // Kept in step with the setting just written, once the log has been read (#236): before the
+                        // first read there's no newest session to anchor on, and that read reconciles instead.
+                        changed = { preferences -> files.sessionLog?.let { reminder.reconcile(it, preferences) } },
+                    )
+                },
                 open = navigator::push,
                 idleEndChanged = runner::idleEndChanged,
             )
         }
-    SettingsScreen(files, app.supporter, app.version, actions)
+    SettingsScreen(files, app.tips?.supporter, app.version, actions)
 }

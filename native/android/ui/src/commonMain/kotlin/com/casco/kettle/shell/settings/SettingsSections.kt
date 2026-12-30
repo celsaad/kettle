@@ -102,20 +102,22 @@ internal fun Units(
 
 /**
  * The two on-or-off settings as switches (#416), as the board draws them, under one heading: the
- * session's sounds and the rest-day reminder.
+ * session's sounds and the rest-day reminder, which goes, from the heading too, where [onReminder] is
+ * null.
  */
 @Composable
 internal fun Switches(
     preferences: Preferences,
     onSounds: (Boolean) -> Unit,
-    onReminder: (Boolean) -> Unit,
-) = Section(Res.string.settings_switches) {
+    onReminder: ((Boolean) -> Unit)?,
+) = Section(if (onReminder == null) Res.string.settings_sounds else Res.string.settings_switches) {
     SwitchRow(
         stringResource(Res.string.settings_sounds),
         stringResource(Res.string.settings_soundsNote),
         preferences.sessionSounds,
         onSounds,
     )
+    if (onReminder == null) return@Section
     SwitchRow(
         stringResource(Res.string.settings_reminder),
         pluralText(Res.plurals.settings_reminderNote, Res.string.settings_reminderNote_zero, REST_DAY_REMINDER_DAYS),
@@ -163,15 +165,24 @@ internal fun YourFile(open: () -> Unit) =
 /**
  * Kettle: Support, then the two ways to reach the developer, as the board draws them in one block. The
  * supporter count is read from the file each time Settings opens or shows again, since native is its
- * writer (#188).
+ * writer (#188). A null [supporter] is no tip jar, and no Support row.
  */
 @Composable
 internal fun KettleSection(
-    supporter: SupporterFile,
+    supporter: SupporterFile?,
     version: String?,
     contact: ContactActions,
     openSupport: () -> Unit,
 ) = Section(Res.string.settings_kettle) {
+    if (supporter != null) SupportRow(supporter, openSupport)
+    Contact(version, contact)
+}
+
+@Composable
+private fun SupportRow(
+    supporter: SupporterFile,
+    open: () -> Unit,
+) {
     var tipped by remember { mutableStateOf(false) }
     // Again each time Settings shows from under the Support sheet a tip was made in: it stays composed there.
     val uncovered = LocalUncovered.current
@@ -179,9 +190,8 @@ internal fun KettleSection(
     ActionRow(
         stringResource(Res.string.support_row),
         stringResource(if (tipped) Res.string.support_rowDetailTipped else Res.string.support_rowDetail),
-        onClick = openSupport,
+        onClick = open,
     )
-    Contact(version, contact)
 }
 
 /**

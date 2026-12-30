@@ -2,9 +2,9 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 
 // The Compose Multiplatform UI both apps share (M8, #407): the shell, its back stack, every screen, the
-// theme and `Res`. `:app` hosts it on Android, and the iOS app will in Phase 2.
-// Only `:app`'s platform pieces stay behind, reached through interfaces it passes in, so nothing
-// Android-only may enter `commonMain`; the iOS targets are here from the first PR to hold that.
+// theme and `Res`. `:app` hosts it on Android and `:ios` on the iPhone. Only their
+// platform pieces stay behind, reached through interfaces they pass in, so nothing Android-only may
+// enter `commonMain`, which the iOS targets hold.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)

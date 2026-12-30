@@ -1,0 +1,5 @@
+// The launch test's target.
+GENERATE_INFOPLIST_FILE = YES
+PRODUCT_NAME = $(TARGET_NAME)
+PRODUCT_BUNDLE_IDENTIFIER = com.casco.kettle.uitests
+TEST_TARGET_NAME = Kettle

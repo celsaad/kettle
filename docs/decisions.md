@@ -1099,9 +1099,10 @@ decision assembled across several commits. Open work belongs in the sections at 
   scales linearly to a 1.8× cap; native text editing is experimental). Three things follow and
   shouldn't be re-litigated per screen:
 
-  - **SwiftUI only as islands**, where Apple requires it or does it clearly better: the iOS sheet
-    (SwiftUI's `.sheet` hosting Compose, which is why a Compose sheet, #229, stays optional) and any
-    future Live Activity.
+  - **SwiftUI only as islands**, where Apple requires it or does it clearly better: any future Live
+    Activity. The sheet was to be one, and #763's prototype turned that around: **iOS draws Kettle's own
+    Compose sheet**, since Apple's needs a second composition per sheet and code to keep UIKit's
+    presentations matching the back stack, and can't uncover a sheet under a page swiped away.
   - **Swift sees a thin hand-written Kotlin facade** over the default Obj-C export. SKIE and Swift
     export were both considered: SKIE because every Kotlin upgrade would wait on it, Swift export
     because it is alpha. Neither is needed for a facade this small.

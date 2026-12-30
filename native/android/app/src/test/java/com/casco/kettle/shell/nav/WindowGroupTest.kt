@@ -1,15 +1,21 @@
 package com.casco.kettle.shell.nav
 
+import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /** The plan's size groups at their edges (#683): widths at 600 and 840dp, short under 480dp tall. */
 class WindowGroupTest {
+    /** Android's reading of the window, which the one from its size alone, the iPhone's, has to agree with. */
     private fun group(
         widthDp: Int,
         heightDp: Int,
-    ) = windowGroupOf(WindowSizeClass(minWidthDp = widthDp, minHeightDp = heightDp))
+    ): WindowGroup {
+        val group = windowGroupOf(WindowSizeClass(minWidthDp = widthDp, minHeightDp = heightDp))
+        assertEquals(group, windowGroupOf(widthDp.dp, heightDp.dp))
+        return group
+    }
 
     @Test
     fun `widths split at 600 and 840dp`() {

@@ -89,7 +89,8 @@ class ReminderActions(
  */
 class SettingsActions(
     val contact: ContactActions,
-    val reminder: ReminderActions,
+    /** Null on a platform that posts no rest-day reminder, where its switch would promise what can't work. */
+    val reminder: ReminderActions?,
     val open: (Route) -> Unit,
     val idleEndChanged: () -> Unit,
 )
@@ -100,13 +101,14 @@ class SettingsActions(
  * [files], so one setting can't drop another.
  *
  * Preferences only since #416: Appearance and Units, the two switches, one row to Your file, which
- * holds export, import and the backup folder since #413, and the Kettle rows. [version] is the app's,
- * printed at the foot and prefilled in the mail subject.
+ * holds export, import and the backup folder since #413, and the Kettle rows. [supporter] is null where
+ * there is no tip jar, and so no Support row. [version] is the app's, printed at the foot and prefilled in
+ * the mail subject.
  */
 @Composable
 fun SettingsScreen(
     files: LatestFiles,
-    supporter: SupporterFile,
+    supporter: SupporterFile?,
     version: String?,
     actions: SettingsActions,
 ) {
@@ -158,11 +160,14 @@ private fun PreferenceSections(
     Switches(
         preferences,
         onSounds = { on -> save.launch { it.copy(sessionSounds = on) } },
-        onReminder = { on ->
-            save.launch({ it.copy(restDayReminder = on) }) { written -> reminder.changed(written.preferences) }
-            // Asked here and nowhere else (#221): the reminder is the only thing that posts on its own.
-            if (on) reminder.askNotifications()
-        },
+        onReminder =
+            reminder?.let {
+                { on ->
+                    save.launch({ it.copy(restDayReminder = on) }) { written -> reminder.changed(written.preferences) }
+                    // Asked here and nowhere else (#221): the reminder is the only thing that posts on its own.
+                    if (on) reminder.askNotifications()
+                }
+            },
     )
     IdleEnd(preferences.idleEndMinutes) { chosen ->
         // Once written, since the running session, if one, reads the limit from the file.

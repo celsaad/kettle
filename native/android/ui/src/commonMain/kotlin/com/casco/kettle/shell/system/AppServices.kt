@@ -15,19 +15,31 @@ interface AppServices {
 
     val content: ShippedContent
 
-    val supporter: SupporterFile
+    /** The tip jar, or null where the platform has no store for it, and Settings then has no Support row. */
+    val tips: TipServices?
 
-    /** A store connection of its own, which whoever asks for it closes. */
-    fun tipBilling(): TipBilling
-
-    /** Sets, moves or clears the rest-day reminder's alarm, by [log]'s newest session and the setting. */
-    fun reconcileReminder(
-        log: SessionLog,
-        preferences: Preferences,
-    )
+    /** The rest-day reminder, or null where the platform doesn't post one, and Settings then has no switch. */
+    val reminder: ReminderService?
 
     /** The file another app shared, at the platform's own [uri] for it, read off the main thread. */
     suspend fun readShared(uri: String): FilePick
+}
+
+/** What Support stands on ([AppServices.tips]). */
+interface TipServices {
+    val supporter: SupporterFile
+
+    /** A store connection of its own, which whoever asks for it closes. */
+    fun billing(): TipBilling
+}
+
+/** The rest-day reminder's alarm ([AppServices.reminder]). */
+fun interface ReminderService {
+    /** Sets, moves or clears it, by [log]'s newest session and the setting. */
+    fun reconcile(
+        log: SessionLog,
+        preferences: Preferences,
+    )
 }
 
 /** The app's [AppServices]. A screen that reads it can't be shown without them. */

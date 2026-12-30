@@ -1,0 +1,4 @@
+// The iOS app's version, which /bump moves. The name is the one every platform shares, CHANGELOG.md's
+// heading; the build number is iOS's own, raised only when iOS ships.
+MARKETING_VERSION = 0.22.1
+CURRENT_PROJECT_VERSION = 1

@@ -1,0 +1,11 @@
+#include "Shared.xcconfig"
+
+// Beside a released Kettle rather than over it, as Android's debug build is.
+KETTLE_BUNDLE_ID = com.casco.kettle.dev
+KETTLE_NAME = Kettle Dev
+
+ONLY_ACTIVE_ARCH = YES
+ENABLE_TESTABILITY = YES
+SWIFT_OPTIMIZATION_LEVEL = -Onone
+GCC_OPTIMIZATION_LEVEL = 0
+DEBUG_INFORMATION_FORMAT = dwarf

@@ -1,0 +1,270 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4B45544C000000000000000A /* content in Resources */ = {isa = PBXBuildFile; fileRef = 4B45544C0000000000000009 /* content */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4B45544C0000000000000014 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4B45544C0000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4B45544C000000000000000B;
+			remoteInfo = Kettle;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		4B45544C0000000000000004 /* Kettle.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kettle.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4B45544C0000000000000005 /* KettleUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KettleUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4B45544C0000000000000009 /* content */ = {isa = PBXFileReference; lastKnownFileType = folder; name = content; path = ../../content; sourceTree = SOURCE_ROOT; };
+		4B45544C0000000000000024 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
+		4B45544C0000000000000025 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		4B45544C0000000000000026 /* build-kit.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "build-kit.sh"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		4B45544C0000000000000006 /* Kettle */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Kettle; sourceTree = "<group>"; };
+		4B45544C0000000000000007 /* KettleUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = KettleUITests; sourceTree = "<group>"; };
+		4B45544C0000000000000027 /* Config */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Config; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4B45544C000000000000000E /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4B45544C0000000000000012 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4B45544C0000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				4B45544C0000000000000006 /* Kettle */,
+				4B45544C0000000000000007 /* KettleUITests */,
+				4B45544C0000000000000027 /* Config */,
+				4B45544C0000000000000024 /* Version.xcconfig */,
+				4B45544C0000000000000025 /* Info.plist */,
+				4B45544C0000000000000026 /* build-kit.sh */,
+				4B45544C0000000000000009 /* content */,
+				4B45544C0000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		4B45544C0000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4B45544C0000000000000004 /* Kettle.app */,
+				4B45544C0000000000000005 /* KettleUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4B45544C000000000000000B /* Kettle */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4B45544C0000000000000019 /* Build configuration list for PBXNativeTarget "Kettle" */;
+			buildPhases = (
+				4B45544C0000000000000010 /* Build :ios */,
+				4B45544C000000000000000D /* Sources */,
+				4B45544C000000000000000E /* Frameworks */,
+				4B45544C000000000000000F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4B45544C0000000000000006 /* Kettle */,
+			);
+			name = Kettle;
+			productName = Kettle;
+			productReference = 4B45544C0000000000000004 /* Kettle.app */;
+			productType = "com.apple.product-type.application";
+		};
+		4B45544C000000000000000C /* KettleUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4B45544C000000000000001C /* Build configuration list for PBXNativeTarget "KettleUITests" */;
+			buildPhases = (
+				4B45544C0000000000000011 /* Sources */,
+				4B45544C0000000000000012 /* Frameworks */,
+				4B45544C0000000000000013 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4B45544C0000000000000015 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4B45544C0000000000000007 /* KettleUITests */,
+			);
+			name = KettleUITests;
+			productName = KettleUITests;
+			productReference = 4B45544C0000000000000005 /* KettleUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4B45544C0000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2730;
+				LastUpgradeCheck = 2730;
+				TargetAttributes = {
+					4B45544C000000000000000C = {
+						TestTargetID = 4B45544C000000000000000B;
+					};
+				};
+			};
+			buildConfigurationList = 4B45544C0000000000000016 /* Build configuration list for PBXProject "Kettle" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				pt,
+				ja,
+			);
+			mainGroup = 4B45544C0000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4B45544C0000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4B45544C000000000000000B /* Kettle */,
+				4B45544C000000000000000C /* KettleUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4B45544C000000000000000F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4B45544C000000000000000A /* content in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4B45544C0000000000000013 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		4B45544C0000000000000010 /* Build :ios */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			name = "Build :ios";
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "exec \"$SRCROOT/build-kit.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4B45544C000000000000000D /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4B45544C0000000000000011 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4B45544C0000000000000015 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4B45544C000000000000000B /* Kettle */;
+			targetProxy = 4B45544C0000000000000014 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		4B45544C0000000000000017 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 4B45544C0000000000000027 /* Config */;
+			baseConfigurationReferenceRelativePath = Debug.xcconfig;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		4B45544C0000000000000018 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 4B45544C0000000000000027 /* Config */;
+			baseConfigurationReferenceRelativePath = Release.xcconfig;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		4B45544C000000000000001A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 4B45544C0000000000000027 /* Config */;
+			baseConfigurationReferenceRelativePath = App.xcconfig;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		4B45544C000000000000001B /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 4B45544C0000000000000027 /* Config */;
+			baseConfigurationReferenceRelativePath = App.xcconfig;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		4B45544C000000000000001D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 4B45544C0000000000000027 /* Config */;
+			baseConfigurationReferenceRelativePath = UITests.xcconfig;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		4B45544C000000000000001E /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 4B45544C0000000000000027 /* Config */;
+			baseConfigurationReferenceRelativePath = UITests.xcconfig;
+			buildSettings = {
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4B45544C0000000000000016 /* Build configuration list for PBXProject "Kettle" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4B45544C0000000000000017 /* Debug */,
+				4B45544C0000000000000018 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4B45544C0000000000000019 /* Build configuration list for PBXNativeTarget "Kettle" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4B45544C000000000000001A /* Debug */,
+				4B45544C000000000000001B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4B45544C000000000000001C /* Build configuration list for PBXNativeTarget "KettleUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4B45544C000000000000001D /* Debug */,
+				4B45544C000000000000001E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 4B45544C0000000000000001 /* Project object */;
+}

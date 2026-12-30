@@ -2,6 +2,7 @@ package com.casco.kettle.shell.nav
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -29,6 +30,23 @@ const val MEDIUM_WIDTH_DP = 600
 
 /** Where [WidthGroup.Wide] starts, in dp, likewise. */
 const val WIDE_WIDTH_DP = 840
+
+/** Under this tall a window is [WindowGroup.short], in dp, likewise. */
+private const val SHORT_HEIGHT_DP = 480
+
+/** The group of a window [width] by [height], for a platform with no size classes of its own. */
+fun windowGroupOf(
+    width: Dp,
+    height: Dp,
+) = WindowGroup(
+    width =
+        when {
+            width >= WIDE_WIDTH_DP.dp -> WidthGroup.Wide
+            width >= MEDIUM_WIDTH_DP.dp -> WidthGroup.Medium
+            else -> WidthGroup.Compact
+        },
+    short = height < SHORT_HEIGHT_DP.dp,
+)
 
 /** Under 600dp, 600–840dp, and 840dp and up: Android's compact, medium and expanded-or-wider widths. */
 enum class WidthGroup { Compact, Medium, Wide }

@@ -40,7 +40,12 @@ class LibraryAdoptTest {
         Thread.sleep(SETTLE_MS)
         assertNull(shown)
 
-        shadowOf(Looper.getMainLooper()).idle()
+        // Posted from the thread that wrote it, which on a busy machine may not have got that far yet.
+        val giveUp = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_SEC)
+        while (shown == null && System.nanoTime() < giveUp) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(POLL_MS)
+        }
         assertEquals(written, shown)
         assertEquals(Looper.getMainLooper(), shownOn)
     }
@@ -48,5 +53,6 @@ class LibraryAdoptTest {
     private companion object {
         const val WAIT_SEC = 5L
         const val SETTLE_MS = 100L
+        const val POLL_MS = 5L
     }
 }

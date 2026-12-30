@@ -283,7 +283,6 @@
       "otherMeta": "{{type}} · {{summary}}"
     },
     "circuit": {
-      "crumb": "{{circuit}} · {{total}}ラウンド中{{index}}ラウンド目",
       "accessibility": "{{circuit}}、{{total}}ラウンド中{{index}}ラウンド目、{{memberTotal}}種目中{{member}}種目目",
       "word": "サーキット"
     },
@@ -304,7 +303,6 @@
       "intervals_other": "{{count}}本",
       "moreIntervals_other": "残り{{count}}本",
       "circuitRounds_other": "{{circuit}} · {{count}}ラウンド",
-      "circuitLeft_other": "{{circuit}} · 残り{{count}}種目",
       "roundsAfter_other": "あと{{count}}ラウンド",
       "restBetween": "休憩 {{time}}"
     },

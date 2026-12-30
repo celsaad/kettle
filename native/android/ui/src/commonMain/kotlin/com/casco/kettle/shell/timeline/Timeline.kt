@@ -36,9 +36,6 @@ import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.Spacing
 import com.casco.kettle.ui.i18n.pluralText
 import com.casco.kettle.ui.res.Res
-import com.casco.kettle.ui.res.session_circuit_crumb
-import com.casco.kettle.ui.res.session_upcoming_circuitLeft
-import com.casco.kettle.ui.res.session_upcoming_circuitLeft_zero
 import com.casco.kettle.ui.res.session_upcoming_circuitRounds
 import com.casco.kettle.ui.res.session_upcoming_circuitRounds_zero
 import com.casco.kettle.ui.res.session_upcoming_rest
@@ -48,20 +45,19 @@ import com.casco.kettle.ui.res.session_upcoming_roundsAfter_zero
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The timeline both read-only outlines draw, the runner's Coming up and Home's preview (#280), so the
- * two can't drift into looking like different things: one item, its node tinted for a circuit, and its
- * rows. Only the colours and the [mode] differ.
+ * One item of the workout preview's outline (#280): its node, tinted for a circuit, and its rows. The
+ * runner's Coming up draws its own rail (`RailNode.kt`).
  */
 @Composable
 fun OutlineItem(
     item: UpcomingItem,
     colors: TimelineColors,
     last: Boolean,
-    mode: OutlineMode = OutlineMode.Running,
+    extras: OutlineExtras,
 ) {
     val circuit = item !is UpcomingItem.Exercise && item !is UpcomingItem.Rest
     TimelineItem(colors, if (circuit) colors.circuit else colors.textSecondary, last) {
-        UpcomingEntry(item, colors, mode)
+        UpcomingEntry(item, colors, extras)
     }
 }
 
@@ -69,16 +65,16 @@ fun OutlineItem(
 private fun UpcomingEntry(
     item: UpcomingItem,
     colors: TimelineColors,
-    mode: OutlineMode,
+    extras: OutlineExtras,
 ) {
     val strings = strings()
     when (item) {
         is UpcomingItem.Exercise -> {
             Entry(
                 item.step.exerciseName,
-                strings.upcomingDetail(item) + weightText(item.step, mode) + restText(item.step, mode),
+                strings.upcomingDetail(item) + weightText(item.step, extras) + restText(item.step, extras),
                 colors,
-                noteOf(item.step, mode),
+                noteOf(item.step),
             )
         }
 
@@ -88,13 +84,14 @@ private fun UpcomingEntry(
 
         is UpcomingItem.Round -> {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.one)) {
-                Kicker(roundKicker(item, mode), colors)
+                // The circuit's rounds, nothing having started.
+                Kicker(roundsText(item.rounds.toInt(), item.name), colors)
                 for (member in item.members) {
                     Entry(
                         member.step.exerciseName,
-                        strings.upcomingTarget(member.step) + weightText(member.step, mode),
+                        strings.upcomingTarget(member.step) + weightText(member.step, extras),
                         colors,
-                        noteOf(member.step, mode),
+                        noteOf(member.step),
                     )
                 }
             }
@@ -114,12 +111,7 @@ private fun UpcomingEntry(
 
         is UpcomingItem.Circuit -> {
             Collapsed(
-                pluralText(
-                    Res.plurals.session_upcoming_circuitRounds,
-                    Res.string.session_upcoming_circuitRounds_zero,
-                    item.rounds,
-                    circuitWord(item.name),
-                ),
+                roundsText(item.rounds, item.name),
                 item.names,
                 colors,
             )
@@ -127,65 +119,39 @@ private fun UpcomingEntry(
     }
 }
 
-/**
- * A round's kicker. In the preview it counts the circuit's rounds, nothing having started; in the
- * runner a one-round circuit counts what's left, and any other names the round you're in.
- */
+/** "Circuit · 3 rounds", or the circuit's own [name] for the word. */
 @Composable
-private fun roundKicker(
-    item: UpcomingItem.Round,
-    mode: OutlineMode,
+private fun roundsText(
+    rounds: Int,
+    name: String?,
 ): String =
-    when {
-        mode is OutlineMode.Preview -> {
-            pluralText(
-                Res.plurals.session_upcoming_circuitRounds,
-                Res.string.session_upcoming_circuitRounds_zero,
-                item.rounds.toInt(),
-                circuitWord(item.name),
-            )
-        }
+    pluralText(
+        Res.plurals.session_upcoming_circuitRounds,
+        Res.string.session_upcoming_circuitRounds_zero,
+        rounds,
+        circuitWord(name),
+    )
 
-        item.rounds == 1L -> {
-            pluralText(
-                Res.plurals.session_upcoming_circuitLeft,
-                Res.string.session_upcoming_circuitLeft_zero,
-                item.members.size,
-                circuitWord(item.name),
-            )
-        }
-
-        else -> {
-            stringResource(Res.string.session_circuit_crumb, circuitWord(item.name), "${item.round}", "${item.rounds}")
-        }
-    }
-
-/** A reps step's target weight in the preview's units; nothing outside the preview. */
+/** A reps step's target weight in the reader's units. */
 @Composable
 private fun weightText(
     step: WorkStep,
-    mode: OutlineMode,
-): String =
-    (mode as? OutlineMode.Preview)?.let { weightSuffix((step as? RunnerStep.Reps)?.targetWeightKg, it.units) }.orEmpty()
+    extras: OutlineExtras,
+): String = weightSuffix((step as? RunnerStep.Reps)?.targetWeightKg, extras.units)
 
-/** An exercise's rest between its sets, in the preview only; a circuit's rest is between members. */
+/** An exercise's rest between its sets; a circuit's rest is between members. */
 @Composable
 private fun restText(
     step: WorkStep,
-    mode: OutlineMode,
+    extras: OutlineExtras,
 ): String =
-    (mode as? OutlineMode.Preview)
-        ?.rests
-        ?.get(step.memberKey)
+    extras.rests[step.memberKey]
         ?.let {
             " · " + stringResource(Res.string.session_upcoming_restBetween, formatClock(it))
         }.orEmpty()
 
-/** The exercise's note, user data and verbatim, in the preview only. */
-private fun noteOf(
-    step: WorkStep,
-    mode: OutlineMode,
-): String? = step.notes?.takeIf { mode is OutlineMode.Preview && it.isNotBlank() }
+/** The exercise's note, user data and verbatim. */
+private fun noteOf(step: WorkStep): String? = step.notes?.takeIf { it.isNotBlank() }
 
 @Composable
 private fun Entry(

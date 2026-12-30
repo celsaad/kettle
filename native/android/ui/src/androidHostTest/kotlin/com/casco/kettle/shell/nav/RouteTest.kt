@@ -44,6 +44,15 @@ class RouteTest {
         assertNull(Route.parse("/exercise-editor?id=%\u0663\u0663"))
     }
 
+    /** Links the app writes escape everything; one typed by hand doesn't, and an emoji is two chars. */
+    @Test
+    fun `an emoji typed as it is reads back whole, beside an escape or alone`() {
+        assertEquals(
+            mapOf("day" to "Leg 🦵 day💪"),
+            Route.fromLink("kettle://program-detail?day=Leg%20🦵 day💪")?.params,
+        )
+    }
+
     /** A path's query, not a form: `+` is a plus, as in a program day named "Push+Pull". */
     @Test
     fun `a plus in a value stays a plus`() {

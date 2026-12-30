@@ -252,6 +252,7 @@ class StatsScreenTest {
         compose.onNodeWithText("8 semanas").assertExists()
         compose.onNodeWithText("Dias de treino").assert(isHeading())
         compose.onNodeWithText("Menos de 30 min").assertExists()
+        compose.onNodeWithText("30–45 min").assertExists()
         // #484's words, not "45 min+".
         compose.onNodeWithText("45 min ou mais").assertExists()
         // A rest day's outline explains itself, so the legend has no Rest swatch (#414).

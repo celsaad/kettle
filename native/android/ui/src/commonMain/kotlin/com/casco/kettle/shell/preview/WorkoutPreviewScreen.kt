@@ -47,8 +47,8 @@ import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.MaxContentWidth
 import com.casco.kettle.shell.theme.Spacing
+import com.casco.kettle.shell.timeline.OutlineExtras
 import com.casco.kettle.shell.timeline.OutlineItem
-import com.casco.kettle.shell.timeline.OutlineMode
 import com.casco.kettle.shell.timeline.TimelineColors
 import com.casco.kettle.shell.timeline.TimelineItem
 import com.casco.kettle.ui.res.Res
@@ -237,9 +237,9 @@ private fun Outline(
             kicker = colors.accentCalmText,
         )
     val items = remember(steps) { sessionOutline(steps) }
-    val mode = remember(steps, units) { OutlineMode.Preview(units, restsBetweenSets(steps)) }
+    val extras = remember(steps, units) { OutlineExtras(units, restsBetweenSets(steps)) }
     Column(Modifier.padding(top = Spacing.three)) {
-        items.forEach { item -> OutlineItem(item, timeline, last = false, mode) }
+        items.forEach { item -> OutlineItem(item, timeline, last = false, extras) }
         TimelineItem(timeline, colors.textSecondary, last = true) {
             Text(stringResource(Res.string.session_upcoming_end), style = KettleType.code, color = colors.textSecondary)
         }

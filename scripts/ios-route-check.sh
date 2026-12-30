@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Opens every route of the iPhone app by its kettle:// link in the simulator and checks the screen that
+# shows, then leaves it by its own × or Back (#772): route-check.sh's twin. The matrix, and what it
+# needs of the install, are in native/ios/KettleUITests/RouteCheck.swift. It stops at the first step
+# that shows another screen, and says which.
+#
+# Run it by hand after touching navigation; CI skips it. It only builds and tests com.casco.kettle.dev
+# in the simulator, which it shuts down again if it wasn't already running.
+#
+# Usage: scripts/ios-route-check.sh [--device <simulator name>]
+set -euo pipefail
+
+device='iPhone 18 Pro'
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --device) device="$2"; shift ;;
+    *) echo "unknown option: $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+cd "$(dirname "$0")/../native/ios"
+log="$(mktemp -t ios-route-check)"
+running() { xcrun simctl list devices booted | grep -qF "    $device ("; }
+was_running=yes
+running || was_running=''
+
+passed=yes
+# TEST_RUNNER_ hands the variable to the test, which is skipped without it.
+TEST_RUNNER_ROUTE_CHECK=1 xcodebuild test -project Kettle.xcodeproj -scheme Kettle -derivedDataPath build \
+  -destination "platform=iOS Simulator,name=$device" -only-testing:KettleUITests/RouteCheck \
+  </dev/null >"$log" 2>&1 || passed=''
+[ -n "$was_running" ] || xcrun simctl shutdown "$device" 2>/dev/null || true
+
+grep '^STEP ' "$log" | sed 's/^STEP //' || true
+# The count is the last thing a full run prints: without it a run that tested nothing would pass.
+count="$(sed -n 's/^STEPS //p' "$log")"
+if [ -z "$passed" ] || [ -z "$count" ]; then
+  grep -E 'error:|Step [0-9]+:' "$log" | sort -u >&2 || true
+  printf '\n\033[31mThe route check failed. Log: %s\033[0m\n' "$log" >&2
+  exit 1
+fi
+rm -f "$log"
+printf '\n\033[32mAll %s steps landed where they should.\033[0m\n' "$count"

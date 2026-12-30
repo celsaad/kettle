@@ -4,6 +4,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -20,44 +21,45 @@ internal class FlickSpeed {
     /** Every finger down in the area, since which one takes the grabber is only known below it. */
     private val fingers = mutableMapOf<PointerId, VelocityTracker>()
     private var holder: PointerId? = null
-    private var held: VelocityTracker? = null
+    private var tracker: VelocityTracker? = null
 
     /** The speed down the screen, in px/s, of the finger that last held the grabber; none if it was cancelled. */
-    val downward: Float get() = held?.calculateVelocity()?.y ?: 0f
+    val downward: Float get() = tracker?.calculateVelocity()?.y ?: 0f
 
-    /** Reads the fingers in the area this is on, which has to stay still while the sheet inside it moves. */
-    fun read(area: Modifier): Modifier =
-        area.pointerInput(this) {
-            awaitPointerEventScope {
-                while (true) {
-                    // On the way down to the grabber, so the speed is known by the time its drag ends.
-                    awaitPointerEvent(PointerEventPass.Initial).changes.forEach { change ->
-                        if (change.changedToDownIgnoreConsumed()) fingers[change.id] = VelocityTracker()
-                        fingers[change.id]?.addPointerInputChange(change)
-                        if (!change.pressed) fingers -= change.id
-                    }
-                }
-            }
+    /** An event over the area, before the grabber in it hears it. */
+    fun moved(changes: List<PointerInputChange>) =
+        changes.forEach { change ->
+            if (change.changedToDownIgnoreConsumed()) fingers[change.id] = VelocityTracker()
+            fingers[change.id]?.addPointerInputChange(change)
+            if (!change.pressed) fingers -= change.id
         }
 
-    /**
-     * Follows the finger that holds [grabber], since another may rest on the sheet meanwhile. As the drag does,
-     * it keeps to the first to land there until that one lifts, then goes to one still down.
-     */
-    fun grab(grabber: Modifier): Modifier =
-        grabber.pointerInput(this) {
-            awaitPointerEventScope {
-                while (true) {
-                    val changes = awaitPointerEvent(PointerEventPass.Initial).changes
-                    // An up already taken before anything here could: the system's cancel, and no flick.
-                    if (changes.any { it.changedToUpIgnoreConsumed() && it.isConsumed }) held = null
-                    // A new touch can come with an old one's id on iOS, so a landing is never the holder still there.
-                    if (changes.any { it.id == holder && it.pressed && !it.changedToDownIgnoreConsumed() }) continue
-                    changes.firstOrNull { it.pressed }?.let {
-                        holder = it.id
-                        held = fingers[it.id]
-                    }
-                }
-            }
+    /** An event on the grabber itself, after [moved] heard it. */
+    fun held(changes: List<PointerInputChange>) {
+        // An up already taken before anything here could: the system's cancel, and no flick.
+        if (changes.any { it.changedToUpIgnoreConsumed() && it.isConsumed }) tracker = null
+        // A new touch can come with an old one's id on iOS, so a landing is never the holder still there.
+        if (changes.any { it.id == holder && it.pressed && !it.changedToDownIgnoreConsumed() }) return
+        changes.firstOrNull { it.pressed }?.let {
+            holder = it.id
+            tracker = fingers[it.id]
         }
+    }
+}
+
+/** Has [speed] read the fingers in this area, which has to stay still while the sheet inside it moves. */
+internal fun Modifier.readsFlick(speed: FlickSpeed) = hears(speed, speed::moved)
+
+/**
+ * Has [speed] follow the finger that holds this grabber, since another may rest on the sheet meanwhile. As the
+ * drag does, it keeps to the first to land there until that one lifts, then goes to one still down.
+ */
+internal fun Modifier.holdsFlick(speed: FlickSpeed) = hears(speed, speed::held)
+
+/** On an event's way down, so the parent hears each before the grabber, and both before the drag ends. */
+private fun Modifier.hears(
+    speed: FlickSpeed,
+    event: (List<PointerInputChange>) -> Unit,
+) = pointerInput(speed) {
+    awaitPointerEventScope { while (true) event(awaitPointerEvent(PointerEventPass.Initial).changes) }
 }

@@ -323,7 +323,7 @@ private fun SheetFrame(
                 .fillMaxSize()
         }
     val flick = remember { FlickSpeed() }
-    Box(flick.read(Modifier.fillMaxSize()), contentAlignment = Alignment.TopCenter) {
+    Box(Modifier.fillMaxSize().readsFlick(flick), contentAlignment = Alignment.TopCenter) {
         Box(
             place
                 .graphicsLayer {

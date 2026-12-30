@@ -62,6 +62,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.casco.kettle.shell.nav.FlickSpeed
 import com.casco.kettle.shell.nav.SheetMaxWidth
+import com.casco.kettle.shell.nav.holdsFlick
+import com.casco.kettle.shell.nav.readsFlick
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.RunnerPalette
 import com.casco.kettle.shell.theme.Spacing
@@ -98,7 +100,7 @@ internal fun OverlaySheet(
     // write it at once.
     val drag = remember { mutableFloatStateOf(0f) }
     val flick = remember { FlickSpeed() }
-    Box(flick.read(Modifier.fillMaxSize())) {
+    Box(Modifier.fillMaxSize().readsFlick(flick)) {
         Box(
             Modifier
                 .fillMaxSize()
@@ -171,8 +173,8 @@ private fun Grabber(
     // Cancelled by the next grab: left running, it wrote over the finger's moves, and the sheet jittered.
     var springBack by remember { mutableStateOf<Job?>(null) }
     Box(
-        flick
-            .grab(Modifier)
+        Modifier
+            .holdsFlick(flick)
             .fillMaxWidth()
             .heightIn(min = MinTarget)
             .semantics {

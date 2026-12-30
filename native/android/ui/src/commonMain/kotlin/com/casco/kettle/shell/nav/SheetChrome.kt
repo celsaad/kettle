@@ -145,8 +145,8 @@ private fun Grabber(
         true
     }
     Box(
-        drag.flick
-            .grab(modifier)
+        modifier
+            .holdsFlick(drag.flick)
             .sizeIn(minWidth = GRABBER_WIDTH, minHeight = TARGET)
             .semantics {
                 traversalIndex = GRABBER_ORDER

@@ -26,8 +26,18 @@ internal object DocumentPicker {
         val answer = Answer().also { asking = it }
         val picker = UIDocumentPickerViewController(forOpeningContentTypes = listOf(UTTypeItem), asCopy = false)
         picker.delegate = answer
-        val url = (if (present(picker)) answer.url.await() else null) ?: return FilePick.Cancelled
+        val url =
+            try {
+                if (present(picker)) answer.url.await() else null
+            } finally {
+                if (asking === answer) asking = null
+            } ?: return FilePick.Cancelled
         return withContext(Dispatchers.IO) { readOutsideFile(url) }
+    }
+
+    /** iOS tells the delegate of the reader's own cancel, not of a picker the app took down. */
+    fun cancel() {
+        asking?.url?.complete(null)
     }
 
     private class Answer :

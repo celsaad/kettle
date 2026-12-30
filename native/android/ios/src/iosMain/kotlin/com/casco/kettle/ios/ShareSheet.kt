@@ -16,13 +16,15 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import platform.Foundation.NSURL
 import platform.UIKit.UIActivityViewController
-import platform.UIKit.UIViewController
+
+private fun presentShareSheet(file: NSURL) =
+    present(UIActivityViewController(activityItems = listOf(file), applicationActivities = null))
 
 /** [FileShare] through the system's share sheet, a file at a time from [paths], the archive made in [exports]. */
 internal class ShareSheet(
     private val paths: StoragePaths,
     private val exports: String,
-    private val show: (UIViewController) -> Boolean = ::present,
+    private val show: (NSURL) -> Boolean = ::presentShareSheet,
 ) : FileShare {
     override fun library() = share(paths.library)
 
@@ -56,8 +58,7 @@ internal class ShareSheet(
     private fun share(path: String): String? {
         val name = path.substringAfterLast('/')
         if (!fileExists(path)) return name
-        val sheet = UIActivityViewController(listOf(NSURL.fileURLWithPath(path)), applicationActivities = null)
-        return if (show(sheet)) null else name
+        return if (show(NSURL.fileURLWithPath(path))) null else name
     }
 
     private fun IOException.reason() = message ?: toString()

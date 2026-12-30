@@ -71,12 +71,18 @@ object KettleApp {
 
     /**
      * What iOS hands Kettle from outside: a file, which opens in Import's preview, held behind a running session
-     * (#514), or a `kettle://` link, over whatever shows. A link to nowhere is dropped.
+     * (#514), or a `kettle://` link, over whatever shows, the system's own screens included. A link to nowhere is
+     * dropped.
      */
     fun open(url: NSURL) {
-        if (url.fileURL) return sharedOpener.open(SharedLibrary.File(opened.hold(url)))
+        if (url.fileURL) {
+            dismissPresented()
+            return sharedOpener.open(SharedLibrary.File(opened.hold(url)))
+        }
         val route = url.absoluteString?.let(Route::fromLink)
-        if (route != null) navigator.arrive(route) else SystemLog.log("No route at $url; the link goes nowhere")
+        if (route == null) return SystemLog.log("No route at $url; the link goes nowhere")
+        dismissPresented()
+        navigator.arrive(route)
     }
 
     @Composable

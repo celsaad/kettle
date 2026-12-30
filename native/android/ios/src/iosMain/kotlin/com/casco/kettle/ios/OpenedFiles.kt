@@ -33,12 +33,11 @@ internal class OpenedFiles(
     suspend fun read(uri: String): FilePick {
         val url = waiting?.takeIf { it.absoluteString == uri } ?: return FilePick.Cancelled
         waiting = null
-        return withContext(Dispatchers.IO) {
-            try {
-                readFile(url)
-            } finally {
-                dropCopy(url)
-            }
+        // Outside the switch of thread, which a screen already closed never makes.
+        return try {
+            withContext(Dispatchers.IO) { readFile(url) }
+        } finally {
+            dropCopy(url)
         }
     }
 

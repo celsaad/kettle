@@ -11,14 +11,20 @@ import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.usePinned
 import kotlinx.cinterop.value
+import platform.Foundation.NSCocoaErrorDomain
 import platform.Foundation.NSData
 import platform.Foundation.NSError
 import platform.Foundation.NSFileCoordinator
+import platform.Foundation.NSFileCoordinatorReadingImmediatelyAvailableMetadataOnly
 import platform.Foundation.NSFileCoordinatorReadingWithoutChanges
 import platform.Foundation.NSFileHandle
+import platform.Foundation.NSFileReadUnknownError
 import platform.Foundation.NSURL
+import platform.Foundation.NSURLFileSizeKey
+import platform.Foundation.NSURLIsRegularFileKey
 import platform.Foundation.fileHandleForReadingFromURL
 import platform.Foundation.lastPathComponent
+import platform.Foundation.promisedItemResourceValuesForKeys
 import platform.posix.memcpy
 
 /**
@@ -30,7 +36,7 @@ internal fun readOutsideFile(url: NSURL): FilePick {
     // False for a file already inside the app's own folder, which needs no leave to read.
     val scoped = url.startAccessingSecurityScopedResource()
     try {
-        return memScoped {
+        return refusedUnfetched(url) ?: memScoped {
             val refused = alloc<ObjCObjectVar<NSError?>>()
             var picked: FilePick? = null
             NSFileCoordinator(filePresenter = null).coordinateReadingItemAtURL(
@@ -44,6 +50,41 @@ internal fun readOutsideFile(url: NSURL): FilePick {
         if (scoped) url.stopAccessingSecurityScopedResource()
     }
 }
+
+/** Why [url] isn't worth fetching, by what its provider says of it: coordinating the read fetches it whole. */
+@OptIn(ExperimentalForeignApi::class)
+private fun refusedUnfetched(url: NSURL): FilePick? {
+    var refusal: FilePick? = null
+    NSFileCoordinator(filePresenter = null).coordinateReadingItemAtURL(
+        url,
+        options = NSFileCoordinatorReadingImmediatelyAvailableMetadataOnly,
+        error = null,
+    ) { current -> refusal = refusedAs((current ?: url).promisedItemResourceValuesForKeys(DECLARED, null)) }
+    return refusal
+}
+
+/**
+ * The refusal a file's own [declared] size or kind earns. Null where it declares neither, which leaves it to the
+ * read. Anything but a regular file is refused, since opening a pipe waits for a writer that may never come.
+ */
+internal fun refusedAs(declared: Map<Any?, *>?): FilePick? {
+    val size = (declared?.get(NSURLFileSizeKey) as? Number)?.toLong() ?: 0
+    return when {
+        declared?.get(NSURLIsRegularFileKey) == false -> {
+            NSError.errorWithDomain(NSCocoaErrorDomain, NSFileReadUnknownError, userInfo = null).asFailure()
+        }
+
+        size > MAX_IMPORT_BYTES -> {
+            FilePick.TooLarge
+        }
+
+        else -> {
+            null
+        }
+    }
+}
+
+internal val DECLARED = listOf(NSURLFileSizeKey, NSURLIsRegularFileKey)
 
 /**
  * At most a byte past what an import takes, whatever the file says its size is. A failure is in iOS's own

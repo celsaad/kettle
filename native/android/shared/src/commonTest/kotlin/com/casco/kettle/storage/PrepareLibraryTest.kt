@@ -91,6 +91,17 @@ class PrepareLibraryTest : TempDirTest() {
                 (1..9).joinToString("") { i -> "j$i: &j$i [${List(10) { "*j${i - 1}" }.joinToString()}]\n" },
         )
 
+    // Each clamp copies its exercise whole, so this has to be refused before the first. Red by
+    // running out of the test JVM's 512 MB, Gradle's default.
+    @Test
+    fun `sets aside a library to repair whose one long exercise is listed over and over`() {
+        val keys = (1..20_000).joinToString { "k$it: 1" }
+        val exercise = "{ id: a, name: A, type: reps, config: { sets: 200000, target_reps_min: 5, $keys } }"
+        file.writeText("version: 1\nexercises:\n  - &e $exercise\n" + "  - *e\n".repeat(900) + "workouts: []\n")
+
+        assertIs<PreparedLibrary.Reseeded>(prepare())
+    }
+
     // Few nodes, so only the text they'd write counts them.
     @Test
     fun `sets aside a library to repair that repeats one long text`() =

@@ -16,6 +16,15 @@ class LoadedIntegersTest {
         assertEquals(8, loaded("0o10"))
     }
 
+    /** The engine counts the zeros among the digits, and takes these for past a Long. */
+    @Test
+    fun `leading zeros change nothing`() {
+        val zeros = "0".repeat(30)
+
+        for (text in listOf("${zeros}8", "+${zeros}8", "0x${zeros}8", "0o${zeros}10")) assertEquals(8, loaded(text))
+        assertEquals(-8, loaded("-${zeros}8"))
+    }
+
     @Test
     fun `one past a Long is the double nearest it`() {
         assertEquals(9223372036854775808.0, loaded("9223372036854775808"))

@@ -15,13 +15,16 @@ package com.casco.kettle.domain
  * engine's own maps alone and gives the same result as TS's in-place edit: a value shared through an
  * alias is reported, and repaired, at every path it appears at.
  *
- * Null too for a file whose tree is past writing back ([dumpLoadedYaml]), which the caller sets aside.
+ * Null too for a file whose tree is past writing back ([isWritable], [dumpLoadedYaml]), which the caller sets aside.
  */
 fun repairLibrary(text: String): LibraryRepair? {
     // A syntax error, not an out-of-range value, leaves no document to walk.
     var document = (loadYaml(text) as? YamlLoad.Loaded)?.value
     val reader = SchemaReader()
-    if (document == null || reader.result(reader.library(document)) is ParseResult.Ok) return null
+    val nothingToRepair = document == null || reader.result(reader.library(document)) is ParseResult.Ok
+    // Before the clamps too, not only the dump: each copies the maps on its way down, unknown keys
+    // included, so an exercise repaired at every alias to it is a whole copy at each.
+    if (nothingToRepair || !isWritable(document)) return null
 
     // After the ceilings, so an EMOM is clamped against the `total_minutes` they already repaired.
     val ceilings = reader.ceilings

@@ -7,7 +7,6 @@ import it.krzeminski.snakeyaml.engine.kmp.api.lowlevel.Parse
 import it.krzeminski.snakeyaml.engine.kmp.common.ScalarStyle
 import it.krzeminski.snakeyaml.engine.kmp.constructor.ConstructYamlNull
 import it.krzeminski.snakeyaml.engine.kmp.constructor.core.ConstructYamlCoreBool
-import it.krzeminski.snakeyaml.engine.kmp.constructor.core.ConstructYamlCoreInt
 import it.krzeminski.snakeyaml.engine.kmp.events.AliasEvent
 import it.krzeminski.snakeyaml.engine.kmp.events.CollectionEndEvent
 import it.krzeminski.snakeyaml.engine.kmp.events.CollectionStartEvent
@@ -412,14 +411,13 @@ private object ConstructCoreFloat : ConstructNode {
 }
 
 /**
- * Builds every integer, one past a Long as the double nearest it, which is all js-yaml has for it. The
- * engine builds a `BigInteger` there, which its iOS build doesn't have: it throws an Error, for an
- * explicit `!!int x` too, so either in a stored file would crash each launch that read it.
+ * Builds every integer, one past a Long as the double nearest it (or beside it, in hex and octal), which
+ * is all js-yaml has for it. Not the engine's constructor, which goes by the digits, leading zeros
+ * counted, and builds a `BigInteger` past a Long's. Its iOS build has none and throws an Error, for an
+ * explicit `!!int x` too, so any of them in a stored file would crash each launch that read it.
  */
 private object ConstructCoreInt : ConstructNode {
-    private val engine = ConstructYamlCoreInt()
-
-    override fun construct(node: Node?): Any? {
+    override fun construct(node: Node?): Any {
         val text = (node as ScalarNode).value
         if (!CoreScalarResolver.INT.matches(text)) {
             throw ConstructorException(null, null, "cannot resolve $text as an int", node.startMark)
@@ -430,8 +428,9 @@ private object ConstructCoreInt : ConstructNode {
                 text.startsWith("0o") -> OCTAL to text.drop(2)
                 else -> DECIMAL to text
             }
+        val long = digits.toLongOrNull(radix)
         return when {
-            digits.toLongOrNull(radix) != null -> engine.construct(node)
+            long != null -> if (long in Int.MIN_VALUE..Int.MAX_VALUE) long.toInt() else long
             radix == DECIMAL -> digits.toDouble()
             else -> digits.fold(0.0) { value, digit -> value * radix + digit.digitToInt(radix) }
         }

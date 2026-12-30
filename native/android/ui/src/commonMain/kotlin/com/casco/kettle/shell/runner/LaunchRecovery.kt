@@ -48,7 +48,7 @@ object LaunchRecovery {
         findRunnerRecovery(stateDir, sessionsDir, log)?.let(::ask)
     }
 
-    /** Puts up the prompt for [found], which the launch found with no service running. */
+    /** Puts up the prompt for [found], which the launch found with no session running. */
     fun ask(found: FoundRecovery) {
         recoveries.value = RecoveryState.Asking(found)
     }
@@ -88,7 +88,7 @@ object LaunchRecovery {
             @Suppress("TooGenericExceptionCaught") e: Exception,
         ) {
             // Refused before the host ran, so the files are as the prompt read them: ask again.
-            log.warn(TAG, "Couldn't ask the runner to resume", e)
+            log.warn(TAG, "Couldn't start the service to resume", e)
             resumeFailed(asking.found)
         }
     }

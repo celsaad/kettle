@@ -76,7 +76,7 @@ class RunnerHostRaceTest {
             var left: Leave? = null
             together({ left = RunnerHost.leave() }, { RunnerHost.adopt(created) })
             created.begin()
-            loop.advanceBy(COUNT_IN_MS)
+            loop.advanceBy(2 * COUNT_IN_MS)
 
             assertEquals(Leave.GONE, left)
             assertEquals(RunnerView.Idle, RunnerHost.view.value)
@@ -85,8 +85,37 @@ class RunnerHostRaceTest {
         }
     }
 
+    /** The count-in's end and a leave, at once: whichever the session says won is the one that did (#318). */
+    @Test
+    fun `a leave as the last tick lands either leaves or says it runs`() {
+        repeat(ROUNDS) {
+            val loop = FakeRunnerLoop()
+            val views = mutableListOf<RunnerView>()
+            val session =
+                RunnerSession(
+                    planOf(PLANK),
+                    null,
+                    loop,
+                    now = { loop.now },
+                    effects = testEffects(RunnerStateFile(folder.root.path, loop, NO_LOG), writeSession = {}),
+                    publish = { views += it },
+                    idleLimitMs = { 0L },
+                )
+            session.begin()
+            loop.advanceBy(COUNT_IN_MS - 1)
+            // The leave's own block waits behind the tick, as on the runner's one thread.
+            loop.hold()
+            var left = false
+            together({ left = session.leave() }, { loop.advanceBy(1) })
+            loop.flushHeld()
+
+            assertEquals(left, views.last() == RunnerView.Idle)
+            assertEquals(!left, views.any { it is RunnerView.Running })
+        }
+    }
+
     private companion object {
         const val ROUNDS = 2_000
-        const val COUNT_IN_MS = 10_000L
+        const val COUNT_IN_MS = 3_000L
     }
 }

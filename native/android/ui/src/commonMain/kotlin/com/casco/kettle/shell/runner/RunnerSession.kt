@@ -23,10 +23,11 @@ import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 /**
- * One session as the service hosts it (#305): the count-in it owns (#297), then #304's engine, fed
- * every command and timer firing on [loop]'s one thread, with its effects carried out there too.
+ * One session as its host runs it, Android's service being one (#305): the count-in it owns (#297),
+ * then #304's engine, fed every command and timer firing on [loop]'s one thread, with its effects
+ * carried out there too.
  *
- * - [now] is wall-clock time read through the service's anchor on `elapsedRealtime()`, so a clock
+ * - [now] is wall-clock time read through the host's anchor on a clock nothing sets, so a clock
  *   change mid-session moves nothing (`ClockAnchor`).
  * - The timer isn't a 1 Hz poll: it sleeps until the engine's next moment ([nextTimeUpdateAt]), which
  *   lands on the step's own second boundaries, so it can't drift from the floor RN ticked on.
@@ -42,8 +43,8 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
  * Everything a caller calls posts to the loop, so state is only ever read and written there.
  */
 @Suppress(
-    "LongParameterList", // Each is the service's to hand over; a holder would serve its one call site.
-    "TooManyFunctions", // One entry point per thing the service and the shell hand it, each posting to the loop.
+    "LongParameterList", // Each is the host's to hand over; a holder would serve its one call site.
+    "TooManyFunctions", // One entry point per thing the host and the shell hand it, each posting to the loop.
 )
 class RunnerSession(
     private val plan: RunnerPlan.Runnable,
@@ -115,7 +116,7 @@ class RunnerSession(
      * The program editor's slot moves (#461), applied to the session once it has one: during the
      * count-in there is no session yet, and the one [start] makes would record the old pair, so the
      * moves are held and applied as it starts. A known gap, named rather than closed: one posted after
-     * the service adopts this session but before [begin] has started the count-in finds neither a state
+     * the host adopts this session but before [begin] has started the count-in finds neither a state
      * nor a count-in, and is dropped, so that session records the old pair.
      */
     fun reslot(reslot: Reslot) =
@@ -313,7 +314,7 @@ class RunnerSession(
 
     /**
      * Settings' limit, or Off where reading it throws: a session left open beats one ended on a guess. A
-     * file that's missing or refused reads as the default, which the service supplies.
+     * file that's missing or refused reads as the default, which the host supplies.
      */
     private fun idleLimit(): Long =
         runCatching(idleLimitMs)

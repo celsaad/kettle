@@ -13,7 +13,7 @@ import kotlin.concurrent.Volatile
 
 /**
  * The runner's adopt (#220): a load the session ran becomes the exercise's target in the library. For
- * the life of the process, since a write may outlive the activity that asked for it.
+ * the life of the process, since a write may outlive the screen that asked for it.
  */
 object LibraryAdopt {
     /**
@@ -25,7 +25,7 @@ object LibraryAdopt {
     /**
      * Native wrote the library, on the main thread, handed over as written so the screens show it: an
      * editor opened after the runner builds on it, not on the library from before the adopt. The current
-     * activity's, which clears it as it goes.
+     * screens', which clear it as they go.
      */
     var onLibraryWritten: ((Stamped<Library>) -> Unit)? = null
 

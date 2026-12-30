@@ -13,6 +13,7 @@ import com.casco.kettle.storage.writeSessionFile
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -125,6 +126,17 @@ class RunnerRecoveryGateTest {
 
         assertTrue((LaunchRecovery.state.value as RecoveryState.Asking).found.recovery is RunnerRecovery.Prompt)
         assertEquals(1, cleared)
+    }
+
+    @Test
+    fun `ends what RN's runner left running before it asks, once per install`() {
+        val (stateDir, sessions) = killed()
+        writeSessionFile(sessions.path, start.session.copy(id = "rn"))
+        val swept = folder.root.resolve("swept")
+        LaunchRecovery.recoverAtLaunch(stateDir, sessions, swept) { assertTrue(swept.exists()) }
+
+        assertFalse("ended_at: null" in sessions.resolve("rn.yaml").readText())
+        assertTrue(LaunchRecovery.state.value is RecoveryState.Asking)
     }
 
     @Test

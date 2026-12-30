@@ -48,16 +48,16 @@ object RunnerHost {
     @Volatile var idleLimitOverrideMs: Long? = null
 
     /**
-     * The service wrote the running session, on the main thread, handed over as written so native
+     * The host wrote the running session, on the main thread, handed over as written so native
      * screens show it without reading the log again (#324): Home's next-up and History follow (#297).
-     * The current activity's, like `LibraryAdopt.onLibraryWritten`.
+     * The current screens', like `LibraryAdopt.onLibraryWritten`.
      */
     var onSessionWritten: ((Stamped<Session>) -> Unit)? = null
 
     val active: RunnerView.Active? get() = views.value as? RunnerView.Active
 
     /**
-     * The session the service is running and still writing, if one: the program editor moves it with a
+     * The session the host is running and still writing, if one: the program editor moves it with a
      * `Reslot` handed to [session], not by writing its file, which the next set would write back over
      * (#461).
      */
@@ -81,8 +81,8 @@ object RunnerHost {
     }
 
     /**
-     * Leaves during the count-in, which stops the service with nothing written; nothing once it runs.
-     * A leave before the service has a session is held for it (#318).
+     * Leaves during the count-in, which stops the host with nothing written; nothing once it runs.
+     * A leave before the host has a session is held for it (#318).
      */
     fun leave(): Leave {
         val before =
@@ -107,7 +107,7 @@ object RunnerHost {
     val visible: Boolean get() = runnerVisible
 
     /**
-     * The service's new session, made the one the screen talks to and the start it answers over; a
+     * The host's new session, made the one the screen talks to and the start it answers over; a
      * leave held for it is applied now. False, adopting nothing, while one is already held: checked
      * on the runner's thread, which is the only one that adopts, so two starts can't begin two (#318).
      */
@@ -123,20 +123,20 @@ object RunnerHost {
         return true
     }
 
-    /** [owned] is over with its service: no longer the session, unless a newer one already is. */
+    /** [owned] is over with its host: no longer the session, unless a newer one already is. */
     fun release(owned: RunnerSession?) {
         held.move { if (it.session === owned) it.copy(session = null) else it }
     }
 
-    /** The start [open] sent came to nothing (no plan, no foreground) or the service is gone. */
+    /** The start [open] sent came to nothing (no plan, or Android refused the foreground) or the host is gone. */
     fun startEnded() {
         held.move { it.copy(pending = PendingStart.NONE) }
     }
 
     /**
      * What [owner]'s session publishes, while it's still the session, with an Idle also calling [stop]:
-     * a leave before the count-in has shown anything publishes Idle over Idle, which the service's
-     * collector never sees, so without this the service stayed up behind Home with nothing to run.
+     * a leave before the count-in has shown anything publishes Idle over Idle, which Android's service,
+     * collecting the views, never sees, so without this it stayed up behind Home with nothing to run.
      */
     fun publisher(
         owner: () -> RunnerSession?,
@@ -152,10 +152,11 @@ object RunnerHost {
         }
 
     /**
-     * The service's clock, anchored on `elapsedRealtime()` (`ClockAnchor`), which the screen draws its
-     * seconds from too: on the plain wall clock, a network time correction mid-session showed a rest at
-     * 0:00 for as long as the correction before it ended, or ended it with time still showing. The wall
-     * clock while no service runs, when there's nothing timed to draw.
+     * The host's clock: wall-clock time anchored on one that a correction of the system's can't move
+     * (`ClockAnchor`; Android's is `elapsedRealtime()`), which the screen draws its seconds from too: on
+     * the plain wall clock, a network time correction mid-session showed a rest at 0:00 for as long as
+     * the correction before it ended, or ended it with time still showing. The wall clock while no host
+     * runs, when there's nothing timed to draw.
      */
     @Volatile var now: () -> Long = ::wallClock
 
@@ -203,13 +204,13 @@ private inline fun AtomicReference<Held>.move(next: (Held) -> Held): Held {
 private enum class PendingStart {
     NONE,
 
-    /** Sent to the service, which has no session for it yet. */
+    /** Sent to the host, which has no session for it yet. */
     SENT,
 
-    /** Sent, then left before the service had a session: [RunnerHost.adopt] leaves the one it's given. */
+    /** Sent, then left before the host had a session: [RunnerHost.adopt] leaves the one it's given. */
     LEFT,
 
-    /** The service's session, which a leave now goes to, hasn't shown anything yet. */
+    /** The host's session, which a leave now goes to, hasn't shown anything yet. */
     ADOPTED,
 }
 

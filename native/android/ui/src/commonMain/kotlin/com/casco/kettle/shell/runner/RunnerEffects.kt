@@ -18,7 +18,7 @@ interface CueSounds {
 
 /**
  * Carries out the engine's effects (#305), in the order it returns them, on the runner's thread. The
- * service is the running session's only writer, of its session file and its state file both (#295).
+ * host is the running session's only writer, of its session file and its state file both (#295).
  *
  * - [writeSession] is `:shared`'s atomic write, taken under [SessionWrites] so a screen's session write
  *   can't interleave, then [onSessionWritten] hands the screens the session, stamped, to show (#324).

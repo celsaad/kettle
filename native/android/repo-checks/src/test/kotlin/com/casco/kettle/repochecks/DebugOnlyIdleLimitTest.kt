@@ -15,7 +15,7 @@ class DebugOnlyIdleLimitTest {
     private val app = File(repoRoot, "native/android/app/src")
 
     /** Every module's sources that ship, or could: RunnerHost is `:ui`'s, and anything may import it. */
-    private val sources = listOf("app", "ui", "shared").map { File(repoRoot, "native/android/$it/src") }
+    private val sources = listOf("app", "ui", "shared", "ios").map { File(repoRoot, "native/android/$it/src") }
 
     /** Any write: `x = …`, `x += …`, or the declaration's `x: Long? = …`, but not a comparison. */
     private val write = Regex("""idleLimitOverrideMs\s*(?::[^=]*)?[-+*/]?=(?!=)""")

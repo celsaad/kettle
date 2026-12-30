@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.Reslot
 import com.casco.kettle.domain.RunnerRecovery
 import com.casco.kettle.domain.Session
-import com.casco.kettle.shell.export.FileShare
 import com.casco.kettle.shell.nav.LocalBackHandler
 import com.casco.kettle.shell.runner.InterruptedSession
 import com.casco.kettle.shell.runner.RunningSession
@@ -32,9 +31,6 @@ import kotlinx.coroutines.flow.flowOf
 
 // What stands in for the parts of iOS that later tickets of #397 build. In plain English on purpose, neither
 // translated nor designed: no build reaches anyone outside this repo until all of it is gone (#764).
-
-/** Why something didn't happen, where the screen gives the platform's reason. */
-internal const val NOT_BUILT = "not built on iOS yet"
 
 /** What the runner's slot shows until sessions run here (#776). */
 @Composable
@@ -62,19 +58,6 @@ internal fun StartNotBuilt(close: () -> Unit) {
         ) {
             Text("Back", style = KettleType.default, color = colors.accentText)
         }
-    }
-}
-
-/** Every share refused, for a reason the screens can say, until #771. */
-internal object ShareNotBuilt : FileShare {
-    override fun library() = NOT_BUILT
-
-    override fun session(id: String) = NOT_BUILT
-
-    override suspend fun history(sessions: List<Session>) = NOT_BUILT
-
-    override fun logRefused(reason: String?) {
-        reason?.let { SystemLog.log("Share refused: $it") }
     }
 }
 

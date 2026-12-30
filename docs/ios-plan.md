@@ -21,8 +21,9 @@
 >   Phase 4. What is left of them in the tree is data: 2.2's platform-keyed strings
 >   (`support.whyAppStore`, `support.storeUnavailableAppStore`) and 2.4's Files-app copy
 >   (`settings.filesInFilesApp`) in the locale bundles, and the facts in "What `app.json` held for
->   iOS" below. The purchase call (2.1), the declared localizations (2.5), the share sheet's type
->   (2.6) and the rest cue (Phase 4) are M8's to build natively.
+>   iOS" below. The purchase call (2.1), the declared localizations (2.5) and the rest cue
+>   (Phase 4) are M8's to build natively. The share sheet (2.6) is built (#771), and 2.6 is out of date on
+>   `public.yaml`: iOS declares it.
 > - **Carries over as reasoning:** 2.3, which was always store-side; 2.4's access-not-sync argument;
 >   2.5's failure mode, an undeclared localization being silently unreachable; Phase 3's refusal of
 >   CloudKit, though its reason for cutting iCloud Drive ("no SDK 57 surface") no longer applies to

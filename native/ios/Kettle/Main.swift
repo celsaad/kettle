@@ -7,7 +7,10 @@ struct Main: App {
     var body: some Scene {
         WindowGroup {
             // Compose keeps clear of the bars and the keyboard itself.
-            Shell().ignoresSafeArea()
+            Shell()
+                .ignoresSafeArea()
+                // A file opened in Kettle, or a `kettle://` link, at launch or while it runs.
+                .onOpenURL { KettleApp.shared.open(url: $0) }
         }
     }
 }

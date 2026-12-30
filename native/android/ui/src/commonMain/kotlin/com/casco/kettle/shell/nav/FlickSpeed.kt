@@ -51,7 +51,8 @@ internal class FlickSpeed {
                     val changes = awaitPointerEvent(PointerEventPass.Initial).changes
                     // An up already taken before anything here could: the system's cancel, and no flick.
                     if (changes.any { it.changedToUpIgnoreConsumed() && it.isConsumed }) held = null
-                    if (changes.any { it.id == holder && it.pressed }) continue
+                    // A new touch can come with an old one's id on iOS, so a landing is never the holder still there.
+                    if (changes.any { it.id == holder && it.pressed && !it.changedToDownIgnoreConsumed() }) continue
                     changes.firstOrNull { it.pressed }?.let {
                         holder = it.id
                         held = fingers[it.id]

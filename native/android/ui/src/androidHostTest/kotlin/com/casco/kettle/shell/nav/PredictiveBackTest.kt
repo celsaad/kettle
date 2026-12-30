@@ -33,10 +33,10 @@ class PredictiveBackTest {
     private val alive = mutableSetOf<String>()
     private val placed = mutableMapOf<String, LayoutCoordinates>()
 
-    private fun show() {
+    private fun show(swipe: EdgeSwipe = EdgeSwipe.Predictive) {
         navigator = Navigator()
         shell =
-            compose.showShell(navigator) { route ->
+            compose.showShell(navigator, swipe = swipe) { route ->
                 val name = standInName(route)
                 DisposableEffect(name) {
                     alive += name
@@ -211,7 +211,63 @@ class PredictiveBackTest {
         assertEquals(sheetRest, at("Screen Import").y)
     }
 
+    /** An iPhone's page is under the finger all the way across, and leaves from there (#770). */
+    @Test
+    fun `a page that follows the finger goes all the way with it`() {
+        show(EdgeSwipe.FollowsFinger)
+        go { push(settings) }
+
+        backStarted()
+        backAt(PART_WAY)
+        compose.waitForIdle()
+        assertEquals(width * PART_WAY, at("Screen Settings").x)
+        backAt(1f)
+        compose.waitForIdle()
+        assertEquals(width, at("Screen Settings").x)
+
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        assertEquals(emptyList<Route>(), navigator.sheets)
+    }
+
+    /** Caught on its way in, a page has less than its width left to go, and stops at the side. */
+    @Test
+    fun `a page caught still arriving stops off the side`() {
+        show(EdgeSwipe.FollowsFinger)
+        compose.mainClock.autoAdvance = false
+        compose.runOnUiThread { navigator.push(settings) }
+        compose.mainClock.advanceTimeBy(ARRIVING_MS)
+        val caught = placed.getValue("Screen Settings").positionInRoot().x
+        assertTrue("caught at $caught of $width", caught > 0f && caught < width)
+
+        backStarted()
+        backAt(1f)
+        compose.mainClock.advanceTimeByFrame()
+        assertEquals(width, placed.getValue("Screen Settings").positionInRoot().x)
+    }
+
+    /** Nor does the swipe close a sheet there, though the ×, the same back with nothing to follow, does. */
+    @Test
+    fun `where a sheet ignores the swipe only a control closes it`() {
+        show(EdgeSwipe.FollowsFinger)
+        go { push(support) }
+
+        backStarted()
+        backAt(1f)
+        compose.waitForIdle()
+        assertEquals(sheetRest, at("Screen Support").y)
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        assertEquals(listOf(support), navigator.sheets)
+        assertEquals(sheetRest, at("Screen Support").y)
+
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        assertEquals(emptyList<Route>(), navigator.sheets)
+    }
+
     private companion object {
+        const val ARRIVING_MS = 100L
         const val PART_WAY = 0.5f
     }
 }

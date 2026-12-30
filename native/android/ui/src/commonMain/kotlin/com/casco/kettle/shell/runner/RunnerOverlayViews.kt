@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.casco.kettle.shell.nav.FlickSpeed
 import com.casco.kettle.shell.nav.SheetMaxWidth
 import com.casco.kettle.shell.theme.KettleType
 import com.casco.kettle.shell.theme.RunnerPalette
@@ -96,7 +97,8 @@ internal fun OverlaySheet(
     // Written straight from each drag move; a new grab cancels the spring back ([Grabber]), so the two never
     // write it at once.
     val drag = remember { mutableFloatStateOf(0f) }
-    Box(Modifier.fillMaxSize()) {
+    val flick = remember { FlickSpeed() }
+    Box(flick.read(Modifier.fillMaxSize())) {
         Box(
             Modifier
                 .fillMaxSize()
@@ -131,7 +133,7 @@ internal fun OverlaySheet(
                         WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
                     ).imePadding(),
             ) {
-                Grabber(drag, onDismiss)
+                Grabber(drag, flick, onDismiss)
                 Column(
                     Modifier
                         .then(if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier)
@@ -155,6 +157,7 @@ internal fun OverlaySheet(
 @Composable
 private fun Grabber(
     drag: MutableFloatState,
+    flick: FlickSpeed,
     onDismiss: () -> Unit,
 ) {
     val label = stringResource(Res.string.common_dragHandle)
@@ -183,8 +186,8 @@ private fun Grabber(
                 // Mid-spring, a finger landing takes the sheet at once rather than after touch slop, as M3's does.
                 startDragImmediately = springBack?.isActive == true,
                 onDragStarted = { springBack?.cancel() },
-                onDragStopped = { velocity ->
-                    if (drag.floatValue > dismissAt || velocity > flingAt) {
+                onDragStopped = {
+                    if (drag.floatValue > dismissAt || flick.downward > flingAt) {
                         onDismiss()
                     } else {
                         springBack =

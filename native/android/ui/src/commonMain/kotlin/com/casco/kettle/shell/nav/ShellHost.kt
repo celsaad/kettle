@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.runner.RecoveryPrompt
 import com.casco.kettle.shell.theme.KettleTheme
+import kotlinx.coroutines.flow.count
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -176,13 +177,19 @@ internal fun TabLayer(
  * Back while a sheet or a pushed screen shows, with Material's predictive motion first: a sheet shrinks
  * towards its bottom, a pushed screen starts out by its side. Composed before any screen, so a screen's
  * own back handler, the runner's, still comes first; the activity's, for the tabs, comes after.
+ *
+ * How far a pushed screen follows, and whether a sheet does at all, is the platform's ([EdgeSwipe]).
  */
 @Composable
 private fun SheetBack(
     navigator: Navigator,
     motion: ShellMotion,
 ) {
+    val swipe = LocalEdgeSwipe.current
     LocalPredictiveBack.current(navigator.place.stacked) { progress ->
+        // A swipe has progress to follow and a control's back has none, so the × still closes the sheet.
+        val follows = swipe.closesSheets || navigator.place == Place.Pushed
+        if (!follows && progress.count() > 0) return@current
         // A transition cut short leaves the sheet where it had got to, and the gesture goes on from there.
         motion.grab(back = true)
         // What the hand took: a share or a link arriving mid-gesture opens over it, and the release is no
@@ -192,7 +199,8 @@ private fun SheetBack(
         val startX = motion.backX.floatValue
         val startScale = motion.backScale.floatValue
         try {
-            progress.collect { motion.followBack(it, pushed, startX, startScale) }
+            // Collected once, above or here: the platform's flow may refuse a second time.
+            if (follows) progress.collect { motion.followBack(it, pushed, startX, startScale, swipe.slide) }
         } catch (cancelled: CancellationException) {
             motion.settleBack()
             throw cancelled
@@ -314,7 +322,8 @@ private fun SheetFrame(
                 ).widthIn(max = SheetMaxWidth)
                 .fillMaxSize()
         }
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    val flick = remember { FlickSpeed() }
+    Box(flick.read(Modifier.fillMaxSize()), contentAlignment = Alignment.TopCenter) {
         Box(
             place
                 .graphicsLayer {
@@ -339,7 +348,7 @@ private fun SheetFrame(
                     GrabberDrag(
                         onDrag = motion::drag,
                         onStarted = motion::grab,
-                        onStopped = { velocity -> motion.letGo(velocity, frameHeight, flingAt, requestBack) },
+                        onStopped = { motion.letGo(flick.downward, frameHeight, flingAt, requestBack) },
                         immediately = motion.settling,
                     )
                 Inert(!interactive) { SheetChrome(requestBack, drag) }

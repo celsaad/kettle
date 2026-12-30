@@ -1,8 +1,11 @@
 package com.casco.kettle.ios
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Runnable
+import kotlin.coroutines.CoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -52,5 +55,41 @@ class FollowedBackTest {
         back.complete()
 
         assertEquals(listOf("1.0", "back"), heard)
+    }
+
+    /** The back is still queued when the cancel comes, as it is on the main thread's own dispatcher. */
+    @Test
+    fun `a cancel after a swipe that went back leaves its back alone`() {
+        val queue = Queued()
+        val seen = mutableListOf<String>()
+        val queued =
+            FollowedBack(CoroutineScope(queue)) { progress ->
+                progress.collect { seen += "$it" }.also {
+                    seen +=
+                        "back"
+                }
+            }
+
+        queued.follow(0.5f)
+        queued.complete()
+        queued.cancel()
+        queue.run()
+
+        assertEquals(listOf("0.5", "back"), seen)
+    }
+
+    private class Queued : CoroutineDispatcher() {
+        private val waiting = ArrayDeque<Runnable>()
+
+        override fun dispatch(
+            context: CoroutineContext,
+            block: Runnable,
+        ) {
+            waiting += block
+        }
+
+        fun run() {
+            while (waiting.isNotEmpty()) waiting.removeFirst().run()
+        }
     }
 }

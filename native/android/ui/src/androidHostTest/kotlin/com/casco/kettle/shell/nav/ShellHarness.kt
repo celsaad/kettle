@@ -28,10 +28,12 @@ import kotlinx.coroutines.flow.map
  * The shell filling an activity, given [navigator], with each route drawn by [screen]: [ShellTestServices], a
  * light scheme, and the files [files] reads. The app's own harness shows it in the app's one view instead.
  */
+@Suppress("LongParameterList") // Each is something a suite varies alone, and all but two have a default.
 internal fun AndroidComposeTestRule<*, out ComponentActivity>.showShell(
     navigator: Navigator,
     files: LatestFiles = readFiles(),
     onSplash: () -> Unit = {},
+    swipe: EdgeSwipe = EdgeSwipe.Predictive,
     before: (ComponentActivity) -> Unit = {},
     screen: @Composable (Route) -> Unit,
 ): View {
@@ -45,6 +47,7 @@ internal fun AndroidComposeTestRule<*, out ComponentActivity>.showShell(
                         LocalLatestFiles provides files,
                         LocalSplashExit provides onSplash,
                         LocalNavigator provides navigator,
+                        LocalEdgeSwipe provides swipe,
                     ) { KettleTheme(darkTheme = false) { ShellTestServices { Shell(navigator, screen) } } }
                 }
             }

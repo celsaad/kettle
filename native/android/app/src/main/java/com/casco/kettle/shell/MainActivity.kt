@@ -13,15 +13,16 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.RunnerStart
+import com.casco.kettle.shell.files.AndroidLibraryGate
 import com.casco.kettle.shell.files.CurrentFiles
 import com.casco.kettle.shell.files.DiskFiles
 import com.casco.kettle.shell.files.LatestFiles
 import com.casco.kettle.shell.files.LibraryAdopt
-import com.casco.kettle.shell.files.LibraryGate
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.Stamped
 import com.casco.kettle.shell.files.StoragePaths
 import com.casco.kettle.shell.files.adoptTargetWeight
+import com.casco.kettle.shell.files.storagePaths
 import com.casco.kettle.shell.i18n.followResolvedLanguage
 import com.casco.kettle.shell.importer.SharedOpener
 import com.casco.kettle.shell.importer.forgetSharedLibrary
@@ -48,6 +49,7 @@ import com.casco.kettle.shell.widget.NextUpWidgetRefresh
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
+import java.io.File
 
 /**
  * The app's entry point: the shell's tabs, pushed screens, sheet and runner, one composition in one
@@ -56,14 +58,14 @@ import kotlinx.coroutines.launch
  */
 class MainActivity : ComponentActivity() {
     /** Lazy, since `filesDir` needs the context the activity is given after construction. */
-    private val paths by lazy { StoragePaths(filesDir) }
+    private val paths by lazy { storagePaths(filesDir) }
 
     private val latestFiles by lazy {
         LatestFiles(
             DiskFiles(paths),
             lifecycleScope,
             onShown = { log, preferences -> reconcileReminder(log, preferences) },
-            prepared = { LibraryGate.prepared(this) },
+            prepared = { AndroidLibraryGate.prepared(this) },
         )
     }
 
@@ -81,7 +83,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // First, so the library's read overlaps the activity's own start, up to the wait below.
-        LibraryGate.start(this)
+        AndroidLibraryGate.start(this)
         // Before super: it installs the splash theme's exit.
         val splash = SplashHold.install(this)
         // null, as the RN app passed it, so no view or fragment state is restored: the back stack is
@@ -100,7 +102,7 @@ class MainActivity : ComponentActivity() {
         connectAdoptToLibrary()
         NextUpWidgetRefresh.followWrites(this)
         // The runner's recovery reads the library, so the launch's seed and repair come first (#221).
-        LibraryGate.awaitPrepared(this)
+        AndroidLibraryGate.awaitPrepared(this)
         recoverRunner(paths)
         rereadOnStart(latestFiles)
         val preferences = paths.preferences
@@ -217,7 +219,7 @@ private fun Activity.recoverRunner(paths: StoragePaths) {
     val app = applicationContext
     // Beside the state dir, not in it: session-check clears that one, and the sweep is once per install.
     val swept = noBackupFilesDir.resolve("rn-sessions-swept")
-    LaunchRecovery.recoverAtLaunch(runnerStateDir(noBackupFilesDir), paths.sessions, swept) {
+    LaunchRecovery.recoverAtLaunch(runnerStateDir(noBackupFilesDir), File(paths.sessions), swept) {
         RunnerService.clearAfterDeath(app)
     }
 }
@@ -246,7 +248,7 @@ private fun ComponentActivity.rereadOnStart(files: LatestFiles) =
             override fun onStart(owner: LifecycleOwner) {
                 files.reread()
                 lifecycleScope.launch {
-                    LibraryGate.prepared(this@rereadOnStart)
+                    AndroidLibraryGate.prepared(this@rereadOnStart)
                     NextUpWidgetRefresh.request(this@rereadOnStart)
                 }
             }

@@ -6,7 +6,7 @@ import com.casco.kettle.domain.Preferences
 import com.casco.kettle.domain.SessionLog
 import com.casco.kettle.shell.files.AssetContent
 import com.casco.kettle.shell.files.ShippedContent
-import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.files.storagePaths
 import com.casco.kettle.shell.importer.FilePick
 import com.casco.kettle.shell.importer.readPicked
 import com.casco.kettle.shell.reminder.reconcileReminder
@@ -14,6 +14,7 @@ import com.casco.kettle.shell.support.DiskSupporterFile
 import com.casco.kettle.shell.support.PlayTipBilling
 import com.casco.kettle.shell.support.SupporterFile
 import com.casco.kettle.shell.support.TipBilling
+import java.io.File
 
 /** [AppServices] on the APK's own content, `filesDir`, Play and the alarm manager. */
 internal class AndroidAppServices(
@@ -25,7 +26,7 @@ internal class AndroidAppServices(
 
     override val content = ShippedContent(AssetContent(activity.assets))
 
-    override val supporter: SupporterFile = DiskSupporterFile(StoragePaths(activity.filesDir).supporter)
+    override val supporter: SupporterFile = DiskSupporterFile(File(storagePaths(activity.filesDir).supporter))
 
     override fun tipBilling(): TipBilling = PlayTipBilling(activity)
 

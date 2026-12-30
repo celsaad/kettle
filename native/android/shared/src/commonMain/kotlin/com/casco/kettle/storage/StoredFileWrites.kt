@@ -18,6 +18,19 @@ fun writeSessionFile(
 ) = writeAtomically(sessionFile(dir, session.id), serializeSessionYaml(session))
 
 /**
+ * Deletes session [id]'s file in [dir], named as [writeSessionFile] names it and refused as it refuses
+ * an id outside the log. One already gone is no failure. Throws [IOException] when the disk refuses,
+ * which only says no, so the name is what the reader can act on.
+ */
+fun deleteSessionFile(
+    dir: String,
+    id: String,
+) {
+    val path = sessionFile(dir, id)
+    if (fileExists(path) && !deleteFile(path)) throw IOException(sessionFileName(id))
+}
+
+/**
  * The path of session [id]'s file in [dir]. The id is the file's own content, which the schema only
  * requires to be non-empty, so one holding a separator would name a file outside `sessions/`:
  * `../exercises` is the library, which editing or deleting that session, or the launch's sweep of

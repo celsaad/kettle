@@ -27,6 +27,9 @@ internal expect fun fileExists(path: String): Boolean
 /** The bytes in the file at [path], or 0 where there is none. */
 internal expect fun fileSize(path: String): Long
 
+/** Deletes the file at [path]: false where the disk refused, or there was none. */
+internal expect fun deleteFile(path: String): Boolean
+
 /** Moves the file at [from] to [to], replacing any file there: false where the disk refused. */
 internal expect fun renameFile(
     from: String,

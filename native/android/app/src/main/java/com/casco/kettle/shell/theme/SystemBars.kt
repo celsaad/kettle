@@ -9,7 +9,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.core.view.WindowInsetsControllerCompat
 import com.casco.kettle.domain.Preferences
-import java.io.File
 
 /**
  * [KettleTheme] in the scheme [preferences] pins ([rememberPreferredDarkTheme], which [latest] and
@@ -27,7 +26,7 @@ import java.io.File
 @Suppress("LongParameterList") // Each is an input the bars follow; a holder would serve one call site.
 @Composable
 fun PreferredKettleTheme(
-    preferences: File,
+    preferences: String,
     latest: Preferences?,
     reread: Boolean,
     runnerShown: Boolean,

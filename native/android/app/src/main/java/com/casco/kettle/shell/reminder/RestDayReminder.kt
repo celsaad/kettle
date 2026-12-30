@@ -19,7 +19,7 @@ import com.casco.kettle.domain.SessionLog
 import com.casco.kettle.domain.restDayReminderAt
 import com.casco.kettle.shell.R
 import com.casco.kettle.shell.files.DiskFiles
-import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.files.storagePaths
 import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.session_notification_reminderBody
@@ -116,7 +116,7 @@ class RestDayReminderBootReceiver : BroadcastReceiver() {
             // An unreadable file already reads as none; this is for the platform refusing the alarm,
             // which costs the nudge until the next launch reconciles, not a crash at boot.
             runCatching {
-                val files = DiskFiles(StoragePaths(context.filesDir))
+                val files = DiskFiles(storagePaths(context.filesDir))
                 context.reconcileReminder(files.sessionLog(), files.preferences())
             }.onFailure { Log.w(TAG, "Couldn't reschedule the reminder after a reboot", it) }
             pending.finish()

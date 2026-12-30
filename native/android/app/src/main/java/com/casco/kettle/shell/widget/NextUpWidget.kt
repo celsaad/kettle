@@ -44,7 +44,7 @@ import androidx.glance.unit.ColorProvider
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.shell.MainActivity
 import com.casco.kettle.shell.files.DiskFiles
-import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.files.storagePaths
 import com.casco.kettle.shell.home.weekLabel
 import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.shell.nav.Destination
@@ -113,7 +113,7 @@ internal fun RefreshedContent(
 
 private suspend fun Context.readWidgetState(): WidgetState =
     withContext(Dispatchers.IO) {
-        widgetState(DiskFiles(StoragePaths(filesDir)), Clock.System.now(), TimeZone.currentSystemDefault())
+        widgetState(DiskFiles(storagePaths(filesDir)), Clock.System.now(), TimeZone.currentSystemDefault())
     }
 
 /** The widget drawn for [state], at the size it's placed at. */

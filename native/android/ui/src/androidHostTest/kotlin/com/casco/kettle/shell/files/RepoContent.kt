@@ -2,8 +2,11 @@ package com.casco.kettle.shell.files
 
 import java.io.File
 
-/** What the app ships, read in place from the repo's `content/`. */
-internal val shippedContent = ShippedContent(RepoContent(File(checkNotNull(System.getProperty("kettle.contentDir")))))
+/** The repo's `content/`, read in place. */
+internal val repoContent: ContentFiles = RepoContent(File(checkNotNull(System.getProperty("kettle.contentDir"))))
+
+/** What the app ships. */
+internal val shippedContent = ShippedContent(repoContent)
 
 private class RepoContent(
     private val root: File,

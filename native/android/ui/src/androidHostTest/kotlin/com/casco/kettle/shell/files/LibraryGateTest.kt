@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,7 +21,7 @@ class LibraryGateTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    private val paths by lazy { StoragePaths(folder.root.path) }
+    private val paths by lazy { StoragePaths(folder.root.invariantSeparatorsPath) }
     private val logged = mutableListOf<String>()
 
     private val log =
@@ -97,8 +98,11 @@ class LibraryGateTest {
             yield()
 
             gone.cancel()
+            // Lets the reader hear it before the job runs.
+            yield()
             io.run()
-            gate.prepared()
+            // Timed, since a second job would wait on a dispatcher nothing runs again.
+            withTimeout(5_000) { gate.prepared() }
 
             assertTrue(names().orEmpty().isNotEmpty())
         }

@@ -7,7 +7,9 @@ import com.casco.kettle.shell.export.FileShare
 import com.casco.kettle.shell.export.LocalFileShare
 import com.casco.kettle.shell.files.ShippedContent
 import com.casco.kettle.shell.importer.FilePick
+import com.casco.kettle.shell.nav.EdgeSwipe
 import com.casco.kettle.shell.nav.LocalBackHandler
+import com.casco.kettle.shell.nav.LocalEdgeSwipe
 import com.casco.kettle.shell.nav.LocalPredictiveBack
 import com.casco.kettle.shell.nav.LocalSystemBack
 import com.casco.kettle.shell.nav.LocalWindowGroup
@@ -43,6 +45,7 @@ internal fun IosServices(
     LocalSystemBack provides rememberSystemBack(),
     LocalBackHandler provides { onBack -> ScreenBack(onBack) },
     LocalPredictiveBack provides { enabled, onBack -> EdgeBack(enabled, onBack) },
+    LocalEdgeSwipe provides EdgeSwipe.FollowsFinger,
     LocalWindowGroup provides LocalWindowInfo.current.containerDpSize.let { windowGroupOf(it.width, it.height) },
     content = content,
 )

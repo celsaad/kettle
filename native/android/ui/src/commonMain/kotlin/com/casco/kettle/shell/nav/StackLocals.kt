@@ -96,6 +96,27 @@ val LocalBackHandler =
     }
 
 /**
+ * What a swipe in from the screen's edge does to what is stacked, by the platform's own habit (#763).
+ */
+class EdgeSwipe(
+    /** How far a pushed screen follows the finger, as a fraction of its width at the swipe's full progress. */
+    val slide: Float,
+    /** Whether a sheet follows it and closes. Where it doesn't, the swipe over a sheet does nothing. */
+    val closesSheets: Boolean,
+) {
+    companion object {
+        /** Android's predictive back: a hint of where back goes, on a sheet as on a pushed screen. */
+        val Predictive = EdgeSwipe(ShellMotion.PREDICTIVE_SLIDE, closesSheets = true)
+
+        /** An iPhone's: the page goes with the finger, uncovering the one under it, and a sheet stays. */
+        val FollowsFinger = EdgeSwipe(slide = 1f, closesSheets = false)
+    }
+}
+
+/** The app's [EdgeSwipe]: Android's unless it passes another. */
+val LocalEdgeSwipe = staticCompositionLocalOf { EdgeSwipe.Predictive }
+
+/**
  * Takes the system's back, while enabled, as a gesture that can be followed: what it is given collects how
  * far the finger has gone, 0 to 1, and returns once the back is let go, or is cancelled with the gesture.
  * A back with no gesture has nothing to collect. The app passes its own in, on Android predictive back.

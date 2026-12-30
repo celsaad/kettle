@@ -7,7 +7,7 @@ plus a local session log, one file per session. No server, no account.
 
 **Node is here for oxfmt alone**, and its package manager is pnpm: `pnpm install`, never
 `npm install`, which ignores the lockfile. Everything else is Gradle's, run from `native/android`,
-and every test but the iPhone app's launch tests, which are `xcodebuild`'s (`native/ios/`, below).
+and every test but the iPhone app's own UI tests, which are `xcodebuild`'s (`native/ios/`, below).
 
 - `pnpm run format` — oxfmt, over `site/`, the JSON and the corpus. Run it instead of matching
   the style by hand, and never reach for `pnpm dlx prettier`, which has no config here and would
@@ -154,7 +154,7 @@ mistake here that cannot be fixed for anyone who has already installed it.
   side is Kotlin, in `native/android`'s `:ios`, `:app`'s counterpart: the services the screens ask for
   (`IosServices.kt`), and the one object Swift sees (`KettleApp`). A build phase runs Gradle for the
   framework (`build-kit.sh`). What isn't built yet says so in plain English (`NotBuilt.kt`), and a service the
-  platform lacks is a null the screen reads (`AppServices.tips`), never a check for iOS. Its launch tests are
+  platform lacks is a null the screen reads (`AppServices.tips`), never a check for iOS. Its UI tests are
   `xcodebuild test -project native/ios/Kettle.xcodeproj -scheme Kettle -destination
   'platform=iOS Simulator,name=iPhone 18 Pro'`, which CI runs and `gradlew build` doesn't.
 

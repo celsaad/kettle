@@ -1,9 +1,11 @@
 package com.casco.kettle.shell.runner
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -165,6 +167,36 @@ class RunnerSheetsTest : RunnerScreenHarness() {
             .onNodeWithContentDescription("Alça de arrastar")
             .performTouchInput { swipeDown(startY = centerY, endY = centerY + 80.dp.toPx(), durationMillis = 60) }
         compose.onNodeWithText("Encerrar o treino agora?").assertDoesNotExist()
+    }
+
+    /** By the grabber's own finger, with another resting on the sheet, and not when the system cancels it (#770). */
+    @Test
+    fun `the flick is the grabber's finger's, and a cancelled one leaves the sheet`() {
+        show(running(plan(block(squat))))
+        button("Encerrar").performClick()
+        val grab =
+            compose
+                .onNodeWithContentDescription("Alça de arrastar")
+                .fetchSemanticsNode()
+                .boundsInRoot.center
+
+        fun TouchInjectionScope.flick() {
+            down(1, grab)
+            repeat(4) { moveBy(1, Offset(0f, 20.dp.toPx())) }
+        }
+        compose.onRoot().performTouchInput {
+            flick()
+            cancel()
+        }
+        compose.onNodeWithText("Encerrar o treino agora?").assertExists()
+
+        compose.onRoot().performTouchInput {
+            down(0, Offset(centerX, grab.y + 60.dp.toPx()))
+            flick()
+            up(1)
+        }
+        compose.onNodeWithText("Encerrar o treino agora?").assertDoesNotExist()
+        compose.onRoot().performTouchInput { up(0) }
     }
 
     @Test

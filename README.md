@@ -78,8 +78,8 @@ content/                the shipped seed library, the content packs and the exer
 locales/                the en / pt / ja locale bundles
 theme.json              the theme's tokens, with theme-notes.md beside it for what JSON can't hold
 conformance/            the format's behaviour as data: YAML inputs and golden outputs
-native/android/         the app, its Kotlin for both platforms, and all but the iPhone launch tests
-native/ios/             the Xcode project that opens it on an iPhone, and its launch tests
+native/android/         the app, its Kotlin for both platforms, and all but the iPhone's UI tests
+native/ios/             the Xcode project that opens it on an iPhone, and its UI tests
 site/                   the public landing site (GitHub Pages), static HTML, no build step
 store/                  Play listing copy and generated store graphics
 ```

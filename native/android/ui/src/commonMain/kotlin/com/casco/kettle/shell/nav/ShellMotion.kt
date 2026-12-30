@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 /**
  * What a stack shows: the [sheet] on top, if the top is a sheet; the [pushed] screen at the top or
@@ -265,19 +266,23 @@ internal class ShellMotion(
 
     /**
      * A predictive back's progress, 0 to 1: a pushed screen starts to leave by its side, a sheet shrinks,
-     * from wherever the hand or a cut-short transition had it.
+     * from wherever the hand or a cut-short transition had it. The pushed screen goes [slide] of its width
+     * by the end, and never past its place off the side, wherever it started from.
      */
     fun followBack(
         progress: Float,
         pushed: Boolean,
         startX: Float,
         startScale: Float,
+        slide: Float,
     ) {
         if (!following) return
+        val p = progress.coerceIn(0f, 1f)
         if (pushed) {
-            backX.floatValue = startX + PREDICTIVE_SLIDE * endward * progress
+            val off = abs(endward)
+            backX.floatValue = (startX + slide * endward * p).coerceIn(-off, off)
         } else {
-            backScale.floatValue = startScale * (1 - PREDICTIVE_SHRINK * progress)
+            backScale.floatValue = startScale * (1 - PREDICTIVE_SHRINK * p)
         }
     }
 

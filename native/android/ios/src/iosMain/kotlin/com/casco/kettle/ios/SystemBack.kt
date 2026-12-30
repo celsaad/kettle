@@ -92,6 +92,8 @@ internal class FollowedBack(
     fun complete() {
         val open = progress
         progress = null
+        // Its back is on its way: a later swipe's cancel mustn't reach it.
+        following = null
         if (open == null) scope.launch { onBack(emptyFlow()) } else open.close()
     }
 

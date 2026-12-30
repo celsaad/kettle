@@ -29,6 +29,24 @@ class IosAppTest {
         assertEquals(bundles.map { it.nameWithoutExtension }.toSet(), languages)
     }
 
+    /** YAML alone, offered and never the default (#764): more would put Kettle among every text file's apps. */
+    @Test
+    fun `the iOS app offers to open YAML files alone, and never by default`() {
+        val plist = repoText("native/ios/Info.plist")
+        val types = plist.substringAfter("<key>CFBundleDocumentTypes</key>").substringBefore("<key>LSSupports")
+
+        assertEquals(
+            listOf("public.yaml"),
+            Regex("<string>([a-z]+\\.[a-z.-]+)</string>")
+                .findAll(types)
+                .map {
+                    it.groupValues[1]
+                }.toList(),
+        )
+        assertEquals(1, Regex("<key>LSHandlerRank</key>\\s*<string>Alternate</string>").findAll(types).count())
+        assertEquals(1, Regex("<key>LSHandlerRank</key>").findAll(types).count())
+    }
+
     /** The launch screen is Apple's to draw, before any Kotlin: a color changed in `theme.json` would flash. */
     @Test
     fun `the iOS launch screen is the theme's background in both schemes`() {

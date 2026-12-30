@@ -13,10 +13,13 @@ import com.casco.kettle.shell.files.LibraryGate
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.ShippedContent
 import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.importer.SharedLibrary
+import com.casco.kettle.shell.importer.SharedOpener
 import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.LocalNavigator
 import com.casco.kettle.shell.nav.LocalTabReselects
 import com.casco.kettle.shell.nav.Navigator
+import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.RouteContent
 import com.casco.kettle.shell.nav.Shell
 import com.casco.kettle.shell.nav.Tab
@@ -25,8 +28,11 @@ import com.casco.kettle.shell.theme.rememberPreferredDarkTheme
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSDocumentDirectory
+import platform.Foundation.NSSearchPathDirectory
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
+import platform.Foundation.NSURL
 import platform.Foundation.NSUserDomainMask
 import platform.UIKit.UIUserInterfaceStyle
 import platform.UIKit.UIViewController
@@ -48,7 +54,10 @@ object KettleApp {
         MutableSharedFlow<Tab>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     private val navigator = Navigator(onReselect = { tabReselects.tryEmit(it) })
-    private val services = IosAppServices(ShippedContent(BundleContent))
+    private val opened = OpenedFiles(inbox = "${documentsDir()}/Inbox")
+    private val sharedOpener = SharedOpener(navigator)
+    private val services =
+        IosAppServices(ShippedContent(BundleContent), ShareSheet(paths, exports = "${cachesDir()}/exports"), opened)
 
     /** The whole app: the tabs, what is stacked over them, and Kettle's own sheet (#763). */
     fun viewController(): UIViewController {
@@ -56,7 +65,18 @@ object KettleApp {
         followResolvedLanguage()
         // So the seed and the repair overlap Compose's own start.
         gate.start()
+        sharedOpener.watch(scope)
         return ComposeUIViewController { App() }
+    }
+
+    /**
+     * What iOS hands Kettle from outside: a file, which opens in Import's preview, held behind a running session
+     * (#514), or a `kettle://` link, over whatever shows. A link to nowhere is dropped.
+     */
+    fun open(url: NSURL) {
+        if (url.fileURL) return sharedOpener.open(SharedLibrary.File(opened.hold(url)))
+        val route = url.absoluteString?.let(Route::fromLink)
+        if (route != null) navigator.arrive(route) else SystemLog.log("No route at $url; the link goes nowhere")
     }
 
     @Composable
@@ -104,5 +124,9 @@ private fun PinSystemScheme(preference: ThemePreference?) {
     }
 }
 
-private fun documentsDir(): String =
-    NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, expandTilde = true).first() as String
+private fun documentsDir() = folder(NSDocumentDirectory)
+
+private fun cachesDir() = folder(NSCachesDirectory)
+
+private fun folder(which: NSSearchPathDirectory): String =
+    NSSearchPathForDirectoriesInDomains(which, NSUserDomainMask, expandTilde = true).first() as String

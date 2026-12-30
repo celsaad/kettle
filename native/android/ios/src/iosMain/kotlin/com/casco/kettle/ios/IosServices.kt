@@ -3,6 +3,7 @@ package com.casco.kettle.ios
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalWindowInfo
+import com.casco.kettle.shell.export.FileShare
 import com.casco.kettle.shell.export.LocalFileShare
 import com.casco.kettle.shell.files.ShippedContent
 import com.casco.kettle.shell.importer.FilePick
@@ -19,11 +20,9 @@ import com.casco.kettle.shell.system.LocalAppServices
 import com.casco.kettle.shell.system.LocalSystemActions
 import com.casco.kettle.shell.system.LocalSystemPickers
 import com.casco.kettle.shell.system.ReminderService
-import com.casco.kettle.shell.system.SystemActions
 import com.casco.kettle.shell.system.SystemPickers
 import com.casco.kettle.shell.system.TipServices
 import platform.Foundation.NSBundle
-import platform.UIKit.UIPasteboard
 
 /**
  * iOS's half of what `:ui`'s screens ask for by interface, provided to [content] in one place, as Android's
@@ -32,13 +31,13 @@ import platform.UIKit.UIPasteboard
  */
 @Composable
 internal fun IosServices(
-    app: AppServices,
+    app: IosAppServices,
     content: @Composable () -> Unit,
 ) = CompositionLocalProvider(
     LocalAppServices provides app,
     LocalSystemActions provides IosSystemActions,
     LocalSystemPickers provides IosPickers,
-    LocalFileShare provides ShareNotBuilt,
+    LocalFileShare provides app.share,
     LocalRunningSession provides NoSession,
     LocalSessionRecovery provides NothingToRecover,
     LocalSystemBack provides rememberSystemBack(),
@@ -51,6 +50,8 @@ internal fun IosServices(
 /** [AppServices] on the bundle. No tip jar and no reminder yet, so Settings has a row for neither (#764). */
 internal class IosAppServices(
     override val content: ShippedContent,
+    val share: FileShare,
+    private val opened: OpenedFiles,
 ) : AppServices {
     override val version = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String
 
@@ -58,30 +59,12 @@ internal class IosAppServices(
 
     override val reminder: ReminderService? = null
 
-    override suspend fun readShared(uri: String): FilePick = FilePick.Failed(NOT_BUILT)
-}
-
-/** The clipboard. What leaves the app or opens another is #771's, and until then answers that nothing opened. */
-private object IosSystemActions : SystemActions {
-    override fun copy(text: String): Boolean {
-        UIPasteboard.generalPasteboard.string = text
-        return true
-    }
-
-    override fun readClipboard(): String = UIPasteboard.generalPasteboard.string.orEmpty()
-
-    override fun confirmCopy(words: String) = Unit
-
-    override fun shareText(text: String) = false
-
-    override fun openLink(url: String) = false
-
-    override fun notify(words: String) = SystemLog.log(words)
+    override suspend fun readShared(uri: String): FilePick = opened.read(uri)
 }
 
 private object IosPickers : SystemPickers {
     @Composable
-    override fun rememberFilePicker(): suspend () -> FilePick = { FilePick.Failed(NOT_BUILT) }
+    override fun rememberFilePicker(): suspend () -> FilePick = DocumentPicker::pick
 
     /** No folder backup yet, so the file sheet has no row for one (#764). */
     @Composable

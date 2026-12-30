@@ -5,7 +5,7 @@ import android.content.Intent
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import com.casco.kettle.domain.RunnerStart
-import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.files.storagePaths
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -18,6 +18,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
 import org.robolectric.shadows.ShadowLooper
+import java.io.File
 
 /**
  * The service's half of a start (#318): what it does with the start [RunnerHost.open] sent when it
@@ -26,7 +27,7 @@ import org.robolectric.shadows.ShadowLooper
 @RunWith(RobolectricTestRunner::class)
 class RunnerServiceTest {
     private val app = ApplicationProvider.getApplicationContext<Application>()
-    private val library = StoragePaths(app.filesDir).library
+    private val library = File(storagePaths(app.filesDir).library)
     private val services = mutableListOf<ServiceController<RunnerService>>()
 
     @After

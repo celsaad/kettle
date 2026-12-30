@@ -29,13 +29,14 @@ class SheetFileShare(
     private val activity: Activity,
     private val paths: StoragePaths,
 ) : FileShare {
-    override fun library(): String? = share(paths.library, Strings().getString(Res.string.settings_shareLibraryTitle))
+    override fun library(): String? =
+        share(File(paths.library), Strings().getString(Res.string.settings_shareLibraryTitle))
 
     /** The file [sessionFile] names, which refuses an id that would reach outside the log. */
     override fun session(id: String): String? {
         val file =
             try {
-                File(sessionFile(paths.sessions.path, id))
+                File(sessionFile(paths.sessions, id))
             } catch (error: IOException) {
                 return error.reason()
             }

@@ -19,6 +19,8 @@ internal actual fun fileExists(path: String): Boolean = File(path).exists()
 
 internal actual fun fileSize(path: String): Long = File(path).length()
 
+internal actual fun deleteFile(path: String): Boolean = File(path).delete()
+
 internal actual fun renameFile(
     from: String,
     to: String,

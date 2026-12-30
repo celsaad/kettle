@@ -32,7 +32,7 @@ class LatestFilesTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    private val disk by lazy { CountingFiles(DiskFiles(StoragePaths(folder.root))) }
+    private val disk by lazy { CountingFiles(DiskFiles(StoragePaths(folder.root.invariantSeparatorsPath))) }
 
     private val shown = mutableListOf<List<String>>()
 
@@ -77,7 +77,7 @@ class LatestFilesTest {
         }
 
     /** What a fresh read of the folder says, past the counter. */
-    private fun onDisk() = DiskFiles(StoragePaths(folder.root)).sessionLog()
+    private fun onDisk() = DiskFiles(StoragePaths(folder.root.invariantSeparatorsPath)).sessionLog()
 
     /**
      * Each set the runner logs writes the session (#297), and the screens show it without listing and
@@ -198,7 +198,7 @@ class LatestFilesTest {
         val read = mutableListOf<Pair<List<String>, UnitSystem?>>()
         val files =
             LatestFiles(
-                DiskFiles(StoragePaths(folder.root)),
+                DiskFiles(StoragePaths(folder.root.invariantSeparatorsPath)),
                 CoroutineScope(Dispatchers.Unconfined),
                 io = Dispatchers.Unconfined,
                 onShown = { log, preferences -> read += log.sessions.map { it.id } to preferences?.unitSystem },
@@ -234,7 +234,7 @@ class LatestFilesTest {
         val seeded = CompletableDeferred<Unit>()
         val files =
             LatestFiles(
-                DiskFiles(StoragePaths(folder.root)),
+                DiskFiles(StoragePaths(folder.root.invariantSeparatorsPath)),
                 CoroutineScope(Dispatchers.Unconfined),
                 io = Dispatchers.Unconfined,
                 prepared = { seeded.await() },
@@ -364,7 +364,7 @@ class LatestFilesTest {
         runBlocking { files.writePreferences(chosen) }
 
         assertEquals(chosen, files.preferences)
-        assertEquals(chosen, DiskFiles(StoragePaths(folder.root)).preferences())
+        assertEquals(chosen, DiskFiles(StoragePaths(folder.root.invariantSeparatorsPath)).preferences())
         assertEquals(
             listOf("preferences.json"),
             folder.root
@@ -385,7 +385,7 @@ class LatestFilesTest {
         val heard = mutableListOf<Preferences?>()
         val files =
             LatestFiles(
-                DiskFiles(StoragePaths(folder.root)),
+                DiskFiles(StoragePaths(folder.root.invariantSeparatorsPath)),
                 CoroutineScope(Dispatchers.Unconfined),
                 io = Dispatchers.Unconfined,
                 onShown = { _, preferences -> heard += preferences },
@@ -598,7 +598,14 @@ class LatestFilesTest {
         // Removed from outside: the change builds on the library shown, and its write puts the file back.
         library.delete()
         runBlocking { files.changeLibrary { LibraryChange.Write(it, Unit) } }
-        assertEquals(listOf("shown"), DiskFiles(StoragePaths(folder.root)).library()?.workouts?.map { it.name })
+        assertEquals(
+            listOf(
+                "shown",
+            ),
+            DiskFiles(StoragePaths(folder.root.invariantSeparatorsPath)).library()?.workouts?.map {
+                it.name
+            },
+        )
 
         // A directory where the file was: its read throws, as a transient read error would.
         library.delete()

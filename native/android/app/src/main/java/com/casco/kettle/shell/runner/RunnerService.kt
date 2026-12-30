@@ -36,7 +36,7 @@ import com.casco.kettle.domain.resumedPlan
 import com.casco.kettle.shell.MainActivity
 import com.casco.kettle.shell.files.DiskFiles
 import com.casco.kettle.shell.files.LibraryAdopt
-import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.files.storagePaths
 import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.shell.i18n.deviceUnitSystem
 import com.casco.kettle.shell.nav.routeParams
@@ -51,6 +51,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import java.io.File
 import java.util.Locale
 
 /**
@@ -74,7 +75,7 @@ class RunnerService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private val background = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val paths by lazy { StoragePaths(filesDir) }
+    private val paths by lazy { storagePaths(filesDir) }
     private var wakeLock: PowerManager.WakeLock? = null
 
     @Volatile private var session: RunnerSession? = null
@@ -229,7 +230,7 @@ class RunnerService : Service() {
     private fun effects(owner: () -> RunnerSession?): RunnerEffects {
         val notifications = NotificationManagerCompat.from(this)
         return RunnerEffects(
-            writeSession = { writeSessionFile(paths.sessions.path, it) },
+            writeSession = { writeSessionFile(paths.sessions, it) },
             onSessionWritten = { written -> main.post { RunnerHost.onSessionWritten?.invoke(written) } },
             stateFile = RunnerStateFile(runnerStateDir(noBackupFilesDir), loop),
             sounds = cues,
@@ -402,7 +403,7 @@ private fun DiskFiles.runnerContext(plan: RunnerPlan.Runnable): RunnerContext =
 
 /** What the launch's prompt would find now, for one put back up after a resume failed (#307). */
 private fun Context.recoveryNow(): FoundRecovery? =
-    findRunnerRecovery(runnerStateDir(noBackupFilesDir), StoragePaths(filesDir).sessions)
+    findRunnerRecovery(runnerStateDir(noBackupFilesDir), File(storagePaths(filesDir).sessions))
 
 /** What the shade shows for the instant before the plan has resolved. */
 private fun Context.placeholder(): Notification {

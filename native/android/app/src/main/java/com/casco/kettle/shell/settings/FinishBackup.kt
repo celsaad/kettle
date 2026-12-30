@@ -3,8 +3,8 @@ package com.casco.kettle.shell.settings
 import android.content.Context
 import com.casco.kettle.domain.Session
 import com.casco.kettle.shell.files.DiskFiles
-import com.casco.kettle.shell.files.StoragePaths
 import com.casco.kettle.shell.files.StoredFiles
+import com.casco.kettle.shell.files.storagePaths
 import com.casco.kettle.storage.BackupFailure
 
 /**
@@ -29,6 +29,6 @@ fun finishBackup(
 
 /** [finishBackup] on the real files and the user's folder. */
 fun Context.backUpFinishedSession(): Boolean? {
-    val paths = StoragePaths(filesDir)
+    val paths = storagePaths(filesDir)
     return finishBackup(DiskFiles(paths)) { uri, sessions -> backUp(paths, uri, sessions) }
 }

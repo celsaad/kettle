@@ -9,14 +9,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.casco.kettle.domain.Preferences
 import com.casco.kettle.domain.ThemePreference
-import com.casco.kettle.domain.parsePreferences
+import com.casco.kettle.storage.readPreferences
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.IOException
 
 /**
- * Whether the chrome draws dark, from Settings → Appearance in [preferences], read again each time
+ * Whether the chrome draws dark, from Settings → Appearance in the file at [preferences], read again each time
  * [reread] turns true: the shell passes the bar coming back, since Settings is a modal and the bar is
  * hidden under it. Native Settings, the file's only writer (#238), writes it through `LatestFiles`
  * (#237), whose [latest] the chrome follows the moment it changes,
@@ -25,7 +24,7 @@ import java.io.IOException
  */
 @Composable
 fun rememberPreferredDarkTheme(
-    preferences: File,
+    preferences: String,
     latest: Preferences?,
     reread: Boolean,
 ): Boolean {
@@ -49,15 +48,8 @@ private fun isDark(
 }
 
 /**
- * The scheme [file] pins. No file, and one RN would refuse, both follow the device, as they do in RN:
+ * The scheme the file at [path] pins. No file, and one RN would refuse, both follow the device, as they do in RN:
  * the bar must never pin a scheme the app around it ignores.
  */
-internal fun readThemePreference(file: File): ThemePreference {
-    val text =
-        try {
-            file.readText()
-        } catch (_: IOException) {
-            null
-        }
-    return text?.let(::parsePreferences)?.themePreference ?: ThemePreference.SYSTEM
-}
+internal fun readThemePreference(path: String): ThemePreference =
+    readPreferences(path)?.themePreference ?: ThemePreference.SYSTEM

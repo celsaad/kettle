@@ -13,7 +13,7 @@ class PreferredSchemeTest {
 
     @Test
     fun `no file yet follows the device`() {
-        assertEquals(ThemePreference.SYSTEM, readThemePreference(folder.root.resolve("preferences.json")))
+        assertEquals(ThemePreference.SYSTEM, readThemePreference(folder.root.resolve("preferences.json").path))
     }
 
     @Test
@@ -23,13 +23,13 @@ class PreferredSchemeTest {
                 writeText("""{"unitSystem":"metric","themePreference":"dark"}""")
             }
 
-        assertEquals(ThemePreference.DARK, readThemePreference(file))
+        assertEquals(ThemePreference.DARK, readThemePreference(file.path))
     }
 
     @Test
     fun `a file RN would refuse follows the device, whatever its scheme says`() {
         val file = folder.newFile("preferences.json").apply { writeText("""{"themePreference":"dark"}""") }
 
-        assertEquals(ThemePreference.SYSTEM, readThemePreference(file))
+        assertEquals(ThemePreference.SYSTEM, readThemePreference(file.path))
     }
 }

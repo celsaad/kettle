@@ -68,6 +68,29 @@ class SessionWriteTest : TempDirTest() {
         assertEquals(listOf(session(8)), readSessionLog(dir.path).sessions)
     }
 
+    @Test
+    fun `deletes a session's file and nothing for one already gone`() {
+        writeSessionFile(dir.path, session(8))
+
+        deleteSessionFile(dir.path, session(8).id)
+        deleteSessionFile(dir.path, session(8).id)
+
+        assertEquals(emptyList(), dir.list())
+    }
+
+    @Test
+    fun `throws when the disk refuses a delete and keeps the file`() {
+        writeSessionFile(dir.path, session(8))
+        dir.setWritable(false)
+        try {
+            assertFailsWith<IOException> { deleteSessionFile(dir.path, session(8).id) }
+        } finally {
+            dir.setWritable(true)
+        }
+
+        assertEquals(listOf(session(8)), readSessionLog(dir.path).sessions)
+    }
+
     /** A kill skips the cleanup above, and leaves the `.partial`; the log never reads it as a session. */
     @Test
     fun `a partial a kill left behind isn't read as a session`() {

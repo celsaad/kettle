@@ -9,7 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.core.content.ContextCompat
-import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.files.storagePaths
 import com.casco.kettle.shell.importer.FilePick
 import com.casco.kettle.shell.settings.BackupActions
 import com.casco.kettle.shell.settings.rememberBackupActions
@@ -25,7 +25,7 @@ internal class AndroidPickers(
 
     @Composable
     override fun rememberBackup(): BackupActions? {
-        val backup = rememberBackupActions(activity, remember { StoragePaths(activity.filesDir) })
+        val backup = rememberBackupActions(activity, remember { storagePaths(activity.filesDir) })
         return backup.takeIf { rememberCanChooseFolder(activity) }
     }
 

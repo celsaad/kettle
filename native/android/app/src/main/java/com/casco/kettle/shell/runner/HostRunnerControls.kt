@@ -10,7 +10,7 @@ import com.casco.kettle.domain.RunnerCommand
 import com.casco.kettle.domain.RunnerRecovery
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.Session
-import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.files.storagePaths
 import com.casco.kettle.shell.settings.backUpFinishedSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 /** [RunnerControls] on [RunnerHost], whose service [context] starts. */
 internal class HostRunnerControls(
@@ -114,7 +115,10 @@ internal class LaunchSessionRecovery(
                 backUp = { background.launch { app.backUpFinishedSession() } },
                 next = {
                     withContext(Dispatchers.IO) {
-                        findRunnerRecovery(runnerStateDir(app.noBackupFilesDir), StoragePaths(app.filesDir).sessions)
+                        findRunnerRecovery(
+                            runnerStateDir(app.noBackupFilesDir),
+                            File(storagePaths(app.filesDir).sessions),
+                        )
                     }
                 },
             )

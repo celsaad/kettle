@@ -62,4 +62,4 @@ object LibraryAdopt {
 suspend fun Context.adoptTargetWeight(
     exerciseId: String,
     weightKg: Double,
-): Stamped<Library>? = DiskFiles(StoragePaths(filesDir)).adoptTargetWeight(exerciseId, weightKg)
+): Stamped<Library>? = DiskFiles(storagePaths(filesDir)).adoptTargetWeight(exerciseId, weightKg)

@@ -17,7 +17,7 @@ import androidx.compose.ui.platform.LocalView
 import com.casco.kettle.domain.Reslot
 import com.casco.kettle.shell.export.LocalFileShare
 import com.casco.kettle.shell.export.SheetFileShare
-import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.files.storagePaths
 import com.casco.kettle.shell.nav.LocalBackHandler
 import com.casco.kettle.shell.nav.LocalPredictiveBack
 import com.casco.kettle.shell.nav.LocalSystemBack
@@ -50,7 +50,7 @@ internal fun ShellServices(content: @Composable () -> Unit) {
     val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     CompositionLocalProvider(
         LocalSystemActions provides remember(context, view) { AndroidSystemActions(context, view) },
-        LocalFileShare provides remember(activity) { SheetFileShare(activity, StoragePaths(activity.filesDir)) },
+        LocalFileShare provides remember(activity) { SheetFileShare(activity, storagePaths(activity.filesDir)) },
         LocalSystemPickers provides remember(activity) { AndroidPickers(activity) },
         LocalAppServices provides remember(activity) { AndroidAppServices(activity) },
         LocalRunningSession provides HostRunningSession,

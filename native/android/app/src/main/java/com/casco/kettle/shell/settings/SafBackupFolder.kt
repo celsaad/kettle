@@ -15,6 +15,7 @@ import com.casco.kettle.storage.BackupDocument
 import com.casco.kettle.storage.BackupFailure
 import com.casco.kettle.storage.BackupFolder
 import com.casco.kettle.storage.backUpNow
+import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 
@@ -116,7 +117,13 @@ fun Context.backUp(
 ): BackupFailure? =
     oneBackupAtATime {
         val folder = SafBackupFolder(contentResolver, folderUri.toUri())
-        backUpNow(folder, paths.library, paths.backupTargets, sessions, isoInstant(System.currentTimeMillis()))
+        backUpNow(
+            folder,
+            File(paths.library),
+            File(paths.backupTargets),
+            sessions,
+            isoInstant(System.currentTimeMillis()),
+        )
     }
 
 /**

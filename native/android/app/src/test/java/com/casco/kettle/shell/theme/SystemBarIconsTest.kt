@@ -40,7 +40,7 @@ class SystemBarIconsTest {
         splashExits: () -> Int = { 0 },
     ) {
         compose.setContent {
-            PreferredKettleTheme(preferences, latest(), reread = false, runnerShown(), splashExits()) {}
+            PreferredKettleTheme(preferences.path, latest(), reread = false, runnerShown(), splashExits()) {}
         }
         compose.waitForIdle()
     }
@@ -141,10 +141,10 @@ class SystemBarIconsTest {
         var latest by mutableStateOf<Preferences?>(null)
         compose.setContent {
             CompositionLocalProvider(LocalRunnerBars provides RunnerBars()) {
-                PreferredKettleTheme(preferences, null, reread = false, runnerShown = true, splashExits = 0) {
+                PreferredKettleTheme(preferences.path, null, reread = false, runnerShown = true, splashExits = 0) {
                     RunnerBarIcons(darkIcons = true)
                 }
-                PreferredKettleTheme(preferences, latest, reread = false, runnerShown = true, splashExits = 0) {}
+                PreferredKettleTheme(preferences.path, latest, reread = false, runnerShown = true, splashExits = 0) {}
             }
         }
         compose.waitForIdle()
@@ -161,7 +161,7 @@ class SystemBarIconsTest {
         var runner by mutableStateOf(true)
         compose.setContent {
             CompositionLocalProvider(LocalRunnerBars provides RunnerBars()) {
-                PreferredKettleTheme(preferences, null, reread = false, runnerShown = runner, splashExits = 0) {
+                PreferredKettleTheme(preferences.path, null, reread = false, runnerShown = runner, splashExits = 0) {
                     if (runner) RunnerBarIcons(darkIcons = false)
                 }
             }

@@ -24,6 +24,7 @@ import platform.posix.read
 import platform.posix.rename
 import platform.posix.stat
 import platform.posix.strerror
+import platform.posix.unlink
 
 /**
  * POSIX rather than `NSString(contentsOfFile:)`, which refuses a file that isn't valid UTF-8 where the
@@ -82,6 +83,8 @@ internal actual fun fileSize(path: String): Long =
         val status = alloc<stat>()
         if (stat(path, status.ptr) == 0) status.st_size else 0
     }
+
+internal actual fun deleteFile(path: String): Boolean = unlink(path) == 0
 
 internal actual fun renameFile(
     from: String,

@@ -156,7 +156,9 @@ mistake here that cannot be fixed for anyone who has already installed it.
   framework (`build-kit.sh`). What isn't built yet says so in plain English (`NotBuilt.kt`), and a service the
   platform lacks is a null the screen reads (`AppServices.tips`), never a check for iOS. Its UI tests are
   `xcodebuild test -project native/ios/Kettle.xcodeproj -scheme Kettle -destination
-  'platform=iOS Simulator,name=iPhone 18 Pro'`, which CI runs and `gradlew build` doesn't.
+  'platform=iOS Simulator,name=iPhone 18 Pro'`, which CI runs and `gradlew build` doesn't. `scripts/ios-route-check.sh`
+  is its `route-check.sh`: it opens every route by its `kettle://` link in the simulator, from the matrix in
+  `KettleUITests/RouteCheck.swift`. Run it after touching navigation, and update both matrices when a route changes.
 
 - `conformance/` — the format's behaviour as data, and its authority: hand-written YAML inputs and
   golden outputs, checked and written by the Kotlin runner in `:shared`; its README is the contract.

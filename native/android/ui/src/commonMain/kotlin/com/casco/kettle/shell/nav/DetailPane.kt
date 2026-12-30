@@ -155,7 +155,13 @@ internal fun stackLayersOf(
 ): StackLayers {
     val pane = navigator.paneIn(group)
     val left = remember { PaneMemory() }
-    val layers = StackLayers(navigator.entries, playing, pane, left)
+    val layers = StackLayers(
+        // PROTOTYPE #763: Apple's sheets hold everything from the first sheet up.
+        if (com.casco.kettle.shell.proto.Proto.appleSheets) navigator.entries.takeWhile { it.route.pushed } else navigator.entries,
+        playing,
+        pane,
+        left,
+    )
     SideEffect {
         // Ids are never reused, so a screen in neither list now is gone for good.
         screens.keepOnly((navigator.entries + layers.drawn).mapTo(HashSet()) { it.id })

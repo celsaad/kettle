@@ -275,7 +275,7 @@ internal class ShellMotion(
     ) {
         if (!following) return
         if (pushed) {
-            backX.floatValue = startX + PREDICTIVE_SLIDE * endward * progress
+            backX.floatValue = startX + (if (com.casco.kettle.shell.proto.Proto.iphoneSwipe) 1f else PREDICTIVE_SLIDE) * endward * progress
         } else {
             backScale.floatValue = startScale * (1 - PREDICTIVE_SHRINK * progress)
         }

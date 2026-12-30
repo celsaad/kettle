@@ -81,7 +81,7 @@ internal fun SheetChrome(
     // The row's centre, where RN's grabber and button centred, and each 48dp target centred on it.
     val targetTop = Spacing.three + ROW / 2 - TARGET / 2
     Box(modifier.fillMaxWidth()) {
-        Grabber(onBack, drag, Modifier.align(Alignment.TopCenter).padding(top = targetTop))
+        if (!com.casco.kettle.shell.proto.Proto.appleSheets) Grabber(onBack, drag, Modifier.align(Alignment.TopCenter).padding(top = targetTop))
         // The column the content lines up on, so the ×'s circle ends where RN's did, its target past it.
         Box(Modifier.align(Alignment.TopCenter).widthIn(max = MaxContentWidth).fillMaxWidth()) {
             Close(onBack, Modifier.align(Alignment.TopEnd).padding(top = targetTop, end = Spacing.three - OVERHANG))

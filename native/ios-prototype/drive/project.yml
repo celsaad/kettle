@@ -1,0 +1,12 @@
+name: Drive
+options: { bundleIdPrefix: com.casco.kettle.proto, deploymentTarget: { iOS: "17.0" } }
+targets:
+  Drive:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Drive.swift]
+    settings: { GENERATE_INFOPLIST_FILE: YES, CODE_SIGN_IDENTITY: "-", SWIFT_VERSION: "5.0" }
+schemes:
+  Drive:
+    build: { targets: { Drive: [test] } }
+    test: { targets: [Drive] }

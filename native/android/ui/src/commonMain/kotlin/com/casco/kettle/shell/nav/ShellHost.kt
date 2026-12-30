@@ -1,6 +1,7 @@
 package com.casco.kettle.shell.nav
 
 import androidx.compose.foundation.background
+import com.casco.kettle.shell.proto.protoBack
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -112,13 +113,14 @@ fun Shell(
                 for (entry in layers.pushedUnderFrame) pushedLayer(entry)
             }
         }
-        if (layers.framed != null || playing?.leavingSheet != null) {
+        if (!com.casco.kettle.shell.proto.Proto.appleSheets && (layers.framed != null || playing?.leavingSheet != null)) {
             Scrim(motion)
             SheetFrame(
                 layers.framed,
                 playing?.leavingSheet,
                 interactive = shown.sheet != null && !runner,
                 motion,
+                navigator,
                 frameHeight = size.height.toFloat(),
                 requestBack,
                 screens,
@@ -135,7 +137,7 @@ fun Shell(
         // The launch's Resume / Finish prompt (#307): a dialog, a window of its own over every layer.
         RecoveryPrompt()
         // A link or a share that would remove unsaved changes, asking first (#569).
-        ArrivalConfirm(navigator)
+        if (!com.casco.kettle.shell.proto.Proto.appleSheets || navigator.entries.all { it.route.pushed }) ArrivalConfirm(navigator)
     }
 }
 
@@ -203,7 +205,7 @@ private fun SheetBack(
         val before = navigator.entries
         // Not `motion.following`: a burial under the top clears that, and its release still commits. A gesture
         // begun on nothing (the stack emptied before it started) commits to nothing.
-        if (held != null && before.lastOrNull() == held) navigator.back()
+        if (held != null && before.lastOrNull() == held) navigator.protoBack()
         if (navigator.entries === before) motion.settleBack()
     }
 }
@@ -292,6 +294,7 @@ private fun SheetFrame(
     leaving: StackEntry?,
     interactive: Boolean,
     motion: ShellMotion,
+    navigator: Navigator,
     frameHeight: Float,
     requestBack: () -> Unit,
     screens: StackedScreens,
@@ -339,7 +342,14 @@ private fun SheetFrame(
                     GrabberDrag(
                         onDrag = motion::drag,
                         onStarted = motion::grab,
-                        onStopped = { velocity -> motion.letGo(velocity, frameHeight, flingAt, requestBack) },
+                        onStopped = { velocity ->
+                            val before = navigator.entries
+                            com.casco.kettle.shell.proto.Proto.note =
+                                "let go at ${(velocity / density.density).toInt()} dp/s"
+                            motion.letGo(velocity, frameHeight, flingAt, requestBack)
+                            // PROTOTYPE #763: asked instead of closed, so the sheet comes back up.
+                            if (navigator.entries === before) motion.settleBack()
+                        },
                         immediately = motion.settling,
                     )
                 Inert(!interactive) { SheetChrome(requestBack, drag) }
@@ -434,3 +444,20 @@ private val RADIUS = 16.dp
 
 /** Material's scrim: black at 32%. Decorative, with nothing set on it, so no contrast pairing. */
 private val SCRIM = Color(red = 0, green = 0, blue = 0, alpha = 82)
+
+/** PROTOTYPE #763: one screen in one of Apple's sheets, with what the shell's own frame gives it. */
+@Composable
+fun ProtoSheetContent(
+    entry: StackEntry,
+    top: Boolean,
+    navigator: Navigator,
+    content: @Composable (Route) -> Unit,
+) {
+    val latest = rememberUpdatedState(content)
+    val screens = remember { StackedScreens(latest) }
+    val back: () -> Unit = LocalSystemBack.current ?: { navigator.protoBack() }
+    Box(Modifier.fillMaxSize().padding(top = if (entry.route.pushed) 0.dp else SheetStripHeight)) {
+        screens.of(entry)(Reach(top))
+    }
+    if (!entry.route.pushed) SheetChrome(back, GrabberDrag({}, {}, {}, false))
+}

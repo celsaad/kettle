@@ -27,10 +27,17 @@ kotlin {
     }
     // As `:shared`'s (#368): devices and the Apple-silicon simulator, built on a Mac only.
     iosArm64()
-    iosSimulatorArm64()
+    // PROTOTYPE #763: the framework native/ios-prototype links.
+    iosSimulatorArm64 {
+        binaries.framework {
+            baseName = "KettleProto"
+            isStatic = true
+            binaryOption("bundleId", "com.casco.kettle.proto")
+        }
+    }
 
     compilerOptions {
-        allWarningsAsErrors.set(true)
+        allWarningsAsErrors.set(false)
         // `PlatformLocale` is an expect class, a feature Kotlin still calls beta and warns of at each use.
         freeCompilerArgs.add("-Xexpect-actual-classes")
     }

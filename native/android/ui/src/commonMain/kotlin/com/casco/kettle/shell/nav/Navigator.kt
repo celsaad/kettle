@@ -127,6 +127,9 @@ class Navigator(
         unsaved[id] = check
     }
 
+    /** PROTOTYPE #763. */
+    fun protoUnsaved(id: Long): Unsaved? = unsaved[id]?.invoke()
+
     /** The screen opened as [id] has gone, or holds nothing that could go unsaved. */
     fun unwatchUnsaved(id: Long) {
         unsaved.remove(id)

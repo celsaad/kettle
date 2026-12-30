@@ -48,6 +48,7 @@ import com.casco.kettle.domain.daysOf
 import com.casco.kettle.domain.programDraftOf
 import com.casco.kettle.domain.removingWeek
 import com.casco.kettle.domain.reslotted
+import com.casco.kettle.domain.savesSameAs
 import com.casco.kettle.domain.slotMoves
 import com.casco.kettle.domain.togglingRest
 import com.casco.kettle.domain.weekNumbers
@@ -232,11 +233,16 @@ internal class WeekContext(
 internal sealed interface OverridePanel {
     data object Choosing : OverridePanel
 
-    /** [problem] is the confirm's refusal, cleared by the next keystroke. */
+    /** [problem] is the confirm's refusal, cleared by the next keystroke; [opened] the form before any. */
     data class Editing(
         val form: OverrideForm,
         val problem: ConfigProblem? = null,
-    ) : OverridePanel
+        private val opened: OverrideForm = form,
+    ) : OverridePanel {
+        val changed: Boolean get() = !form.savesSameAs(opened)
+
+        fun typed(form: OverrideForm) = copy(form = form, problem = null)
+    }
 }
 
 /** One edit, from opening to the write: the draft, what is open on each week, and why a write refused. */
@@ -261,8 +267,13 @@ internal class Editor(
 
     val draft: ProgramDraft get() = item.draft
 
-    /** Whether the draft differs from what the editor opened with: a link asks before dropping it. */
-    val unsaved: Boolean get() = item.changed
+    /**
+     * Whether the draft differs from what the editor opened with, or an open overrides panel holds something
+     * typed that isn't in the draft until it's confirmed: a back or a link asks before dropping either.
+     */
+    val unsaved: Boolean
+        get() =
+            !item.closed && (item.changed || panels.values.any { it is OverridePanel.Editing && it.changed })
 
     /** The week whose workout picker is open, by key: one at a time, as RN had it. */
     var pickerOpen by mutableStateOf<Int?>(null)

@@ -451,7 +451,7 @@ class NavigatorTest {
         assertEquals(listOf(dirty), navigator.entries)
 
         navigator.arrive(Route.of(Section.SESSIONS))
-        navigator.discardAndArrive()
+        navigator.discard()
         assertNull(navigator.confirming)
         assertTrue(navigator.sheets.isEmpty())
         assertEquals(Tab.Progress, navigator.tab)
@@ -752,7 +752,7 @@ class NavigatorTest {
         assertEquals(listOf(editor("pushups"), editor("squats")), navigator.sheets)
 
         navigator.openOrReturnTo(editor("pushups"))
-        navigator.discardAndArrive()
+        navigator.discard()
         assertNull(navigator.confirming)
         assertEquals(listOf(first), navigator.entries)
     }
@@ -792,7 +792,7 @@ class NavigatorTest {
 
         navigator.openOrReturnTo(detail("a"), editor = editor("a"))
         assertEquals("B", navigator.confirming?.name)
-        navigator.discardAndArrive()
+        navigator.discard()
 
         assertEquals(kept, navigator.entries)
     }

@@ -39,8 +39,8 @@ import org.robolectric.annotation.Config
 /**
  * The sheet's own controls and how it may be dismissed, in the shell as the app draws it: a label from
  * the bundles, a 48dp target (#155), TalkBack's sheet actions on the grabber and its reading order, and
- * only the grabber's drag, the × and back close it. A scrim tap and a drag from the content would each
- * drop an edit, and the editors have no confirm.
+ * only the grabber's drag, the × and back close it. A scrim tap and a drag from the content are too
+ * easily made by accident.
  */
 @RunWith(RobolectricTestRunner::class)
 class SheetChromeTest {
@@ -142,7 +142,7 @@ class SheetChromeTest {
 
     // What dismisses, and what doesn't.
 
-    /** A finger's tap does nothing, so a stray one can't drop an edit. */
+    /** A finger's tap does nothing, so a stray one can't close the sheet. */
     @Test
     fun `a tap on the grabber closes nothing`() {
         show(support)

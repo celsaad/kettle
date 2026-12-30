@@ -70,6 +70,23 @@ val LocalDetailPane = compositionLocalOf<DetailPane?> { null }
 val LocalSystemBack = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 /**
+ * What the sheet's own controls go back with: through the system, as hardware back goes, so a screen's own
+ * back handler hears it first. Where the app passes no system back it is the navigator's, and the sheet is
+ * settled here, as the shell's own handler (`SheetBack`) settles it, when the back is held for an answer or
+ * dropped: a drag would leave it part way down.
+ */
+@Composable
+internal fun backRequest(
+    navigator: Navigator,
+    motion: ShellMotion,
+): () -> Unit =
+    LocalSystemBack.current ?: {
+        val before = navigator.entries
+        navigator.back()
+        if (navigator.entries === before) motion.settleBack()
+    }
+
+/**
  * Takes the system's back while it is composed, ahead of whatever composed before it. The app passes its own
  * in. Unprovided it throws rather than taking nothing: a back would then leave a running session unasked.
  */

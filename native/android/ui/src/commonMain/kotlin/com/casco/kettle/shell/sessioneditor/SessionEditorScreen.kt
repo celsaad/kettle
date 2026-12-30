@@ -41,6 +41,7 @@ import com.casco.kettle.domain.exerciseName
 import com.casco.kettle.domain.firstProblem
 import com.casco.kettle.domain.removingSet
 import com.casco.kettle.domain.restoring
+import com.casco.kettle.domain.savesSameAs
 import com.casco.kettle.domain.sessionEditing
 import com.casco.kettle.domain.sessionEntryResult
 import com.casco.kettle.domain.sessionStartDay
@@ -218,10 +219,10 @@ internal class Editor(
         private set
 
     /**
-     * Whether a set has changed since the editor opened: a link asks before dropping it. A
+     * Whether a set has changed since the editor opened: a back or a link asks before dropping it. A
      * removal Undo hasn't put back counts, since Save would write it.
      */
-    val unsaved: Boolean get() = drafts != editing.drafts
+    val unsaved: Boolean get() = !writes.closed && !drafts.savesSameAs(editing.drafts)
 
     /** The set last removed, for the Undo bar; null once undone, or with nothing removed. */
     var lastRemoved by mutableStateOf<RemovedSet?>(null)

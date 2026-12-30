@@ -12,14 +12,15 @@ import com.casco.kettle.ui.res.unsaved_discardBody
 import com.casco.kettle.ui.res.unsaved_discardTitle
 import com.casco.kettle.ui.res.unsaved_discardTitleUnnamed
 import com.casco.kettle.ui.res.unsaved_keepEditing
+import com.casco.kettle.ui.res.unsaved_leaveBody
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Lets the navigator ask the stacked screen this is read in what it holds unsaved (#569), so a link that
- * would remove it asks the user first ([Navigator.arrive]). [check] answers with the user's
- * own name for what's being edited, shown verbatim in the question, or null while nothing is unsaved;
- * the latest one given is asked. Nothing outside the stack: there is no opening to key it by, and
- * nothing that arrives over a tab removes one.
+ * Lets the navigator ask the stacked screen this is read in what it holds unsaved (#569), so a back or a
+ * link that would remove it asks the user first ([Navigator.back], [Navigator.arrive]). [check] answers with
+ * the user's own name for what's being edited, shown verbatim in the question, or null while nothing is
+ * unsaved; the latest one given is asked. Nothing outside the stack: there is no opening to key it by, and
+ * no move over a tab removes one.
  */
 @Composable
 fun UnsavedChanges(check: () -> Unsaved?) {
@@ -34,12 +35,14 @@ fun UnsavedChanges(check: () -> Unsaved?) {
 }
 
 /**
- * The question an arrival held by [Navigator.confirming] asks: discard the changes it would remove, or
- * keep editing, which drops the arrival. In the shell, over every layer, since what it asks about is
- * usually covered or about to be. Back and a tap outside keep editing: the draft is what can't come back.
+ * The question a move held by [Navigator.confirming] asks: discard the changes it would remove, or keep
+ * editing, which drops the move. An arrival says what brought it on, which the user may not have connected
+ * with the editor it closes; a back is their own, and only says what it costs. In the shell, over every
+ * layer, since what an arrival asks about is usually covered or about to be. Back and a tap outside keep
+ * editing: the draft is what can't come back.
  */
 @Composable
-fun ArrivalConfirm(navigator: Navigator) {
+fun UnsavedConfirm(navigator: Navigator) {
     val held = navigator.confirming ?: return
     // The name is the user's, interpolated rather than translated.
     val title =
@@ -47,9 +50,15 @@ fun ArrivalConfirm(navigator: Navigator) {
             ?: stringResource(Res.string.unsaved_discardTitleUnnamed)
     KettleAlertDialog(
         title = title,
-        body = stringResource(Res.string.unsaved_discardBody),
+        body =
+            stringResource(
+                when (held) {
+                    is HeldArrival -> Res.string.unsaved_discardBody
+                    is HeldBack -> Res.string.unsaved_leaveBody
+                },
+            ),
         onDismissRequest = navigator::keepEditing,
-        confirm = DialogAction(stringResource(Res.string.unsaved_discard), navigator::discardAndArrive),
+        confirm = DialogAction(stringResource(Res.string.unsaved_discard), navigator::discard),
         dismiss = DialogAction(stringResource(Res.string.unsaved_keepEditing), navigator::keepEditing),
     )
 }

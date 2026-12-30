@@ -65,9 +65,9 @@ import kotlin.coroutines.cancellation.CancellationException
  * sheet covers is the live one under its scrim, not a picture of it. A stacked screen none of them
  * shows stays composed too, undrawn ([Covered]), so back to it finds it as it was left (#569).
  *
- * Every dismissal (the ×, hardware and predictive back, a grabber drag) is a back. Two of Material's are
- * left out on purpose: a scrim tap and a drag from the content would each drop an edit, and the editors
- * have no confirm of their own. Only an arrival asks before it drops one ([ArrivalConfirm]).
+ * Every dismissal (the ×, hardware and predictive back, a grabber drag) is a back, which asks before it
+ * drops an edit ([UnsavedConfirm]). Two of Material's are left out on purpose: a scrim tap and a drag from
+ * the content are easily made by accident, and over an editor each would put that question up unmeant.
  */
 @Composable
 fun Shell(
@@ -85,8 +85,7 @@ fun Shell(
     // as Back's chevron mirrors.
     val endward = size.width * if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     SideEffect { motion.endward = endward }
-    // Through the system, as hardware back goes, so a screen's own back handler hears it first.
-    val requestBack: () -> Unit = LocalSystemBack.current ?: { navigator.back() }
+    val requestBack = backRequest(navigator, motion)
     SheetBack(navigator, motion)
     val latestContent = rememberUpdatedState(content)
     val screens = remember { StackedScreens(latestContent) }
@@ -134,8 +133,8 @@ fun Shell(
         NativeRunner(navigator, content)
         // The launch's Resume / Finish prompt (#307): a dialog, a window of its own over every layer.
         RecoveryPrompt()
-        // A link or a share that would remove unsaved changes, asking first (#569).
-        ArrivalConfirm(navigator)
+        // A back, a link or a share that would remove unsaved changes, asking first (#569, #766).
+        UnsavedConfirm(navigator)
     }
 }
 
@@ -199,7 +198,8 @@ private fun SheetBack(
             throw cancelled
         }
         // Enabled only while a sheet or a pushed screen shows, but the runner can open in the same turn, and
-        // the navigator then drops the back: the shrink has to come undone rather than stay part way.
+        // the navigator then drops the back; or it holds it, over unsaved changes, for an answer. Either way the
+        // shrink, or the drag, has to come undone rather than stay part way.
         val before = navigator.entries
         // Not `motion.following`: a burial under the top clears that, and its release still commits. A gesture
         // begun on nothing (the stack emptied before it started) commits to nothing.

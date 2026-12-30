@@ -20,7 +20,11 @@ here, next to what it describes.
 
 ## Unreleased
 
-Nothing since 0.22.1.
+### What changed
+
+- **Closing an editor with unsaved changes asks first**, for exercises, workouts, programs and past
+  sessions. The ×, back and dragging the sheet down used to drop what you'd typed without a word. Now you
+  can keep editing, with everything as you left it, or discard the changes (#766).
 
 ---
 

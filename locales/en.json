@@ -25,6 +25,7 @@
     "discardTitle": "Discard your changes to {{name}}?",
     "discardTitleUnnamed": "Discard your unsaved changes?",
     "discardBody": "What you just opened would close what you're editing, and your changes there would be lost.",
+    "leaveBody": "If you leave now, your changes will be lost.",
     "discard": "Discard",
     "keepEditing": "Keep editing"
   },

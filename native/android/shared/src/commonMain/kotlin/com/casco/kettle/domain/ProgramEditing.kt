@@ -93,7 +93,7 @@ private fun duplicate(weeks: List<ProgramWeek>): ProgramProblem.DuplicateWeek? {
  * The week as the file holds it: day and notes trimmed, and absent when blank. The day is trimmed as
  * the slot rule trims a label ([jsTrim]), so no label Save keeps is one the next parse calls blank.
  */
-private fun ProgramWeek.trimmed(): ProgramWeek =
+internal fun ProgramWeek.trimmed(): ProgramWeek =
     withShared(day = day?.let(::jsTrim)?.ifEmpty { null }, notes = notes?.trim()?.ifEmpty { null })
 
 /** The library with [program] in it: in place of the one with its id, or else at the end. */

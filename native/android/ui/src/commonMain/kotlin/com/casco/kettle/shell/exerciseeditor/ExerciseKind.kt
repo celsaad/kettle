@@ -7,6 +7,7 @@ import com.casco.kettle.domain.ExerciseProblem
 import com.casco.kettle.domain.ExerciseSubmit
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.UnitSystem
+import com.casco.kettle.domain.savesSameAs
 import com.casco.kettle.domain.submitExercise
 import com.casco.kettle.domain.withExercise
 import com.casco.kettle.domain.withoutExercise
@@ -25,6 +26,11 @@ internal class ExerciseKind(
 ) : LibraryItemKind<Exercise, ExerciseDraft, ExerciseProblem>,
     DraftRules<ExerciseDraft, ExerciseProblem> by ExerciseDraftRules {
     override fun nameOf(item: Exercise) = item.name
+
+    override fun same(
+        draft: ExerciseDraft,
+        other: ExerciseDraft,
+    ) = draft.savesSameAs(other)
 
     /**
      * Text left in the equipment field would be lost without a word (#634): asked after the draft's own

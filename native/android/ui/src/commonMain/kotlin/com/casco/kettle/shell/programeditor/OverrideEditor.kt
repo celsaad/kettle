@@ -241,7 +241,7 @@ private fun FieldsPanel(
     val form = panel.form
     // Any keystroke clears a refusal: it named what was typed before.
     val type = { key: ConfigKey, text: String ->
-        onPanel(OverridePanel.Editing(form.copy(values = form.values + (key to text))))
+        onPanel(panel.typed(form.copy(values = form.values + (key to text))))
     }
     val shape = RoundedCornerShape(10.dp)
     Column(
@@ -256,7 +256,7 @@ private fun FieldsPanel(
         for (field in form.fields) {
             if (field.key == ConfigKey.Rounds && form.target is OverrideEditTarget.Circuit) {
                 RoundsStepper(form.values[ConfigKey.Rounds].orEmpty()) {
-                    onPanel(OverridePanel.Editing(form.steppingRounds(it)))
+                    onPanel(panel.typed(form.steppingRounds(it)))
                 }
             } else {
                 ConfigInput(field, form.values[field.key].orEmpty(), context) { type(field.key, it) }

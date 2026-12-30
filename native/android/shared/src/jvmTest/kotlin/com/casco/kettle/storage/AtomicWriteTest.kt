@@ -12,8 +12,8 @@ import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.io.IOException
 
-/** The session editor's write (#239), and the runner's: the one file, replaced whole or not at all. */
-class SessionWriteTest {
+/** The JVM's atomic write a step at a time, through the seams it keeps for this. */
+class AtomicWriteTest {
     @TempDir
     lateinit var dir: File
 
@@ -32,50 +32,6 @@ class SessionWriteTest {
             ),
         )
 
-    @Test
-    fun `replaces the session's file with one that reads back as the session written`() {
-        writeSessionFile(dir, session(8))
-
-        writeSessionFile(dir, session(7))
-
-        assertEquals(listOf(session(7)), readSessionLog(dir).sessions)
-    }
-
-    @Test
-    fun `names the file as RN does, and leaves nothing else behind`() {
-        writeSessionFile(dir, session(8))
-
-        assertEquals(listOf("2026-07-29-a.yaml"), dir.list()?.toList())
-    }
-
-    // The id is the file's content, which the schema only requires to be non-empty: `../exercises` named
-    // the library, which editing that session, or the launch's sweep, would have written over.
-    @Test
-    fun `refuses an id that would name a file outside the folder, and writes nothing`() {
-        val sessions = dir.resolve("sessions").apply { mkdirs() }
-        val library = dir.resolve("exercises.yaml").apply { writeText("library") }
-
-        for (id in listOf("../exercises", "a/b", "..\\exercises", "/tmp/x", "a\u0000b")) {
-            assertThrows<IOException> { writeSessionFile(sessions, session(8).copy(id = id)) }
-        }
-
-        assertEquals("library", library.readText())
-        assertEquals(emptyList<String>(), sessions.list()?.toList())
-    }
-
-    @Test
-    fun `throws when the disk refuses, and leaves the last file whole`() {
-        writeSessionFile(dir, session(8))
-        dir.setWritable(false)
-        try {
-            assertThrows<IOException> { writeSessionFile(dir, session(7)) }
-        } finally {
-            dir.setWritable(true)
-        }
-
-        assertEquals(listOf(session(8)), readSessionLog(dir).sessions)
-    }
-
     private val fileName = "${session(0).id}.yaml"
 
     private fun write(
@@ -92,24 +48,12 @@ class SessionWriteTest {
     /** What RN's create-then-write couldn't promise (#333): stopped short, the log reads as it was. */
     @Test
     fun `stopped between the write and the rename, leaves the last file whole and no empty one`() {
-        writeSessionFile(dir, session(8))
+        writeSessionFile(dir.path, session(8))
 
         assertThrows<IOException> { write(7, beforeRename = { throw IOException("killed") }) }
 
-        assertEquals(listOf(session(8)), readSessionLog(dir).sessions)
+        assertEquals(listOf(session(8)), readSessionLog(dir.path).sessions)
         assertEquals(listOf(fileName), dir.list()?.toList())
-    }
-
-    /** A kill skips the cleanup above, and leaves the `.partial`; the log never reads it as a session. */
-    @Test
-    fun `a partial a kill left behind isn't read as a session`() {
-        writeSessionFile(dir, session(8))
-        dir.resolve("$fileName.partial").writeText("")
-
-        val log = readSessionLog(dir)
-
-        assertEquals(listOf(session(8)), log.sessions)
-        assertEquals(emptyList<Any>(), log.errors)
     }
 
     @Test
@@ -134,7 +78,7 @@ class SessionWriteTest {
         ).forEachIndexed { i, failure ->
             write(i.toLong(), syncDirectory = { throw failure })
 
-            assertEquals(listOf(session(i.toLong())), readSessionLog(dir).sessions)
+            assertEquals(listOf(session(i.toLong())), readSessionLog(dir.path).sessions)
         }
     }
 }

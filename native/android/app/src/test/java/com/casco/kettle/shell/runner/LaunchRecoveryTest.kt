@@ -39,7 +39,7 @@ class LaunchRecoveryTest {
         session: Session = start.session,
         state: String = encodeRunnerSnapshot(start.snapshot.copy(sessionId = session.id)),
     ) {
-        writeSessionFile(sessions, session)
+        writeSessionFile(sessions.path, session)
         stateDir.mkdirs()
         stateDir.resolve("${session.id}.json").writeText(state)
     }
@@ -115,7 +115,7 @@ class LaunchRecoveryTest {
     fun `ignores a state file's half-written temporary`() {
         stateDir.mkdirs()
         stateDir.resolve("${start.session.id}.json.partial").writeText("{")
-        writeSessionFile(sessions, start.session)
+        writeSessionFile(sessions.path, start.session)
 
         assertNull(find())
     }
@@ -154,14 +154,14 @@ class LaunchRecoveryTest {
     @Test
     fun `ends a session RN's runner left running, at its last write, once per install`() {
         val rn = start.session.copy(id = "rn", endedAt = null)
-        writeSessionFile(sessions, rn)
+        writeSessionFile(sessions.path, rn)
         sessions.resolve("rn.yaml").setLastModified(T0 + 120_000)
 
         sweepStrandedSessions(stateDir, sessions, swept)
 
         assertEquals(isoInstant(T0 + 120_000), endedAt("rn"))
         // Done for good: one left unfinished later is the native runner's prompt's, not this sweep's.
-        writeSessionFile(sessions, rn.copy(id = "later"))
+        writeSessionFile(sessions.path, rn.copy(id = "later"))
         sweepStrandedSessions(stateDir, sessions, swept)
         assertNull(endedAt("later"))
     }
@@ -179,7 +179,7 @@ class LaunchRecoveryTest {
     /** A read that failed may be a stranded session that reads next time, so the sweep stays due. */
     @Test
     fun `stays due after a session file it couldn't read, ending the rest meanwhile`() {
-        writeSessionFile(sessions, start.session.copy(id = "rn", endedAt = null))
+        writeSessionFile(sessions.path, start.session.copy(id = "rn", endedAt = null))
         // A directory where a file should be: reading it fails with an IOException, as a bad disk does.
         sessions.resolve("bad.yaml").mkdirs()
 
@@ -192,7 +192,7 @@ class LaunchRecoveryTest {
     /** A stamp the disk refused leaves the session running, and the next launch tries it again. */
     @Test
     fun `stays due after a refused write, and ends the session once the disk takes it`() {
-        writeSessionFile(sessions, start.session.copy(id = "rn", endedAt = null))
+        writeSessionFile(sessions.path, start.session.copy(id = "rn", endedAt = null))
         sessions.setWritable(false)
         try {
             sweepStrandedSessions(stateDir, sessions, swept)
@@ -217,7 +217,7 @@ class LaunchRecoveryTest {
         val library = folder.root.resolve("exercises.yaml").apply { writeText("library") }
         val hostile = start.session.copy(id = "../exercises", endedAt = null)
         sessions.resolve("hostile.yaml").writeText(serializeSessionYaml(hostile))
-        writeSessionFile(sessions, start.session.copy(id = "rn", endedAt = null))
+        writeSessionFile(sessions.path, start.session.copy(id = "rn", endedAt = null))
 
         sweepStrandedSessions(stateDir, sessions, swept)
 

@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalForeignApi::class)
+
 package com.casco.kettle.storage
 
 import kotlinx.cinterop.BooleanVar
@@ -7,39 +9,46 @@ import kotlinx.cinterop.alloc
 import kotlinx.cinterop.convert
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
+import kotlinx.cinterop.toKString
 import kotlinx.cinterop.usePinned
 import kotlinx.cinterop.value
 import platform.Foundation.NSFileManager
 import platform.posix.EINTR
+import platform.posix.F_OK
 import platform.posix.O_RDONLY
+import platform.posix.access
 import platform.posix.close
 import platform.posix.errno
 import platform.posix.open
 import platform.posix.read
+import platform.posix.rename
+import platform.posix.stat
+import platform.posix.strerror
 
 /**
  * POSIX rather than `NSString(contentsOfFile:)`, which refuses a file that isn't valid UTF-8 where the
  * JVM's `readText` decodes it with replacement characters. [decodeToString] does what the JVM does, so
  * a damaged file reads the same on both and the parser, not the reader, is what refuses it.
  */
-@OptIn(ExperimentalForeignApi::class)
-internal actual fun readTextOrNull(path: String): String? {
+internal actual fun readText(path: String): String {
     val fd = open(path, O_RDONLY)
-    if (fd < 0) return null
+    if (fd < 0) throw refusal(path)
     return try {
-        readAll(fd)?.decodeToString()
+        readAll(fd, path).decodeToString()
     } finally {
         close(fd)
     }
 }
 
 /**
- * Every byte left in [fd], or null where a read fails partway. A read interrupted by a signal is tried
- * again rather than read as a failure; the bytes grow in one buffer, doubled as it fills, so a large
- * file costs no more than reading it.
+ * Every byte left in [fd], [path]'s. A read interrupted by a signal is tried again rather than read as
+ * a failure; the bytes grow in one buffer, doubled as it fills, so a large file costs no more than
+ * reading it.
  */
-@OptIn(ExperimentalForeignApi::class)
-private fun readAll(fd: Int): ByteArray? {
+private fun readAll(
+    fd: Int,
+    path: String,
+): ByteArray {
     var bytes = ByteArray(CHUNK_BYTES)
     var size = 0
     while (true) {
@@ -49,12 +58,11 @@ private fun readAll(fd: Int): ByteArray? {
         when {
             count > 0 -> size += count.toInt()
             count == 0L -> return bytes.copyOf(size)
-            errno != EINTR -> return null
+            errno != EINTR -> throw refusal(path)
         }
     }
 }
 
-@OptIn(ExperimentalForeignApi::class)
 internal actual fun listFileNames(dir: String): List<String> {
     val manager = NSFileManager.defaultManager
     val names = manager.contentsOfDirectoryAtPath(dir, error = null).orEmpty()
@@ -65,6 +73,25 @@ internal actual fun listFileNames(dir: String): List<String> {
             manager.fileExistsAtPath("$dir/$name", isDirectory = isDirectory.ptr) && !isDirectory.value
         }
     }
+}
+
+internal actual fun fileExists(path: String): Boolean = access(path, F_OK) == 0
+
+internal actual fun fileSize(path: String): Long =
+    memScoped {
+        val status = alloc<stat>()
+        if (stat(path, status.ptr) == 0) status.st_size else 0
+    }
+
+internal actual fun renameFile(
+    from: String,
+    to: String,
+): Boolean = rename(from, to) == 0
+
+/** `errno` as the exception a screen can show: the file's name and why, as java.io words its own. */
+internal fun refusal(path: String): IOException {
+    val why = strerror(errno)?.toKString()
+    return IOException("${path.substringAfterLast('/')} ($why)")
 }
 
 private const val CHUNK_BYTES = 64 * 1024

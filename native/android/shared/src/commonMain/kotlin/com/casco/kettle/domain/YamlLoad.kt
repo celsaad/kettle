@@ -62,8 +62,8 @@ internal fun loadYaml(text: String): YamlLoad =
         // Separate passes before anything is built. The events: more than MAX_ALIASES aliases are
         // refused, and depth is counted without the composer's recursion. A bomb under that count
         // loads, as shared references; what keeps it harmless is that the schema readers never walk
-        // a value they refuse or don't know (SchemaReader), so a new whole-tree walk has to guard
-        // itself, as PreparedLibrary's repair does. The tokens: they alone say where a `-` was, and
+        // a value they refuse or don't know (SchemaReader), so a new whole-tree walk has to ask
+        // [isWritable] first, as the repair does. The tokens: they alone say where a `-` was, and
         // how a line was indented (see [checkTokens]).
         (checkEvents(text) ?: checkTokens(text))?.let(YamlLoad::Invalid)
             ?: YamlLoad.Loaded(Load(loadSettings).loadOne(text))
@@ -78,6 +78,41 @@ internal fun loadYaml(text: String): YamlLoad =
  */
 internal fun dumpYaml(value: Any?): String =
     Dump(DumpSettings(schema = YamlCoreSchema, defaultFlowStyle = FlowStyle.BLOCK)).dumpToString(wholeNumbers(value))
+
+/**
+ * Whether [tree], a loaded file's, can be written out by [dumpYaml] and read back. An alias is a shared
+ * reference, and a dump writes it out in full at each place, unknown keys included, which the schema
+ * readers never walk. So one naming itself (`junk: &a [*a]`) has no end, and a few lines of aliases to
+ * aliases have more than memory holds. Neither can be left to fail: Kotlin/Native can't catch a stack
+ * overflow or an exhausted heap, and a stored library that ends the process ends every launch.
+ *
+ * The depth and the text are the loader's own limits, which the written file would have to meet anyway.
+ * [MAX_WRITTEN_NODES] is for the heap, which that much text in tiny nodes could still exhaust.
+ */
+internal fun isWritable(tree: Any?): Boolean = WriteBudget().covers(tree, depth = 1)
+
+/** Stops at the first limit passed, so the walk is as bounded as what it allows. */
+private class WriteBudget {
+    private var nodes = MAX_WRITTEN_NODES
+    private var chars = MAX_YAML_CODE_POINTS
+
+    fun covers(
+        value: Any?,
+        depth: Int,
+    ): Boolean {
+        nodes--
+        if (value is String) chars -= value.length
+        if (depth > MAX_DEPTH || nodes < 0 || chars < 0) return false
+        return when (value) {
+            is Map<*, *> -> value.all { (key, item) -> covers(key, depth + 1) && covers(item, depth + 1) }
+            is List<*> -> value.all { covers(it, depth + 1) }
+            else -> true
+        }
+    }
+}
+
+/** Keys and values both count. Thousands of exercises, far past any library a person keeps. */
+private const val MAX_WRITTEN_NODES = 250_000
 
 /**
  * Writes a whole `Double` as the integer it is, `rest_sec: 90` rather than `90.0`, as js-yaml writes a

@@ -2,25 +2,20 @@ package com.casco.kettle.storage
 
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.Session
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.io.TempDir
-import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /**
  * The launch's slot repair carrying the log along (#461): a relabelled slot's sessions move to its
  * letter where the old pair named that slot alone, the rest of the log is left, and a session the disk
  * refuses is counted, not fatal. The labels themselves are the corpus's (`repair.yaml`).
  */
-class PrepareLibrarySlotsTest {
-    @TempDir
-    lateinit var dir: File
-
+class PrepareLibrarySlotsTest : TempDirTest() {
     private val file get() = dir.resolve("exercises.yaml")
     private val sessions get() = dir.resolve("sessions").apply { mkdirs() }
 
     private fun prepare() =
-        prepareLibrary(file, { Library(1, emptyList(), emptyList(), emptyList()) }, sessions = sessions)
+        prepareLibrary(file.path, { Library(1, emptyList(), emptyList(), emptyList()) }, sessions = sessions.path)
 
     private fun library(weeks: String) =
         """
@@ -37,12 +32,12 @@ class PrepareLibrarySlotsTest {
         program: String? = "p",
         id: String = name,
     ) = writeSessionFile(
-        sessions,
+        sessions.path,
         Session(1, id, "w", program, week, day, "2026-11-01T10:00:00.000Z", "2026-11-01T11:00:00.000Z", emptyList()),
     ).also { if (id != name) sessions.resolve("$id.yaml").renameTo(sessions.resolve("$name.yaml")) }
 
     private fun slotOf(name: String) =
-        readSessionLog(sessions).sessions.single { it.id == name }.let { it.programWeek to it.programDay }
+        readSessionLog(sessions.path).sessions.single { it.id == name }.let { it.programWeek to it.programDay }
 
     /** The shape the old editor left: a lone day unlabelled, a second added as "Day 2". */
     @Test
@@ -97,7 +92,7 @@ class PrepareLibrarySlotsTest {
     }
 
     @Test
-    fun `counts a session the disk refuses, and moves the rest`() {
+    fun `counts a session the disk refuses and moves the rest`() {
         file.writeText(library("""{ week: 1, workout: w }, { week: 1, day: B, workout: w }"""))
         log("s1", 1, null)
         // Its file is "s2.yaml", but it writes to "blocked.yaml", which a directory holds.

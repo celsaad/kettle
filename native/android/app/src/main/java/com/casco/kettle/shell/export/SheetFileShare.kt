@@ -35,7 +35,7 @@ class SheetFileShare(
     override fun session(id: String): String? {
         val file =
             try {
-                sessionFile(paths.sessions, id)
+                File(sessionFile(paths.sessions.path, id))
             } catch (error: IOException) {
                 return error.reason()
             }
@@ -50,7 +50,10 @@ class SheetFileShare(
         val file = File(activity.cacheDir, "$EXPORTS/$HISTORY_BACKUP_NAME")
         try {
             withContext(Dispatchers.IO) {
-                writeAtomically(file, serializeSessionArchiveYaml(sessions, isoInstant(System.currentTimeMillis())))
+                writeAtomically(
+                    file.path,
+                    serializeSessionArchiveYaml(sessions, isoInstant(System.currentTimeMillis())),
+                )
             }
         } catch (error: IOException) {
             return error.reason()

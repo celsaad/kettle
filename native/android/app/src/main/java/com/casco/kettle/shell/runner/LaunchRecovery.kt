@@ -136,7 +136,7 @@ fun findRunnerRecovery(
     for (file in files) {
         val sessionId = sessionIdOfStateFile(file) ?: continue
         val found =
-            runCatching { recoveryFor(file, sessionFile(sessionsDir, sessionId)) }
+            runCatching { recoveryFor(file, File(sessionFile(sessionsDir.path, sessionId))) }
                 .onFailure { Log.w(TAG, "Couldn't read the state file ${file.name}; left for the next launch", it) }
                 .getOrNull()
         if (found != null) return found
@@ -239,7 +239,7 @@ fun sweepStrandedSessions(
         val landed =
             writable
                 .map { session ->
-                    runCatching { writeSessionFile(sessionsDir, session) }
+                    runCatching { writeSessionFile(sessionsDir.path, session) }
                         .onFailure { Log.w(TAG, "Couldn't end a session RN's runner left running", it) }
                         .isSuccess
                 }.all { it }

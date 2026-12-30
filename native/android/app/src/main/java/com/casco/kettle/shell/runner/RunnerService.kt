@@ -229,7 +229,7 @@ class RunnerService : Service() {
     private fun effects(owner: () -> RunnerSession?): RunnerEffects {
         val notifications = NotificationManagerCompat.from(this)
         return RunnerEffects(
-            writeSession = { writeSessionFile(paths.sessions, it) },
+            writeSession = { writeSessionFile(paths.sessions.path, it) },
             onSessionWritten = { written -> main.post { RunnerHost.onSessionWritten?.invoke(written) } },
             stateFile = RunnerStateFile(runnerStateDir(noBackupFilesDir), loop),
             sounds = cues,

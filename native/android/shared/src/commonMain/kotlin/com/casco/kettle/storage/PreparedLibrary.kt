@@ -4,14 +4,12 @@ import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.MAX_YAML_CODE_POINTS
 import com.casco.kettle.domain.ParseResult
 import com.casco.kettle.domain.Slot
+import com.casco.kettle.domain.isoInstant
 import com.casco.kettle.domain.parseLibraryYaml
 import com.casco.kettle.domain.repairLibrary
 import com.casco.kettle.domain.reslotted
-import java.io.File
-import java.io.IOException
-import java.time.Instant
-import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 /** What [prepareLibrary] found in the file, and so what it did. */
 sealed interface PreparedLibrary {
@@ -33,17 +31,17 @@ sealed interface PreparedLibrary {
     ) : PreparedLibrary
 
     /**
-     * Beyond repair: moved to [quarantined] and replaced with the seed. [quarantined] is null where the
-     * rescue itself failed, which doesn't stop the reseed. [why] is the refusal.
+     * Beyond repair: moved to the path [quarantined] and replaced with the seed. [quarantined] is null
+     * where the rescue itself failed, which doesn't stop the reseed. [why] is the refusal.
      */
     data class Reseeded(
         val why: String,
-        val quarantined: File?,
+        val quarantined: String?,
     ) : PreparedLibrary
 }
 
 /**
- * Makes `exercises.yaml` in [file] a library RN can read, before RN reads it (#220, #221): native owns
+ * Makes `exercises.yaml` at [path] a library RN can read, before RN reads it (#220, #221): native owns
  * the file from the library flip, and RN's load is parse-only, so a launch RN found no readable library
  * on would leave it on an error screen.
  *
@@ -61,25 +59,25 @@ sealed interface PreparedLibrary {
  * it was; a session the disk refuses is counted in [PreparedLibrary.Repaired] instead.
  */
 fun prepareLibrary(
-    file: File,
+    path: String,
     seed: () -> Library,
-    sessions: File? = null,
-    now: () -> Instant = Instant::now,
+    sessions: String? = null,
+    now: () -> Instant = Clock.System::now,
 ): PreparedLibrary {
     // A file this large can't be under the parser's cap, since no code point takes more than four bytes,
     // so it is set aside unread: read whole, it could exhaust the heap first, crashing every launch.
-    val bytes = file.length()
+    val bytes = fileSize(path)
     if (bytes > MAX_LIBRARY_BYTES) {
-        val aside = setAside(file, now())
-        writeLibraryFile(file, seed())
+        val aside = setAside(path, now())
+        writeLibraryFile(path, seed())
         return PreparedLibrary.Reseeded("tooLarge: $bytes bytes", aside)
     }
-    val text = if (file.exists()) file.readText() else null
+    val text = if (fileExists(path)) readText(path) else null
     val refusal = text?.let(::refusalOf)
     val repaired = if (text != null && refusal != null) repaired(text) else null
     return when {
         text == null -> {
-            writeLibraryFile(file, seed())
+            writeLibraryFile(path, seed())
             PreparedLibrary.Seeded
         }
 
@@ -88,14 +86,14 @@ fun prepareLibrary(
         }
 
         repaired != null -> {
-            writeLibraryFile(file, repaired.first)
+            writeLibraryFile(path, repaired.first)
             val (moved, failed) = sessions?.let { carrySessions(it, repaired.second) } ?: (0 to 0)
             PreparedLibrary.Repaired(refusal, moved, failed)
         }
 
         else -> {
-            val quarantined = quarantine(file, text, now())
-            writeLibraryFile(file, seed())
+            val quarantined = quarantine(path, text, now())
+            writeLibraryFile(path, seed())
             PreparedLibrary.Reseeded(refusal, quarantined)
         }
     }
@@ -103,21 +101,11 @@ fun prepareLibrary(
 
 /**
  * [text] with the ceilings' refusals clamped, where that leaves a library that reads. Null, so the file
- * is quarantined, where the repair itself gives out: it rewrites the whole raw tree, unknown keys
- * included, which the ordinary parse never walks, so a self-referencing alias under a key the schema
- * ignores overflows the stack and an alias bomb there exhausts the heap. Either escaped as an Error,
- * past every `catch (Exception)` on the way to `onCreate`, and crashed each launch with the file
- * still in place.
+ * is quarantined, where it doesn't, or where [repairLibrary] won't take the file on.
  */
 private fun repaired(text: String): Pair<Library, Map<String, Map<Slot, Slot?>>>? =
-    try {
-        repairLibrary(text)?.let { repair ->
-            (parseLibraryYaml(repair.text) as? ParseResult.Ok)?.value?.let { it to repair.slotMoves }
-        }
-    } catch (_: StackOverflowError) {
-        null
-    } catch (_: OutOfMemoryError) {
-        null
+    repairLibrary(text)?.let { repair ->
+        (parseLibraryYaml(repair.text) as? ParseResult.Ok)?.value?.let { it to repair.slotMoves }
     }
 
 /**
@@ -128,7 +116,7 @@ private fun repaired(text: String): Pair<Library, Map<String, Map<Slot, Slot?>>>
  * how many failed, for the launch's log line.
  */
 private fun carrySessions(
-    dir: File,
+    dir: String,
     moves: Map<String, Map<Slot, Slot?>>,
 ): Pair<Int, Int> {
     if (moves.isEmpty()) return 0 to 0
@@ -158,34 +146,44 @@ private fun refusalOf(text: String): String? =
         is ParseResult.SchemaMismatch -> "schemaMismatch: ${result.detail}"
     }
 
-/** [file] moved to the quarantine's name, or null where the disk refused, which the reseed goes on without. */
+/**
+ * The file at [path] moved to the quarantine's name, or null where the disk refused, which the reseed
+ * goes on without.
+ */
 private fun setAside(
-    file: File,
+    path: String,
     at: Instant,
-): File? {
-    val aside = quarantineName(file, at)
+): String? {
+    val aside = quarantineName(path, at)
     return try {
-        if (file.renameTo(aside)) aside else null
+        if (renameFile(path, aside)) aside else null
     } catch (_: SecurityException) {
         null
     }
 }
 
+/**
+ * Beside [path], stamped with an ISO instant with `:` and `.` as `-`, as the quarantined files RN named
+ * before the flip were.
+ */
 private fun quarantineName(
-    file: File,
+    path: String,
     at: Instant,
-) = File(file.parentFile, "exercises.invalid-${STAMP.format(at)}.yaml")
+): String {
+    val stamp = isoInstant(at.toEpochMilliseconds()).replace(':', '-').replace('.', '-')
+    return path.dropLast(path.substringAfterLast('/').length) + "exercises.invalid-$stamp.yaml"
+}
 
 /** The most bytes a file within [MAX_YAML_CODE_POINTS] can take as UTF-8. */
 private const val MAX_LIBRARY_BYTES = 4L * MAX_YAML_CODE_POINTS
 
-/** [text] beside [file], or null where the disk refused, which the reseed goes on without. */
+/** [text] beside [path], or null where the disk refused, which the reseed goes on without. */
 private fun quarantine(
-    file: File,
+    path: String,
     text: String,
     at: Instant,
-): File? {
-    val aside = quarantineName(file, at)
+): String? {
+    val aside = quarantineName(path, at)
     return try {
         writeAtomically(aside, text)
         aside
@@ -195,6 +193,3 @@ private fun quarantine(
         null
     }
 }
-
-/** An ISO instant with `:` and `.` as `-`, as the quarantined files RN named before the flip were. */
-private val STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH-mm-ss-SSS'Z'").withZone(ZoneOffset.UTC)

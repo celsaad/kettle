@@ -239,7 +239,7 @@ private fun Outline(
     val items = remember(steps) { sessionOutline(steps) }
     val extras = remember(steps, units) { OutlineExtras(units, restsBetweenSets(steps)) }
     Column(Modifier.padding(top = Spacing.three)) {
-        items.forEach { item -> OutlineItem(item, timeline, last = false, extras) }
+        items.forEach { item -> OutlineItem(item, timeline, extras) }
         TimelineItem(timeline, colors.textSecondary, last = true) {
             Text(stringResource(Res.string.session_upcoming_end), style = KettleType.code, color = colors.textSecondary)
         }

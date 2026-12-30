@@ -63,11 +63,11 @@ class ProgressChartTest {
 
         val texts = compose.runOnIdle { TextCanvas().also { chart.draw(it) }.texts }
 
-        // The line each label is the nearest over; the dates, blank here, sit under them all.
+        // The line each label is just over, none for one adrift; the dates, blank here, sit under them all.
         val ticks = progressChartLayout(sessions, window, WIDTH.toFloat()).ticks
         val lines =
             texts.filterKeys { it.isNotEmpty() }.mapValues { (_, baseline) ->
-                ticks.filter { it.y > baseline }.minBy { it.y }.value
+                ticks.firstOrNull { it.y - baseline in 0f..NEAR }?.value
             }
         assertEquals(mapOf("0" to 0.0, "50" to 50.0, "100" to 100.0, "150 kg" to 150.0), lines)
     }
@@ -120,5 +120,8 @@ class ProgressChartTest {
 
     private companion object {
         const val WIDTH = 300
+
+        /** The most a label's baseline may rise over its line, in dp. */
+        const val NEAR = 5f
     }
 }

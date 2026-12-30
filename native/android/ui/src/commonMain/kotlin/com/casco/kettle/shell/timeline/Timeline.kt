@@ -52,11 +52,10 @@ import org.jetbrains.compose.resources.stringResource
 fun OutlineItem(
     item: UpcomingItem,
     colors: TimelineColors,
-    last: Boolean,
     extras: OutlineExtras,
 ) {
     val circuit = item !is UpcomingItem.Exercise && item !is UpcomingItem.Rest
-    TimelineItem(colors, if (circuit) colors.circuit else colors.textSecondary, last) {
+    TimelineItem(colors, if (circuit) colors.circuit else colors.textSecondary, last = false) {
         UpcomingEntry(item, colors, extras)
     }
 }
@@ -200,42 +199,30 @@ private fun Kicker(
  * One timeline item: its node on the rail, the line through it, and the item beside them. The line is
  * drawn behind the whole row's height, top edge to bottom, so it meets the next item's line whatever
  * the item's height: a fixed-length line stopped short under any item taller than it, and left a gap
- * above the next node besides. The NOW item, always the first, starts its line at its node; the last
- * ends its line there.
+ * above the next node besides. The last ends its line at its node.
  */
 @Composable
 fun TimelineItem(
     colors: TimelineColors,
     tint: Color,
     last: Boolean,
-    now: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val node = if (now) 12.dp else 8.dp
     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Spacing.three)) {
         Box(
             Modifier
                 .width(16.dp)
                 .fillMaxHeight()
                 .drawBehind {
-                    val middle = (Spacing.one + node / 2).toPx()
-                    val top = if (now) middle else 0f
-                    val bottom = if (last) middle else size.height
-                    if (bottom > top) {
-                        drawLine(
-                            colors.rail,
-                            Offset(center.x, top),
-                            Offset(center.x, bottom),
-                            strokeWidth = 1.dp.toPx(),
-                        )
-                    }
+                    val bottom = if (last) (Spacing.one + NODE / 2).toPx() else size.height
+                    drawLine(colors.rail, Offset(center.x, 0f), Offset(center.x, bottom), strokeWidth = 1.dp.toPx())
                 },
             contentAlignment = Alignment.TopCenter,
         ) {
             Box(
                 Modifier
                     .padding(top = Spacing.one)
-                    .size(node)
+                    .size(NODE)
                     .clip(CircleShape)
                     .background(tint),
             )
@@ -243,3 +230,5 @@ fun TimelineItem(
         Box(Modifier.padding(bottom = if (last) 0.dp else Spacing.three), content = content)
     }
 }
+
+private val NODE = 8.dp

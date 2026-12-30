@@ -593,8 +593,8 @@ haptics), switched in `:theme` or the shell rather than per-platform screens.
 
 **Done in #368**, ahead of M7's release: `:shared` has `iosArm64` and `iosSimulatorArm64`, and a macOS
 CI job compiles the klibs and runs the conformance corpus on the simulator. Its test reader
-(`readTextOrNull`, `listFileNames`) is the production file layer's first slice; the rest of that layer,
-replacing `java.io.File`/`java.time`, is M8's.
+was the production file layer's first slice; #767 moved the rest of that layer into common code, over
+`Files.kt`'s `expect` functions, but for the folder backup, which is Android's.
 
 **The iOS job runs on every PR again since M8's first PR (#589)**, which added `:ui` and its iOS
 klibs to it. Before that a PR reaching nothing `:shared` built skipped it (`ios-changes`, #691), so

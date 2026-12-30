@@ -60,6 +60,7 @@ object LibraryGate {
             when (
                 val prepared =
                     prepareLibrary(
+                        // With `/`, which the quarantine's name is put beside: a test on Windows has `\`.
                         paths.library.invariantSeparatorsPath,
                         seed,
                         sessions = paths.sessions.path,

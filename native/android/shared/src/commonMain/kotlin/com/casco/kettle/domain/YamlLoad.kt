@@ -1,12 +1,9 @@
 package com.casco.kettle.domain
 
 import it.krzeminski.snakeyaml.engine.kmp.api.ConstructNode
-import it.krzeminski.snakeyaml.engine.kmp.api.Dump
-import it.krzeminski.snakeyaml.engine.kmp.api.DumpSettings
 import it.krzeminski.snakeyaml.engine.kmp.api.Load
 import it.krzeminski.snakeyaml.engine.kmp.api.LoadSettings
 import it.krzeminski.snakeyaml.engine.kmp.api.lowlevel.Parse
-import it.krzeminski.snakeyaml.engine.kmp.common.FlowStyle
 import it.krzeminski.snakeyaml.engine.kmp.common.ScalarStyle
 import it.krzeminski.snakeyaml.engine.kmp.constructor.ConstructYamlNull
 import it.krzeminski.snakeyaml.engine.kmp.constructor.core.ConstructYamlCoreBool
@@ -63,88 +60,13 @@ internal fun loadYaml(text: String): YamlLoad =
         // refused, and depth is counted without the composer's recursion. A bomb under that count
         // loads, as shared references; what keeps it harmless is that the schema readers never walk
         // a value they refuse or don't know (SchemaReader), so a new whole-tree walk has to ask
-        // [isWritable] first, as the repair does. The tokens: they alone say where a `-` was, and
+        // [isWritable] first, as [dumpLoadedYaml] does for the repair. The tokens: they alone say where a `-` was, and
         // how a line was indented (see [checkTokens]).
         (checkEvents(text) ?: checkTokens(text))?.let(YamlLoad::Invalid)
             ?: YamlLoad.Loaded(Load(loadSettings).loadOne(text))
     } catch (error: YamlEngineException) {
         YamlLoad.Invalid(error.message.orEmpty())
     }
-
-/**
- * Writes a tree of maps, lists and scalars. The layout is not pinned, only that it reads back, so a
- * string that would load as something else (`"300"`, `"yes"`, `"null"`) is quoted by the same
- * resolver the loader uses.
- */
-internal fun dumpYaml(value: Any?): String =
-    Dump(DumpSettings(schema = YamlCoreSchema, defaultFlowStyle = FlowStyle.BLOCK)).dumpToString(wholeNumbers(value))
-
-/**
- * Whether [tree], a loaded file's, can be written out by [dumpYaml] and read back. An alias is a shared
- * reference, and a dump writes it out in full at each place, unknown keys included, which the schema
- * readers never walk. So one naming itself (`junk: &a [*a]`) has no end, and a few lines of aliases to
- * aliases have more than memory holds. Neither can be left to fail: Kotlin/Native can't catch a stack
- * overflow or an exhausted heap, and a stored library that ends the process ends every launch.
- *
- * The depth and the text are the loader's own limits, which the written file would have to meet anyway.
- * [MAX_WRITTEN_NODES] is for the heap, which that much text in tiny nodes could still exhaust.
- */
-internal fun isWritable(tree: Any?): Boolean = WriteBudget().covers(tree, depth = 1)
-
-/** Stops at the first limit passed, so the walk is as bounded as what it allows. */
-private class WriteBudget {
-    private var nodes = MAX_WRITTEN_NODES
-    private var chars = MAX_YAML_CODE_POINTS
-
-    fun covers(
-        value: Any?,
-        depth: Int,
-    ): Boolean {
-        nodes--
-        if (value is String) chars -= value.length
-        if (depth > MAX_DEPTH || nodes < 0 || chars < 0) return false
-        return when (value) {
-            is Map<*, *> -> value.all { (key, item) -> covers(key, depth + 1) && covers(item, depth + 1) }
-            is List<*> -> value.all { covers(it, depth + 1) }
-            else -> true
-        }
-    }
-}
-
-/** Keys and values both count. Thousands of exercises, far past any library a person keeps. */
-private const val MAX_WRITTEN_NODES = 250_000
-
-/**
- * Writes a whole `Double` as the integer it is, `rest_sec: 90` rather than `90.0`, as js-yaml writes a
- * JS number. The files are hand-edited, and a save shouldn't rewrite every number in them. Both read
- * back as the same `Double`. Negative zero is left alone, since `0` would read back as positive zero.
- */
-private fun wholeNumbers(value: Any?): Any? =
-    when (value) {
-        is Double -> {
-            val negativeZero = value == 0.0 && 1 / value < 0
-            if (isSafeWhole(value) && !negativeZero) value.toLong() else value
-        }
-
-        is Map<*, *> -> {
-            value.mapValues { (_, item) -> wholeNumbers(item) }
-        }
-
-        is List<*> -> {
-            value.map(::wholeNumbers)
-        }
-
-        else -> {
-            value
-        }
-    }
-
-/**
- * A mapping for [dumpYaml], in the order given, with every null left out: each nullable a writer hands
- * it is an optional, and `key: null` would read back as a refusal.
- */
-internal fun optionals(vararg entries: Pair<String, Any?>): Map<String, Any?> =
-    entries.filter { it.second != null }.toMap(LinkedHashMap())
 
 /** js-yaml's `maxAliases`. The engine's own limit counts only aliases to collections. */
 private const val MAX_ALIASES = 1000
@@ -156,7 +78,7 @@ private const val MAX_ALIASES = 1000
  * sequences. Counting nodes matches all of those but the last. Nobody nests a workout 99 deep; the
  * limit is here so a hostile file can't overflow the composer's recursion.
  */
-private const val MAX_DEPTH = 100
+internal const val MAX_DEPTH = 100
 
 private fun checkEvents(text: String): String? {
     var aliases = 0
@@ -418,22 +340,23 @@ private fun constructScalar(event: ScalarEvent): Any? {
 }
 
 /**
- * The YAML 1.2 core schema as js-yaml has it, which the engine's `CoreSchema` departs from four ways:
+ * The YAML 1.2 core schema as js-yaml has it, which the engine's `CoreSchema` departs from five ways:
  * - `<<` merge keys, which change what a file means (`conformance/session.yaml` has the case).
  * - `${NAME}` plain scalars get an environment-variable tag, inert today but read from the process
  *   environment the moment anyone sets `envConfig`. Out of the resolver, no setting can turn it on.
  * - `!!set`, and that env tag written out explicitly, still construct. js-yaml refuses both as
  *   unknown tags, so they are registered here as refusals.
  * - Floats: see [coreFloat].
+ * - Integers past a Long: see [ConstructCoreInt].
  */
-private object YamlCoreSchema : Schema {
+internal object YamlCoreSchema : Schema {
     override val scalarResolver: ScalarResolver = CoreResolver
 
     override val schemaTagConstructors: Map<Tag, ConstructNode> =
         mapOf(
             Tag.NULL to ConstructYamlNull(),
             Tag.BOOL to ConstructYamlCoreBool(),
-            Tag.INT to ConstructYamlCoreInt(),
+            Tag.INT to ConstructCoreInt,
             Tag.FLOAT to ConstructCoreFloat,
             Tag.SET to UnknownTag,
             Tag.ENV_TAG to UnknownTag,
@@ -486,6 +409,37 @@ private object ConstructCoreFloat : ConstructNode {
         return coreFloat(text)
             ?: throw ConstructorException(null, null, "cannot resolve $text as a float", node.startMark)
     }
+}
+
+/**
+ * Builds every integer, one past a Long as the double nearest it, which is all js-yaml has for it. The
+ * engine builds a `BigInteger` there, which its iOS build doesn't have: it throws an Error, for an
+ * explicit `!!int x` too, so either in a stored file would crash each launch that read it.
+ */
+private object ConstructCoreInt : ConstructNode {
+    private val engine = ConstructYamlCoreInt()
+
+    override fun construct(node: Node?): Any? {
+        val text = (node as ScalarNode).value
+        if (!CoreScalarResolver.INT.matches(text)) {
+            throw ConstructorException(null, null, "cannot resolve $text as an int", node.startMark)
+        }
+        val (radix, digits) =
+            when {
+                text.startsWith("0x") -> HEX to text.drop(2)
+                text.startsWith("0o") -> OCTAL to text.drop(2)
+                else -> DECIMAL to text
+            }
+        return when {
+            digits.toLongOrNull(radix) != null -> engine.construct(node)
+            radix == DECIMAL -> digits.toDouble()
+            else -> digits.fold(0.0) { value, digit -> value * radix + digit.digitToInt(radix) }
+        }
+    }
+
+    private const val DECIMAL = 10
+    private const val HEX = 16
+    private const val OCTAL = 8
 }
 
 private object UnknownTag : ConstructNode {

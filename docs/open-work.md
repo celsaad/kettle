@@ -57,7 +57,7 @@ wanting states and assignees, it wants GitHub issues instead.
     walk nothing they refuse or don't know (`SchemaReader.kt`). `YamlLoad.kt`'s `MAX_ALIASES` (1000,
     counted on the parser's events) refuses only the bombs past that count; a classic one of about
     ninety aliases loads. So **any new code that walks the whole loaded tree must guard itself**, as
-    the launch's repair does by asking `isWritable` (`YamlLoad.kt`) first. The same immunity held for
+    the launch's repair does by asking `isWritable` first and capping what it writes (`dumpLoadedYaml` in `YamlDump.kt`). The same immunity held for
     js-yaml, the import's parser until the Compose Import port (#244), and the limit was set anyway
     because that immunity is a property of the readers of the day rather than a guarantee about the
     next one.

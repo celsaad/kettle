@@ -141,8 +141,7 @@ internal class SchemaReader {
 
     /**
      * zod's `number()`: finite, so `.inf` and `.nan` are refused. An integer too big for a `Long`
-     * arrives as a `BigInteger`, which is still a `Number` and becomes the same double JavaScript
-     * would have parsed it to.
+     * arrives as a double already, the one JavaScript would have parsed it to.
      */
     fun number(
         value: Any?,

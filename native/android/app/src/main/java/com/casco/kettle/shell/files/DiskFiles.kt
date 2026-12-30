@@ -34,25 +34,25 @@ class StoragePaths(
 class DiskFiles(
     private val paths: StoragePaths,
 ) : StoredFiles {
-    override fun sessionLog() = readSessionLog(paths.sessions)
+    override fun sessionLog() = readSessionLog(paths.sessions.path)
 
-    override fun library() = readLibrary(paths.library)
+    override fun library() = readLibrary(paths.library.path)
 
-    override fun libraryToChange() = readLibraryToChange(paths.library)
+    override fun libraryToChange() = readLibraryToChange(paths.library.path)
 
-    override fun preferences() = readPreferences(paths.preferences)
+    override fun preferences() = readPreferences(paths.preferences.path)
 
     override fun deleteSession(id: String) {
         // Named as the session writer names it, and refused as it refuses an id outside the log.
-        val file = sessionFile(paths.sessions, id)
+        val file = File(sessionFile(paths.sessions.path, id))
         // File.delete() says only no; the name is what the reader can act on.
         if (file.exists() && !file.delete()) throw IOException(file.name)
     }
 
-    override fun writeSession(session: Session) = writeSessionFile(paths.sessions, session)
+    override fun writeSession(session: Session) = writeSessionFile(paths.sessions.path, session)
 
     override fun writePreferences(preferences: Preferences) =
-        writeAtomically(paths.preferences, serializePreferences(preferences))
+        writeAtomically(paths.preferences.path, serializePreferences(preferences))
 
-    override fun writeLibrary(library: Library) = writeLibraryFile(paths.library, library)
+    override fun writeLibrary(library: Library) = writeLibraryFile(paths.library.path, library)
 }

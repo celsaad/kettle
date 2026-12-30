@@ -130,7 +130,7 @@ private fun saveTargets(
     targets: Map<String, String>,
 ) {
     try {
-        writeAtomically(file, serializeBackupTargets(targets))
+        writeAtomically(file.path, serializeBackupTargets(targets))
     } catch (_: IOException) {
         // Swallowed on purpose: failing to remember costs a duplicate next time, not this backup.
     }

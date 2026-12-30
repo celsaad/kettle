@@ -61,7 +61,7 @@ class RunnerStateFile(
 
     private fun write(snapshot: RunnerSnapshot) {
         try {
-            writeAtomically(runnerStateFileFor(dir, snapshot.sessionId), encodeRunnerSnapshot(snapshot))
+            writeAtomically(runnerStateFileFor(dir, snapshot.sessionId).path, encodeRunnerSnapshot(snapshot))
         } catch (
             @Suppress("TooGenericExceptionCaught") e: Exception,
         ) {

@@ -49,7 +49,7 @@ class RunnerRecoveryGateTest {
     private fun killed(): Pair<File, File> {
         val stateDir = folder.root.resolve("runner")
         val sessions = folder.root.resolve("sessions")
-        writeSessionFile(sessions, start.session)
+        writeSessionFile(sessions.path, start.session)
         stateDir.mkdirs()
         runnerStateFileFor(stateDir, start.session.id).writeText(encodeRunnerSnapshot(start.snapshot))
         return stateDir to sessions

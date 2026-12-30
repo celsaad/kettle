@@ -57,7 +57,15 @@ object LibraryGate {
                 .toLanguageTag()
         try {
             val seed = { ShippedContent(AssetContent(app.assets)).seed(language) }
-            when (val prepared = prepareLibrary(paths.library, seed, sessions = paths.sessions)) {
+            when (
+                val prepared =
+                    prepareLibrary(
+                        // With `/`, which the quarantine's name is put beside: a test on Windows has `\`.
+                        paths.library.invariantSeparatorsPath,
+                        seed,
+                        sessions = paths.sessions.path,
+                    )
+            ) {
                 PreparedLibrary.Found -> {}
 
                 PreparedLibrary.Seeded -> {
@@ -77,7 +85,9 @@ object LibraryGate {
                 }
 
                 is PreparedLibrary.Reseeded -> {
-                    val kept = prepared.quarantined?.let { "the old file kept as ${it.name}" } ?: "the old file lost"
+                    val kept =
+                        prepared.quarantined?.let { "the old file kept as ${it.substringAfterLast('/')}" }
+                            ?: "the old file lost"
                     Log.w(TAG, "exercises.yaml failed to parse (${prepared.why}); reseeded, $kept")
                 }
             }

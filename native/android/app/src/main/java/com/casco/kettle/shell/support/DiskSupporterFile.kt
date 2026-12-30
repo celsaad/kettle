@@ -29,7 +29,7 @@ class DiskSupporterFile(
      */
     override fun write(state: SupporterState): Boolean =
         try {
-            writeAtomically(file, serializeSupporterState(state))
+            writeAtomically(file.path, serializeSupporterState(state))
             true
         } catch (_: IOException) {
             false

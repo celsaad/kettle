@@ -19,8 +19,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import java.io.File
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -28,9 +27,8 @@ import kotlin.concurrent.thread
 
 /**
  * The service's effect executor (#305): what each of the engine's effects does to the disk, the
- * speaker and the shade. Robolectric for `Log`, which the executor reports failures to.
+ * speaker and the shade.
  */
-@RunWith(RobolectricTestRunner::class)
 class RunnerEffectsTest {
     @get:Rule
     val folder = TemporaryFolder()
@@ -44,7 +42,7 @@ class RunnerEffectsTest {
     private var failWrites = false
     private val shown = mutableListOf<Stamped<Session>>()
     private val adopted = mutableListOf<Pair<String, Double>>()
-    private val stateFile by lazy { RunnerStateFile(folder.root.resolve("runner"), loop) }
+    private val stateFile by lazy { RunnerStateFile(folder.root.resolve("runner").path, loop, NO_LOG) }
 
     private val effects by lazy {
         RunnerEffects(
@@ -74,11 +72,12 @@ class RunnerEffectsTest {
                 ),
             backUp = { events += "backup" },
             adopt = { id, kg -> adopted += id to kg },
+            log = NO_LOG,
         )
     }
 
     private fun saved(): RunnerSnapshot? =
-        stateFile.dir.listFiles().orEmpty().singleOrNull()?.let {
+        File(stateFile.dir).listFiles().orEmpty().singleOrNull()?.let {
             (
                 decodeRunnerSnapshot(
                     it.readText(),
@@ -190,7 +189,7 @@ class RunnerEffectsTest {
     @Test
     fun `keeps the session running when the state file can't be written`() {
         val blocked = folder.newFile("not-a-dir")
-        val file = RunnerStateFile(blocked.resolve("runner"), loop)
+        val file = RunnerStateFile(blocked.resolve("runner").path, loop, NO_LOG)
         val start = started(PULLUPS)
         file.save(start.state.snapshot, debounce = false)
 

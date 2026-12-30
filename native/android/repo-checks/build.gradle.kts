@@ -69,10 +69,11 @@ tasks.test {
             root.dir("native/ios/Kettle/Assets.xcassets"),
             root.dir("locales"),
             root.file("theme.json"),
-            // The app's Kotlin, held by DebugOnlyIdleLimitTest (#744): without it a stray assignment of the
-            // debug-only idle override in main left this task up to date, and green from the build cache.
-            fileTree(root.dir("native/android/app/src")) {
-                include("**/*.kt")
+            // The Kotlin DebugOnlyIdleLimitTest holds (#744), every module it walks: without it a stray
+            // assignment of the debug-only idle override left this task up to date, and green from the
+            // build cache.
+            fileTree(root.dir("native/android")) {
+                include("app/src/**/*.kt", "ui/src/**/*.kt", "shared/src/**/*.kt", "ios/src/**/*.kt")
             },
         )
     jvmArgumentProviders.add(RepoFiles(objects.fileCollection().from(read), root))

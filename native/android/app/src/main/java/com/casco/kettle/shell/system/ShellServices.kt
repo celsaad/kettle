@@ -24,7 +24,6 @@ import com.casco.kettle.shell.nav.LocalSystemBack
 import com.casco.kettle.shell.nav.LocalWindowGroup
 import com.casco.kettle.shell.nav.currentWindowGroup
 import com.casco.kettle.shell.runner.HostRunnerControls
-import com.casco.kettle.shell.runner.LaunchSessionRecovery
 import com.casco.kettle.shell.runner.LocalRunnerControls
 import com.casco.kettle.shell.runner.LocalRunnerDevice
 import com.casco.kettle.shell.runner.LocalRunningSession
@@ -33,6 +32,7 @@ import com.casco.kettle.shell.runner.RunnerHost
 import com.casco.kettle.shell.runner.RunnerView
 import com.casco.kettle.shell.runner.RunningSession
 import com.casco.kettle.shell.runner.ViewRunnerDevice
+import com.casco.kettle.shell.runner.sessionRecovery
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -56,7 +56,7 @@ internal fun ShellServices(content: @Composable () -> Unit) {
         LocalRunningSession provides HostRunningSession,
         LocalRunnerControls provides remember(context) { HostRunnerControls(context) },
         LocalRunnerDevice provides remember(view) { ViewRunnerDevice(view) },
-        LocalSessionRecovery provides remember(context) { LaunchSessionRecovery(context) },
+        LocalSessionRecovery provides remember(context) { sessionRecovery(context) },
         LocalDrawnReport provides { ready -> ReportDrawnWhen { ready } },
         LocalSystemBack provides remember(dispatcher) { dispatcher?.let { { it.onBackPressed() } } },
         LocalBackHandler provides { onBack -> BackHandler(onBack = onBack) },

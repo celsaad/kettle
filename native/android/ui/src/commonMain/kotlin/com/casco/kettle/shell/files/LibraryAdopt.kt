@@ -1,34 +1,33 @@
 package com.casco.kettle.shell.files
 
-import android.content.Context
-import android.os.Handler
-import android.os.Looper
-import android.util.Log
 import com.casco.kettle.domain.Library
+import com.casco.kettle.shell.system.ShellLog
+import com.casco.kettle.shell.system.warn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.concurrent.Volatile
 
 /**
  * The runner's adopt (#220): a load the session ran becomes the exercise's target in the library. For
- * the life of the process, since a write may outlive the activity that asked for it.
+ * the life of the process, since a write may outlive the screen that asked for it.
  */
 object LibraryAdopt {
     /**
      * The write itself, a change under the library's one lock ([changeLibrary]): the library it wrote
-     * and its stamp, or null for none. Set once, on the application's context rather than an activity's.
+     * and its stamp, or null for none. Set once, on the app rather than a screen of it.
      */
     @Volatile var adoptTargetWeight: (suspend (exerciseId: String, weightKg: Double) -> Stamped<Library>?)? = null
 
     /**
      * Native wrote the library, on the main thread, handed over as written so the screens show it: an
      * editor opened after the runner builds on it, not on the library from before the adopt. The current
-     * activity's, which clears it as it goes.
+     * screens', which clear it as they go.
      */
     var onLibraryWritten: ((Stamped<Library>) -> Unit)? = null
-
-    private val main = Handler(Looper.getMainLooper())
 
     /** Where an adopt runs: off the main thread, for the life of the process. */
     private val background = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -42,24 +41,19 @@ object LibraryAdopt {
     fun adoptLoad(
         exerciseId: String,
         weightKg: Double,
+        log: ShellLog,
     ) {
         val write = adoptTargetWeight
         if (write == null) {
-            // MainActivity sets it before any screen shows, so this is a shell wired wrong.
-            Log.w(TAG, "A load was adopted with no library to write it to; nothing was written")
+            // The app sets it before any screen shows, so this is a shell wired wrong.
+            log.warn(TAG, "A load was adopted with no library to write it to; nothing was written")
             return
         }
         background.launch {
             val written = write(exerciseId, weightKg) ?: return@launch
-            main.post { onLibraryWritten?.invoke(written) }
+            withContext(Dispatchers.Main) { onLibraryWritten?.invoke(written) }
         }
     }
 
     private const val TAG = "LibraryAdopt"
 }
-
-/** [adoptTargetWeight] on the real files. */
-suspend fun Context.adoptTargetWeight(
-    exerciseId: String,
-    weightKg: Double,
-): Stamped<Library>? = DiskFiles(storagePaths(filesDir)).adoptTargetWeight(exerciseId, weightKg)

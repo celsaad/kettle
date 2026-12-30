@@ -13,6 +13,7 @@ import com.casco.kettle.storage.writeSessionFile
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -32,7 +33,7 @@ import java.io.IOException
 class RunnerRecoveryGateTest {
     private val app = ApplicationProvider.getApplicationContext<Application>()
     private val start = started(PULLUPS).state
-    private val found = FoundRecovery(File("state.json"), RunnerRecovery.Prompt(start.snapshot, start.session))
+    private val found = FoundRecovery("state.json", RunnerRecovery.Prompt(start.snapshot, start.session))
 
     @get:Rule
     val folder = TemporaryFolder()
@@ -51,7 +52,7 @@ class RunnerRecoveryGateTest {
         val sessions = folder.root.resolve("sessions")
         writeSessionFile(sessions.path, start.session)
         stateDir.mkdirs()
-        runnerStateFileFor(stateDir, start.session.id).writeText(encodeRunnerSnapshot(start.snapshot))
+        File(runnerStateFileFor(stateDir.path, start.session.id)).writeText(encodeRunnerSnapshot(start.snapshot))
         return stateDir to sessions
     }
 
@@ -91,7 +92,7 @@ class RunnerRecoveryGateTest {
     fun `asks again when the service couldn't resume, about the files as they are now`() {
         LaunchRecovery.ask(found)
         LaunchRecovery.resume(app)
-        val reread = found.copy(stateFile = File("reread.json"))
+        val reread = found.copy(stateFile = "reread.json")
         LaunchRecovery.resumeFailed(reread)
 
         assertEquals(RecoveryState.Asking(reread), LaunchRecovery.state.value)
@@ -125,6 +126,17 @@ class RunnerRecoveryGateTest {
 
         assertTrue((LaunchRecovery.state.value as RecoveryState.Asking).found.recovery is RunnerRecovery.Prompt)
         assertEquals(1, cleared)
+    }
+
+    @Test
+    fun `ends what RN's runner left running before it asks, once per install`() {
+        val (stateDir, sessions) = killed()
+        writeSessionFile(sessions.path, start.session.copy(id = "rn"))
+        val swept = folder.root.resolve("swept")
+        LaunchRecovery.recoverAtLaunch(stateDir, sessions, swept) { assertTrue(swept.exists()) }
+
+        assertFalse("ended_at: null" in sessions.resolve("rn.yaml").readText())
+        assertTrue(LaunchRecovery.state.value is RecoveryState.Asking)
     }
 
     @Test
@@ -172,8 +184,8 @@ class RunnerRecoveryGateTest {
 
         val refused =
             runBlocking {
-                LaunchRecovery.finish(asking.found, { written += it }, { backups++ }) {
-                    findRunnerRecovery(stateDir, sessions)
+                LaunchRecovery.finish(asking.found, NO_LOG, { written += it }, { backups++ }) {
+                    findRunnerRecovery(stateDir.path, sessions.path, NO_LOG)
                 }
             }
 
@@ -189,7 +201,14 @@ class RunnerRecoveryGateTest {
         var backups = 0
 
         val refused =
-            runBlocking { LaunchRecovery.finish(found, { throw IOException("disk full") }, { backups++ }) { null } }
+            runBlocking {
+                LaunchRecovery.finish(
+                    found,
+                    NO_LOG,
+                    { throw IOException("disk full") },
+                    { backups++ },
+                ) { null }
+            }
 
         assertEquals("disk full", refused)
         assertEquals(0, backups)
@@ -199,9 +218,9 @@ class RunnerRecoveryGateTest {
     @Test
     fun `asks about the next state file once one is finished`() {
         LaunchRecovery.ask(found)
-        val next = found.copy(stateFile = File("next.json"))
+        val next = found.copy(stateFile = "next.json")
 
-        runBlocking { LaunchRecovery.finish(found, {}, {}) { next } }
+        runBlocking { LaunchRecovery.finish(found, NO_LOG, {}, {}) { next } }
 
         assertEquals(RecoveryState.Asking(next), LaunchRecovery.state.value)
     }

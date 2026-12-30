@@ -120,8 +120,9 @@ mistake here that cannot be fixed for anyone who has already installed it.
   under a `KettleTheme`: `Res` hands out a font nowhere else, and outside one they fall back to the
   platform's.
   `:ui` holds the whole UI, the shell and its back stack included. `:app` hosts it (`MainActivity`,
-  `ShellView`) and keeps the runner's service and session behind its screens, the widget, the splash,
-  and Android's side of what the screens ask for. Moved code keeps its `com.casco.kettle.shell`
+  `ShellView`) and keeps the runner's service, the widget, the splash and Android's side of what the
+  screens ask for; the session the service runs, its state file and the launch's recovery are `:ui`'s
+  (`RunnerSession.kt`, `RunnerHost.kt`, `LaunchRecovery.kt`). Moved code keeps its `com.casco.kettle.shell`
   package, so a `shell/…` path here can be in either module. `:ui`'s `commonMain` takes nothing
   Android-only and never reaches back into `:app`: a platform service is an interface `:app` passes in
   (`StoredFiles`), the ones a screen reads from a local all provided by `ShellServices`

@@ -4,6 +4,7 @@ import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.ParseResult
 import com.casco.kettle.domain.Preferences
 import com.casco.kettle.domain.Session
+import com.casco.kettle.domain.SessionFile
 import com.casco.kettle.domain.SessionFileError
 import com.casco.kettle.domain.SessionLog
 import com.casco.kettle.domain.parseLibraryYaml
@@ -29,6 +30,17 @@ fun readSessionLog(dir: String): SessionLog {
     }
     val sorted = read.sortedByDescending { it.second.startedAt }
     return SessionLog(sorted.map { it.second }, errors, sorted.map { it.first })
+}
+
+/** The session file at [path] as the recovery at launch reads it (#307), with when it was last written. */
+fun readSessionFile(path: String): SessionFile {
+    if (!fileExists(path)) return SessionFile.Absent
+    val parsed = readTextOrNull(path)?.let(::parseSessionYaml)
+    return when (parsed) {
+        null -> SessionFile.Unreadable
+        is ParseResult.Ok -> SessionFile.Read(parsed.value, fileModifiedAt(path))
+        else -> SessionFile.Corrupt
+    }
 }
 
 /**

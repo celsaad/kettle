@@ -46,7 +46,11 @@ class HostRunnerControlsTest {
                 null,
                 loop,
                 now = { loop.now },
-                effects = testEffects(RunnerStateFile(folder.root.resolve("runner"), loop), writeSession = {}),
+                effects =
+                    testEffects(
+                        RunnerStateFile(folder.root.resolve("runner").path, loop, NO_LOG),
+                        writeSession = {},
+                    ),
                 publish = RunnerHost.publisher({ session }) {},
                 idleLimitMs = { 0L },
             )
@@ -97,9 +101,9 @@ class HostRunnerControlsTest {
         val next = started(PLANK).state
         val held = RunnerRecovery.Prompt(next.snapshot, next.session)
         val stateFile = folder.newFile("next.json")
-        LaunchRecovery.ask(FoundRecovery(stateFile, held))
+        LaunchRecovery.ask(FoundRecovery(stateFile.path, held))
         val written = mutableListOf<Session>()
-        val recovery = LaunchSessionRecovery(app)
+        val recovery = sessionRecovery(app)
 
         val refused =
             runBlocking { recovery.finish(RunnerRecovery.Prompt(asked.snapshot, asked.session)) { written += it } }

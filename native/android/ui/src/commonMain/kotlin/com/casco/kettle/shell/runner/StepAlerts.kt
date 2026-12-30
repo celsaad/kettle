@@ -5,6 +5,7 @@ import com.casco.kettle.domain.RunnerSnapshot
 import com.casco.kettle.domain.RunnerStep
 import com.casco.kettle.domain.WorkStep
 import com.casco.kettle.domain.upcomingStep
+import kotlin.concurrent.Volatile
 
 /** The step-end alert's title, by the kind of step that ended (#296). */
 enum class StepEndTitle { REST, HOLD, INTERVAL, TIME_UP }
@@ -54,7 +55,8 @@ fun stepEndAlert(
 /**
  * The step-end alert's gate (#296): posted only while the runner isn't on screen, where the user is
  * already looking, and cleared as soon as it is again. Never by the sounds preference: the alert is
- * always posted, for the lock screen and the watch, and always silent (`stepEndNotification`).
+ * always posted, for the lock screen and the watch. Whether it makes a sound is the host's to say:
+ * Android's never does, since its service plays the cue (`stepEndNotification`).
  * [postIdleEnd] is the alert in the same place that says a forgotten session ended by itself (#723).
  */
 class StepAlerts(

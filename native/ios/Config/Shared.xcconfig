@@ -1,0 +1,21 @@
+// What both configurations share. Settings live in these files, never in the project, so a change to one is
+// a readable diff; Xcode's own editor writes to the project, so move anything it adds here.
+#include "../Version.xcconfig"
+
+SDKROOT = iphoneos
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+IPHONEOS_DEPLOYMENT_TARGET = 18.0
+// iPhone only. An iPad runs it as an iPhone app.
+TARGETED_DEVICE_FAMILY = 1
+// Apple silicon alone, as `:ios`'s two targets.
+ARCHS = arm64
+
+SWIFT_VERSION = 6.0
+SWIFT_TREAT_WARNINGS_AS_ERRORS = YES
+GCC_TREAT_WARNINGS_AS_ERRORS = YES
+CLANG_ENABLE_MODULES = YES
+
+// No signing until the paid team (#406): the simulator needs none.
+CODE_SIGNING_ALLOWED = NO
+// Gradle, which a build phase runs, reads and writes all over the repo.
+ENABLE_USER_SCRIPT_SANDBOXING = NO

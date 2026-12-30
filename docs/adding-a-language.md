@@ -3,11 +3,12 @@
 The standing a11y/i18n house rules live in `AGENTS.md`; this is the one-off procedure for shipping a
 new UI language.
 
-Four places on Android, and only the first two fail loudly if you miss them. Verified against the
-code rather than recalled, and re-checked when `ja` went in as the third. Changes since: step 1's
-parity is now machine-checked rather than eyeballed, and step 2 fails the build too since #351; step
-4 turned out to be both wrong and skipped (the listing copy does live in this repo, and `ja` shipped
-in the app without it); and at M7 (#357) `app.json`'s iOS locale list went, an M8 note below now.
+Four places on Android and a fifth for iOS, and only the first two and the fifth fail loudly if you
+miss them. Verified against the code rather than recalled, and re-checked when `ja` went in as the
+third. Changes since: step 1's parity is now machine-checked rather than eyeballed, and step 2 fails
+the build too since #351; step 4 turned out to be both wrong and skipped (the listing copy does live
+in this repo, and `ja` shipped in the app without it); and at M7 (#357) `app.json`'s iOS locale list
+went, and is step 5 now.
 
 1. **`locales/<code>.json`** — the new bundle, at full parity with `en.json`.
    `:strings` (`BundleCoverage.kt`) holds that parity in both directions, each plural against the
@@ -32,13 +33,12 @@ in the app without it); and at M7 (#357) `app.json`'s iOS locale list went, an M
    the language in the Play Console is a separate act**, and until it is done a release note tagged
    with the new locale is rejected on upload rather than ignored.
 
-**On iOS, from M8, a fifth:** the app's `CFBundleLocalizations`. iOS filters
-`Locale.preferredLanguages` against what the bundle declares, so an undeclared language is reported
-by no device, everything renders in the fallback, and a complete, parity-checked bundle sits in the
-binary unreachable. Nothing throws, and from every angle except an iPhone the language looks shipped.
-Until M7 (#357) the RN app declared it through `app.json` (`supportedLocales.ios`), with a test
-diffing that list against the bundles; M8's build should hold the same check. `docs/ios-plan.md`
-§2.5 has the mechanism.
+5. **`CFBundleLocalizations` in `native/ios/Info.plist`**, with the language's code. iOS filters
+   the reader's languages against what the bundle declares, so an undeclared one is never chosen,
+   everything renders in the fallback, and a complete, parity-checked bundle sits in the binary
+   unreachable. Nothing throws, and from every angle except an iPhone the language looks shipped, so
+   `:repo-checks`' `IosAppTest` diffs the list against `locales`. `docs/ios-plan.md` §2.5 has the
+   mechanism.
 
 One thing that is *not* on the list, checked rather than assumed: nothing about date, number,
 weekday or unit formatting needs touching — all of it reads the device locale, through

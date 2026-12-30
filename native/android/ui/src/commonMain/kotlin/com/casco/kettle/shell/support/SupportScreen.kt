@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -31,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.TipTier
 import com.casco.kettle.domain.TipTierOffer
+import com.casco.kettle.shell.nav.rememberCloseThis
 import com.casco.kettle.shell.system.LocalAppServices
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.KettleType
@@ -56,11 +58,19 @@ import com.casco.kettle.ui.res.support_title
 import com.casco.kettle.ui.res.support_whyPlay
 import org.jetbrains.compose.resources.stringResource
 
-/** What the route table draws at `/support`: the screen on the real file and store. */
+/**
+ * What the route table draws at `/support`: the screen on the real file and store. Where the platform has no
+ * tip jar nothing offers this, but a link can still name it, so it closes rather than stand empty.
+ */
 @Composable
 fun SupportRoute() {
-    val app = LocalAppServices.current
-    SupportScreen(app.supporter, remember(app) { app.tipBilling() })
+    val tips = LocalAppServices.current.tips
+    if (tips == null) {
+        val close = rememberCloseThis()
+        LaunchedEffect(close) { close() }
+        return
+    }
+    SupportScreen(tips.supporter, remember(tips) { tips.billing() })
 }
 
 /**

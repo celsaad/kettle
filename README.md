@@ -59,6 +59,9 @@ native/android/gradlew -p native/android build   # tests, ktlint, detekt, Androi
 scripts/native-dev.sh                            # build the .dev app, install it on a phone, launch it
 ```
 
+The iPhone app is `native/ios/Kettle.xcodeproj`, on a Mac with Xcode 27.3: open it and run it on a
+simulator. It builds the Kotlin itself. It browses and edits a library so far, and can't run a workout yet.
+
 The repo root is a small Node project as well, for one tool: oxfmt, which formats the site and the
 JSON.
 

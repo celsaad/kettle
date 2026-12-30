@@ -135,19 +135,20 @@ jobs:
           echo "native-build: $RESULT"
           [ "$RESULT" = success ]
 
-  # The iOS targets of `:shared` (#368) and `:ui` (#589, M8): the klibs for a device and the simulator,
-  # and the conformance corpus run on the simulator, read in place from the checkout as the JVM reads it.
+  # The iOS targets of `:shared` (#368), `:ui` (#589, M8) and `:ios` (#769): the klibs for a device and the
+  # simulator, and their tests run on the simulator, the conformance corpus read in place from the checkout as
+  # the JVM reads it. Then the app itself, built by Xcode and opened once (`native/ios`).
   # The Linux jobs above leave the iOS targets out (gradle.properties), so only this job needs a Mac. It
   # runs on every PR: until M8 a PR reaching nothing `:shared` built skipped it (`ios-changes`, #691), and
   # with `:ui` in it every Compose and string change reaches iOS too.
-  # Xcode 27.2 is past Kotlin 2.4's tested range, and that was decided on #403: any compatibility warning
+  # Xcode 27.3 is past Kotlin 2.4's tested range, and that was decided on #403: any compatibility warning
   # stays in the log (no `nowarn`), and an Xcode 27 failure moves this job to Xcode 26.4.1 on `macos-26`.
   ios:
     runs-on: xcode-27
-    # A cold run takes about 5 minutes; a hung simulator boot shouldn't hold a macOS runner for long.
-    timeout-minutes: 20
+    # A hung simulator boot shouldn't hold a macOS runner for long.
+    timeout-minutes: 30
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     defaults:
       run:
         working-directory: native/android
@@ -180,12 +181,20 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ steps.kotlin.outputs.version }}-xcode-27.2
+          key: konan-${{ runner.os }}-${{ steps.kotlin.outputs.version }}-xcode-27.3
 
       - name: Compile the iOS klibs and run their tests on the simulator
         run: >-
           ./gradlew :shared:compileKotlinIosArm64 :shared:compileKotlinIosSimulatorArm64 :shared:iosSimulatorArm64Test
           :ui:compileKotlinIosArm64 :ui:compileKotlinIosSimulatorArm64 :ui:iosSimulatorArm64Test
+          :ios:compileKotlinIosArm64 :ios:compileKotlinIosSimulatorArm64 :ios:iosSimulatorArm64Test
+
+      # Xcode calls Gradle back for the framework (`build-kit.sh`).
+      - name: Build the app and open it on the simulator
+        working-directory: native/ios
+        run: >-
+          xcodebuild test -project Kettle.xcodeproj -scheme Kettle -derivedDataPath build
+          -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -resultBundlePath build/launch.xcresult
 
       - name: Upload reports
         if: failure()
@@ -195,3 +204,5 @@ jobs:
           path: |
             native/android/shared/build/reports/
             native/android/ui/build/reports/
+            native/android/ios/build/reports/
+            native/ios/build/launch.xcresult/

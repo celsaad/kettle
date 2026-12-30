@@ -18,7 +18,7 @@ plus a local session log, one file per session. No server, no account.
 - `./gradlew build` from `native/android` — every module's tests, ktlint, detekt, Android lint and
   compiler warnings, all failing on any finding. **Keep it at zero warnings.** A finding you
   genuinely can't fix wants a one-line suppression naming the reason, not a new accepted baseline.
-  On a Mac it also runs `:shared`'s conformance corpus and `:ui`'s iOS tests on the simulator (#368), so it needs Xcode
+  On a Mac it also runs `:shared`'s conformance corpus and `:ui`'s and `:ios`'s tests on the simulator (#368), so it needs Xcode
   and an iOS simulator runtime there; Linux and Windows leave the iOS targets out.
   It covers more than the app: `:repo-checks` holds the docs, the site and the store copy, so a
   prose-only change runs it too. It needs no `pnpm install`, since it reads the repo's plain files
@@ -106,7 +106,7 @@ mistake here that cannot be fixed for anyone who has already installed it.
   #640): Android's backup and phone-to-phone transfer must carry the library and log.
 
 - `native/android/` — the app: a Kotlin Multiplatform `:shared` module (the domain port), a
-  Compose `:app`, `:ui`, the Compose Multiplatform UI the iOS app will draw too (M8, #407), and
+  Compose `:app`, `:ui`, the Compose Multiplatform UI the iOS app draws too (M8, #407), `:ios`, and
   `:strings`, which generates `:ui`'s `Res` from the locale bundles on every build, and `:app`'s
   `strings.xml` with only the few strings Android reads from XML (`PLATFORM_KEYS`; neither is ever
   committed, a composable reads `Res` with `stringResource` and anything else through `Strings` in
@@ -147,6 +147,15 @@ mistake here that cannot be fixed for anyone who has already installed it.
   process death, the finish) and restores `.dev` after. Run it on the `Medium_Phone_API_37.0` AVD
   after touching the runner, its service, cues or notifications; the PR template lists the checks it
   can't do.
+
+- `native/ios/` — the iPhone app (M8), in development and unreleased: `Kettle.xcodeproj`, hand-kept, with
+  its settings in `.xcconfig` files and never in the project. Its Swift only opens the app; the rest of iOS's
+  side is Kotlin, in `native/android`'s `:ios`, `:app`'s counterpart: the services the screens ask for
+  (`IosServices.kt`), and the one object Swift sees (`KettleApp`). A build phase runs Gradle for the
+  framework (`build-kit.sh`). What isn't built yet says so in plain English (`NotBuilt.kt`), and a service the
+  platform lacks is a null the screen reads (`AppServices.tips`), never a check for iOS. Its launch tests are
+  `xcodebuild test -project native/ios/Kettle.xcodeproj -scheme Kettle -destination
+  'platform=iOS Simulator,name=iPhone 18 Pro'`, which CI runs and `gradlew build` doesn't.
 
 - `conformance/` — the format's behaviour as data, and its authority: hand-written YAML inputs and
   golden outputs, checked and written by the Kotlin runner in `:shared`; its README is the contract.
@@ -248,8 +257,8 @@ are house rules here rather than a backlog — cheap as you go, tedious to retro
   with `(note, version)`; the other order compiles and renders the two swapped.
 
 Shipping a whole new language is a procedure of its own:
-[`docs/adding-a-language.md`](docs/adding-a-language.md). Its iOS step arrives with M8: an
-undeclared locale is unreachable on iOS with every test still green.
+[`docs/adding-a-language.md`](docs/adding-a-language.md). Its iOS step is the easy one to miss: a
+locale `native/ios/Info.plist` doesn't declare is unreachable there.
 
 ## Writing tests
 

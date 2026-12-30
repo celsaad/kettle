@@ -1,5 +1,6 @@
 package com.casco.kettle.shell.support
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -20,6 +21,14 @@ import androidx.compose.ui.unit.dp
 import com.casco.kettle.domain.SupporterState
 import com.casco.kettle.domain.TipProduct
 import com.casco.kettle.domain.TipTier
+import com.casco.kettle.shell.nav.Destination
+import com.casco.kettle.shell.nav.LocalNavigator
+import com.casco.kettle.shell.nav.Navigator
+import com.casco.kettle.shell.nav.Route
+import com.casco.kettle.shell.system.AppServices
+import com.casco.kettle.shell.system.LocalAppServices
+import com.casco.kettle.shell.system.ReminderService
+import com.casco.kettle.shell.system.TipServices
 import com.casco.kettle.shell.theme.KettleTheme
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -434,5 +443,28 @@ class SupportScreenTest {
         assertEquals(1, file.written.size)
         compose.onNodeWithText(processing).assertDoesNotExist()
         compose.onNodeWithText("Você deixou uma gorjeta. Isso ajuda de verdade.").performScrollTo().assertExists()
+    }
+
+    /** On iOS nothing offers Support, but a `kettle://support` link can still open its route (#769). */
+    @Test
+    fun `without a tip jar the route closes itself`() {
+        val navigator = Navigator().apply { push(Route(Destination.Support)) }
+        compose.setContent {
+            CompositionLocalProvider(LocalNavigator provides navigator, LocalAppServices provides NoTips) {
+                SupportRoute()
+            }
+        }
+        compose.waitForIdle()
+
+        assertEquals(emptyList<Route>(), navigator.sheets)
+    }
+
+    private object NoTips : AppServices {
+        override val version: String? = null
+        override val content get() = error("Support reads no content")
+        override val tips: TipServices? = null
+        override val reminder: ReminderService? = null
+
+        override suspend fun readShared(uri: String) = error("Support reads no file")
     }
 }

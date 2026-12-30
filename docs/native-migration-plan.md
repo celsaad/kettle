@@ -582,9 +582,8 @@ reusing `:shared` for the domain, storage and format.
 
 **The UI is Compose Multiplatform (#345)**, because SwiftUI would make every later screen change land
 twice, which for one maintainer outweighs CMP's one-off Android reshaping and its iOS gaps. Why
-SwiftUI was rejected is in the decision log. SwiftUI appears only as islands: the iOS sheet is
-SwiftUI's `.sheet` hosting Compose (so #229 stays optional), and a Live Activity, if one is ever
-built. Swift sees a thin hand-written facade over the default Obj-C export: no SKIE, no Swift export,
+SwiftUI was rejected is in the decision log. SwiftUI appears only as islands: a Live Activity, if one
+is ever built. The sheet is Kettle's own Compose one on both platforms (#763). Swift sees a thin hand-written facade over the default Obj-C export: no SKIE, no Swift export,
 no reshaping of `:shared`'s sealed interfaces. Screens port as they are, plus a fixed list of
 platform conventions that don't count as redesign (the sheet, edge-swipe back, safe areas, iOS
 haptics), switched in `:theme` or the shell rather than per-platform screens.
@@ -608,9 +607,10 @@ app-only PRs didn't queue for the one-at-a-time `xcode-27` runner.
   each behaviour-neutral, with Play releases at two milestones only (resources on CMP, then the UI
   common). The order, the `:ui` module and the seam rule live there and in the tickets, not here.
 
-**Phase 2, iOS.** The simulator covers a Dynamic Type spike (a `UIFontMetrics`-derived `fontScale`
-past CMP's 1.8× linear cap; if it fails, the cap is accepted and documented), VoiceOver and the sheet
-interop. TestFlight and the background-cue checks wait for a Mac, a device and the developer account,
+**Phase 2, iOS.** Cut into PRs in #765 (the shell) and #773 (the runner). The app is `:ios`, a Kotlin
+module that fills in for iOS what `:app` does for Android, and `native/ios/Kettle.xcodeproj`, a hand-kept
+project whose Swift only opens it. The simulator covers a Dynamic Type spike (a `UIFontMetrics`-derived `fontScale`
+past CMP's 1.8× linear cap; if it fails, the cap is accepted and documented), and VoiceOver. TestFlight and the background-cue checks wait for a Mac, a device and the developer account,
 exactly as `ios-plan.md` already says. That plan's Phase 5, changing the decision log and the README,
 applies here too.
 

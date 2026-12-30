@@ -2,8 +2,6 @@ package com.casco.kettle.shell.system
 
 import android.app.Activity
 import androidx.core.net.toUri
-import com.casco.kettle.domain.Preferences
-import com.casco.kettle.domain.SessionLog
 import com.casco.kettle.shell.files.AssetContent
 import com.casco.kettle.shell.files.ShippedContent
 import com.casco.kettle.shell.files.storagePaths
@@ -26,14 +24,15 @@ internal class AndroidAppServices(
 
     override val content = ShippedContent(AssetContent(activity.assets))
 
-    override val supporter: SupporterFile = DiskSupporterFile(File(storagePaths(activity.filesDir).supporter))
+    override val tips =
+        object : TipServices {
+            override val supporter: SupporterFile =
+                DiskSupporterFile(File(storagePaths(activity.filesDir).supporter))
 
-    override fun tipBilling(): TipBilling = PlayTipBilling(activity)
+            override fun billing(): TipBilling = PlayTipBilling(activity)
+        }
 
-    override fun reconcileReminder(
-        log: SessionLog,
-        preferences: Preferences,
-    ) = activity.reconcileReminder(log, preferences)
+    override val reminder = ReminderService(activity::reconcileReminder)
 
     override suspend fun readShared(uri: String): FilePick = activity.readPicked(uri.toUri())
 }

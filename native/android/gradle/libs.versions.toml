@@ -28,6 +28,8 @@ cmpLifecycle = "2.9.6"
 activityCompose = "1.10.1"
 # Of CMP's own releases, the one built on `cmpLifecycle`: move it with that one.
 cmpNavigation = "2.9.2"
+# `:ios`'s back, in CMP's own build of it: the version `composeMultiplatform`'s `ui` asks for, moved with that.
+cmpNavigationEvent = "1.1.0"
 coreKtx = "1.17.0"
 coreSplashscreen = "1.2.0"
 kotlinxCoroutines = "1.10.2"
@@ -82,6 +84,7 @@ cmp-material3 = { module = "org.jetbrains.compose.material3:material3", version.
 cmp-lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "cmpLifecycle" }
 # The tabs' `NavHost`: Jetpack's own on Android.
 cmp-navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "cmpNavigation" }
+cmp-navigationevent-compose = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "cmpNavigationEvent" }
 cmp-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
 # Robolectric runs JUnit 4 only, hence a second JUnit beside `:shared`'s Jupiter.
 junit4 = { module = "junit:junit", version.ref = "junit4" }

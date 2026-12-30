@@ -1,0 +1,9 @@
+#include "Shared.xcconfig"
+
+KETTLE_BUNDLE_ID = com.casco.kettle
+// Lowercase, as Android's launcher has always shown it.
+KETTLE_NAME = kettle
+
+SWIFT_COMPILATION_MODE = wholemodule
+DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
+VALIDATE_PRODUCT = YES

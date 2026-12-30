@@ -19,14 +19,14 @@ files, not by assuming:
   - `kettle.versionName`, the human version, e.g. `0.15.0`;
   - `kettle.versionCode`, an integer, **always +1**. Play rejects an upload whose versionCode isn't
     higher than the last one it accepted, and it never resets when the human version changes.
-- **iOS:** none yet. M8 adds one, e.g. `native/ios/Version.xcconfig` with `CFBundleVersion` beside
-  the shared version name. Until a file like that exists, there is nothing to bump.
+- **iOS:** `native/ios/Version.xcconfig`: `MARKETING_VERSION`, the shared version name, and
+  `CURRENT_PROJECT_VERSION`, iOS's own build number (`CFBundleVersion`). No iOS build has shipped yet
+  (#406): until one does, keep `MARKETING_VERSION` level with Android's and leave the build number at 1.
 
 So, before editing:
 
-- **One version file found:** say "iOS has no config until M8, bumping Android only" and go ahead
-  without asking.
-- **More than one found:** ask "Android, iOS, or both?" and bump only the platforms chosen.
+- **iOS hasn't shipped:** bump Android, and iOS's version name with it, without asking.
+- **Once it has:** ask "Android, iOS, or both?" and bump only the platforms chosen.
 
 The rule across platforms: **each platform has its own build number** (`versionCode`,
 `CFBundleVersion`), which goes up only when that platform ships. **The version name is shared**,

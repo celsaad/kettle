@@ -1,0 +1,12 @@
+// The app target, on top of its configuration's file.
+INFOPLIST_FILE = Info.plist
+GENERATE_INFOPLIST_FILE = NO
+PRODUCT_NAME = Kettle
+PRODUCT_BUNDLE_IDENTIFIER = $(KETTLE_BUNDLE_ID)
+ASSETCATALOG_COMPILER_APPICON_NAME =
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks
+
+// `:ios`'s framework, where embedAndSignAppleFrameworkForXcode leaves it. SQLite is Compose's to need, and a
+// static framework can't say so itself.
+FRAMEWORK_SEARCH_PATHS = $(inherited) $(SRCROOT)/../android/ios/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+OTHER_LDFLAGS = $(inherited) -framework KettleKit -lsqlite3

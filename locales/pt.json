@@ -25,6 +25,7 @@
     "discardTitle": "Descartar as alterações em {{name}}?",
     "discardTitleUnnamed": "Descartar as alterações não salvas?",
     "discardBody": "O que você acabou de abrir fecharia o que você está editando, e suas alterações seriam perdidas.",
+    "leaveBody": "Se você sair agora, suas alterações serão perdidas.",
     "discard": "Descartar",
     "keepEditing": "Continuar editando"
   },

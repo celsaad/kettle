@@ -126,12 +126,11 @@ private fun Close(
 }
 
 /**
- * The grabber, the only place a drag starts that can close the sheet: one from the content would drop an
- * edit, as a scrim tap would, and the editors have no confirm of their own: only a link that would
- * remove one asks first ([ArrivalConfirm]). A finger's tap does nothing for the same
- * reason. TalkBack's click, dismiss and collapse each close it, as Material's handle offers them: the
- * sheet has one height, always fully open, so collapsing it is closing it. Wider than the bar, so the
- * drag is easy to start.
+ * The grabber, the only place a drag starts that can close the sheet: one from the content is easily made
+ * while scrolling, as a scrim tap is by accident, and would close a sheet, or ask about an editor's changes
+ * ([UnsavedConfirm]), unmeant. A finger's tap does nothing for the same reason. TalkBack's click, dismiss
+ * and collapse each close it, as Material's handle offers them: the sheet has one height, always fully open,
+ * so collapsing it is closing it. Wider than the bar, so the drag is easy to start.
  */
 @Composable
 private fun Grabber(

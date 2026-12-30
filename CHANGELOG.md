@@ -20,7 +20,11 @@ here, next to what it describes.
 
 ## Unreleased
 
-Nothing since 0.22.1.
+### What changed
+
+- **Closing an editor with unsaved changes asks first.** The ×, back and dragging the sheet down used to
+  drop what you'd typed without a word. Now Kettle asks, and Keep editing leaves everything as it was, in
+  the exercise, workout, program and session editors (#766).
 
 ---
 

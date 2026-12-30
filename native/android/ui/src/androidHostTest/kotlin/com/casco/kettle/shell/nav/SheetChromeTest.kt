@@ -142,7 +142,7 @@ class SheetChromeTest {
 
     // What dismisses, and what doesn't.
 
-    /** A finger's tap does nothing, so a stray one can't drop an edit. */
+    /** A finger's tap does nothing, so a stray one can't close the sheet. */
     @Test
     fun `a tap on the grabber closes nothing`() {
         show(support)

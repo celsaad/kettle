@@ -76,7 +76,7 @@ val LocalSystemBack = staticCompositionLocalOf<(() -> Unit)?> { null }
  * dropped: a drag would leave it part way down.
  */
 @Composable
-internal fun requestBack(
+internal fun backRequest(
     navigator: Navigator,
     motion: ShellMotion,
 ): () -> Unit =

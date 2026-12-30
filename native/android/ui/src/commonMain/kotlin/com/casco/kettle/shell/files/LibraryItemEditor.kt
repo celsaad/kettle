@@ -33,6 +33,12 @@ interface LibraryItemKind<T : Any, D : Any, P : Any> : DraftRules<D, P> {
     /** The item's saved name, verbatim: what a confirm names it. */
     fun nameOf(item: T): String
 
+    /** Whether Save would write the same for both drafts, which leaves a close nothing to lose. */
+    fun same(
+        draft: D,
+        other: D,
+    ): Boolean
+
     /** What Save makes of [draft], against [library] as it is now: the item to write, or why not. */
     fun submit(
         draft: D,
@@ -165,8 +171,11 @@ class LibraryItemEditor<T : Any, D : Any, P : Any>(
     /** What's typed. A change that answers the refusal drops it ([ItemDraft]). */
     var draft: D by drafting::draft
 
-    /** Whether the draft differs from what the editor opened with: a link or the × asks before dropping it. */
-    val changed: Boolean get() = draft != opened
+    /**
+     * Whether Save would write something else than what the editor opened with: a back or a link asks before
+     * dropping it. The kind's [LibraryItemKind.same] says, so a change taken back doesn't ask.
+     */
+    val changed: Boolean get() = !kind.same(draft, opened)
 
     /** What the confirm names: the saved name, else the one typed so far, verbatim; null before either. */
     val name: String? get() = existing?.let(kind::nameOf) ?: kind.draftName(draft).trim().ifEmpty { null }
@@ -183,7 +192,10 @@ class LibraryItemEditor<T : Any, D : Any, P : Any>(
 
     private val writes = EditorWrites<LibraryItemOutcome.Unwritten>(scope)
 
-    /** Once a Save or a Delete has landed: the editor is on its way out, and writes nothing more. */
+    /**
+     * Once a Save or a Delete has landed: the editor is on its way out, writes nothing more, and has nothing
+     * left to lose. It can still be up, its close dropped under a runner that opened meanwhile.
+     */
     val closed: Boolean get() = writes.closed
 
     /**

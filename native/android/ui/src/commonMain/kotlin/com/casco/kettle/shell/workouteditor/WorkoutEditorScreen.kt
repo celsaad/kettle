@@ -52,6 +52,7 @@ import com.casco.kettle.domain.addingCircuit
 import com.casco.kettle.domain.moving
 import com.casco.kettle.domain.movingBy
 import com.casco.kettle.domain.removing
+import com.casco.kettle.domain.savesSameAs
 import com.casco.kettle.domain.withCircuit
 import com.casco.kettle.domain.withExercise
 import com.casco.kettle.domain.withMember
@@ -187,9 +188,12 @@ private class Editor(
 
     /**
      * Whether the draft differs from what the editor opened with, or the quick-add holds something typed
-     * that isn't in the library yet: a link asks before dropping either.
+     * that isn't in the library yet: a back or a link asks before dropping either.
      */
-    val unsaved: Boolean get() = item.changed || (pickers.quickAdd && pickers.form.draft != ExerciseDraft.New)
+    val unsaved: Boolean
+        get() =
+            !item.closed &&
+                (item.changed || (pickers.quickAdd && !pickers.form.draft.savesSameAs(ExerciseDraft.New)))
 
     /**
      * "Open it", while Save is refused for a name another workout has (#609): that workout in its editor,

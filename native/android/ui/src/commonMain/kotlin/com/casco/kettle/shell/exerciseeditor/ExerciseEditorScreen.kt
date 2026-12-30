@@ -222,9 +222,9 @@ private class Editor(
 
     /**
      * Whether the draft differs from what the editor opened with, or text is left in the equipment field
-     * (#634): a link or the × asks before dropping either.
+     * (#634): a back or a link asks before dropping either.
      */
-    val unsaved: Boolean get() = item.changed || pending != null
+    val unsaved: Boolean get() = !item.closed && (item.changed || pending != null)
 
     /**
      * The user's own equipment on the library's other exercises (#395), read as the library is now: what

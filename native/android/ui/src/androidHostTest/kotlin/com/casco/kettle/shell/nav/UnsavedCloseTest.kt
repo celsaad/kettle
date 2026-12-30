@@ -232,13 +232,35 @@ class UnsavedCloseTest {
         )
     }
 
+    /**
+     * The runner opening as the Save lands drops the close, so the editor is still there after it: saved, so
+     * "your changes will be lost" would be false.
+     */
+    @Test
+    fun `an editor already saved, left up by the runner, closes without asking`() {
+        showEditor()
+        typeDraft()
+        files.onWrite = { navigator.openRunner(null) }
+        compose.onNode(hasText("Salvar")).performClick()
+        compose.waitForIdle()
+        assertEquals(Destination.ExerciseEditor, navigator.sheet?.destination)
+        compose.runOnUiThread { navigator.closeRunner() }
+        compose.waitForIdle()
+
+        systemBack()
+
+        assertClosedUnasked()
+    }
+
     private class Files : FakeStoredFiles() {
+        var onWrite: () -> Unit = {}
         val written = mutableListOf<Library>()
 
         override fun library() = written.lastOrNull() ?: Library(1, emptyList(), emptyList(), emptyList())
 
         override fun writeLibrary(library: Library) {
             written += library
+            onWrite()
         }
     }
 

@@ -85,7 +85,7 @@ fun Shell(
     // as Back's chevron mirrors.
     val endward = size.width * if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     SideEffect { motion.endward = endward }
-    val requestBack = requestBack(navigator, motion)
+    val requestBack = backRequest(navigator, motion)
     SheetBack(navigator, motion)
     val latestContent = rememberUpdatedState(content)
     val screens = remember { StackedScreens(latestContent) }

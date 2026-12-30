@@ -132,6 +132,17 @@ class EditorUnsavedWiringTest {
         asked("Descartar as alterações em Base?")
     }
 
+    /** What's typed into an override isn't in the draft until it's confirmed, and would go unasked. */
+    @Test
+    fun `the program editor asks over an override with something typed`() {
+        cleanThenDirty(Route(Destination.ProgramEditor, mapOf("id" to "base"))) {
+            press("+ Adicionar alteração")
+            press("Pull-ups")
+            compose.onNode(hasContentDescription("Séries") and hasSetTextAction()).performTextReplacement("7")
+        }
+        asked("Descartar as alterações em Base?")
+    }
+
     /** Unnamed: the workout's name would read as the workout being edited, not one session of it. */
     @Test
     fun `the session editor asks once a set changed, naming nothing`() {

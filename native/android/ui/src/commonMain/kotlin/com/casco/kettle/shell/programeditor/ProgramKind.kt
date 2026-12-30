@@ -5,6 +5,7 @@ import com.casco.kettle.domain.Program
 import com.casco.kettle.domain.ProgramDraft
 import com.casco.kettle.domain.ProgramProblem
 import com.casco.kettle.domain.ProgramSubmit
+import com.casco.kettle.domain.savesSameAs
 import com.casco.kettle.domain.submitProgram
 import com.casco.kettle.domain.withProgram
 import com.casco.kettle.domain.withoutProgram
@@ -18,6 +19,11 @@ internal object ProgramKind : LibraryItemKind<Program, ProgramDraft, ProgramProb
     override fun draftName(draft: ProgramDraft) = draft.name
 
     override fun isNameTaken(problem: ProgramProblem) = problem is ProgramProblem.NameTaken
+
+    override fun same(
+        draft: ProgramDraft,
+        other: ProgramDraft,
+    ) = draft.savesSameAs(other)
 
     override fun submit(
         draft: ProgramDraft,

@@ -6,6 +6,7 @@ import com.casco.kettle.domain.WorkoutDraft
 import com.casco.kettle.domain.WorkoutProblem
 import com.casco.kettle.domain.WorkoutSubmit
 import com.casco.kettle.domain.programsUsing
+import com.casco.kettle.domain.savesSameAs
 import com.casco.kettle.domain.submitWorkout
 import com.casco.kettle.domain.withWorkout
 import com.casco.kettle.domain.withoutWorkout
@@ -19,6 +20,11 @@ internal object WorkoutKind : LibraryItemKind<Workout, WorkoutDraft, WorkoutProb
     override fun draftName(draft: WorkoutDraft) = draft.name
 
     override fun isNameTaken(problem: WorkoutProblem) = problem is WorkoutProblem.NameTaken
+
+    override fun same(
+        draft: WorkoutDraft,
+        other: WorkoutDraft,
+    ) = draft.savesSameAs(other)
 
     override fun submit(
         draft: WorkoutDraft,

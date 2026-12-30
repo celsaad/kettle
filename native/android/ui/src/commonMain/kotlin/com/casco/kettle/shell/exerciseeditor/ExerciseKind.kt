@@ -7,6 +7,7 @@ import com.casco.kettle.domain.ExerciseProblem
 import com.casco.kettle.domain.ExerciseSubmit
 import com.casco.kettle.domain.Library
 import com.casco.kettle.domain.UnitSystem
+import com.casco.kettle.domain.savesSameAs
 import com.casco.kettle.domain.submitExercise
 import com.casco.kettle.domain.withExercise
 import com.casco.kettle.domain.withoutExercise
@@ -30,6 +31,11 @@ internal class ExerciseKind(
      * Text left in the equipment field would be lost without a word (#634): asked after the draft's own
      * problems, so a blank name still says what's missing first.
      */
+    override fun same(
+        draft: ExerciseDraft,
+        other: ExerciseDraft,
+    ) = draft.savesSameAs(other)
+
     override fun submit(
         draft: ExerciseDraft,
         existing: Exercise?,

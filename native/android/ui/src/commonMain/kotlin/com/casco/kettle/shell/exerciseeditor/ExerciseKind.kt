@@ -27,15 +27,15 @@ internal class ExerciseKind(
     DraftRules<ExerciseDraft, ExerciseProblem> by ExerciseDraftRules {
     override fun nameOf(item: Exercise) = item.name
 
-    /**
-     * Text left in the equipment field would be lost without a word (#634): asked after the draft's own
-     * problems, so a blank name still says what's missing first.
-     */
     override fun same(
         draft: ExerciseDraft,
         other: ExerciseDraft,
     ) = draft.savesSameAs(other)
 
+    /**
+     * Text left in the equipment field would be lost without a word (#634): asked after the draft's own
+     * problems, so a blank name still says what's missing first.
+     */
     override fun submit(
         draft: ExerciseDraft,
         existing: Exercise?,

@@ -294,10 +294,9 @@ class Navigator(
     /**
      * Closes the screen opened as [id], wherever it is on the stack (#569): an editor's Save or Delete that
      * lands while a share covers it closes the editor, not the share. When it's on top that is [back]'s
-     * move, with its motion and the runner's rule, but never its question: a screen closing itself has already dealt
-     * with what it held. Under the top it
-     * goes without a move, even under the runner: nothing that shows changes, and the slot's rule is about
-     * what shows. Nothing when it has already gone.
+     * move, with its motion and the runner's rule, but never its question: a screen closing itself has
+     * already dealt with what it held. Under the top it goes without a move, even under the runner: nothing
+     * that shows changes, and the slot's rule is about what shows. Nothing when it has already gone.
      */
     fun close(id: Long) {
         val entry = entries.firstOrNull { it.id == id } ?: return

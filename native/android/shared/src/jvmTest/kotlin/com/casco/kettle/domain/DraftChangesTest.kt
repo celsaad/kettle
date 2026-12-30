@@ -33,6 +33,17 @@ class DraftChangesTest {
         assertFalse(draft.changed { copy(name = "Push day ") })
     }
 
+    /** Trimmed as Save trims it, so a stray space asks nothing. */
+    @Test
+    fun `a circuit's name is compared as Save writes it`() {
+        val draft =
+            workoutDraftOf(
+                null,
+            ).addingCircuit(listOf("pull-ups", "dips")).withCircuit(0) { it.copy(name = "Warm-up") }
+        assertFalse(draft.changed { withCircuit(0) { it.copy(name = "Warm-up ") } })
+        assertTrue(draft.changed { withCircuit(0) { it.copy(name = "Finisher") } })
+    }
+
     @Test
     fun `a week added and taken off again, or its text typed and cleared, changes nothing`() {
         val draft = programDraftOf(base)

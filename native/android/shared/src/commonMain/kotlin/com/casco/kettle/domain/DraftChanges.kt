@@ -7,7 +7,8 @@ package com.casco.kettle.domain
 
 /** The blocks without their keys: where one came from is nothing to Save, only what it is and its place. */
 fun WorkoutDraft.savesSameAs(other: WorkoutDraft): Boolean =
-    name.trim() == other.name.trim() && blocks.map { it.block } == other.blocks.map { it.block }
+    name.trim() == other.name.trim() && blocks.map { it.block.trimmedName() } ==
+        other.blocks.map { it.block.trimmedName() }
 
 /** The weeks with their keys: a slot removed and added again is a new one, which its sessions don't follow. */
 fun ProgramDraft.savesSameAs(other: ProgramDraft): Boolean =

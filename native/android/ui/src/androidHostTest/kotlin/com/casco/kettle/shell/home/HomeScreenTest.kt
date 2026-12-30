@@ -424,10 +424,11 @@ class HomeScreenTest {
 
     @Test
     fun `names the program and its week, and opens the program`() {
-        show(Files(library(programs = listOf(program(ProgramWeek.Training(1, "Day 1", "push-day"))))))
+        val weeks = listOf(1L, 2L).map { ProgramWeek.Training(it, "Day 1", "push-day") }
+        show(Files(library(programs = listOf(program(*weeks.toTypedArray())))))
 
         text("Base").assertExists()
-        button("Semana 1 de 1").assertHeightIsAtLeast(48.dp).performClick()
+        button("Semana 1 de 2").assertHeightIsAtLeast(48.dp).performClick()
 
         assertEquals(listOf(Route(Destination.ProgramDetail, mapOf(PROGRAM_ID_PARAM to "base"))), opened)
     }

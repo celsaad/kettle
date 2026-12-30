@@ -309,7 +309,6 @@
       "otherMeta": "{{type}} · {{summary}}"
     },
     "circuit": {
-      "crumb": "{{circuit}} · rodada {{index}} de {{total}}",
       "accessibility": "{{circuit}}, rodada {{index}} de {{total}}, exercício {{member}} de {{memberTotal}}",
       "word": "Circuito"
     },
@@ -348,9 +347,6 @@
       "circuitRounds_zero": "{{circuit}} · {{count}} rodadas",
       "circuitRounds_one": "{{circuit}} · {{count}} rodada",
       "circuitRounds_other": "{{circuit}} · {{count}} rodadas",
-      "circuitLeft_zero": "{{circuit}} · faltam {{count}}",
-      "circuitLeft_one": "{{circuit}} · falta {{count}}",
-      "circuitLeft_other": "{{circuit}} · faltam {{count}}",
       "roundsAfter_zero": "Mais {{count}} rodadas",
       "roundsAfter_one": "Mais {{count}} rodada",
       "roundsAfter_other": "Mais {{count}} rodadas",

@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import com.casco.kettle.shell.theme.uiSources
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.allDrawableResources
 import org.jetbrains.compose.resources.painterResource
@@ -61,6 +62,19 @@ class IconsTest {
             }
             assertTrue(name, bitmap.toPixelMap().buffer.any { it != 0 })
         }
+    }
+
+    /**
+     * Android lint finds an unused icon in `:app`'s `res` and not in `Res`, where one would otherwise ship
+     * unnoticed. `:app`'s `ArtCoverageTest` holds the drawings, which are looked up by name.
+     */
+    @Test
+    fun `every icon is drawn somewhere`() {
+        val used = Regex("""\bRes\.drawable\.(\w+)""")
+        val drawn = uiSources().flatMap { file -> used.findAll(file.readText()).map { it.groupValues[1] } }.toSet()
+        val icons = Res.allDrawableResources.keys.filterNot { it.startsWith("art_") }
+
+        assertEquals(emptyList<String>(), icons.filterNot { it in drawn })
     }
 
     private companion object {

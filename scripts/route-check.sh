@@ -166,6 +166,7 @@ shows() {
 
 # The launcher activity, started as the launcher would. Not monkey, which the Resizable AVD fails
 # (exit 251, "SYS_KEYS has no physical keys") after it has launched, and which -e then takes for a stop.
+# session-check.sh, which sources nothing, has a copy: change both.
 start_app() {
   local activity
   activity="$(a shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$package" | tr -d '\r' | tail -1)"

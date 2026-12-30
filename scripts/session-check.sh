@@ -203,9 +203,16 @@ close_session() {
   sleep 1
 }
 
+# The launcher activity, started as the launcher would. Not monkey, which aborts on the Resizable AVD
+# ("SYS_KEYS has no physical keys"), as in route-check.sh.
+start_app() {
+  local activity
+  activity="$(a shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$package" | tr -d '\r' | tail -1)"
+  a shell am start -n "$activity" -c android.intent.category.LAUNCHER -a android.intent.action.MAIN >/dev/null 2>&1
+}
 launch() {
   a shell am force-stop "$package"
-  a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  start_app
   wait_for 30 receiver_answers
 }
 receiver_answers() { case "$(report)" in '{'*) return 0 ;; *) return 1 ;; esac; }
@@ -404,7 +411,7 @@ sleep 0.8
 rest=$(alert)
 case "$rest" in *'title=Rest complete'*'text=Check Reps'*) ok=0 ;; *) ok=1 ;; esac
 check 'a rest that ends with the app away posts "Rest complete" and the next exercise' $ok "$rest"
-a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+start_app
 wait_for 5 no_alert; check 'coming back to the runner clears the alert' $? "$(alert)"
 close_session
 
@@ -471,7 +478,7 @@ id=$(field "$(report)" sessionId)
 kill_app
 sleep 1
 [ -n "$(state_of "$id")" ]; check 'killed mid-set, the state file survives' $?
-a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+start_app
 wait_for 20 recovery_asking; check 'the next launch offers Resume or Finish' $?
 tap_text Resume || true
 wait_for 8 is_view Running; check 'Resume carries the session on' $? "$(view)"
@@ -480,7 +487,7 @@ wait_for 3 at_step 1 || true
 kill_app
 sleep 1
 [ -n "$(state_of "$id")" ]; check 'killed mid-rest, the state file survives' $?
-a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+start_app
 wait_for 20 recovery_asking; check 'the next launch offers the prompt again' $?
 tap_text Finish || true
 wait_for 8 no_state_files; check "the prompt's Finish deletes the state file" $?
@@ -529,6 +536,15 @@ a shell pm grant "$package" android.permission.POST_NOTIFICATIONS
 launch
 
 step 'A cue during a call'
+# The audio mode is what the cues go by. Android 8 doesn't report it, so there the call's own state stands in.
+ringing() {
+  local audio
+  audio=$(a shell dumpsys audio)
+  case "$audio" in
+    *'Actual mode = '*) case "$audio" in *'Actual mode = MODE_RINGTONE'*) return 0 ;; *) return 1 ;; esac ;;
+    *) a shell dumpsys telephony.registry | grep -q 'mCallState=1' ;;
+  esac
+}
 if [ "$emulator" = 1 ]; then
   open_session zz-check-cues && wait_running
   id=$(field "$(report)" sessionId)
@@ -537,11 +553,16 @@ if [ "$emulator" = 1 ]; then
   # fall inside the call. Rung, never answered: answering one crashed the emulator.
   sleep 2.5
   a emu gsm call 5550100 >/dev/null
+  # Counted from when the phone rings, not from the command: a busy machine has taken over 2.7 s to get
+  # there, and a cue before it rightly plays.
+  wait_for 6 ringing; check 'the call rings' $?
+  rings=$(now_ms)
+  [ "$rings" -gt $((start + 4500)) ] || rings=$((start + 4500))
   wait_for 12 at_step 1 || true
   sleep 1.5
   a emu gsm cancel 5550100 >/dev/null
-  skipped=$(cues_since $((start + 4500)) $((start + work_end)) skipped | wc -l | tr -d ' ')
-  played=$(cues_since $((start + 4500)) $((start + work_end)) played | wc -l | tr -d ' ')
+  skipped=$(cues_since "$rings" $((start + work_end)) skipped | wc -l | tr -d ' ')
+  played=$(cues_since "$rings" $((start + work_end)) played | wc -l | tr -d ' ')
   [ "$skipped" -gt 0 ] && [ "$played" = 0 ]
   check 'a cue while a call rings is skipped' $? "$skipped skipped, $played played"
   close_session
@@ -593,7 +614,7 @@ sleep 2
 if locked_out; then locked_skip 'killed while racing, Resume carries the race on, with its clock and round'; else
   kill_app
   sleep 1
-  a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  start_app
   wait_for 20 recovery_asking || true
   tap_text Resume || true
   wait_for 8 is_view Running; check 'killed while racing, Resume carries the race on' $? "$(view)"
@@ -608,7 +629,7 @@ sleep 3
 if locked_out; then locked_skip 'killed while held, Resume brings the finish back with the same time'; else
   kill_app
   sleep 1
-  a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  start_app
   wait_for 20 recovery_asking || true
   tap_text Resume || true
   wait_for 8 is_view Running; check 'killed while held, Resume brings the finish back' $? "$(view)"
@@ -644,7 +665,7 @@ first=$(( (rest_start - set_start + 500) / 1000 ))
 if locked_out; then locked_skip 'killed mid-rest, Resume carries the loaded distance on, and the rest keeps its start'; else
   kill_app
   sleep 1
-  a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  start_app
   wait_for 20 recovery_asking || true
   tap_text Resume || true
   wait_for 8 is_view Running; check 'killed mid-rest, Resume carries the loaded distance on' $? "$(view)"
@@ -660,7 +681,7 @@ sleep 2
 if locked_out; then locked_skip 'killed mid-set, Resume carries the set on, with its clock and its load'; else
   kill_app
   sleep 1
-  a shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  start_app
   wait_for 20 recovery_asking || true
   tap_text Resume || true
   wait_for 8 is_view Running; check 'killed mid-set, Resume carries the set on' $? "$(view)"

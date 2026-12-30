@@ -172,8 +172,7 @@ private fun percentBytes(text: String): ByteArray? {
     val bytes = mutableListOf<Byte>()
     var i = 0
     while (i < text.length) {
-        val c = text[i]
-        if (c == '%') {
+        if (text[i] == '%') {
             val hex = text.substring(i + 1, minOf(i + ESCAPE_LENGTH, text.length))
             // Two ASCII hex digits exactly: toInt alone would take a sign (`%+1`) and any script's digits.
             if (hex.length != ESCAPE_LENGTH - 1 || !hex.all { it in HEX_DIGITS }) {
@@ -182,8 +181,10 @@ private fun percentBytes(text: String): ByteArray? {
             bytes += hex.toInt(HEX).toByte()
             i += ESCAPE_LENGTH
         } else {
-            bytes += c.toString().encodeToByteArray().asList()
-            i++
+            // Up to the next escape in one piece: an emoji is two chars, and each alone encodes as a `?`.
+            val end = text.indexOf('%', i).takeIf { it >= 0 } ?: text.length
+            bytes += text.substring(i, end).encodeToByteArray().asList()
+            i = end
         }
     }
     return bytes.toByteArray()

@@ -296,7 +296,6 @@
       "otherMeta": "{{type}} · {{summary}}"
     },
     "circuit": {
-      "crumb": "{{circuit}} · round {{index}} of {{total}}",
       "accessibility": "{{circuit}}, round {{index}} of {{total}}, exercise {{member}} of {{memberTotal}}",
       "word": "Circuit"
     },
@@ -326,8 +325,6 @@
       "moreIntervals_other": "{{count}} more intervals",
       "circuitRounds_one": "{{circuit}} · {{count}} round",
       "circuitRounds_other": "{{circuit}} · {{count}} rounds",
-      "circuitLeft_one": "{{circuit}} · {{count}} left",
-      "circuitLeft_other": "{{circuit}} · {{count}} left",
       "roundsAfter_one": "{{count}} more round",
       "roundsAfter_other": "{{count}} more rounds",
       "restBetween": "rest {{time}}"

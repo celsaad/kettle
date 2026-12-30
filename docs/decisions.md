@@ -46,9 +46,9 @@ decision assembled across several commits. Open work belongs in the sections at 
   [`up-next-plan.md`](up-next-plan.md). Don't restyle it into rows.
 
   **Home's workout preview (#280) shares that exception, and is the only other place that may.** It
-  is the same object, one session's sequence to its end, before it starts rather than partway. It is
-  drawn by the same component (`shell/timeline`), so it can't drift into a subtly different rail any
-  more than Coming up can into a subtly different `ListRow`. What licenses it is that it shows a
+  is the same object, one session's sequence to its end, before it starts rather than partway. The two
+  shared a component until Coming up became a subway map with a rail of its own (#415); the preview kept
+  the plain timeline (`shell/timeline`). What licenses it is that it shows a
   *session*, not that it is read-only or on a sheet: a list of workouts, programs or logged sessions is
   peers, and stays rows.
 

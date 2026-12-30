@@ -106,6 +106,13 @@ class EntryResultsTest {
         assertEquals("1500 m", text(EntryResult.Cardio(null, 1500.0)))
     }
 
+    // The time first and then its load, which swapped would read as a load at a time.
+    @Test
+    fun `a loaded distance whose loads differ says each time at its load`() {
+        val carries = EntryResult.LoadedDistance(50.0, listOf(41.0, 43.0), listOf(152.0, 160.0))
+        assertEquals("50 m · 0:41 com 152 kg · 0:43 com 160 kg", text(carries))
+    }
+
     @Test
     fun `rest is the seconds taken`() {
         assertEquals("1:30", text(EntryResult.Rest(90.0)))

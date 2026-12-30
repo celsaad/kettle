@@ -265,7 +265,15 @@ private fun ProtoLocals(content: @Composable () -> Unit) {
         LocalSystemActions provides PasteboardActions,
         LocalAppServices provides ProtoHost.services,
         LocalSystemPickers provides NoPickers,
-    ) { KettleTheme(content = content) }
+    ) {
+        val dark =
+            when (ProtoHost.files.preferences?.themePreference) {
+                ThemePreference.DARK -> true
+                ThemePreference.LIGHT -> false
+                else -> androidx.compose.foundation.isSystemInDarkTheme()
+            }
+        KettleTheme(dark, content)
+    }
 }
 
 /** A screen's own back, the runner's: heard by the drawn controls and by the edge swipe. */

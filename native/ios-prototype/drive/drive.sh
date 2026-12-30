@@ -12,6 +12,7 @@ rm -f build/*.out build/*.log
 if [ "${1:-}" = flick ]; then
   one Flick "iPhone 17" testOff testOff & one Flick "iPhone 18 Pro" testOn testOn & wait; cat build/*.out; exit
 fi
+if [ "${1:-}" = theme ]; then one Theme "iPhone 17" testDark testDark; cat build/*.out; exit; fi
 if [ "${1:-}" = rest ]; then
   one A "iPhone 17" testRest testRest & one B "iPhone 18 Pro" testRest testRest & wait; cat build/*.out; exit
 fi

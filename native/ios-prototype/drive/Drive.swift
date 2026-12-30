@@ -101,6 +101,14 @@ final class Flick: Base {
     func testOn() { app.terminate(); app.launchArguments = ["dragfix"]; app.launch(); flicks() }
 }
 
+final class Theme: Base {
+    func testDark() {
+        link("settings"); app.descendants(matching: .any)["Dark"].firstMatch.tap(); sleep(1); shot("pin-settings")
+        link("support"); shot("pin-sheet")
+        app.buttons["proto-sheet"].tap(); sleep(2); shot("pin-apple")
+    }
+}
+
 final class A: Base {
     func testSheet() { run_sheet() }
     func testUnsaved() { run_unsaved() }

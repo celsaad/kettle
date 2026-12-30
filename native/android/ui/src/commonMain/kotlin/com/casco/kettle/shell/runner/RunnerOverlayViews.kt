@@ -171,7 +171,8 @@ private fun Grabber(
     // Cancelled by the next grab: left running, it wrote over the finger's moves, and the sheet jittered.
     var springBack by remember { mutableStateOf<Job?>(null) }
     Box(
-        Modifier
+        flick
+            .grab(Modifier)
             .fillMaxWidth()
             .heightIn(min = MinTarget)
             .semantics {

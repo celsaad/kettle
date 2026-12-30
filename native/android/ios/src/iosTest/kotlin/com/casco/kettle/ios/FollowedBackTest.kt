@@ -64,10 +64,8 @@ class FollowedBackTest {
         val seen = mutableListOf<String>()
         val queued =
             FollowedBack(CoroutineScope(queue)) { progress ->
-                progress.collect { seen += "$it" }.also {
-                    seen +=
-                        "back"
-                }
+                progress.collect { seen += "$it" }
+                seen += "back"
             }
 
         queued.follow(0.5f)

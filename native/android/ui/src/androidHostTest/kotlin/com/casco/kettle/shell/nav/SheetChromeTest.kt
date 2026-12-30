@@ -230,6 +230,60 @@ class SheetChromeTest {
         assertEquals(emptyList<Route>(), stack)
     }
 
+    /** The flick is the grabber's finger's, whatever another resting on the sheet does (#770). */
+    @Test
+    fun `a grabber flung down goes back with a thumb on the sheet`() {
+        show(support)
+
+        val grab = grabber().fetchSemanticsNode().boundsInRoot.center
+        compose.onRoot().performTouchInput {
+            down(THUMB, Offset(centerX, height * 0.8f))
+            down(FINGER, grab)
+            repeat(FLING_MOVES) { moveBy(FINGER, Offset(0f, height / 20f)) }
+            up(FINGER)
+        }
+        compose.waitForIdle()
+
+        assertEquals(emptyList<Route>(), stack)
+    }
+
+    /** Nor does the other's speed count: here it scrolls while the grabber is only nudged. */
+    @Test
+    fun `a grabber let go early settles back however fast another finger moves`() {
+        show(support)
+
+        val grab = grabber().fetchSemanticsNode().boundsInRoot.center
+        compose.onRoot().performTouchInput {
+            down(THUMB, Offset(centerX, height * 0.3f))
+            down(FINGER, grab)
+            repeat(FLING_MOVES) {
+                updatePointerBy(THUMB, Offset(0f, height / 10f))
+                updatePointerBy(FINGER, Offset(0f, height / 100f))
+                move()
+            }
+            up(FINGER)
+        }
+        compose.waitForIdle()
+
+        assertEquals(listOf(support), stack)
+        compose.onRoot().performTouchInput { up(THUMB) }
+    }
+
+    /** A drag the system takes over, for a gesture of its own, is no flick. */
+    @Test
+    fun `a flick the system cancels leaves the sheet`() {
+        show(support)
+
+        grabber().performTouchInput {
+            down(FINGER, center)
+            repeat(FLING_MOVES) { moveBy(FINGER, Offset(0f, shell.height / 20f)) }
+            cancel()
+        }
+        compose.waitForIdle()
+
+        assertEquals(listOf(support), stack)
+    }
+
     /** While the sheet follows the finger, its screen moves with it. */
     @Test
     fun `the sheet follows the grabber down`() {
@@ -307,5 +361,10 @@ class SheetChromeTest {
         const val SLOW = 1_500L
         const val QUICK = 50L
         const val DRAG_PX = 40f
+        const val THUMB = 0
+        const val FINGER = 1
+
+        /** 16 ms each, a twentieth of the screen: well past a flick, and short of the quarter a drag needs. */
+        const val FLING_MOVES = 4
     }
 }

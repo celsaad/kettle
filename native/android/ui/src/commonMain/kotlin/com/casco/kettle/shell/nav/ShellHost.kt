@@ -348,7 +348,8 @@ private fun SheetFrame(
                     GrabberDrag(
                         onDrag = motion::drag,
                         onStarted = motion::grab,
-                        onStopped = { motion.letGo(flick.downward, frameHeight, flingAt, requestBack) },
+                        onStopped = { velocity -> motion.letGo(velocity, frameHeight, flingAt, requestBack) },
+                        flick = flick,
                         immediately = motion.settling,
                     )
                 Inert(!interactive) { SheetChrome(requestBack, drag) }

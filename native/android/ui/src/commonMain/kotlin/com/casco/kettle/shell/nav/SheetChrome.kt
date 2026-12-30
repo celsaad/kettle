@@ -51,14 +51,15 @@ private val ROW = 32.dp
 internal val SheetStripHeight: Dp = Spacing.three + ROW + (Spacing.three - 2.dp)
 
 /**
- * Where the grabber's drag goes: [onDrag] follows it down the screen in px, [onStopped] hears it let go,
- * its speed read elsewhere ([FlickSpeed]), and [onStarted] hears a grab, which [immediately] takes
- * without touch slop (a finger landing on a sheet still settling).
+ * Where the grabber's drag goes: [onDrag] follows it down the screen in px, [onStopped] hears it let go at
+ * the px/s [flick] read, and [onStarted] hears a grab, which [immediately] takes without touch slop (a
+ * finger landing on a sheet still settling).
  */
 internal class GrabberDrag(
     val onDrag: (dy: Float) -> Unit,
     val onStarted: () -> Unit,
-    val onStopped: () -> Unit,
+    val onStopped: (velocity: Float) -> Unit,
+    val flick: FlickSpeed,
     val immediately: Boolean,
 )
 
@@ -144,7 +145,8 @@ private fun Grabber(
         true
     }
     Box(
-        modifier
+        drag.flick
+            .grab(modifier)
             .sizeIn(minWidth = GRABBER_WIDTH, minHeight = TARGET)
             .semantics {
                 traversalIndex = GRABBER_ORDER
@@ -158,7 +160,7 @@ private fun Grabber(
                 Orientation.Vertical,
                 startDragImmediately = drag.immediately,
                 onDragStarted = { drag.onStarted() },
-                onDragStopped = { drag.onStopped() },
+                onDragStopped = { drag.onStopped(drag.flick.downward) },
             ),
         contentAlignment = Alignment.Center,
     ) {

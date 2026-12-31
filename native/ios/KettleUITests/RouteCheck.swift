@@ -86,7 +86,10 @@ final class RouteCheck: XCTestCase {
         }
         let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard").frame
         XCTAssertEqual(screen.width > screen.height, landscape, "The screen isn't the way up it was asked for")
-        if smallest == nil { XCTAssertEqual(app.frame.width, screen.width, accuracy: 40, "The window isn't the screen's") }
+        // An iPad's alone: an open iPhone Duo's home screen answers with the size of its outer one.
+        if smallest == nil, UIDevice.current.userInterfaceIdiom == .pad {
+            XCTAssertEqual(app.frame.width, screen.width, accuracy: 40, "The window isn't the screen's")
+        }
         print("STEPS \(Self.steps.count)")
     }
 

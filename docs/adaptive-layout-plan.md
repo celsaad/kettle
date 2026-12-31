@@ -166,7 +166,8 @@ phone's there, and the runner's own short room, which goes by what is left for t
 "A window that changes size" already cover. The iPhone Duo is 466 × 678pt closed and 669 × 951pt open.
 Closed, its camera, clock and battery stand in a column down the right, 84pt of side inset that covered a sheet's ×.
 So the shell keeps every screen clear of the window's sides (`clearOfSides`, `WindowGroup.kt`) and paints its
-backgrounds under them.
+backgrounds under them. Open, it turns whatever `Info.plist` says, so both ways up were checked, and a
+session opened and closed in the middle of a set.
 
 ## Build order
 

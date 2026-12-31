@@ -53,9 +53,9 @@ final class RouteCheck: XCTestCase {
             .leave(close, gone: "Writing a program by hand", shows: "Edit exercise"), .leave(close, gone: "Edit exercise", shows: "YAML"),
             // A tab's link closes what is over the tabs.
             .tab("/library", "Library"),
-            // The runner, left from its count-in so nothing is logged.
-            .open("/session?workoutId=foundations-push", "Get ready"),
-            .leave("End", gone: "Get ready", shows: "Library"),
+            // The runner, past its count-in: End doesn't ask during one, and a slow Mac outlasts it before the tap.
+            .open("/session?workoutId=foundations-push", "Log set"), .tap("End", "End the session early?"),
+            .tap("Save and end", "Edit log"), .leave("Done", gone: "Edit log", shows: "Library"),
             .tab("/", "Today"),
         ]
 
@@ -103,10 +103,7 @@ final class RouteCheck: XCTestCase {
         switch step {
         case let .open(path, _), let .tab(path, _): try follow(path)
         case let .tap(name, _): tap(name)
-        case let .leave(control, _, _):
-            // iOS asks to notify once ever, over the first workout's count-in, and takes every tap until answered.
-            if control == "End", allow.waitForExistence(timeout: 2) { allow.tap() }
-            tap(control)
+        case let .leave(control, _, _): tap(control)
         }
     }
 
@@ -154,10 +151,12 @@ final class RouteCheck: XCTestCase {
     /// One snapshot a look: asking for elements one by one is a query each.
     private func waitUntil(_ step: Step) -> Bool {
         let ask = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Open"].firstMatch
-        let deadline = Date().addingTimeInterval(10)
+        let deadline = Date().addingTimeInterval(20)
         while Date() < deadline {
             if let screen = try? app.snapshot(), landed(step, on: screen) { return true }
             if ask.exists { ask.tap() }
+            // iOS asks to notify once ever, over the first workout's count-in, and takes every tap until answered.
+            if allow.exists { allow.tap() }
             usleep(200_000)
         }
         return false

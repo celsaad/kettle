@@ -143,11 +143,23 @@ jobs:
   # with `:ui` in it every Compose and string change reaches iOS too.
   # Xcode 27.3 is past Kotlin 2.4's tested range, and that was decided on #403: any compatibility warning
   # stays in the log (no `nowarn`), and an Xcode 27 failure moves this job to Xcode 26.4.1 on `macos-26`.
-  ios:
+  #
+  # An iPhone and an iPad (#797), each on a Mac of its own: a slow one takes ten minutes to boot a simulator, and
+  # the two in turn ran past 50. The iPad turns every route on its side too, where Library has its pane.
+  ios-build:
     runs-on: xcode-27
-    # A hung simulator boot shouldn't hold a macOS runner for long. Two of them boot here, and a slow Mac has
-    # taken 27 minutes over the first alone.
-    timeout-minutes: 50
+    # A hung simulator boot shouldn't hold a macOS runner for long.
+    timeout-minutes: 45
+    strategy:
+      # A failure on one says nothing about the other, so both report.
+      fail-fast: false
+      matrix:
+        include:
+          - device: iPhone
+            simulator: iPhone 18 Pro
+          - device: iPad
+            simulator: iPad Pro 11-inch (M5)
+            route-check: '1'
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     defaults:
@@ -184,39 +196,50 @@ jobs:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ steps.kotlin.outputs.version }}-xcode-27.3
 
+      # Once is enough, and it goes with the shorter of the two.
       - name: Compile the iOS klibs and run their tests on the simulator
+        if: matrix.device == 'iPhone'
         run: >-
           ./gradlew :shared:compileKotlinIosArm64 :shared:compileKotlinIosSimulatorArm64 :shared:iosSimulatorArm64Test
           :ui:compileKotlinIosArm64 :ui:compileKotlinIosSimulatorArm64 :ui:iosSimulatorArm64Test
           :ios:compileKotlinIosArm64 :ios:compileKotlinIosSimulatorArm64 :ios:iosSimulatorArm64Test
 
-      # Xcode calls Gradle back for the framework (`build-kit.sh`).
+      # Xcode calls Gradle back for the framework (`build-kit.sh`). The simulator is up before a test asks it for
+      # anything: the first one timed out on an iPad still settling.
       - name: Build the app and open it on the simulator
         working-directory: native/ios
-        run: >-
-          xcodebuild test -project Kettle.xcodeproj -scheme Kettle -derivedDataPath build
-          -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -resultBundlePath build/launch.xcresult
-
-      # The same app, built above, on an iPad (#797): the rest of the UI tests upright, where the tabs are a rail,
-      # and every route on its side, where Library has its pane. One simulator at a time.
-      - name: Open it on an iPad
-        working-directory: native/ios
         env:
-          TEST_RUNNER_ROUTE_CHECK: '1'
-          TEST_RUNNER_LANDSCAPE: '1'
+          SIMULATOR: ${{ matrix.simulator }}
+          TEST_RUNNER_ROUTE_CHECK: ${{ matrix.route-check }}
+          TEST_RUNNER_LANDSCAPE: ${{ matrix.route-check }}
         run: |
-          xcrun simctl shutdown all
+          xcodebuild build-for-testing -project Kettle.xcodeproj -scheme Kettle -derivedDataPath build \
+            -destination "platform=iOS Simulator,name=$SIMULATOR"
+          xcrun simctl bootstatus "$SIMULATOR" -b
           xcodebuild test-without-building -project Kettle.xcodeproj -scheme Kettle -derivedDataPath build \
-            -destination 'platform=iOS Simulator,name=iPad Pro 11-inch (M5)' -resultBundlePath build/ipad.xcresult
+            -destination "platform=iOS Simulator,name=$SIMULATOR" -resultBundlePath build/ui-tests.xcresult
 
       - name: Upload reports
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: ios-reports
+          name: ios-reports-${{ matrix.device }}
           path: |
             native/android/shared/build/reports/
             native/android/ui/build/reports/
             native/android/ios/build/reports/
-            native/ios/build/launch.xcresult/
-            native/ios/build/ipad.xcresult/
+            native/ios/build/ui-tests.xcresult/
+
+  # The one check master's branch protection requires for both, as `native` is for its halves.
+  ios:
+    needs: ios-build
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require both devices
+        env:
+          RESULT: ${{ needs.ios-build.result }}
+        run: |
+          echo "ios-build: $RESULT"
+          [ "$RESULT" = success ]

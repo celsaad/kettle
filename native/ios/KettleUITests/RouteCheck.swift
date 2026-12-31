@@ -67,12 +67,13 @@ final class RouteCheck: XCTestCase {
         continueAfterFailure = false
         let landscape = ProcessInfo.processInfo.environment["LANDSCAPE"] == "1"
         XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
-        defer { XCUIDevice.shared.orientation = .portrait }
+        // Teardown blocks, which a failed step runs and a `defer` doesn't, last one first.
+        addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
         app.launchArguments = ["-AppleLanguages", "(en)"]
         app.launch()
         let smallest = ProcessInfo.processInfo.environment["SMALLEST"] == "1" ? PadWindow(app) : nil
         if let smallest {
-            // However it ends, which a `defer` wouldn't see: iPadOS would start the next run in the small window.
+            // However it ends: iPadOS would start the next run in the small window.
             addTeardownBlock { @MainActor in smallest.fill() }
             smallest.shrink()
         }
@@ -84,11 +85,16 @@ final class RouteCheck: XCTestCase {
             }
             print("STEP \(index + 1)  \(step)")
         }
-        let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard").frame
-        XCTAssertEqual(screen.width > screen.height, landscape, "The screen isn't the way up it was asked for")
-        // An iPad's alone: an open iPhone Duo's home screen answers with the size of its outer one.
-        if smallest == nil, UIDevice.current.userInterfaceIdiom == .pad {
-            XCTAssertEqual(app.frame.width, screen.width, accuracy: 40, "The window isn't the screen's")
+        if smallest == nil {
+            let window = app.frame.size
+            XCTAssertEqual(window.width > window.height, landscape, "The window isn't the way up it was asked for")
+            // By the longer side, since the home screen keeps its own way up behind a turned app, and on an iPad
+            // alone: an open iPhone Duo's answers with the size of its outer display.
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard").frame.size
+                let longer = max(screen.width, screen.height)
+                XCTAssertEqual(max(window.width, window.height), longer, accuracy: 40, "The window isn't the screen's")
+            }
         }
         print("STEPS \(Self.steps.count)")
     }

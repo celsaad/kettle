@@ -36,7 +36,7 @@ grep '^STEP ' "$log" | sed 's/^STEP //' || true
 # The count is the last thing a full run prints: without it a run that tested nothing would pass.
 count="$(sed -n 's/^STEPS //p' "$log")"
 if [ -z "$passed" ] || [ -z "$count" ]; then
-  grep -E 'error:|Step [0-9]+:' "$log" | sort -u >&2 || true
+  grep 'error:' "$log" | sort -u >&2 || true
   printf '\n\033[31mThe route check failed. Log: %s\033[0m\n' "$log" >&2
   exit 1
 fi

@@ -36,5 +36,7 @@ class BackStackFileTest {
         val refused = BackStackFile("$root/taken/back-stack")
         refused.keep(listOf("/"))
         assertNull(refused.take())
+        // A folder in its place is there and can't be read.
+        assertNull(BackStackFile(root).take())
     }
 }

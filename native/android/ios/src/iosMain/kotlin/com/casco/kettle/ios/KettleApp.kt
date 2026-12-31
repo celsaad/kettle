@@ -54,6 +54,7 @@ object KettleApp {
         MutableSharedFlow<Tab>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     private val navigator = Navigator(onReselect = { tabReselects.tryEmit(it) })
+    private var restored = false
     private val backStack = BackStackFile("${cachesDir()}/back-stack")
     private val opened = OpenedFiles(inbox = "${documentsDir()}/Inbox")
     private val sharedOpener = SharedOpener(navigator)
@@ -69,8 +70,9 @@ object KettleApp {
         followResolvedLanguage()
         // So the seed and the repair overlap Compose's own start.
         gate.start()
-        // Before the first frame. A second view in one process finds the navigator where it was, and no file.
-        backStack.take()?.let(navigator::restore)
+        // Before the first frame, and once: a second view in one process finds the navigator where it was.
+        if (!restored) backStack.take()?.let(navigator::restore)
+        restored = true
         sharedOpener.watch(scope)
         return ComposeUIViewController { App() }
     }

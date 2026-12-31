@@ -24,6 +24,8 @@ final class RestoreTest: XCTestCase {
     private func endInBackground(_ app: XCUIApplication) {
         XCUIDevice.shared.press(.home)
         XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10) || app.state == .runningBackgroundSuspended)
+        // The screens are written as it leaves, which a slow machine can still be doing.
+        sleep(1)
         app.terminate()
     }
 

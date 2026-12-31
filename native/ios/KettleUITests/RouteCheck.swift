@@ -33,12 +33,15 @@ final class RouteCheck: XCTestCase {
         .tab("/analytics", "Overview"), .tab("/library?section=exercises", "Exercises"), .tab("/progress", "Progress"),
     ]
         + over("/settings", "Appearance", by: back)
-        // No tips on iPhone yet, so Support closes itself.
+        // No tips on iPhone yet, so Support closes itself. That looks like a link that did nothing: this only says
+        // it leaves nothing open.
         + [.tab("/support", "Progress")]
         + over("/import", "Import library") + over("/exercise-editor", "New exercise")
         + over("/exercise-editor?id=pushups", "Edit exercise") + over("/workout-editor", "New workout")
         + over("/workout-editor?id=foundations-push", "Edit workout")
         + over("/workout-preview?workoutId=foundations-push", "Next up")
+        // The one link here with an escape in it.
+        + over("/workout-preview?programId=foundations&week=1&day=Day%201", "Foundations · 4 Weeks · No Equipment · Week 1 · Day 1")
         + over("/program-detail?programId=foundations", "Weeks", by: back)
         + over("/program-editor", "New program") + over("/program-editor?id=foundations", "Edit program")
         + over("/program-guide", "Writing a program by hand") + over("/session-editor", "Edit session")

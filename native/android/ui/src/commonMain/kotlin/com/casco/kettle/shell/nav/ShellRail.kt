@@ -3,6 +3,7 @@ package com.casco.kettle.shell.nav
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
@@ -27,13 +28,17 @@ internal fun ShellRail(
     Inert(covered) { TabRail(navigator.tab, navigator::select, modifier) }
 }
 
-/** [content] over the window less the rail's [railWidth] (px) at its start, as the tab's own column is. */
+/**
+ * [content] over the window less the rail's [railWidth] (px) at its start, as the tab's own column is. With no rail
+ * it has the whole window, and clears the sides itself, so its background covers the sheet to the edge.
+ */
 @Composable
 internal fun BesideRail(
     railWidth: Int,
     content: @Composable () -> Unit,
 ) {
-    Row(Modifier.fillMaxSize()) {
+    val start = if (railWidth > 0) Modifier.clearOfSides(WindowInsetsSides.Start) else Modifier
+    Row(Modifier.fillMaxSize().then(start)) {
         Spacer(Modifier.width(with(LocalDensity.current) { railWidth.toDp() }))
         Box(Modifier.weight(1f).fillMaxHeight()) { content() }
     }

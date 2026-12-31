@@ -150,7 +150,7 @@ mistake here that cannot be fixed for anyone who has already installed it.
   after touching the runner, its service, cues or notifications; the PR template lists the checks it
   can't do.
 
-- `native/ios/` — the iPhone app (M8), in development and unreleased: `Kettle.xcodeproj`, hand-kept, with
+- `native/ios/` — the iPhone and iPad app (M8), in development and unreleased: `Kettle.xcodeproj`, hand-kept, with
   its settings in `.xcconfig` files and never in the project. Its Swift only opens the app; the rest of iOS's
   side is Kotlin, in `native/android`'s `:ios`, `:app`'s counterpart: the services the screens ask for
   (`IosServices.kt`), the runner's host (`IosRunner.kt`, whose engine stops with the app and catches up on the
@@ -158,9 +158,11 @@ mistake here that cannot be fixed for anyone who has already installed it.
   one object Swift sees (`KettleApp`). A build phase runs Gradle for the framework (`build-kit.sh`). A service
   the platform lacks is a null the screen reads (`AppServices.tips`), never a check for iOS. Its UI tests are
   `xcodebuild test -project native/ios/Kettle.xcodeproj -scheme Kettle -destination
-  'platform=iOS Simulator,name=iPhone 18 Pro'`, which CI runs and `gradlew build` doesn't. `scripts/ios-route-check.sh`
+  'platform=iOS Simulator,name=iPhone 18 Pro'`, which CI runs, there and on an iPad, and `gradlew build` doesn't.
+  `scripts/ios-route-check.sh`
   is its `route-check.sh`: it opens every route by its `kettle://` link in the simulator, from the matrix in
-  `KettleUITests/RouteCheck.swift`. Run it after touching navigation, and update both matrices when a route changes.
+  `KettleUITests/RouteCheck.swift`. Run it after touching navigation, on an iPad too (`--device`, `--landscape`), and
+  update both matrices when a route changes.
   `scripts/ios-session-check.sh` is its `session-check.sh`, unattended in the simulator: run it after touching the
   runner or its iPhone host.
 

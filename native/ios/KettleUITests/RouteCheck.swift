@@ -1,8 +1,8 @@
 import XCTest
 
 /// `scripts/ios-route-check.sh`'s half in the simulator (#772): every route opened by its link, then left by the
-/// control its screen draws. Stops at the first step that shows another screen. Skipped in every other run, CI's
-/// included, for its length.
+/// control its screen draws. Stops at the first step that shows another screen. Skipped without `ROUTE_CHECK`, for its
+/// length: CI runs it on an iPad alone, on its side, where the panes are (#797).
 ///
 /// The words are English ones and the seed library's, so the app is started in English, and the install has to still
 /// hold the seed. The matrix describes today's routes: when one is added or changes how it presents, update it here
@@ -53,9 +53,9 @@ final class RouteCheck: XCTestCase {
             .leave(close, gone: "Writing a program by hand", shows: "Edit exercise"), .leave(close, gone: "Edit exercise", shows: "YAML"),
             // A tab's link closes what is over the tabs.
             .tab("/library", "Library"),
-            // The runner, left from its count-in so nothing is logged.
-            .open("/session?workoutId=foundations-push", "Get ready"),
-            .leave("End", gone: "Get ready", shows: "Library"),
+            // The runner, past its count-in: End doesn't ask during one, and a slow Mac outlasts it before the tap.
+            .open("/session?workoutId=foundations-push", "Log set"), .tap("End", "End the session early?"),
+            .tap("Save and end", "Edit log"), .leave("Done", gone: "Edit log", shows: "Library"),
             .tab("/", "Today"),
         ]
 
@@ -65,8 +65,18 @@ final class RouteCheck: XCTestCase {
     func testEveryRoute() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["ROUTE_CHECK"] == "1", "scripts/ios-route-check.sh runs it")
         continueAfterFailure = false
+        let landscape = ProcessInfo.processInfo.environment["LANDSCAPE"] == "1"
+        XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
+        // Teardown blocks, which a failed step runs and a `defer` doesn't, last one first.
+        addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
         app.launchArguments = ["-AppleLanguages", "(en)"]
         app.launch()
+        let smallest = ProcessInfo.processInfo.environment["SMALLEST"] == "1" ? PadWindow(app) : nil
+        if let smallest {
+            // However it ends: iPadOS would start the next run in the small window.
+            addTeardownBlock { @MainActor in smallest.fill() }
+            smallest.shrink()
+        }
         for (index, step) in Self.steps.enumerated() {
             try take(step)
             guard waitUntil(step) else {
@@ -75,6 +85,17 @@ final class RouteCheck: XCTestCase {
             }
             print("STEP \(index + 1)  \(step)")
         }
+        if smallest == nil {
+            let window = app.frame.size
+            XCTAssertEqual(window.width > window.height, landscape, "The window isn't the way up it was asked for")
+            // By the longer side, since the home screen keeps its own way up behind a turned app, and on an iPad
+            // alone: an open iPhone Duo's answers with the size of its outer display.
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard").frame.size
+                let longer = max(screen.width, screen.height)
+                XCTAssertEqual(max(window.width, window.height), longer, accuracy: 40, "The window isn't the screen's")
+            }
+        }
         print("STEPS \(Self.steps.count)")
     }
 
@@ -82,10 +103,7 @@ final class RouteCheck: XCTestCase {
         switch step {
         case let .open(path, _), let .tab(path, _): try follow(path)
         case let .tap(name, _): tap(name)
-        case let .leave(control, _, _):
-            // iOS asks to notify once ever, over the first workout's count-in, and takes every tap until answered.
-            if control == "End", allow.waitForExistence(timeout: 2) { allow.tap() }
-            tap(control)
+        case let .leave(control, _, _): tap(control)
         }
     }
 
@@ -106,9 +124,17 @@ final class RouteCheck: XCTestCase {
         switch step {
         case let .open(_, words), let .tap(_, words): screen.has(words)
         // A tab's link closes whatever is over the tabs.
-        case let .tab(_, name): screen.has(name, selected: true) && !screen.has(Self.close)
+        case let .tab(_, name): shows(name, on: screen) && !screen.has(Self.close)
         case let .leave(_, gone, words): !screen.has(gone) && screen.has(words)
         }
+    }
+
+    /// Its tab or section selected. From 600pt wide Progress draws its two sections side by side, with none to select.
+    private func shows(_ name: String, on screen: XCUIElementSnapshot) -> Bool {
+        if screen.frame.width >= 600, ["Overview", "Sessions"].contains(name) {
+            return screen.has(name) && screen.has("Progress", selected: true)
+        }
+        return screen.has(name, selected: true)
     }
 
     /// Every name on screen, for a step that didn't land.
@@ -125,8 +151,11 @@ final class RouteCheck: XCTestCase {
     /// One snapshot a look: asking for elements one by one is a query each.
     private func waitUntil(_ step: Step) -> Bool {
         let ask = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Open"].firstMatch
-        let deadline = Date().addingTimeInterval(10)
+        let deadline = Date().addingTimeInterval(20)
         while Date() < deadline {
+            // iOS asks to notify once ever, over the first workout's count-in, and takes every tap until answered. Looked
+            // for first, since a step can land behind it.
+            if allow.exists { allow.tap() }
             if let screen = try? app.snapshot(), landed(step, on: screen) { return true }
             if ask.exists { ask.tap() }
             usleep(200_000)

@@ -5,8 +5,8 @@
 SDKROOT = iphoneos
 SUPPORTED_PLATFORMS = iphoneos iphonesimulator
 IPHONEOS_DEPLOYMENT_TARGET = 18.0
-// iPhone only. An iPad runs it as an iPhone app.
-TARGETED_DEVICE_FAMILY = 1
+// iPhone and iPad (#797). The layouts go by the window's size, never by which of the two it is.
+TARGETED_DEVICE_FAMILY = 1,2
 // Apple silicon alone, as `:ios`'s two targets.
 ARCHS = arm64
 

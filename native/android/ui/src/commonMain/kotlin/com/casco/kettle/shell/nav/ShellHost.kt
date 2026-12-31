@@ -83,8 +83,10 @@ fun Shell(
     }
     var size by remember { mutableStateOf(IntSize.Zero) }
     // Where a pushed screen comes from and leaves by: the end, which is the left in a right-to-left layout,
-    // as Back's chevron mirrors.
-    val endward = size.width * if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+    // as Back's chevron mirrors. The sides count, though nothing is laid out there: short of them it would
+    // stop, or start, with its edge still showing.
+    val direction = LocalLayoutDirection.current
+    val endward = (size.width + widthOfSides()) * if (direction == LayoutDirection.Rtl) -1f else 1f
     SideEffect { motion.endward = endward }
     val requestBack = backRequest(navigator, motion)
     SheetBack(navigator, motion)
@@ -102,8 +104,9 @@ fun Shell(
     var railWidth by remember { mutableIntStateOf(0) }
     Box(Modifier.fillMaxSize()) {
         // From 600dp the tabs are a rail, and the tab and pushed screens sit beside it (#659); sheets and
-        // the runner still cover it, so they are laid out over the whole window, below.
-        Row(Modifier.fillMaxSize()) {
+        // the runner still cover it, so they are laid out over the whole window, below. Painted to the window's
+        // edges: under the sides and an iPad's home indicator there is only the window, which is white.
+        Row(Modifier.fillMaxSize().background(KettleTheme.colors.background).clearOfSides()) {
             if (group.rail) ShellRail(navigator, Modifier.onSizeChanged { railWidth = it.width })
             Box(Modifier.weight(1f).fillMaxHeight().onSizeChanged { size = it }) {
                 Covered(layers.covered, screens)
@@ -270,7 +273,13 @@ private fun PushedScreen(
             }
         },
     ) {
-        Box(Modifier.fillMaxSize().background(KettleTheme.colors.background).statusBarsPadding()) { content() }
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(KettleTheme.colors.background)
+                .clearOfSides()
+                .statusBarsPadding(),
+        ) { content() }
     }
 }
 
@@ -290,7 +299,8 @@ private fun Scrim(motion: ShellMotion) {
 /**
  * The sheet (#155, #179): its top at the status bar plus [TOP_GAP], capped at [SheetMaxWidth] and centred,
  * the top corners rounded, with the grabber and × over its strip. A sheet over a sheet replaces it inside
- * the one frame, the [leaving] screen live until it has gone. Growing into the runner and back, it's laid
+ * the one frame, the [leaving] screen live until it has gone. In a phone's width it runs to both edges and what is
+ * on it keeps clear of the sides; wider, it is centred between them. Growing into the runner and back, it's laid
  * out full frame, square, with no chrome.
  */
 @Suppress("LongParameterList") // Each is what one part of the frame draws from; a holder would serve one call site.
@@ -323,7 +333,8 @@ private fun SheetFrame(
                 .fillMaxSize()
         }
     val flick = remember { FlickSpeed() }
-    Box(Modifier.fillMaxSize().readsFlick(flick), contentAlignment = Alignment.TopCenter) {
+    val between = if (LocalWindowGroup.current.rail && !full) Modifier.clearOfSides() else Modifier
+    Box(Modifier.fillMaxSize().readsFlick(flick).then(between), contentAlignment = Alignment.TopCenter) {
         Box(
             place
                 .graphicsLayer {
@@ -352,7 +363,7 @@ private fun SheetFrame(
                         flick = flick,
                         immediately = motion.settling,
                     )
-                Inert(!interactive) { SheetChrome(requestBack, drag) }
+                Inert(!interactive, Modifier.clearOfSides()) { SheetChrome(requestBack, drag) }
             }
         }
     }
@@ -378,7 +389,14 @@ private fun SheetScreen(
             .graphicsLayer { draw(sheetContentLook(playing, motion.progress.floatValue, leaving, shift)) }
             .semantics { isTraversalGroup = true },
     ) {
-        Box(Modifier.fillMaxSize().background(KettleTheme.colors.background).padding(top = SheetStripHeight)) {
+        val colors = KettleTheme.colors
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(colors.background)
+                .clearOfSides()
+                .padding(top = SheetStripHeight),
+        ) {
             content()
         }
     }

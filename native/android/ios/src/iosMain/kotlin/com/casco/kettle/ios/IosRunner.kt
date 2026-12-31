@@ -11,6 +11,7 @@ import com.casco.kettle.shell.runner.FinishBackupState
 import com.casco.kettle.shell.runner.HostRunnerControls
 import com.casco.kettle.shell.runner.LaunchRecovery
 import com.casco.kettle.shell.runner.LaunchSessionRecovery
+import com.casco.kettle.shell.runner.LeftAt
 import com.casco.kettle.shell.runner.RunnerControls
 import com.casco.kettle.shell.runner.RunnerEffects
 import com.casco.kettle.shell.runner.RunnerHost
@@ -20,7 +21,9 @@ import com.casco.kettle.shell.runner.RunnerStateFile
 import com.casco.kettle.shell.runner.RunnerView
 import com.casco.kettle.shell.runner.SessionRecovery
 import com.casco.kettle.shell.runner.StepAlerts
+import com.casco.kettle.shell.runner.alerts
 import com.casco.kettle.shell.runner.findRunnerRecovery
+import com.casco.kettle.shell.runner.idleLimitMs
 import com.casco.kettle.shell.runner.resumeOpening
 import com.casco.kettle.shell.runner.startOpening
 import com.casco.kettle.shell.runner.wallClock
@@ -40,13 +43,16 @@ import platform.posix.clock_gettime_nsec_np
  * The running session's host, `RunnerService`'s counterpart, for as long as the process. iOS gives a workout app
  * no way to run on behind the lock screen (#398), so the engine stops with the app ([left]) and on the way
  * back is told the time and replays what it missed ([returned]). Its clock counts through the phone's sleep.
+ * What the user would have been told meanwhile is handed to iOS as the app leaves ([AheadAlerts], #777).
  */
+@Suppress("LongParameterList") // The phone's own parts, each a test's to replace.
 internal class IosRunner(
     private val paths: StoragePaths,
     private val stateDir: String,
     private val loop: QueueLoop,
     sounds: HostedSounds,
     soundsLoop: QueueLoop,
+    private val alerts: AheadAlerts,
     private val monotonicMs: () -> Long = ::sleepInclusiveMs,
 ) {
     private val cues = CuesApart(sounds, soundsLoop, monotonicMs)
@@ -61,6 +67,8 @@ internal class IosRunner(
             override fun play(cue: RunnerCue) = if (silent) logCue(cue, "away") else cues.play(cue)
         }
 
+    private val leftAt = LeftAt(stateDir, SystemLog)
+
     /** The launch's prompt over what an ended process left (#307), whose Resume is this host's. */
     val recovery: SessionRecovery =
         LaunchSessionRecovery(stateDir, paths.sessions, SystemLog, rebuild = ::resume, backUp = {})
@@ -68,12 +76,18 @@ internal class IosRunner(
     val controls: RunnerControls = HostRunnerControls(::open)
 
     /**
-     * At launch, before any screen can start a session: one the process died under is asked about. Its Resume
-     * reads the library, which the launch has long prepared by the time anyone answers.
+     * At launch, before any screen can start a session: one the process died under is asked about, or ended if it
+     * was forgotten. Its Resume reads the library, which the launch has long prepared by the time anyone answers.
      */
     fun recoverAtLaunch() {
         keepOutOfBackups(stateDir)
-        LaunchRecovery.recoverAtLaunch(stateDir, paths.sessions, SystemLog, clearAfterDeath = {})
+        LaunchRecovery.recoverAtLaunch(
+            stateDir,
+            paths.sessions,
+            SystemLog,
+            ended = { leftAt.endForgotten(it, paths.idleLimit(), wallClock(), paths.sessions) },
+            clearAfterDeath = alerts::clear,
+        )
     }
 
     /**
@@ -84,14 +98,24 @@ internal class IosRunner(
     fun left() {
         // The screen says so too, but maybe after this, and then only once the loop runs again.
         RunnerHost.setRunnerVisible(false)
+        RunnerHost.session?.leftAlone {
+            leftAt.keep(it.sessionId, it.leftAt)
+            alerts.schedule(it.alerts(ALERT_ROOM), RunnerHost.now())
+        }
         loop.post { silent = true }
         loop.stop()
     }
 
     fun returned() {
         loop.start()
+        // First, so none is shown over the session it tells of.
+        alerts.clear()
         RunnerHost.session?.catchUp()
         loop.post {
+            // Again, for a loop too busy to stop in time: it has only now scheduled what leaving asked for.
+            alerts.clear()
+            // Not with nothing running: the launch's prompt is still over a session that was left.
+            if (RunnerHost.session != null) leftAt.clear()
             if (RunnerHost.session != null) cues.activate()
             silent = false
         }
@@ -129,6 +153,7 @@ internal class IosRunner(
         val created = opening?.let { sessionOf(it, now) }
         if (created == null || !RunnerHost.adopt(created)) return refused()
         RunnerHost.now = now
+        leftAt.clear()
         created.setRunnerVisible(RunnerHost.visible)
         cues.load()
         created.begin(opening.rebuilt)
@@ -162,8 +187,7 @@ internal class IosRunner(
                 if (it is RunnerView.Completed && it.backup != FinishBackupState.PENDING) release(current)
             },
             context = opening.context,
-            // Off until a workout left alone is ended here too (#777): nothing runs to end it while it is away.
-            idleLimitMs = { 0L },
+            idleLimitMs = paths::idleLimit,
         ).also { current = it }
     }
 
@@ -175,8 +199,8 @@ internal class IosRunner(
             },
             stateFile = RunnerStateFile(stateDir, loop, SystemLog),
             sounds = heard,
-            // None yet (#777).
-            alerts = StepAlerts(post = {}, cancel = {}, postIdleEnd = {}),
+            // Scheduled as the app leaves, and only ever due while it is away, so there is nothing to post live.
+            alerts = StepAlerts(post = {}, cancel = alerts::clear, postIdleEnd = {}),
             // No folder backup here yet (#764), so there is none to answer for.
             backUp = { owner()?.backedUp(null) },
             adopt = { exerciseId, weightKg -> LibraryAdopt.adoptLoad(exerciseId, weightKg, SystemLog) },
@@ -185,11 +209,15 @@ internal class IosRunner(
 
     private fun release(owned: RunnerSession?) {
         RunnerHost.release(owned)
+        leftAt.clear()
         RunnerHost.now = ::wallClock
     }
 
     private fun recoveryNow() = findRunnerRecovery(stateDir, paths.sessions, SystemLog)
 }
+
+private fun StoragePaths.idleLimit(): Long =
+    idleLimitMs(RunnerHost.idleLimitOverrideMs) { DiskFiles(this).preferences()?.idleEndMinutes }
 
 /** Restored onto another phone, a running session's state would offer to resume a workout nobody is doing. */
 @OptIn(ExperimentalForeignApi::class)

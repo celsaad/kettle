@@ -1,5 +1,6 @@
 package com.casco.kettle.shell.runner
 
+import com.casco.kettle.domain.AwaySchedule
 import com.casco.kettle.domain.CircuitMember
 import com.casco.kettle.domain.LoggedUnit
 import com.casco.kettle.domain.PreviousSet
@@ -337,6 +338,55 @@ class RunnerSessionTest {
         val shown = views.size
         session.away(ms = 60_000)
         assertEquals(shown, views.size)
+    }
+
+    @Test
+    fun `left on a rest past the limit, ends on the way back at the rest's end`() {
+        val session = session(planOf(PULLUPS))
+        session.begin()
+        loop.advanceBy(3000)
+        session.send(RunnerCommand.Advance((view as RunnerView.Running).snapshot.visit))
+        val restEnds = loop.now + 90_000
+        var ahead: AwaySchedule? = null
+        session.setRunnerVisible(false)
+        session.leftAlone { ahead = it }
+        cues.clear()
+
+        // The rest's own timer comes due, and the screen says it shows again, before the host's word.
+        loop.advanceBy(idleLimitMsOf(idleMinutes) + 90_000)
+        session.setRunnerVisible(true)
+        loop.advanceBy(0)
+        session.catchUp()
+        assertEquals(restEnds + idleLimitMsOf(idleMinutes), ahead?.idleEndsAt)
+        assertTrue(view is RunnerView.Completed)
+        assertEquals(isoInstant(restEnds), written.last().endedAt)
+        assertEquals(1, backups)
+        assertTrue(cues.isEmpty())
+        assertFalse(stateFile.written())
+    }
+
+    @Test
+    fun `left short of the limit, goes on`() {
+        val session = session(planOf(PULLUPS))
+        session.begin()
+        loop.advanceBy(3000)
+        session.setRunnerVisible(false)
+        session.leftAlone {}
+        session.away(ms = idleLimitMsOf(idleMinutes) - 1)
+        assertTrue(step is RunnerStep.Reps)
+    }
+
+    @Test
+    fun `nothing is ahead of a count-in or a finished session`() {
+        val session = session(planOf(ROW))
+        var said = 0
+        session.begin()
+        session.setRunnerVisible(false)
+        session.leftAlone { said++ }
+        loop.advanceBy(3000)
+        session.send(RunnerCommand.Finish((view as RunnerView.Running).snapshot.visit))
+        session.leftAlone { said++ }
+        assertEquals(0, said)
     }
 
     /** The launch's Resume (#307): [plan]'s session, as the service left it at T0, rebuilt [awayMs] later. */

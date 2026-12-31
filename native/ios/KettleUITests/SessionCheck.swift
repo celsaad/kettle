@@ -8,6 +8,7 @@ import XCTest
 @MainActor
 final class SessionCheck: XCTestCase {
     private let app = XCUIApplication()
+    private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
 
     /// The app's own folder, which in a simulator any process can read.
     private var data = URL(fileURLWithPath: "/")
@@ -116,6 +117,56 @@ final class SessionCheck: XCTestCase {
         try end()
     }
 
+    /// What iOS shows for a workout left on its rest: the rest's end, then, past the limit, that it ended.
+    func testTheAlertsAndAForgottenWorkout() throws {
+        app.launchArguments += ["-idleSeconds", "8"]
+        try launch()
+        try start("zz-check-rest")
+        app.buttons["Log set"].firstMatch.tap()
+        XCTAssertTrue(until { self.field("stepIndex") == 1 })
+        goHome()
+        check("a rest's end is told while away", banner("Rest complete").waitForExistence(timeout: 10))
+        check("a forgotten workout's end is told", banner("Workout ended").waitForExistence(timeout: 14))
+        app.activate()
+        check("the way back finds it over", completed(within: 10))
+        let left = read(sessions().first)
+        check("it ended at the rest's end, with nothing for the next set", endedAfterRest(left), left)
+        check("nothing is left to resume", states().isEmpty)
+        app.buttons["Done"].firstMatch.tap()
+
+        // iOS closed the app meanwhile: the next launch ends it, and doesn't ask.
+        try clear()
+        try start("zz-check-rest")
+        app.buttons["Log set"].firstMatch.tap()
+        XCTAssertTrue(until { self.field("stepIndex") == 1 })
+        goHome()
+        sleep(1)
+        app.terminate()
+        check("the alerts come with the app closed", banner("Workout ended").waitForExistence(timeout: 20))
+        app.launch()
+        check(
+            "a launch past the limit asks nothing",
+            app.buttons["Settings"].waitForExistence(timeout: 20) && !labelled("Workout interrupted").exists)
+        let closed = read(sessions().first)
+        check("and has ended it at the rest's end", states().isEmpty && endedAfterRest(closed), closed)
+    }
+
+    /// Back before the rest is over, which leaves no alert behind to come later.
+    func testNoAlertComesAfterAReturn() throws {
+        try launch()
+        try start("zz-check-rest")
+        app.buttons["Log set"].firstMatch.tap()
+        XCTAssertTrue(until { self.field("stepIndex") == 1 })
+        goHome()
+        sleep(1)
+        app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
+        try end()
+        // Off the screen again, or iOS wouldn't show one anyway.
+        goHome()
+        check("a workout finished after a return is told nothing more", !banner("Rest complete").waitForExistence(timeout: 8))
+    }
+
     /// iOS takes the speaker as the app leaves, and never says it is free again.
     func testSoundAfterAReturn() throws {
         try launch()
@@ -138,24 +189,47 @@ final class SessionCheck: XCTestCase {
         app.launch()
         app.terminate()
         data = URL(fileURLWithPath: "/")
-        for file in try contents(folder("Documents/exercise-tracker/sessions")) + states() {
-            try FileManager.default.removeItem(at: file)
-        }
+        try clear()
         try write(sounds: sounds)
         app.launch()
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 60), "Today never opened")
     }
 
+    private func clear() throws {
+        for file in try contents(folder("Documents/exercise-tracker/sessions")) + states() {
+            try FileManager.default.removeItem(at: file)
+        }
+    }
+
+    /// The Home Screen's own, which is iOS showing it and not Kettle saying it would.
+    private func banner(_ words: String) -> XCUIElement {
+        springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+    }
+
+    /// Ended by itself on the second set, whose six-second rest was the last thing to happen.
+    private func endedAfterRest(_ session: String) -> Bool {
+        session.contains("rest_taken_sec: 6\n") && session.contains("ended_at: 20")
+            && session.components(separatedBy: "reps: 5").count == 2
+    }
+
     /// By its link, as Today's own list would.
     private func start(_ workout: String, running: Bool = true) throws {
         XCUIDevice.shared.system.open(try XCTUnwrap(URL(string: "kettle://session?workoutId=\(workout)")))
-        let ask = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Open"].firstMatch
+        let ask = springboard.buttons["Open"].firstMatch
+        // iOS asks once ever, over the first count-in.
+        let allow = springboard.buttons["Allow"].firstMatch
         let counting = labelled("Get ready")
         XCTAssertTrue(until(20) {
             if ask.exists { ask.tap() }
+            if allow.exists { allow.tap() }
             return counting.exists || !self.states().isEmpty
         }, "\(workout) didn't open")
-        if running { XCTAssertTrue(until { !self.states().isEmpty }, "\(workout) didn't start") }
+        if running {
+            XCTAssertTrue(until {
+                if allow.exists { allow.tap() }
+                return !self.states().isEmpty
+            }, "\(workout) didn't start")
+        }
     }
 
     private func goHome() {

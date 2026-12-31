@@ -78,7 +78,6 @@ private object IosPickers : SystemPickers {
     @Composable
     override fun rememberBackup(): BackupActions? = null
 
-    /** Nothing here posts a notification yet. */
     @Composable
-    override fun rememberNotificationAsk(): () -> Unit = {}
+    override fun rememberNotificationAsk(): () -> Unit = ::askToNotify
 }

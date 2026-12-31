@@ -6,11 +6,13 @@ import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.RunnerStep
 import com.casco.kettle.domain.SessionParams
 import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.runner.AwayAlert
 import com.casco.kettle.shell.runner.LaunchRecovery
 import com.casco.kettle.shell.runner.Leave
 import com.casco.kettle.shell.runner.RecoveryState
 import com.casco.kettle.shell.runner.RunnerHost
 import com.casco.kettle.shell.runner.RunnerView
+import com.casco.kettle.shell.runner.StepEndTitle
 import com.casco.kettle.shell.runner.wallClock
 import com.casco.kettle.storage.listFileNames
 import com.casco.kettle.storage.readText
@@ -37,14 +39,16 @@ class IosRunnerTest {
     private val paths = StoragePaths(root)
     private val stateDir = "$root/runner"
     private val sounds = HeardSounds()
+    private val ahead = KeptAlerts()
 
     /** How much further on the runner's clock is than the queue's, as after a sleep. */
     @Volatile private var skippedMs = 0L
 
-    private val runner = runner()
+    private val loop = QueueLoop()
+    private val runner = runner(loop)
 
-    private fun runner() =
-        IosRunner(paths, stateDir, QueueLoop(), sounds, QueueLoop(), monotonicMs = { wallClock() + skippedMs })
+    private fun runner(loop: QueueLoop) =
+        IosRunner(paths, stateDir, loop, sounds, QueueLoop(), ahead) { wallClock() + skippedMs }
 
     private val running get() = assertIs<RunnerView.Running>(RunnerHost.view.value)
 
@@ -118,6 +122,8 @@ class IosRunnerTest {
         cues.play(RunnerCue.EXERCISE_CHANGE)
         loop.settle()
         assertEquals(listOf(RunnerCue.TICK, RunnerCue.EXERCISE_CHANGE), sounds.heard)
+        // Not for the one already late: asking can take fifteen seconds, and a backlog would each ask.
+        assertEquals(3, sounds.asked, "A late cue asked for the speaker")
     }
 
     @Test
@@ -128,7 +134,7 @@ class IosRunnerTest {
         sounds.heard.clear()
 
         runner.left()
-        val file = listFileNames(stateDir).single()
+        val file = listFileNames(stateDir).single { it.endsWith(".json") }
         assertTrue("\"stepIndex\":1" in readText("$stateDir/$file"), "The state file isn't at the rest")
         skippedMs += 600_000
         runner.returned()
@@ -203,7 +209,7 @@ class IosRunnerTest {
         until { running.snapshot.step is RunnerStep.Rest }
         runner.left()
         // As a new process finds it: the files, and nothing running.
-        val file = listFileNames(stateDir).single()
+        val file = listFileNames(stateDir).single { it.endsWith(".json") }
         val state = readText("$stateDir/$file")
         val written = listFileNames(paths.sessions).single()
         val session = readText("${paths.sessions}/$written")
@@ -214,7 +220,7 @@ class IosRunnerTest {
         writeAtomically("$stateDir/$file", state)
         writeAtomically("${paths.sessions}/$written", session)
 
-        val next = runner()
+        val next = runner(QueueLoop())
         next.recoverAtLaunch()
         assertIs<RecoveryState.Asking>(LaunchRecovery.state.value)
         next.recovery.resume()
@@ -243,6 +249,129 @@ class IosRunnerTest {
         assertEquals(true, values?.get(NSURLIsExcludedFromBackupKey))
     }
 
+    /** With the limit at its default, 30 minutes. */
+    @Test
+    fun `what is ahead is handed over on leaving and taken back on return`() {
+        start()
+        assertEquals(emptyList(), ahead.waiting)
+        log()
+        until { running.snapshot.step is RunnerStep.Rest }
+        runner.left()
+        assertEquals(listOf(StepEndTitle.REST, null), ahead.waiting.map { it.step?.title })
+        assertEquals(60.0, (ahead.waiting.first().at - ahead.now) / 1000.0, 1.0)
+        assertTrue("left-at" in listFileNames(stateDir))
+        runner.returned()
+        assertEquals(emptyList(), ahead.waiting)
+        until { "left-at" !in listFileNames(stateDir) }
+    }
+
+    @Test
+    fun `a workout left past the limit has ended by the return`() {
+        start()
+        runner.left()
+        skippedMs += 31 * 60_000
+        runner.returned()
+        until { RunnerHost.view.value is RunnerView.Completed }
+        assertTrue("ended_at" in session(), session())
+        until { listFileNames(stateDir).isEmpty() }
+    }
+
+    /** Leaves with the runner's queue held up for longer than leaving waits for it. */
+    private fun leaveHeldUp() {
+        loop.post { usleep(1_500_000u) }
+        runner.left()
+        assertEquals(0, ahead.scheduled, "The queue wasn't held up")
+    }
+
+    @Test
+    fun `alerts scheduled only on the way back are taken back too`() {
+        start()
+        leaveHeldUp()
+        runner.returned()
+        until { ahead.scheduled > 0 }
+        loop.settle()
+        assertEquals(emptyList(), ahead.waiting)
+    }
+
+    @Test
+    fun `a forgotten workout ends though the queue was held up as it was left`() {
+        start()
+        // On screen until then, as a runner is: hidden from the start, it would count from there.
+        RunnerHost.setRunnerVisible(true)
+        leaveHeldUp()
+        skippedMs += 31 * 60_000
+        runner.returned()
+        until { RunnerHost.view.value is RunnerView.Completed }
+    }
+
+    @Test
+    fun `a launch past the limit ends the workout and asks nothing`() {
+        // Counted in by itself: this launch reads the real clock, which start() runs ahead of.
+        runner.controls.open(RunnerStart.Planned(SessionParams.Workout("press")))
+        until { RunnerHost.view.value is RunnerView.Running }
+        runner.left()
+        val kept = listFileNames(stateDir).associateWith { readText("$stateDir/$it") }
+        assertTrue("left-at" in kept)
+        val open = session()
+        val name = listFileNames(paths.sessions).single()
+        runner.returned()
+        runner.controls.send(RunnerCommand.Finish(running.snapshot.visit))
+        until { RunnerHost.session == null }
+        runner.controls.dismiss()
+        // The finish deletes left-at just after that, on the queue: not the copy put back here.
+        loop.settle()
+        kept.forEach { (file, text) -> writeAtomically("$stateDir/$file", text) }
+        writeAtomically("${paths.sessions}/$name", open)
+
+        RunnerHost.idleLimitOverrideMs = 1
+        try {
+            runner(QueueLoop()).recoverAtLaunch()
+        } finally {
+            RunnerHost.idleLimitOverrideMs = null
+        }
+        assertEquals(null, LaunchRecovery.state.value)
+        assertTrue("ended_at" in session(), session())
+        assertEquals(emptyList(), listFileNames(stateDir))
+    }
+
+    @Test
+    fun `finishing takes back what is ahead`() {
+        start()
+        val cleared = ahead.cleared
+        runner.controls.send(RunnerCommand.Finish(running.snapshot.visit))
+        until { ahead.cleared > cleared }
+    }
+
+    @Test
+    fun `a launch takes back what a dead process scheduled`() {
+        runner.recoverAtLaunch()
+        assertEquals(1, ahead.cleared)
+    }
+
+    private class KeptAlerts : AheadAlerts {
+        @Volatile var waiting = emptyList<AwayAlert>()
+
+        @Volatile var now = 0L
+
+        @Volatile var cleared = 0
+
+        @Volatile var scheduled = 0
+
+        override fun schedule(
+            alerts: List<AwayAlert>,
+            now: Long,
+        ) {
+            scheduled++
+            waiting = alerts
+            this.now = now
+        }
+
+        override fun clear() {
+            waiting = emptyList()
+            cleared++
+        }
+    }
+
     private fun session() = readText("${paths.sessions}/${listFileNames(paths.sessions).single()}")
 
     private class HeardSounds : HostedSounds {
@@ -256,6 +385,8 @@ class IosRunnerTest {
 
         @Volatile var readyMs = 0
 
+        @Volatile var asked = 0
+
         override fun load() {
             loads++
         }
@@ -265,6 +396,7 @@ class IosRunnerTest {
         }
 
         override fun ready() {
+            asked++
             usleep((readyMs * 1_000).toUInt())
         }
 

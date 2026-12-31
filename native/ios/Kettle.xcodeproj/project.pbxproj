@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		4B45544C000000000000000A /* content in Resources */ = {isa = PBXBuildFile; fileRef = 4B45544C0000000000000009 /* content */; };
+		4B45544C000000000000002B /* exercise-change.wav in Resources */ = {isa = PBXBuildFile; fileRef = 4B45544C000000000000002A /* exercise-change.wav */; };
 		4B45544C0000000000000029 /* sounds in Resources */ = {isa = PBXBuildFile; fileRef = 4B45544C0000000000000028 /* sounds */; };
 /* End PBXBuildFile section */
 
@@ -25,6 +26,7 @@
 		4B45544C0000000000000004 /* Kettle.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kettle.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4B45544C0000000000000005 /* KettleUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KettleUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4B45544C0000000000000009 /* content */ = {isa = PBXFileReference; lastKnownFileType = folder; name = content; path = ../../content; sourceTree = SOURCE_ROOT; };
+		4B45544C000000000000002A /* exercise-change.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; name = "exercise-change.wav"; path = "../../assets/sounds/exercise-change.wav"; sourceTree = SOURCE_ROOT; };
 		4B45544C0000000000000028 /* sounds */ = {isa = PBXFileReference; lastKnownFileType = folder; name = sounds; path = ../../assets/sounds; sourceTree = SOURCE_ROOT; };
 		4B45544C0000000000000024 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
 		4B45544C0000000000000025 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -53,6 +55,7 @@
 				4B45544C0000000000000025 /* Info.plist */,
 				4B45544C0000000000000026 /* build-kit.sh */,
 				4B45544C0000000000000009 /* content */,
+				4B45544C000000000000002A /* exercise-change.wav */,
 				4B45544C0000000000000028 /* sounds */,
 				4B45544C0000000000000003 /* Products */,
 			);
@@ -155,6 +158,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				4B45544C000000000000000A /* content in Resources */,
+				4B45544C000000000000002B /* exercise-change.wav in Resources */,
 				4B45544C0000000000000029 /* sounds in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

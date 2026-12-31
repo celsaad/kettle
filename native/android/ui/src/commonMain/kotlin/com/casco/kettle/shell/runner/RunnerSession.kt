@@ -3,6 +3,7 @@
 
 package com.casco.kettle.shell.runner
 
+import com.casco.kettle.domain.AwaySchedule
 import com.casco.kettle.domain.CountIn
 import com.casco.kettle.domain.LoggedUnit
 import com.casco.kettle.domain.Reslot
@@ -12,6 +13,8 @@ import com.casco.kettle.domain.RunnerPlan
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.RunnerState
 import com.casco.kettle.domain.RunnerTransition
+import com.casco.kettle.domain.awaySchedule
+import com.casco.kettle.domain.endedWhileAway
 import com.casco.kettle.domain.idleEndAt
 import com.casco.kettle.domain.lastLogged
 import com.casco.kettle.domain.nextTimeUpdateAt
@@ -72,6 +75,13 @@ class RunnerSession(
      * hidden can only be a session card's or the watch's, and moves it to the time of the tap.
      */
     private var hiddenSince: Long? = null
+
+    /**
+     * [hiddenSince] while [leftAlone], until [catchUp]. Nothing else moves the session meanwhile: a timer that
+     * came due as the loop stood still, or the screen saying it's showing again, would run first on the way back
+     * and pass for something happening, and a forgotten session would go on.
+     */
+    private var leftSince: Long? = null
 
     /** Slot moves sent during the count-in, for the session it starts ([reslot]). */
     private val heldReslots = mutableListOf<Reslot>()
@@ -161,25 +171,49 @@ class RunnerSession(
     }
 
     /** What the runner's screen reports (#306): alerts only while it isn't showing, a flush as it goes. */
-    fun setRunnerVisible(visible: Boolean) =
+    fun setRunnerVisible(visible: Boolean) {
+        // Read here: a loop held up as the app leaves runs this only on the way back (#777).
+        val at = now()
         loop.post {
             effects.alerts.runnerVisible = visible
             if (!visible) effects.flushState()
             // Only a change of visibility restarts the idle clock: a second report of hidden isn't activity.
             if (visible == (hiddenSince != null)) {
-                hiddenSince = if (visible) null else now()
+                hiddenSince = if (visible) null else at
                 state?.takeIf { !it.finished }?.let(::reschedule)
+            }
+        }
+    }
+
+    /**
+     * The app is off the screen and this loop about to stop, until [catchUp]: [said] is told what is ahead of the
+     * session (#777).
+     */
+    fun leftAlone(said: (AwaySchedule) -> Unit) =
+        loop.post {
+            val hidden = hiddenSince ?: return@post
+            val current = state?.takeIf { !it.finished } ?: return@post
+            leftSince = hidden
+            timer?.cancel()
+            try {
+                said(awaySchedule(current, hidden, idleLimit()))
+            } catch (
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
+                log.warn(TAG, "Couldn't work out what is ahead; there will be no alerts", e)
             }
         }
 
     /**
      * The host stopped this loop while the app was away, and it runs again (#776): the engine is told the time
      * at once, since a timer set before the phone slept may not have counted the sleep. A count-in left
-     * part way goes on to its start, which is now.
+     * part way goes on to its start, which is now, and a session left past its limit ends as it would have (#777).
      */
     fun catchUp() =
         loop.post {
             val current = state
+            val left = leftSince
+            leftSince = null
             when {
                 current == null -> {
                     timer?.cancel()
@@ -188,7 +222,8 @@ class RunnerSession(
 
                 // Settled again, a finished session would show its completion over the Home Done went to.
                 !current.finished -> {
-                    apply(RunnerCommand.TimeUpdate(current.snapshot.visit))
+                    val ended = left != null && endForgotten(current, left)
+                    if (!ended) apply(RunnerCommand.TimeUpdate(current.snapshot.visit))
                 }
             }
         }
@@ -216,6 +251,19 @@ class RunnerSession(
                     false -> FinishBackupState.OK
                 }
             show(completed.copy(backup = outcome))
+        }
+
+    private fun endForgotten(
+        current: RunnerState,
+        left: Long,
+    ): Boolean =
+        try {
+            endedWhileAway(current, left, idleLimit(), now(), context)?.also(::settle) != null
+        } catch (
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            log.warn(TAG, "Couldn't end the forgotten session; it goes on", e)
+            false
         }
 
     private fun countInStep() {
@@ -310,6 +358,7 @@ class RunnerSession(
     private fun reschedule(after: RunnerState) {
         timer?.cancel()
         timer = null
+        if (leftSince != null) return
         val at = now()
         val (wake, fire) = nextWake(after, at) ?: return
         timer = loop.postDelayed(maxOf(0, wake - at), fire)

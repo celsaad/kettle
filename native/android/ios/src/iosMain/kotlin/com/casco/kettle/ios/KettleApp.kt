@@ -54,17 +54,25 @@ object KettleApp {
         MutableSharedFlow<Tab>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     private val navigator = Navigator(onReselect = { tabReselects.tryEmit(it) })
+    private var restored = false
+    private val backStack = BackStackFile("${cachesDir()}/back-stack")
     private val opened = OpenedFiles(inbox = "${documentsDir()}/Inbox")
     private val sharedOpener = SharedOpener(navigator)
     private val services =
         IosAppServices(ShippedContent(BundleContent), ShareSheet(paths, exports = "${cachesDir()}/exports"), opened)
 
-    /** The whole app: the tabs, what is stacked over them, and Kettle's own sheet (#763). */
+    /**
+     * The whole app: the tabs, what is stacked over them, and Kettle's own sheet (#763).
+     * It opens on the screens iOS ended it on; what was typed there is lost, as on Android.
+     */
     fun viewController(): UIViewController {
         // Before anything composes or reads a string.
         followResolvedLanguage()
         // So the seed and the repair overlap Compose's own start.
         gate.start()
+        // Before the first frame, and once: a second view in one process finds the navigator where it was.
+        if (!restored) backStack.take()?.let(navigator::restore)
+        restored = true
         sharedOpener.watch(scope)
         return ComposeUIViewController { App() }
     }
@@ -95,7 +103,9 @@ object KettleApp {
             // The cold start's read, and one on every return, as Android's `rereadOnStart`.
             LifecycleStartEffect(files) {
                 files.reread()
-                onStopOrDispose {}
+                // The screens' ids stay behind: they key what Compose saved for each, and here none of that
+                // outlives the process.
+                onStopOrDispose { backStack.keep(navigator.saved()) }
             }
             PinSystemScheme(files.preferences?.themePreference)
             val dark = rememberPreferredDarkTheme(paths.preferences, files.preferences, reread = navigator.barShown)

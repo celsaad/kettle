@@ -87,17 +87,37 @@ class IosRunnerTest {
 
     /** iOS takes fifteen seconds to give up on a speaker that won't start. */
     @Test
-    fun `a speaker that hangs holds up neither the session nor a later cue`() {
+    fun `a speaker that hangs never holds up the session`() {
         sounds.hangMs = 4_000
         runner.controls.open(RunnerStart.Planned(SessionParams.Workout("press")))
         until { RunnerHost.view.value is RunnerView.CountingIn }
         // The count-in's own three seconds, with its first tick still stuck.
         until { RunnerHost.view.value is RunnerView.Running }
         assertEquals(emptyList(), sounds.heard)
-        until { sounds.heard.isNotEmpty() }
+        // The stuck tick has read its own hang; the ones behind it would sound at once.
         sounds.hangMs = 0
+        until { sounds.heard.isNotEmpty() }
         usleep(300_000u)
         assertEquals(listOf(RunnerCue.TICK), sounds.heard, "Cues that waited were played late")
+    }
+
+    @Test
+    fun `a cue that waited is skipped and the next is heard`() {
+        val loop = QueueLoop()
+        val cues = CuesApart(sounds, loop, ::wallClock)
+        sounds.hangMs = 400
+        cues.play(RunnerCue.TICK)
+        cues.play(RunnerCue.MILESTONE)
+        loop.settle()
+        sounds.hangMs = 0
+        // And one whose speaker is slow to be given back.
+        sounds.readyMs = 400
+        cues.play(RunnerCue.MILESTONE)
+        loop.settle()
+        sounds.readyMs = 0
+        cues.play(RunnerCue.EXERCISE_CHANGE)
+        loop.settle()
+        assertEquals(listOf(RunnerCue.TICK, RunnerCue.EXERCISE_CHANGE), sounds.heard)
     }
 
     @Test
@@ -234,12 +254,18 @@ class IosRunnerTest {
 
         @Volatile var hangMs = 0
 
+        @Volatile var readyMs = 0
+
         override fun load() {
             loads++
         }
 
         override fun activate() {
             activations++
+        }
+
+        override fun ready() {
+            usleep((readyMs * 1_000).toUInt())
         }
 
         override fun on() = true

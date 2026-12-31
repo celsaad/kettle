@@ -87,7 +87,12 @@ restore() {
     fi
   fi
   [ -n "$was_running" ] || xcrun simctl shutdown "$device" 2>/dev/null
-  if [ "$code" = 0 ]; then rm -rf "$work"; else echo "Kept $work for a look, the app's data with it." >&2; fi
+  if [ "$code" = 0 ]; then
+    rm -rf "$work"
+  else
+    [ "$before" = some ] && kept=", the app's data with it"
+    echo "Kept $work for a look${kept:-}." >&2
+  fi
   exit "$code"
 }
 trap restore EXIT

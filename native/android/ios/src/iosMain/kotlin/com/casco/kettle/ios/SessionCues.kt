@@ -26,6 +26,9 @@ internal interface HostedSounds : CueSounds {
 
     /** Takes the speaker again: the app is back on the screen. */
     fun activate()
+
+    /** Before each cue, and its time counts against the cue: takes the speaker again if something else had it. */
+    fun ready()
 }
 
 /**
@@ -44,11 +47,16 @@ internal class CuesApart(
 
     override fun activate() = loop.post(cues::activate)
 
+    override fun ready() = loop.post(cues::ready)
+
     override fun on(): Boolean = cues.on()
 
     override fun play(cue: RunnerCue) {
         val due = monotonicMs()
-        loop.post { if (monotonicMs() - due > LATE_MS) logCue(cue, "late") else cues.play(cue) }
+        loop.post {
+            cues.ready()
+            if (monotonicMs() - due > LATE_MS) logCue(cue, "late") else cues.play(cue)
+        }
     }
 }
 
@@ -104,9 +112,12 @@ internal class SessionCues(
 
     override fun on(): Boolean = soundsOn()
 
-    override fun play(cue: RunnerCue) {
-        // Asked again at each cue, in case nobody said the interruption ended. iOS refuses while a call holds it.
+    /** Asked at each cue, in case nobody said the interruption ended. iOS refuses while a call holds it. */
+    override fun ready() {
         if (interrupted) activate()
+    }
+
+    override fun play(cue: RunnerCue) {
         val player = players[cue]
         val skipped =
             when {

@@ -15,8 +15,11 @@ final class RunnerTest: XCTestCase {
         XCTAssertTrue(grabber.waitForExistence(timeout: 5), "End didn't ask")
         settle(grabber)
 
-        swipeFromEdge()
-        XCTAssertTrue(grabber.exists, "The swipe closed the sheet")
+        // Slowly, then as a flick, which is over before much could notice it was a swipe.
+        for speed in [XCUIGestureVelocity.slow, 5000] {
+            swipeFromEdge(speed)
+            XCTAssertFalse(grabber.waitForNonExistence(timeout: 1.5), "The swipe closed the sheet")
+        }
         // Short of what a drag needs, so only its speed closes it. A few tries: a made-up flick this short is a
         // handful of touches, too few to read the same speed from each time.
         for _ in 0..<4 where grabber.exists {
@@ -78,11 +81,11 @@ final class RunnerTest: XCTestCase {
         }
     }
 
-    private func swipeFromEdge() {
+    private func swipeFromEdge(_ speed: XCUIGestureVelocity = .slow) {
         let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.002, dy: 0.4))
         edge.press(
             forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.4)),
-            withVelocity: .slow, thenHoldForDuration: 0.1)
+            withVelocity: speed, thenHoldForDuration: speed == .slow ? 0.1 : 0)
     }
 
     private func labelled(_ words: String) -> XCUIElement {

@@ -45,13 +45,16 @@ internal class IosRunner(
     private val paths: StoragePaths,
     private val stateDir: String,
     private val loop: QueueLoop,
-    private val cues: HostedSounds,
+    sounds: HostedSounds,
+    soundsLoop: QueueLoop,
     private val monotonicMs: () -> Long = ::sleepInclusiveMs,
 ) {
+    private val cues = CuesApart(sounds, soundsLoop, monotonicMs)
+
     /** On the loop only: from leaving until the session has caught up, when what it passed makes no sound. */
     private var silent = false
 
-    private val sounds =
+    private val heard =
         object : CueSounds {
             override fun on() = cues.on()
 
@@ -171,7 +174,7 @@ internal class IosRunner(
                 dispatch_async(dispatch_get_main_queue()) { RunnerHost.onSessionWritten?.invoke(written) }
             },
             stateFile = RunnerStateFile(stateDir, loop, SystemLog),
-            sounds = sounds,
+            sounds = heard,
             // None yet (#777).
             alerts = StepAlerts(post = {}, cancel = {}, postIdleEnd = {}),
             // No folder backup here yet (#764), so there is none to answer for.

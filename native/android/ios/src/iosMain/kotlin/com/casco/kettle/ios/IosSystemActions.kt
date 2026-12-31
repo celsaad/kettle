@@ -35,7 +35,7 @@ internal object IosSystemActions : SystemActions {
     }
 
     /** iOS says nothing of a copy. */
-    override fun confirmCopy(words: String) = announce(words)
+    override fun confirmCopy(words: String) = sayWithVoiceOver(words)
 
     override fun shareText(text: String) =
         present(UIActivityViewController(activityItems = listOf(text), applicationActivities = null))
@@ -57,7 +57,7 @@ internal object IosSystemActions : SystemActions {
 
 /** Has VoiceOver say [words]. Queued, or it drops them for the button it is still reading. */
 @OptIn(BetaInteropApi::class)
-internal fun announce(words: String) =
+internal fun sayWithVoiceOver(words: String) =
     UIAccessibilityPostNotification(
         UIAccessibilityAnnouncementNotification,
         NSAttributedString.create(words, mapOf(UIAccessibilitySpeechAttributeQueueAnnouncement to true)),

@@ -26,9 +26,9 @@ import kotlin.concurrent.Volatile
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlin.test.fail
 
 /** iOS's host of a session, on its real queue and a clock the tests can move on. */
 @OptIn(ExperimentalForeignApi::class)
@@ -43,7 +43,8 @@ class IosRunnerTest {
 
     private val runner = runner()
 
-    private fun runner() = IosRunner(paths, stateDir, QueueLoop(), sounds, monotonicMs = { wallClock() + skippedMs })
+    private fun runner() =
+        IosRunner(paths, stateDir, QueueLoop(), sounds, QueueLoop(), monotonicMs = { wallClock() + skippedMs })
 
     private val running get() = assertIs<RunnerView.Running>(RunnerHost.view.value)
 
@@ -84,6 +85,21 @@ class IosRunnerTest {
         assertEquals(1, sounds.loads)
     }
 
+    /** iOS takes fifteen seconds to give up on a speaker that won't start. */
+    @Test
+    fun `a speaker that hangs holds up neither the session nor a later cue`() {
+        sounds.hangMs = 4_000
+        runner.controls.open(RunnerStart.Planned(SessionParams.Workout("press")))
+        until { RunnerHost.view.value is RunnerView.CountingIn }
+        // The count-in's own three seconds, with its first tick still stuck.
+        until { RunnerHost.view.value is RunnerView.Running }
+        assertEquals(emptyList(), sounds.heard)
+        until { sounds.heard.isNotEmpty() }
+        sounds.hangMs = 0
+        usleep(300_000u)
+        assertEquals(listOf(RunnerCue.TICK), sounds.heard, "Cues that waited were played late")
+    }
+
     @Test
     fun `a rest that ends while the app is away is logged at its length`() {
         start()
@@ -98,8 +114,9 @@ class IosRunnerTest {
         runner.returned()
         until { running.snapshot.step is RunnerStep.Reps }
         assertTrue("rest_taken_sec: 60" in session(), session())
+        // Once by the start, which goes away and back too. After any sound of the return's.
+        until { sounds.activations > 1 }
         assertEquals(emptyList(), sounds.heard)
-        until { sounds.activations > 0 }
     }
 
     /** The one the engine would sound last, as Android does on a late wake: the change to the next exercise. */
@@ -215,6 +232,8 @@ class IosRunnerTest {
 
         @Volatile var activations = 0
 
+        @Volatile var hangMs = 0
+
         override fun load() {
             loads++
         }
@@ -226,6 +245,7 @@ class IosRunnerTest {
         override fun on() = true
 
         override fun play(cue: RunnerCue) {
+            usleep((hangMs * 1_000).toUInt())
             heard += cue
         }
     }
@@ -236,7 +256,7 @@ private fun until(condition: () -> Boolean) {
         if (condition()) return
         usleep(10_000u)
     }
-    assertFalse(true, "It never came: ${RunnerHost.view.value}")
+    fail("It never came: ${RunnerHost.view.value}")
 }
 
 private val LIBRARY =

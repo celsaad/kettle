@@ -16,7 +16,5 @@ internal object IosRunnerDevice : RunnerDevice {
 
     override val screenReaderOn: Boolean get() = UIAccessibilityIsVoiceOverRunning()
 
-    override fun announce(words: String) =
-        com.casco.kettle.ios
-            .announce(words)
+    override fun announce(words: String) = sayWithVoiceOver(words)
 }

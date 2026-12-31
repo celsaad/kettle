@@ -27,7 +27,7 @@ final class SessionCheck: XCTestCase {
         check("leaving the count-in writes nothing", sessions().isEmpty && states().isEmpty)
     }
 
-    /// A HIIT round of 10 s and its rest, a hold of 4 s, then an AMRAP's cap of 5 s, which ends it by itself.
+    /// A HIIT round of 10 s, a hold of 4 s, then an AMRAP's cap of 5 s, which ends it by itself.
     func testTheCues() throws {
         try launch()
         try start("zz-check-cues")

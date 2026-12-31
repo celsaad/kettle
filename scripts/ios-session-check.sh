@@ -36,8 +36,18 @@ xcode() {
   xcodebuild "$@" -project Kettle.xcodeproj -scheme Kettle -derivedDataPath build \
     -destination "platform=iOS Simulator,name=$device" </dev/null >>"$log" 2>&1
 }
-# Asked each time: installing the app can move its folder.
-data() { xcrun simctl get_app_container "$device" "$package" data; }
+# Asked each time: installing the app can move its folder. Asked again too, since a look-up can fail once, and
+# fails outright rather than say nothing: what it names is deleted from.
+data() {
+  local folder
+  for _ in 1 2 3 4 5; do
+    folder="$(xcrun simctl get_app_container "$device" "$package" data 2>/dev/null)"
+    if [ -n "$folder" ] && [ -d "$folder/Documents" ]; then echo "$folder"; return 0; fi
+    sleep 1
+  done
+  echo "Couldn't find the app's folder in the simulator." >&2
+  return 1
+}
 
 passed=0
 failed=0
@@ -52,27 +62,36 @@ check() {
 
 was_running=''
 xcrun simctl list devices booted | grep -qF "    $device (" && was_running=yes
-backed_up=''
+# What the app held before: nothing touched yet, some data (its backup is in $work), or none.
+before=untouched
 restore() {
-  local code=$?
+  local code=$? home
   trap - EXIT
-  if [ -n "$backed_up" ]; then
+  trap '' INT TERM HUP
+  if [ "$before" != untouched ]; then
+    # The test's half first, after an interrupted run: it would go on clearing sessions.
+    xcrun simctl terminate "$device" com.casco.kettle.uitests.xctrunner 2>/dev/null
     xcrun simctl terminate "$device" "$package" 2>/dev/null
-    local home; home="$(data)"
-    rm -rf "$home/Library/Application Support/runner" "$home/Documents/exercise-tracker"
-    [ ! -d "$work/exercise-tracker" ] || cp -Rp "$work/exercise-tracker" "$home/Documents/"
-    if [ ! -d "$work/exercise-tracker" ] || diff -r "$work/exercise-tracker" "$home/Documents/exercise-tracker"; then
-      echo "The app's data is as it was."
+    if ! home="$(data)"; then
+      echo 'The app still holds the check library: nothing was put back.' >&2; code=1
     else
-      echo "The app's data differs from its backup." >&2; code=1
+      rm -rf "$home/Library/Application Support/runner" "$home/Documents/exercise-tracker"
+      if [ "$before" = none ]; then
+        echo 'The app had no data, and has none again.'
+      elif cp -Rp "$work/exercise-tracker" "$home/Documents/" &&
+        diff -r "$work/exercise-tracker" "$home/Documents/exercise-tracker"; then
+        echo "The app's data is as it was."
+      else
+        echo "The app's data differs from its backup." >&2; code=1
+      fi
     fi
   fi
   [ -n "$was_running" ] || xcrun simctl shutdown "$device" 2>/dev/null
-  if [ "$code" = 0 ]; then rm -rf "$work"; else echo "Kept $work for a look." >&2; fi
+  if [ "$code" = 0 ]; then rm -rf "$work"; else echo "Kept $work for a look, the app's data with it." >&2; fi
   exit "$code"
 }
 trap restore EXIT
-trap 'exit 130' INT TERM
+trap 'exit 130' INT TERM HUP
 
 echo 'Building'
 xcode build-for-testing || { grep 'error:' "$log" | sort -u >&2; exit 1; }
@@ -80,13 +99,18 @@ if [ -z "$was_running" ]; then
   xcrun simctl boot "$device" && xcrun simctl bootstatus "$device" >/dev/null || exit 1
 fi
 xcrun simctl install "$device" build/Build/Products/Debug-iphonesimulator/Kettle.app || exit 1
-home="$(data)"
+home="$(data)" || exit 1
 if [ -n "$(find "$home/Library/Application Support/runner" -name '*.json' 2>/dev/null)" ]; then
   echo 'A session is running or waiting to be recovered: finish it first.' >&2; exit 1
 fi
 xcrun simctl terminate "$device" "$package" 2>/dev/null
-[ ! -d "$home/Documents/exercise-tracker" ] || cp -Rp "$home/Documents/exercise-tracker" "$work/" || exit 1
-backed_up=yes
+if [ -d "$home/Documents/exercise-tracker" ]; then
+  cp -Rp "$home/Documents/exercise-tracker" "$work/" &&
+    diff -r "$home/Documents/exercise-tracker" "$work/exercise-tracker" || exit 1
+  before=some
+else
+  before=none
+fi
 rm -rf "$home/Documents/exercise-tracker"
 mkdir -p "$home/Documents/exercise-tracker"
 cp "$library" "$home/Documents/exercise-tracker/exercises.yaml"

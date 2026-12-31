@@ -20,7 +20,7 @@ import platform.darwin.dispatch_source_set_timer
 import platform.darwin.dispatch_suspend
 import platform.darwin.dispatch_time
 
-/** The running session's thread (`RunnerLoop`): a serial queue, which can be [stop]ped. */
+/** The running session's thread (`RunnerLoop`), and its sounds': a serial queue, which can be [stop]ped. */
 @OptIn(ExperimentalForeignApi::class)
 internal class QueueLoop : RunnerLoop {
     private val queue = dispatch_queue_create("com.casco.kettle.runner", null)
@@ -56,10 +56,15 @@ internal class QueueLoop : RunnerLoop {
     fun stop() {
         if (stopped) return
         stopped = true
+        settle()
+        dispatch_suspend(queue)
+    }
+
+    /** Waits for what is posted so far, a second at most. Never from the queue itself. */
+    fun settle() {
         val done = dispatch_semaphore_create(0)
         post { dispatch_semaphore_signal(done) }
-        dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, STOP_WAIT_MS * NS_PER_MS))
-        dispatch_suspend(queue)
+        dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, SETTLE_MS * NS_PER_MS))
     }
 
     /** What was posted meanwhile runs, in order. */
@@ -71,4 +76,4 @@ internal class QueueLoop : RunnerLoop {
 }
 
 private const val NS_PER_MS = 1_000_000L
-private const val STOP_WAIT_MS = 1000L
+private const val SETTLE_MS = 1000L

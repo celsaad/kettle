@@ -65,9 +65,9 @@ object KettleApp {
     private val opened = OpenedFiles(inbox = "${documentsDir()}/Inbox")
     private val sharedOpener = SharedOpener(navigator)
     private val runner =
-        QueueLoop().let { loop ->
-            val sounds = SessionCues(loop) { DiskFiles(paths).preferences()?.sessionSounds ?: true }
-            IosRunner(paths, "${folder(NSApplicationSupportDirectory)}/runner", loop, sounds)
+        QueueLoop().let { soundsLoop ->
+            val sounds = SessionCues(soundsLoop) { DiskFiles(paths).preferences()?.sessionSounds ?: true }
+            IosRunner(paths, "${folder(NSApplicationSupportDirectory)}/runner", QueueLoop(), sounds, soundsLoop)
         }
     private val services =
         IosAppServices(ShippedContent(BundleContent), ShareSheet(paths, exports = "${cachesDir()}/exports"), opened)

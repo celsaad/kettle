@@ -29,6 +29,33 @@ internal interface HostedSounds : CueSounds {
 }
 
 /**
+ * [cues] on [loop], a queue of their own: iOS can take fifteen seconds to say the speaker won't start, and the
+ * session's clock mustn't wait for that. A cue that did wait is skipped: a late tick is wrong.
+ */
+internal class CuesApart(
+    private val cues: HostedSounds,
+    private val loop: QueueLoop,
+    private val monotonicMs: () -> Long,
+) : HostedSounds {
+    override fun load() {
+        loop.post(cues::load)
+        loop.settle()
+    }
+
+    override fun activate() = loop.post(cues::activate)
+
+    override fun on(): Boolean = cues.on()
+
+    override fun play(cue: RunnerCue) {
+        val due = monotonicMs()
+        loop.post { if (monotonicMs() - due > LATE_MS) logCue(cue, "late") else cues.play(cue) }
+    }
+}
+
+/** Past this a tick is heard as belonging to no second. */
+private const val LATE_MS = 250L
+
+/**
  * The session's three sounds, the repo's `assets/sounds/`, as Android's `RunnerCues` plays them: over whatever
  * else is playing, which goes on as it was, and with the ringer on silent. With the phone in a call, or whatever
  * else iOS gives the speaker to, a cue is skipped, not queued: a late tick is wrong.
@@ -36,7 +63,7 @@ internal interface HostedSounds : CueSounds {
  * In a debug build each cue logs whether it played or was skipped and why, which `scripts/ios-session-check.sh`
  * reads the cadence from.
  *
- * Only called from the runner's [loop].
+ * Only called from [loop], which isn't the runner's ([CuesApart]).
  */
 @OptIn(ExperimentalForeignApi::class)
 internal class SessionCues(
@@ -84,8 +111,12 @@ internal class SessionCues(
         val skipped =
             when {
                 player == null -> "not loaded"
+
                 interrupted -> "interrupted"
-                !player.sound() -> "refused"
+
+                // Taken without a word, it seems: the next cue asks for the speaker first.
+                !player.sound() -> "refused".also { interrupted = true }
+
                 else -> null
             }
         logCue(cue, skipped)

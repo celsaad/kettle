@@ -87,9 +87,10 @@ mistake here that cannot be fixed for anyone who has already installed it.
 - The session runner is native's since the flip release (#308): a headless engine in `:shared`
   (`RunnerEngine.kt`, with the step model in `RunnerSteps.kt`) that `:app`'s foreground service
   (`shell/runner/RunnerService.kt`) owns and feeds the time, and the Compose runner over it, in `:ui`,
-  which reaches the service through `RunnerControls`. The product plan calls timer reliability "the
-  make-or-break issue"; treat the engine and the service as high-risk and verify changes by running a
-  real session (`scripts/session-check.sh`), not by reasoning alone.
+  which reaches the service through `RunnerControls`. On iPhone `:ios`'s `IosRunner` is the service's
+  counterpart. The product plan calls timer reliability "the make-or-break issue"; treat the engine and
+  both hosts as high-risk and verify changes by running a real session (`scripts/session-check.sh`, and
+  `scripts/ios-session-check.sh` on a Mac), not by reasoning alone.
 - Routing is native's since #309 (`shell/nav/`: `Route.kt` is the route table, `Navigator.kt` the
   back stack and the runner's slot).
 - `site/` — the public landing site (GitHub Pages), plain static HTML with no build step. Not part of

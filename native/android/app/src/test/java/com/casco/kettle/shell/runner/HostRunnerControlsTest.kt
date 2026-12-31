@@ -26,7 +26,7 @@ class HostRunnerControlsTest {
     val folder = TemporaryFolder()
 
     private val app = ApplicationProvider.getApplicationContext<Application>()
-    private val controls = HostRunnerControls(app)
+    private val controls = runnerControls(app)
     private val loop = FakeRunnerLoop()
 
     @After

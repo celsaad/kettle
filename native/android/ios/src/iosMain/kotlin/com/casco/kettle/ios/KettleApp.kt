@@ -9,13 +9,14 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import com.casco.kettle.domain.ThemePreference
 import com.casco.kettle.shell.files.DiskFiles
 import com.casco.kettle.shell.files.LatestFiles
+import com.casco.kettle.shell.files.LibraryAdopt
 import com.casco.kettle.shell.files.LibraryGate
 import com.casco.kettle.shell.files.LocalLatestFiles
 import com.casco.kettle.shell.files.ShippedContent
 import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.files.adoptTargetWeight
 import com.casco.kettle.shell.importer.SharedLibrary
 import com.casco.kettle.shell.importer.SharedOpener
-import com.casco.kettle.shell.nav.Destination
 import com.casco.kettle.shell.nav.LocalNavigator
 import com.casco.kettle.shell.nav.LocalTabReselects
 import com.casco.kettle.shell.nav.Navigator
@@ -23,17 +24,22 @@ import com.casco.kettle.shell.nav.Route
 import com.casco.kettle.shell.nav.RouteContent
 import com.casco.kettle.shell.nav.Shell
 import com.casco.kettle.shell.nav.Tab
+import com.casco.kettle.shell.runner.RunnerHost
 import com.casco.kettle.shell.theme.KettleTheme
 import com.casco.kettle.shell.theme.rememberPreferredDarkTheme
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSDocumentDirectory
+import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSSearchPathDirectory
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSURL
 import platform.Foundation.NSUserDomainMask
+import platform.UIKit.UIApplicationDidEnterBackgroundNotification
+import platform.UIKit.UIApplicationWillEnterForegroundNotification
 import platform.UIKit.UIUserInterfaceStyle
 import platform.UIKit.UIViewController
 
@@ -54,10 +60,15 @@ object KettleApp {
         MutableSharedFlow<Tab>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     private val navigator = Navigator(onReselect = { tabReselects.tryEmit(it) })
-    private var restored = false
+    private var launched = false
     private val backStack = BackStackFile("${cachesDir()}/back-stack")
     private val opened = OpenedFiles(inbox = "${documentsDir()}/Inbox")
     private val sharedOpener = SharedOpener(navigator)
+    private val runner =
+        QueueLoop().let { soundsLoop ->
+            val sounds = SessionCues(soundsLoop) { DiskFiles(paths).preferences()?.sessionSounds ?: true }
+            IosRunner(paths, "${folder(NSApplicationSupportDirectory)}/runner", QueueLoop(), sounds, soundsLoop)
+        }
     private val services =
         IosAppServices(ShippedContent(BundleContent), ShareSheet(paths, exports = "${cachesDir()}/exports"), opened)
 
@@ -70,11 +81,21 @@ object KettleApp {
         followResolvedLanguage()
         // So the seed and the repair overlap Compose's own start.
         gate.start()
-        // Before the first frame, and once: a second view in one process finds the navigator where it was.
-        if (!restored) backStack.take()?.let(navigator::restore)
-        restored = true
-        sharedOpener.watch(scope)
+        // Before the first frame, and once: a second view in one process finds everything where it was.
+        if (!launched) launch()
+        launched = true
         return ComposeUIViewController { App() }
+    }
+
+    private fun launch() {
+        backStack.take()?.let(navigator::restore)
+        LibraryAdopt.adoptTargetWeight = { id, kg -> DiskFiles(paths).adoptTargetWeight(id, kg) }
+        LibraryAdopt.onLibraryWritten = files::libraryWritten
+        RunnerHost.onSessionWritten = files::sessionWritten
+        runner.recoverAtLaunch()
+        listen(UIApplicationDidEnterBackgroundNotification, runner::left)
+        listen(UIApplicationWillEnterForegroundNotification, runner::returned)
+        sharedOpener.watch(scope)
     }
 
     /**
@@ -109,15 +130,9 @@ object KettleApp {
             }
             PinSystemScheme(files.preferences?.themePreference)
             val dark = rememberPreferredDarkTheme(paths.preferences, files.preferences, reread = navigator.barShown)
-            IosServices(services) {
+            IosServices(services, runner) {
                 KettleTheme(dark) {
-                    Shell(navigator) { route ->
-                        if (route.destination == Destination.Session) {
-                            StartNotBuilt(navigator::closeRunner)
-                        } else {
-                            RouteContent(route)
-                        }
-                    }
+                    Shell(navigator) { RouteContent(it) }
                 }
             }
         }
@@ -138,6 +153,14 @@ private fun PinSystemScheme(preference: ThemePreference?) {
                 ThemePreference.SYSTEM, null -> UIUserInterfaceStyle.UIUserInterfaceStyleUnspecified
             }
     }
+}
+
+/** Heard before the call that posts it returns, so there is no app left to freeze before it is dealt with. */
+private fun listen(
+    name: String?,
+    heard: () -> Unit,
+) {
+    NSNotificationCenter.defaultCenter.addObserverForName(name, `object` = null, queue = null) { heard() }
 }
 
 private fun documentsDir() = folder(NSDocumentDirectory)

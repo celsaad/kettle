@@ -2,6 +2,7 @@ package com.casco.kettle.ios
 
 import com.casco.kettle.shell.files.ContentFiles
 import com.casco.kettle.shell.files.LibraryGateLog
+import com.casco.kettle.shell.system.ShellLog
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSBundle
 import platform.Foundation.NSFileManager
@@ -28,7 +29,7 @@ internal object BundleContent : ContentFiles {
 }
 
 /** The system log, read with Console or `simctl spawn … log`. */
-internal object SystemLog : LibraryGateLog {
+internal object SystemLog : LibraryGateLog, ShellLog {
     override fun info(message: String) = log(message)
 
     override fun warn(message: String) = log("Warning: $message")
@@ -37,6 +38,12 @@ internal object SystemLog : LibraryGateLog {
         message: String,
         error: Exception,
     ) = log("Error: $message: $error")
+
+    override fun warn(
+        tag: String,
+        message: String,
+        error: Throwable?,
+    ) = log("Warning: $tag: $message${if (error == null) "" else ": $error"}")
 
     // The words are the format, their own `%`s escaped. As an argument to "%@" a Kotlin string crosses as a C
     // one, which NSLog then reads as an object and crashes on.

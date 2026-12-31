@@ -1,5 +1,6 @@
 # session-check's test library (#315), pushed in place of .dev's own for the run and restored after.
-# Its ids are prefixed so nothing here can be confused with the user's. session-check.sh pushes this file.
+# Its ids are prefixed so nothing here can be confused with the user's. session-check.sh pushes this file, and
+# ios-session-check.sh plants it in the iPhone app, whose expected cues go by zz-check-cues' durations.
 version: 1
 exercises:
   - id: zz-check-reps

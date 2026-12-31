@@ -267,6 +267,22 @@ class RunnerScreenTest : RunnerScreenHarness() {
         compose.onNode(isDialog()).assertDoesNotExist()
     }
 
+    /** An iPhone's (#776): a sheet stays, as the shell's does, and with none open it asks, as any back does. */
+    @Test
+    fun `a swipe leaves a sheet open, and asks to finish with none`() {
+        swiped = true
+        show(running(plan(block(squat))))
+        button("Pernas").performClick()
+        back()
+        compose.onNodeWithText("A seguir").assertExists()
+        swiped = false
+        back()
+        swiped = true
+        back()
+        compose.onNodeWithText("Encerrar o treino agora?").assertExists()
+        assertTrue(sent.isEmpty())
+    }
+
     @Test
     fun `End in the header asks first, and Keep going keeps the session`() {
         show(running(plan(block(squat))))

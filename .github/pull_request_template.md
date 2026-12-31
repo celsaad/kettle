@@ -5,6 +5,7 @@
 ### Runner changes: checked by hand
 
 - [ ] `scripts/session-check.sh` passes on the AVD
+- [ ] `scripts/ios-session-check.sh` passes in the simulator, for the shared runner or the iPhone's host
 - [ ] A real Recents swipe mid-session leaves it running, and reopening reattaches
 - [ ] Tapping the shade notification reattaches to the running session
 - [ ] Music playing in another app keeps playing under a cue, without a pause, by ear

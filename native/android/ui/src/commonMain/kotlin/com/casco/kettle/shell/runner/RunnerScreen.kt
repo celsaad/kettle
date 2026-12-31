@@ -171,7 +171,7 @@ private fun RunnerBody(
 /**
  * Back, as [backAction] decides it (#297). [openOn] and the entry are read when back lands, not when
  * this composed: a handler holding an earlier composition's overlays asked "Finish session?" with the
- * pad still open.
+ * pad still open. A swipe leaves a sheet open, as it does the shell's (#776).
  */
 @Composable
 private fun RunnerBack(
@@ -182,10 +182,10 @@ private fun RunnerBack(
     actions: RunnerActions,
 ) {
     val current by rememberUpdatedState(entry)
-    LocalBackHandler.current {
+    LocalBackHandler.current { swiped ->
         val visit = ((current as? RunnerEntry.Attach)?.view as? RunnerView.Running)?.snapshot?.visit
         when (val action = backAction(current, visit?.let(openOn).orEmpty())) {
-            is BackAction.Close -> close(action.overlay)
+            is BackAction.Close -> if (!swiped) close(action.overlay)
             BackAction.ConfirmFinish -> confirmFinish()
             BackAction.Leave -> actions.leave()
             BackAction.Done -> actions.done()

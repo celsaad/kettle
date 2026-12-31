@@ -42,8 +42,9 @@ kotlin {
     }
 }
 
-// The IDE's metadata alone, as `:ui`'s build file says: its loader warns of libraries CMP brings twice. Each
-// target still compiles these sources at zero.
+// Metadata for modules that depend on this one, and none does. It can't compile here: the Foundation Kotlin
+// shares between the two targets lacks calls each target has (`promisedItemResourceValuesForKeys`), which failed
+// `gradlew build` on a Mac. Each target still compiles these sources, at zero warnings.
 tasks.withType<KotlinNativeCompile>().matching { it.name == "compileIosMainKotlinMetadata" }.configureEach {
-    compilerOptions.allWarningsAsErrors.set(false)
+    enabled = false
 }

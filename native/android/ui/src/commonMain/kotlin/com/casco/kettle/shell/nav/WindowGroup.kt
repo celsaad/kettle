@@ -1,7 +1,14 @@
 package com.casco.kettle.shell.nav
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -56,3 +63,12 @@ val LocalWindowGroup = compositionLocalOf { WindowGroup.Phone }
 
 /** The widest a sheet gets, centred on a wider screen; the runner's own sheets take it too. */
 val SheetMaxWidth = 640.dp
+
+/**
+ * Clear of what stands at the window's sides: a phone's camera on its side, or a closed iPhone Duo's, over its clock
+ * and battery in the top corner (#797). Painted under by whoever asks, so the background still reaches the edge.
+ * Nothing on a phone held upright.
+ */
+@Composable
+internal fun Modifier.clearOfSides(sides: WindowInsetsSides = WindowInsetsSides.Horizontal): Modifier =
+    windowInsetsPadding(WindowInsets.safeDrawing.only(sides))

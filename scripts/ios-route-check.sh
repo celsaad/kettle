@@ -7,7 +7,7 @@
 # Run it by hand after touching navigation: CI runs it on an iPad on its side, and nowhere else. It only builds
 # and tests com.casco.kettle.dev in the simulator, which it shuts down again if it wasn't already running.
 #
-# Usage: scripts/ios-route-check.sh [--device <simulator name>] [--landscape] [--smallest]
+# Usage: scripts/ios-route-check.sh [--device <simulator name or id>] [--landscape] [--smallest]
 # The rail comes from 600pt wide and Library's pane from 840pt, so an iPad Pro 11-inch has one upright and both
 # on its side. --landscape is for an iPad, as an iPhone stays upright, and so is --smallest, which first shrinks
 # the window as far as iPadOS lets it go.
@@ -28,8 +28,9 @@ done
 
 cd "$(dirname "$0")/../native/ios"
 log="$(mktemp -t ios-route-check)"
-# By its id, since Xcode looks a name up on the newest iOS alone. A name two simulators share is the first of them.
-id="$(xcrun simctl list devices available | grep -F "    $device (" | grep -oE '[0-9A-F-]{36}' | head -1)" || true
+# By its id, since Xcode looks a name up on the newest iOS alone. Two can share a name, so an id
+# does for --device as well.
+id="$(xcrun simctl list devices available | grep -F -e "    $device (" -e "($device)" | grep -oE '[0-9A-F-]{36}' | head -1)" || true
 [ -n "$id" ] || { echo "no simulator called $device" >&2; exit 2; }
 running() { xcrun simctl list devices booted | grep -qF "$id"; }
 was_running=yes

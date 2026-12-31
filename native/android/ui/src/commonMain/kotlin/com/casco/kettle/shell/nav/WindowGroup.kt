@@ -8,7 +8,12 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -72,3 +77,16 @@ val SheetMaxWidth = 640.dp
 @Composable
 internal fun Modifier.clearOfSides(sides: WindowInsetsSides = WindowInsetsSides.Horizontal): Modifier =
     windowInsetsPadding(WindowInsets.safeDrawing.only(sides))
+
+/** What [clearOfSides] takes off the window's width, in pixels, both sides together. */
+@Composable
+internal fun widthOfSides(): Int {
+    val safe = WindowInsets.safeDrawing
+    val density = LocalDensity.current
+    val direction = LocalLayoutDirection.current
+    // Derived, since the keyboard is in there too, and would compose the caller again on each frame of its slide.
+    val width by remember(safe, density, direction) {
+        derivedStateOf { safe.getLeft(density, direction) + safe.getRight(density, direction) }
+    }
+    return width
+}

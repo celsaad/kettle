@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
@@ -87,9 +86,7 @@ fun Shell(
     // as Back's chevron mirrors. The sides count, though nothing is laid out there: short of them it would
     // stop, or start, with its edge still showing.
     val direction = LocalLayoutDirection.current
-    val density = LocalDensity.current
-    val sides = WindowInsets.safeDrawing.let { it.getLeft(density, direction) + it.getRight(density, direction) }
-    val endward = (size.width + sides) * if (direction == LayoutDirection.Rtl) -1f else 1f
+    val endward = (size.width + widthOfSides()) * if (direction == LayoutDirection.Rtl) -1f else 1f
     SideEffect { motion.endward = endward }
     val requestBack = backRequest(navigator, motion)
     SheetBack(navigator, motion)

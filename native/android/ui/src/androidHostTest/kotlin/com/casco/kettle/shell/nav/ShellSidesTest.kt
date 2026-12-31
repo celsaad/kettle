@@ -53,8 +53,14 @@ class ShellSidesTest {
     private fun inset(
         view: View,
         sides: Insets,
+        keyboard: Int = 0,
     ) {
-        val insets = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.displayCutout(), sides).build()
+        val insets =
+            WindowInsetsCompat
+                .Builder()
+                .setInsets(WindowInsetsCompat.Type.displayCutout(), sides)
+                .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, keyboard))
+                .build()
         compose.runOnUiThread { ViewCompat.dispatchApplyWindowInsets(view, insets) }
         compose.waitForIdle()
     }
@@ -115,6 +121,23 @@ class ShellSidesTest {
         show()
 
         assertEquals(466f, navigator.motion.endward)
+    }
+
+    /** The keyboard slides in over many frames, and the shell stands behind every editor. */
+    @Test
+    fun `the keyboard doesn't compose what reads the sides again`() {
+        val page = ComposeView(compose.activity)
+        val read = mutableListOf<Int>()
+        compose.runOnUiThread {
+            page.setContent { read += widthOfSides() }
+            compose.activity.setContentView(page)
+        }
+        compose.waitForIdle()
+        inset(page, Insets.of(0, 0, SIDE, 0))
+
+        for (height in 50..250 step 50) inset(page, Insets.of(0, 0, SIDE, 0), keyboard = height)
+
+        assertEquals(listOf(0, SIDE), read)
     }
 
     /** Its own edge and not only what is on it, or its background would be drawn over the rail. */

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
@@ -83,8 +84,12 @@ fun Shell(
     }
     var size by remember { mutableStateOf(IntSize.Zero) }
     // Where a pushed screen comes from and leaves by: the end, which is the left in a right-to-left layout,
-    // as Back's chevron mirrors.
-    val endward = size.width * if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+    // as Back's chevron mirrors. The sides count, though nothing is laid out there: short of them it would
+    // stop, or start, with its edge still showing.
+    val direction = LocalLayoutDirection.current
+    val density = LocalDensity.current
+    val sides = WindowInsets.safeDrawing.let { it.getLeft(density, direction) + it.getRight(density, direction) }
+    val endward = (size.width + sides) * if (direction == LayoutDirection.Rtl) -1f else 1f
     SideEffect { motion.endward = endward }
     val requestBack = backRequest(navigator, motion)
     SheetBack(navigator, motion)
@@ -102,7 +107,8 @@ fun Shell(
     var railWidth by remember { mutableIntStateOf(0) }
     Box(Modifier.fillMaxSize()) {
         // From 600dp the tabs are a rail, and the tab and pushed screens sit beside it (#659); sheets and
-        // the runner still cover it, so they are laid out over the whole window, below.
+        // the runner still cover it, so they are laid out over the whole window, below. Painted to the window's
+        // edges: under the sides and an iPad's home indicator there is only the window, which is white.
         Row(Modifier.fillMaxSize().background(KettleTheme.colors.background).clearOfSides()) {
             if (group.rail) ShellRail(navigator, Modifier.onSizeChanged { railWidth = it.width })
             Box(Modifier.weight(1f).fillMaxHeight().onSizeChanged { size = it }) {
@@ -156,13 +162,12 @@ internal fun TabLayer(
     Inert(covered) {
         CompositionLocalProvider(LocalReachable provides !covered) {
             // The tab screens pad only the status bar: the bar under them took the navigation bar's inset,
-            // so beside the rail the column takes it, or a tablet's taskbar would sit over their foot. Painted
-            // first: under an iPad's home indicator there is only the window, which is white.
+            // so beside the rail the column takes it, or a tablet's taskbar would sit over their foot.
             val foot =
                 if (bar) {
                     Modifier
                 } else {
-                    Modifier.background(KettleTheme.colors.background).windowInsetsPadding(
+                    Modifier.windowInsetsPadding(
                         WindowInsets.navigationBars.only(WindowInsetsSides.Bottom),
                     )
                 }

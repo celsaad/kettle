@@ -37,8 +37,10 @@ class ShellSidesTest {
     private val exercise = Route(Destination.ExerciseDetail, mapOf("id" to "kb-swing"))
     private val support = Route(Destination.Support)
 
+    private lateinit var navigator: Navigator
+
     private fun show(vararg stack: Route) {
-        val navigator = Navigator()
+        navigator = Navigator()
         val shell = compose.showShell(navigator) { Box(Modifier.fillMaxSize().testTag(standInName(it))) }
         inset(shell, Insets.of(0, 0, SIDE, 0))
         for (route in stack) {
@@ -105,6 +107,14 @@ class ShellSidesTest {
         show(support, exercise)
 
         assertEndsAt(466 - SIDE, screen(exercise))
+    }
+
+    /** To where it is off the window: any less and it stops, then vanishes, with [SIDE] of it still showing. */
+    @Test
+    fun `a pushed screen slides by the whole window, the side included`() {
+        show()
+
+        assertEquals(466f, navigator.motion.endward)
     }
 
     /** Its own edge and not only what is on it, or its background would be drawn over the rail. */

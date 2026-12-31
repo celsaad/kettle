@@ -71,6 +71,8 @@ final class RouteCheck: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(en)"]
         app.launch()
         let smallest = ProcessInfo.processInfo.environment["SMALLEST"] == "1" ? PadWindow(app) : nil
+        // However it ends: iPadOS would start the next run in the small window.
+        defer { smallest?.fill() }
         smallest?.shrink()
         for (index, step) in Self.steps.enumerated() {
             try take(step)
@@ -80,8 +82,8 @@ final class RouteCheck: XCTestCase {
             }
             print("STEP \(index + 1)  \(step)")
         }
-        smallest?.fill()
-        XCTAssertEqual(app.frame.width > app.frame.height, landscape, "The window isn't the way up it was asked for")
+        let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard").frame
+        XCTAssertEqual(screen.width > screen.height, landscape, "The screen isn't the way up it was asked for")
         print("STEPS \(Self.steps.count)")
     }
 

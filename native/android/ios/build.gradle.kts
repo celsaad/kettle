@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
+import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
 
 // The iOS app's Kotlin half (#769), `:app`'s counterpart: what `:ui`'s screens ask of the platform, and the
 // framework `native/ios/Kettle.xcodeproj` links. Swift sees one small facade (`KettleApp`) and nothing of
@@ -47,4 +48,10 @@ kotlin {
 // `gradlew build` on a Mac. Each target still compiles these sources, at zero warnings.
 tasks.withType<KotlinNativeCompile>().matching { it.name == "compileIosMainKotlinMetadata" }.configureEach {
     enabled = false
+}
+
+// One release framework at a time: two together run out of the heap `gradle.properties` gives, which failed
+// `gradlew build` too.
+tasks.withType<KotlinNativeLink>().matching { it.name == "linkReleaseFrameworkIosSimulatorArm64" }.configureEach {
+    mustRunAfter("linkReleaseFrameworkIosArm64")
 }

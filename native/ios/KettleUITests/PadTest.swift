@@ -20,6 +20,10 @@ final class PadTest: XCTestCase {
 
     /// UIKit stops an app whose popover has no anchor, so each of the places that shares would crash there.
     func testEveryShareOpens() throws {
+        // The log's waits for a session.
+        try start()
+        app.buttons["Log set"].firstMatch.tap()
+        end()
         for (link, share) in [
             ("your-file", "Share the brief"), ("your-file", "Share file"), ("your-file", "Export log"),
             ("library-yaml?id=pushups", "Share"), ("import", "Send the format"),
@@ -27,8 +31,7 @@ final class PadTest: XCTestCase {
             try open(link)
             let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", share)).firstMatch
             XCTAssertTrue(row.waitForExistence(timeout: 20), "\(link) has no \(share)")
-            // The log's waits for a session, which the test before this one leaves.
-            if share == "Export log", !row.isEnabled { continue }
+            XCTAssertTrue(row.isEnabled, "\(share) can't be tapped")
             row.tap()
             let outside = labelled("dismiss popup")
             XCTAssertTrue(outside.waitForExistence(timeout: 10), "\(share) didn't open: the app is \(app.state.rawValue)")
@@ -52,6 +55,8 @@ final class PadTest: XCTestCase {
         app.buttons["Log set"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Skip rest"].firstMatch.waitForExistence(timeout: 5), "The set wasn't logged")
         let before = try restLeft(), asked = Date()
+        // Longer than the difference allowed below, or a clock that had stopped would pass.
+        sleep(6)
         turn(.portrait)
         let passed = Date().timeIntervalSince(asked)
         XCTAssertEqual(Double(before - (try restLeft())), passed, accuracy: 2, "The rest's clock was moved")
@@ -62,6 +67,8 @@ final class PadTest: XCTestCase {
     func testASetIsLoggedInTheSmallestWindow() throws {
         try start()
         let window = PadWindow(app)
+        // Whatever happens: iPadOS would start the next test in the small window.
+        addTeardownBlock { @MainActor in window.fill() }
         window.shrink()
         let more = app.buttons["Increase Reps"].firstMatch
         // Not `app.swipeUp()`, which would swipe where the window was.
@@ -74,7 +81,6 @@ final class PadTest: XCTestCase {
         app.buttons["Log set"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Skip rest"].firstMatch.waitForExistence(timeout: 5), "The set wasn't logged")
         end()
-        window.fill()
     }
 
     private func turn(_ way: UIDeviceOrientation) {

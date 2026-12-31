@@ -28,9 +28,10 @@ done
 
 cd "$(dirname "$0")/../native/ios"
 log="$(mktemp -t ios-route-check)"
-# By its id, since Xcode looks a name up on the newest iOS alone. Two can share a name, so an id
-# does for --device as well.
-id="$(xcrun simctl list devices available | grep -F -e "    $device (" -e "($device)" | grep -oE '[0-9A-F-]{36}' | head -1)" || true
+# By its id, since two simulators can share a name: --device takes either, and a name is the last listed, on the
+# newest iOS.
+[[ "$device" =~ ^[0-9A-F-]{36}$ ]] && wanted="($device)" || wanted="    $device ("
+id="$(xcrun simctl list devices available | grep -F "$wanted" | grep -oE '[0-9A-F-]{36}' | tail -1)" || true
 [ -n "$id" ] || { echo "no simulator called $device" >&2; exit 2; }
 running() { xcrun simctl list devices booted | grep -qF "$id"; }
 was_running=yes

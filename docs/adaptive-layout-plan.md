@@ -125,7 +125,7 @@ never merged.
 
 ## Testing
 
-- **Robolectric at each size group**, by size qualifier (`w600dp`, `w840dp`, `h400dp`) or a window
+- **Robolectric at each size group**, by size qualifier (`w600dp`, `w840dp`, `h440dp`) or a window
   size the test sets: each screen's test asserts the layout it chooses. Each feature ticket brings its
   own.
 - **A crossing test where the layout changes:** a detail (`ShellPaneTest`), Progress's sections
@@ -151,7 +151,7 @@ never merged.
 
 Owned by [Wayfinder: native M8, iOS to TestFlight](https://github.com/celsaad/kettle/issues/397),
 not here; this plan's layouts are what it inherits. Compose Multiplatform reports the window in points
-as dp with the same breakpoints, so the groups carry over unchanged. Decided, and proposed to that map:
+as dp with the same breakpoints, so the groups carry over unchanged. Decided on #662, and accepted by that map:
 target iPad from the first TestFlight build, list it at the first App Store release (13" screenshots
 from the same script), declare every orientation on iPad with nothing opting out of resizing, and
 check the smallest window on the iPadOS 26 and 27 simulators.

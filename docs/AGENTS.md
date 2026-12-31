@@ -66,4 +66,4 @@
 - `docs/adaptive-layout-plan.md` — **built; kept for its rationale and its device checks.** Kettle in every window size: a rail from
   600dp, Progress side by side, Library list and detail from 840dp, a runner whose number fits the
   window and whose controls don't grow, and state kept across every resize. Decided on the map #656,
-  whose tickets hold the reasoning. Names keyboard and mouse as cut, and hands iPad, and a foldable iPhone, to M8.
+  whose tickets hold the reasoning. Names keyboard and mouse as cut, and hands iPad to M8, which added a foldable iPhone.

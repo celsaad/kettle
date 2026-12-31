@@ -63,7 +63,7 @@
   set distance covered under a load (sled push and pull, carries, lunges), its time logged per set,
   plus a load convention for every load key and the "Hybrid Race" pack. Decided on the map #664,
   whose tickets hold the reasoning. Names a race result view and load progression as its follow-ons.
-- `docs/adaptive-layout-plan.md` — **planned, not built.** Kettle in every window size: a rail from
+- `docs/adaptive-layout-plan.md` — **built; kept for its rationale and its device checks.** Kettle in every window size: a rail from
   600dp, Progress side by side, Library list and detail from 840dp, a runner whose number fits the
   window and whose controls don't grow, and state kept across every resize. Decided on the map #656,
-  whose tickets hold the reasoning. Names keyboard and mouse as cut, and hands iPad to M8.
+  whose tickets hold the reasoning. Names keyboard and mouse as cut, and hands iPad to M8, which added a foldable iPhone.

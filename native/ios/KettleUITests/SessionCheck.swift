@@ -151,7 +151,7 @@ final class SessionCheck: XCTestCase {
         check("and has ended it at the rest's end", states().isEmpty && endedAfterRest(closed), closed)
     }
 
-    /// Back before the rest is over, and killed on it: neither leaves an alert behind to come later.
+    /// Back before the rest is over, which leaves no alert behind to come later.
     func testNoAlertComesAfterAReturn() throws {
         try launch()
         try start("zz-check-rest")

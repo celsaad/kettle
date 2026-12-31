@@ -112,6 +112,8 @@ internal class IosRunner(
         alerts.clear()
         RunnerHost.session?.catchUp()
         loop.post {
+            // Again, for a loop too busy to stop in time: it has only now scheduled what leaving asked for.
+            alerts.clear()
             // Not with nothing running: the launch's prompt is still over a session that was left.
             if (RunnerHost.session != null) leftAt.clear()
             if (RunnerHost.session != null) cues.activate()

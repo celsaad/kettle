@@ -38,7 +38,8 @@ object LaunchRecovery {
      * the prompt carries on, and on Android a clear would stop the service doing the work.
      *
      * One that [ended] says was over by then isn't asked about: iOS ends a forgotten session here (#777), having
-     * had nothing running to end it.
+     * had nothing running to end it. One it can't answer for is asked about: this runs at every launch, so a throw
+     * here would shut the user out of the app.
      */
     fun recoverAtLaunch(
         stateDir: String,
@@ -49,8 +50,13 @@ object LaunchRecovery {
     ) {
         if (RunnerHost.session != null || RunnerHost.active != null || recoveries.value != null) return
         clearAfterDeath()
+        val over = { found: FoundRecovery ->
+            runCatching { ended(found) }
+                .onFailure { log.warn(TAG, "Couldn't end the forgotten session; asking about it", it) }
+                .getOrDefault(false)
+        }
         // One ended here is finished, so it isn't found again.
-        generateSequence { findRunnerRecovery(stateDir, sessionsDir, log) }.firstOrNull { !ended(it) }?.let(::ask)
+        generateSequence { findRunnerRecovery(stateDir, sessionsDir, log) }.firstOrNull { !over(it) }?.let(::ask)
     }
 
     /** Puts up the prompt for [found], which the launch found with no session running. */

@@ -102,6 +102,22 @@ class AwayAlertsTest {
     }
 
     @Test
+    fun `one left at a time still to come is asked about`() {
+        val dead = killed()
+        // Its limit added on would pass the largest number there is, and come out long ago.
+        leftAt.keep(dead.session.id, Long.MAX_VALUE)
+        assertTrue(asks(now = T0 + 10 * limit))
+    }
+
+    @Test
+    fun `one that can't be worked out is asked about, and the app opens`() {
+        killed()
+        LaunchRecovery.recoverAtLaunch(dir, sessions, NO_LOG, ended = { error("no answer") }) {}
+        assertTrue(LaunchRecovery.state.value != null)
+        LaunchRecovery.answered()
+    }
+
+    @Test
     fun `one the disk won't let end is asked about`() {
         val dead = killed()
         leftAt.keep(dead.session.id, T0)

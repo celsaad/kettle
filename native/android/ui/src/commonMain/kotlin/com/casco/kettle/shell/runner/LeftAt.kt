@@ -18,8 +18,8 @@ import kotlinx.coroutines.runBlocking
 
 /**
  * When the running session's app last left the screen (#777), on disk beside its state file in [dir], since the
- * process may not live to come back: a launch can then tell a forgotten session from one to ask about. Kept only
- * while the app is away, and with the session's id, so it never speaks for another.
+ * process may not live to come back: a launch can then tell a forgotten session from one to ask about. Kept with
+ * the session's id, so one left behind never speaks for another.
  */
 class LeftAt(
     dir: String,
@@ -52,7 +52,7 @@ class LeftAt(
 
     /**
      * At launch: ends [found]'s session if it had been left past [limitMs] by [now], as its host would have, and
-     * says whether it did. The user was told it would end, so it is saved and nobody is asked. Refused by the
+     * says whether it did. It is saved and nobody is asked, as when the host is there to end it. Refused by the
      * disk, it is asked about after all.
      */
     fun endForgotten(
@@ -78,7 +78,8 @@ class LeftAt(
         now: Long,
     ): Session? {
         val prompt = found.recovery as? RunnerRecovery.Prompt
-        val left = prompt?.let { of(it.session.id) } ?: return null
+        // One still to come is a clock since put back, or not ours: it says nothing of how long it has been.
+        val left = prompt?.let { of(it.session.id) }?.takeIf { it <= now } ?: return null
         return endedWhileAway(RunnerState(prompt.snapshot, prompt.session), left, limitMs, now)?.state?.session
     }
 }

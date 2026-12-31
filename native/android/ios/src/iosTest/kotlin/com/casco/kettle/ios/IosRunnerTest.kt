@@ -44,10 +44,11 @@ class IosRunnerTest {
     /** How much further on the runner's clock is than the queue's, as after a sleep. */
     @Volatile private var skippedMs = 0L
 
-    private val runner = runner()
+    private val loop = QueueLoop()
+    private val runner = runner(loop)
 
-    private fun runner() =
-        IosRunner(paths, stateDir, QueueLoop(), sounds, QueueLoop(), ahead) { wallClock() + skippedMs }
+    private fun runner(loop: QueueLoop) =
+        IosRunner(paths, stateDir, loop, sounds, QueueLoop(), ahead) { wallClock() + skippedMs }
 
     private val running get() = assertIs<RunnerView.Running>(RunnerHost.view.value)
 
@@ -121,6 +122,8 @@ class IosRunnerTest {
         cues.play(RunnerCue.EXERCISE_CHANGE)
         loop.settle()
         assertEquals(listOf(RunnerCue.TICK, RunnerCue.EXERCISE_CHANGE), sounds.heard)
+        // Not for the one already late: asking can take fifteen seconds, and a backlog would each ask.
+        assertEquals(3, sounds.asked, "A late cue asked for the speaker")
     }
 
     @Test
@@ -217,7 +220,7 @@ class IosRunnerTest {
         writeAtomically("$stateDir/$file", state)
         writeAtomically("${paths.sessions}/$written", session)
 
-        val next = runner()
+        val next = runner(QueueLoop())
         next.recoverAtLaunch()
         assertIs<RecoveryState.Asking>(LaunchRecovery.state.value)
         next.recovery.resume()
@@ -273,6 +276,62 @@ class IosRunnerTest {
         until { listFileNames(stateDir).isEmpty() }
     }
 
+    /** Leaves with the runner's queue held up for longer than leaving waits for it. */
+    private fun leaveHeldUp() {
+        loop.post { usleep(1_500_000u) }
+        runner.left()
+        assertEquals(0, ahead.scheduled, "The queue wasn't held up")
+    }
+
+    @Test
+    fun `alerts scheduled only on the way back are taken back too`() {
+        start()
+        leaveHeldUp()
+        runner.returned()
+        until { ahead.scheduled > 0 }
+        loop.settle()
+        assertEquals(emptyList(), ahead.waiting)
+    }
+
+    @Test
+    fun `a forgotten workout ends though the queue was held up as it was left`() {
+        start()
+        // On screen until then, as a runner is: hidden from the start, it would count from there.
+        RunnerHost.setRunnerVisible(true)
+        leaveHeldUp()
+        skippedMs += 31 * 60_000
+        runner.returned()
+        until { RunnerHost.view.value is RunnerView.Completed }
+    }
+
+    @Test
+    fun `a launch past the limit ends the workout and asks nothing`() {
+        // Counted in by itself: this launch reads the real clock, which start() runs ahead of.
+        runner.controls.open(RunnerStart.Planned(SessionParams.Workout("press")))
+        until { RunnerHost.view.value is RunnerView.Running }
+        runner.left()
+        val kept = listFileNames(stateDir).associateWith { readText("$stateDir/$it") }
+        assertTrue("left-at" in kept)
+        val open = session()
+        val name = listFileNames(paths.sessions).single()
+        runner.returned()
+        runner.controls.send(RunnerCommand.Finish(running.snapshot.visit))
+        until { RunnerHost.session == null }
+        runner.controls.dismiss()
+        kept.forEach { (file, text) -> writeAtomically("$stateDir/$file", text) }
+        writeAtomically("${paths.sessions}/$name", open)
+
+        RunnerHost.idleLimitOverrideMs = 1
+        try {
+            runner(QueueLoop()).recoverAtLaunch()
+        } finally {
+            RunnerHost.idleLimitOverrideMs = null
+        }
+        assertEquals(null, LaunchRecovery.state.value)
+        assertTrue("ended_at" in session(), session())
+        assertEquals(emptyList(), listFileNames(stateDir))
+    }
+
     @Test
     fun `finishing takes back what is ahead`() {
         start()
@@ -294,10 +353,13 @@ class IosRunnerTest {
 
         @Volatile var cleared = 0
 
+        @Volatile var scheduled = 0
+
         override fun schedule(
             alerts: List<AwayAlert>,
             now: Long,
         ) {
+            scheduled++
             waiting = alerts
             this.now = now
         }
@@ -321,6 +383,8 @@ class IosRunnerTest {
 
         @Volatile var readyMs = 0
 
+        @Volatile var asked = 0
+
         override fun load() {
             loads++
         }
@@ -330,6 +394,7 @@ class IosRunnerTest {
         }
 
         override fun ready() {
+            asked++
             usleep((readyMs * 1_000).toUInt())
         }
 

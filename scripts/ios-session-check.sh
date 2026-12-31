@@ -2,9 +2,9 @@
 # Runs the iPhone runner's repeatable checks in the simulator, unattended (#776): session-check.sh's twin.
 # Leaving the count-in, the cues' cadence, sounds off, process death on a set and on a rest with Resume and
 # with Finish, a rest that runs out while the app is away, the alerts iOS shows for a workout left alone, and a
-# forgotten one ending past its limit (seconds, by a debug-only launch argument), the app closed too. Each check prints PASS or FAIL. The sessions are
-# driven, and their files read, by native/ios/KettleUITests/SessionCheck.swift; the cues are read here, from
-# the lines a debug build logs for each.
+# forgotten one ending past its limit (seconds, by a debug-only launch argument), the app closed too. Each check
+# prints PASS or FAIL. The sessions are driven, and their files read, by native/ios/KettleUITests/SessionCheck.swift;
+# the cues are read here, from the lines a debug build logs for each.
 #
 # Run it by hand after touching the runner or its iPhone host; CI skips it. It only touches
 # com.casco.kettle.dev in the simulator: its data is put back after, a failing run included, and the simulator

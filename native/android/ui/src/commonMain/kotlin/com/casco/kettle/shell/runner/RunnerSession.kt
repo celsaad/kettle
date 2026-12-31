@@ -171,16 +171,19 @@ class RunnerSession(
     }
 
     /** What the runner's screen reports (#306): alerts only while it isn't showing, a flush as it goes. */
-    fun setRunnerVisible(visible: Boolean) =
+    fun setRunnerVisible(visible: Boolean) {
+        // Read here: a loop held up as the app leaves runs this only on the way back (#777).
+        val at = now()
         loop.post {
             effects.alerts.runnerVisible = visible
             if (!visible) effects.flushState()
             // Only a change of visibility restarts the idle clock: a second report of hidden isn't activity.
             if (visible == (hiddenSince != null)) {
-                hiddenSince = if (visible) null else now()
+                hiddenSince = if (visible) null else at
                 state?.takeIf { !it.finished }?.let(::reschedule)
             }
         }
+    }
 
     /**
      * The app is off the screen and this loop about to stop, until [catchUp]: [said] is told what is ahead of the

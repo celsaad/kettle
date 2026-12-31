@@ -153,7 +153,7 @@ abstract class RunnerScreenHarness {
             CompositionLocalProvider(
                 LocalDensity provides Density(density.density, fontScale),
                 LocalRunnerBars provides runnerBars,
-                LocalBackHandler provides { onBack -> BackHandler(onBack = onBack) },
+                LocalBackHandler provides { onBack -> BackHandler { onBack(swiped) } },
             ) {
                 Box(width?.let { Modifier.width(it) } ?: Modifier) { Screen() }
             }
@@ -177,6 +177,9 @@ abstract class RunnerScreenHarness {
             )
         }
     }
+
+    /** Whether [back] is an iPhone's swipe in from the edge. */
+    protected var swiped = false
 
     protected fun back() {
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }

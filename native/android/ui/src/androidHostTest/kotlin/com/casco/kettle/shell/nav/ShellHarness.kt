@@ -63,7 +63,7 @@ internal fun ShellTestServices(content: @Composable () -> Unit) {
     val dispatcher = checkNotNull(LocalOnBackPressedDispatcherOwner.current).onBackPressedDispatcher
     CompositionLocalProvider(
         LocalSystemBack provides dispatcher::onBackPressed,
-        LocalBackHandler provides { onBack -> BackHandler(onBack = onBack) },
+        LocalBackHandler provides { onBack -> BackHandler { onBack(false) } },
         LocalPredictiveBack provides { enabled, onBack -> GestureBack(enabled, onBack) },
         LocalWindowGroup provides windowGroup(),
         LocalSessionRecovery provides NothingToRecover,

@@ -34,13 +34,8 @@ internal object IosSystemActions : SystemActions {
         return board.string ?: if (holdsText) null else ""
     }
 
-    /** iOS says nothing of a copy. Queued, or VoiceOver drops it for the button it is still reading. */
-    @OptIn(BetaInteropApi::class)
-    override fun confirmCopy(words: String) =
-        UIAccessibilityPostNotification(
-            UIAccessibilityAnnouncementNotification,
-            NSAttributedString.create(words, mapOf(UIAccessibilitySpeechAttributeQueueAnnouncement to true)),
-        )
+    /** iOS says nothing of a copy. */
+    override fun confirmCopy(words: String) = announce(words)
 
     override fun shareText(text: String) =
         present(UIActivityViewController(activityItems = listOf(text), applicationActivities = null))
@@ -59,3 +54,11 @@ internal object IosSystemActions : SystemActions {
         if (!present(alert)) SystemLog.log(words)
     }
 }
+
+/** Has VoiceOver say [words]. Queued, or it drops them for the button it is still reading. */
+@OptIn(BetaInteropApi::class)
+internal fun announce(words: String) =
+    UIAccessibilityPostNotification(
+        UIAccessibilityAnnouncementNotification,
+        NSAttributedString.create(words, mapOf(UIAccessibilitySpeechAttributeQueueAnnouncement to true)),
+    )

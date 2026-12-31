@@ -39,11 +39,27 @@ internal fun rememberSystemBack(): () -> Unit {
     return remember(drawn) { drawn::backCompleted }
 }
 
-/** A screen's own back (`LocalBackHandler`): only that it happened, whatever made it. */
+/** A screen's own back (`LocalBackHandler`): that it happened, and whether a swipe made it. */
 @Composable
-internal fun ScreenBack(onBack: () -> Unit) {
+internal fun ScreenBack(onBack: (swiped: Boolean) -> Unit) {
     val latest by rememberUpdatedState(onBack)
-    NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = { latest() })
+    val state = rememberNavigationEventState(NavigationEventInfo.None)
+    // Only a swipe is ever in progress: a control's back and VoiceOver's escape are over at once.
+    val swiping = remember { booleanArrayOf(false) }
+    NavigationBackHandler(
+        state,
+        onBackCancelled = { swiping[0] = false },
+        onBackCompleted = {
+            val swiped = swiping[0]
+            swiping[0] = false
+            latest(swiped)
+        },
+    )
+    LaunchedEffect(state) {
+        snapshotFlow { state.transitionState }.collect {
+            if (it is NavigationEventTransitionState.InProgress) swiping[0] = true
+        }
+    }
 }
 
 /** The screen-edge swipe as the back the shell follows (`LocalPredictiveBack`), or a tap's with nothing to follow. */

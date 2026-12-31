@@ -53,9 +53,9 @@ final class RouteCheck: XCTestCase {
             .leave(close, gone: "Writing a program by hand", shows: "Edit exercise"), .leave(close, gone: "Edit exercise", shows: "YAML"),
             // A tab's link closes what is over the tabs.
             .tab("/library", "Library"),
-            // The runner isn't on iPhone yet (#776): its route says so, and is left.
-            .open("/session?workoutId=foundations-push", "Running a workout isn't built on iOS yet."),
-            .leave(back, gone: "Running a workout isn't built on iOS yet.", shows: "Library"),
+            // The runner, left from its count-in so nothing is logged.
+            .open("/session?workoutId=foundations-push", "Get ready"),
+            .leave("End", gone: "Get ready", shows: "Library"),
             .tab("/", "Today"),
         ]
 

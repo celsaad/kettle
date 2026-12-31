@@ -5,31 +5,6 @@ import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.accessibility.AccessibilityManager
-import com.casco.kettle.domain.RunnerCommand
-import com.casco.kettle.domain.RunnerStart
-import kotlinx.coroutines.flow.StateFlow
-
-/** [RunnerControls] on [RunnerHost], whose service [context] starts. */
-internal class HostRunnerControls(
-    private val context: Context,
-) : RunnerControls {
-    override val view: StateFlow<RunnerView> get() = RunnerHost.view
-
-    override fun open(
-        start: RunnerStart?,
-        anyway: Boolean,
-    ) = RunnerHost.open(context, start, anyway)
-
-    override fun send(command: RunnerCommand) = RunnerHost.send(command)
-
-    override fun leave(): Leave = RunnerHost.leave()
-
-    override fun dismiss() = RunnerHost.dismiss()
-
-    override fun setRunnerVisible(visible: Boolean) = RunnerHost.setRunnerVisible(visible)
-
-    override fun now(): Long = RunnerHost.now()
-}
 
 /** [RunnerDevice] through the window [view] is in. */
 internal class ViewRunnerDevice(

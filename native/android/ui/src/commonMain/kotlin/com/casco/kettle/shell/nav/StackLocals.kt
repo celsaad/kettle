@@ -87,11 +87,13 @@ internal fun backRequest(
     }
 
 /**
- * Takes the system's back while it is composed, ahead of whatever composed before it. The app passes its own
- * in. Unprovided it throws rather than taking nothing: a back would then leave a running session unasked.
+ * Takes the system's back while it is composed, ahead of whatever composed before it. `swiped` is an iPhone's
+ * swipe in from the edge, which leaves a sheet open where a control's back closes it ([EdgeSwipe]); Android's
+ * back is one thing however it was made, and never says so. The app passes its own in. Unprovided it throws
+ * rather than taking nothing: a back would then leave a running session unasked.
  */
 val LocalBackHandler =
-    staticCompositionLocalOf<@Composable (onBack: () -> Unit) -> Unit> {
+    staticCompositionLocalOf<@Composable (onBack: (swiped: Boolean) -> Unit) -> Unit> {
         error("No back handler: the shell provides it")
     }
 

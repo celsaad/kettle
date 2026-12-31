@@ -14,6 +14,9 @@ import com.casco.kettle.shell.nav.LocalPredictiveBack
 import com.casco.kettle.shell.nav.LocalSystemBack
 import com.casco.kettle.shell.nav.LocalWindowGroup
 import com.casco.kettle.shell.nav.windowGroupOf
+import com.casco.kettle.shell.runner.HostRunningSession
+import com.casco.kettle.shell.runner.LocalRunnerControls
+import com.casco.kettle.shell.runner.LocalRunnerDevice
 import com.casco.kettle.shell.runner.LocalRunningSession
 import com.casco.kettle.shell.runner.LocalSessionRecovery
 import com.casco.kettle.shell.settings.BackupActions
@@ -28,20 +31,22 @@ import platform.Foundation.NSBundle
 
 /**
  * iOS's half of what `:ui`'s screens ask for by interface, provided to [content] in one place, as Android's
- * `ShellServices`. The runner's own two (`LocalRunnerControls`, `LocalRunnerDevice`) are left out, so they
- * throw if anything reads them, until sessions run here (#776).
+ * `ShellServices`.
  */
 @Composable
 internal fun IosServices(
     app: IosAppServices,
+    runner: IosRunner,
     content: @Composable () -> Unit,
 ) = CompositionLocalProvider(
     LocalAppServices provides app,
     LocalSystemActions provides IosSystemActions,
     LocalSystemPickers provides IosPickers,
     LocalFileShare provides app.share,
-    LocalRunningSession provides NoSession,
-    LocalSessionRecovery provides NothingToRecover,
+    LocalRunningSession provides HostRunningSession,
+    LocalRunnerControls provides runner.controls,
+    LocalRunnerDevice provides IosRunnerDevice,
+    LocalSessionRecovery provides runner.recovery,
     LocalSystemBack provides rememberSystemBack(),
     LocalBackHandler provides { onBack -> ScreenBack(onBack) },
     LocalPredictiveBack provides { enabled, onBack -> EdgeBack(enabled, onBack) },

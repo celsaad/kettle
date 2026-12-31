@@ -152,13 +152,16 @@ mistake here that cannot be fixed for anyone who has already installed it.
 - `native/ios/` — the iPhone app (M8), in development and unreleased: `Kettle.xcodeproj`, hand-kept, with
   its settings in `.xcconfig` files and never in the project. Its Swift only opens the app; the rest of iOS's
   side is Kotlin, in `native/android`'s `:ios`, `:app`'s counterpart: the services the screens ask for
-  (`IosServices.kt`), and the one object Swift sees (`KettleApp`). A build phase runs Gradle for the
-  framework (`build-kit.sh`). What isn't built yet says so in plain English (`NotBuilt.kt`), and a service the
-  platform lacks is a null the screen reads (`AppServices.tips`), never a check for iOS. Its UI tests are
+  (`IosServices.kt`), the runner's host (`IosRunner.kt`, whose engine stops with the app and catches up on the
+  way back, since iOS lets no workout app run on locked), and the one object Swift sees (`KettleApp`). A build
+  phase runs Gradle for the framework (`build-kit.sh`). A service the platform lacks is a null the screen reads
+  (`AppServices.tips`), never a check for iOS. Its UI tests are
   `xcodebuild test -project native/ios/Kettle.xcodeproj -scheme Kettle -destination
   'platform=iOS Simulator,name=iPhone 18 Pro'`, which CI runs and `gradlew build` doesn't. `scripts/ios-route-check.sh`
   is its `route-check.sh`: it opens every route by its `kettle://` link in the simulator, from the matrix in
   `KettleUITests/RouteCheck.swift`. Run it after touching navigation, and update both matrices when a route changes.
+  `scripts/ios-session-check.sh` is its `session-check.sh`, unattended in the simulator: run it after touching the
+  runner or its iPhone host.
 
 - `conformance/` — the format's behaviour as data, and its authority: hand-written YAML inputs and
   golden outputs, checked and written by the Kotlin runner in `:shared`; its README is the contract.

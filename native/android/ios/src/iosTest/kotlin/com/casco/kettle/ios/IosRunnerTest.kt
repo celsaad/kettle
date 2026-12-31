@@ -1,0 +1,289 @@
+package com.casco.kettle.ios
+
+import com.casco.kettle.domain.RunnerCommand
+import com.casco.kettle.domain.RunnerCue
+import com.casco.kettle.domain.RunnerStart
+import com.casco.kettle.domain.RunnerStep
+import com.casco.kettle.domain.SessionParams
+import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.runner.LaunchRecovery
+import com.casco.kettle.shell.runner.Leave
+import com.casco.kettle.shell.runner.RecoveryState
+import com.casco.kettle.shell.runner.RunnerHost
+import com.casco.kettle.shell.runner.RunnerView
+import com.casco.kettle.shell.runner.wallClock
+import com.casco.kettle.storage.listFileNames
+import com.casco.kettle.storage.readText
+import com.casco.kettle.storage.writeAtomically
+import kotlinx.cinterop.ExperimentalForeignApi
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSTemporaryDirectory
+import platform.Foundation.NSURL
+import platform.Foundation.NSURLIsExcludedFromBackupKey
+import platform.Foundation.NSUUID
+import platform.posix.usleep
+import kotlin.concurrent.Volatile
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+/** iOS's host of a session, on its real queue and a clock the tests can move on. */
+@OptIn(ExperimentalForeignApi::class)
+class IosRunnerTest {
+    private val root = NSTemporaryDirectory() + NSUUID().UUIDString
+    private val paths = StoragePaths(root)
+    private val stateDir = "$root/runner"
+    private val sounds = HeardSounds()
+
+    /** How much further on the runner's clock is than the queue's, as after a sleep. */
+    @Volatile private var skippedMs = 0L
+
+    private val runner = runner()
+
+    private fun runner() = IosRunner(paths, stateDir, QueueLoop(), sounds, monotonicMs = { wallClock() + skippedMs })
+
+    private val running get() = assertIs<RunnerView.Running>(RunnerHost.view.value)
+
+    init {
+        writeAtomically(paths.library, LIBRARY)
+    }
+
+    @AfterTest
+    fun clear() {
+        runner.returned()
+        (RunnerHost.view.value as? RunnerView.Running)?.let {
+            runner.controls.send(RunnerCommand.Finish(it.snapshot.visit))
+        }
+        runner.controls.leave()
+        until { RunnerHost.session == null }
+        runner.controls.dismiss()
+        LaunchRecovery.answered()
+        NSFileManager.defaultManager.removeItemAtPath(root, error = null)
+    }
+
+    private fun start(workout: String = "press") {
+        runner.controls.open(RunnerStart.Planned(SessionParams.Workout(workout)))
+        until { RunnerHost.view.value is RunnerView.CountingIn }
+        // Past the count-in, by the way back from being away.
+        runner.left()
+        skippedMs += 3_000
+        runner.returned()
+        until { RunnerHost.view.value is RunnerView.Running }
+    }
+
+    private fun log() = runner.controls.send(RunnerCommand.Advance(running.snapshot.visit))
+
+    @Test
+    fun `counts in aloud`() {
+        runner.controls.open(RunnerStart.Planned(SessionParams.Workout("press")))
+        until { sounds.heard.isNotEmpty() }
+        assertEquals(listOf(RunnerCue.TICK), sounds.heard)
+        assertEquals(1, sounds.loads)
+    }
+
+    @Test
+    fun `a rest that ends while the app is away is logged at its length`() {
+        start()
+        log()
+        until { running.snapshot.step is RunnerStep.Rest }
+        sounds.heard.clear()
+
+        runner.left()
+        val file = listFileNames(stateDir).single()
+        assertTrue("\"stepIndex\":1" in readText("$stateDir/$file"), "The state file isn't at the rest")
+        skippedMs += 600_000
+        runner.returned()
+        until { running.snapshot.step is RunnerStep.Reps }
+        assertTrue("rest_taken_sec: 60" in session(), session())
+        assertEquals(emptyList(), sounds.heard)
+        until { sounds.activations > 0 }
+    }
+
+    /** The one the engine would sound last, as Android does on a late wake: the change to the next exercise. */
+    @Test
+    fun `an exercise that ends while the app is away hands over with no sound`() {
+        start("hold")
+        sounds.heard.clear()
+        runner.left()
+        skippedMs += 600_000
+        runner.returned()
+        until { running.snapshot.step is RunnerStep.Reps && sounds.activations > 1 }
+        assertEquals(emptyList(), sounds.heard)
+    }
+
+    @Test
+    fun `nothing runs while the app is away`() {
+        start("short")
+        log()
+        until { running.snapshot.step is RunnerStep.Rest }
+        runner.left()
+        // Past the rest's one second, which the queue's own timer was set for.
+        usleep(1_500_000u)
+        assertIs<RunnerStep.Rest>(running.snapshot.step)
+        runner.returned()
+        until { running.snapshot.step is RunnerStep.Reps }
+    }
+
+    @Test
+    fun `a finished session leaves its file and nothing else and another can start`() {
+        start()
+        runner.controls.send(RunnerCommand.Finish(running.snapshot.visit))
+        until { RunnerHost.session == null }
+        assertIs<RunnerView.Completed>(RunnerHost.view.value)
+        assertTrue("ended_at" in session(), session())
+        assertEquals(emptyList(), listFileNames(stateDir))
+        runner.controls.dismiss()
+        start()
+    }
+
+    @Test
+    fun `leaving the count-in writes nothing`() {
+        runner.controls.open(RunnerStart.Planned(SessionParams.Workout("press")))
+        until { RunnerHost.view.value is RunnerView.CountingIn }
+        assertEquals(Leave.GONE, runner.controls.leave())
+        until { RunnerHost.session == null }
+        assertEquals(RunnerView.Idle, RunnerHost.view.value)
+        assertEquals(emptyList(), listFileNames(paths.sessions) + listFileNames(stateDir))
+    }
+
+    @Test
+    fun `a workout that isn't there starts nothing and stops nothing after it`() {
+        runner.controls.open(RunnerStart.Planned(SessionParams.Workout("gone")))
+        // Asked until it's taken: one start at a time, and the first is still on its way to being refused.
+        until {
+            runner.controls.open(RunnerStart.Planned(SessionParams.Workout("press")))
+            RunnerHost.view.value is RunnerView.CountingIn
+        }
+    }
+
+    @Test
+    fun `a session the app died under is asked about and picked up paused`() {
+        start()
+        log()
+        until { running.snapshot.step is RunnerStep.Rest }
+        runner.left()
+        // As a new process finds it: the files, and nothing running.
+        val file = listFileNames(stateDir).single()
+        val state = readText("$stateDir/$file")
+        val written = listFileNames(paths.sessions).single()
+        val session = readText("${paths.sessions}/$written")
+        runner.returned()
+        runner.controls.send(RunnerCommand.Finish(running.snapshot.visit))
+        until { RunnerHost.session == null }
+        runner.controls.dismiss()
+        writeAtomically("$stateDir/$file", state)
+        writeAtomically("${paths.sessions}/$written", session)
+
+        val next = runner()
+        next.recoverAtLaunch()
+        assertIs<RecoveryState.Asking>(LaunchRecovery.state.value)
+        next.recovery.resume()
+        until { LaunchRecovery.state.value == null }
+        assertTrue(running.snapshot.clock.paused)
+        assertIs<RunnerStep.Rest>(running.snapshot.step)
+    }
+
+    @Test
+    fun `the last seconds of a rest are heard after a return`() {
+        start()
+        log()
+        until { running.snapshot.step is RunnerStep.Rest }
+        sounds.heard.clear()
+        runner.left()
+        skippedMs += 56_500
+        runner.returned()
+        until { sounds.heard.isNotEmpty() }
+        assertEquals(RunnerCue.TICK, sounds.heard.first())
+    }
+
+    @Test
+    fun `its state stays out of backups`() {
+        runner.recoverAtLaunch()
+        val values = NSURL.fileURLWithPath(stateDir).resourceValuesForKeys(listOf(NSURLIsExcludedFromBackupKey), null)
+        assertEquals(true, values?.get(NSURLIsExcludedFromBackupKey))
+    }
+
+    private fun session() = readText("${paths.sessions}/${listFileNames(paths.sessions).single()}")
+
+    private class HeardSounds : HostedSounds {
+        val heard = mutableListOf<RunnerCue>()
+
+        @Volatile var loads = 0
+
+        @Volatile var activations = 0
+
+        override fun load() {
+            loads++
+        }
+
+        override fun activate() {
+            activations++
+        }
+
+        override fun on() = true
+
+        override fun play(cue: RunnerCue) {
+            heard += cue
+        }
+    }
+}
+
+private fun until(condition: () -> Boolean) {
+    repeat(500) {
+        if (condition()) return
+        usleep(10_000u)
+    }
+    assertFalse(true, "It never came: ${RunnerHost.view.value}")
+}
+
+private val LIBRARY =
+    """
+    version: 1
+    exercises:
+      - id: press
+        name: Press
+        type: reps
+        config:
+          sets: 3
+          target_reps_min: 5
+          target_reps_max: 5
+          rest_sec: 60
+      - id: dip
+        name: Dip
+        type: reps
+        config:
+          sets: 2
+          target_reps_min: 5
+          target_reps_max: 5
+          rest_sec: 1
+      - id: plank
+        name: Plank
+        type: timed_hold
+        config:
+          sets: 1
+          hold_sec_min: 20
+          hold_sec_max: 30
+          rest_sec: 0
+    workouts:
+      - id: press
+        name: Press
+        blocks:
+          - type: exercise
+            exercise: press
+      - id: hold
+        name: Hold
+        blocks:
+          - type: exercise
+            exercise: plank
+          - type: exercise
+            exercise: dip
+      - id: short
+        name: Short
+        blocks:
+          - type: exercise
+            exercise: dip
+    programs: []
+    """.trimIndent()

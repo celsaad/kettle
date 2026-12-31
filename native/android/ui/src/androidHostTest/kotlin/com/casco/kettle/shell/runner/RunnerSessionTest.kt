@@ -11,6 +11,7 @@ import com.casco.kettle.domain.RunnerRecovery
 import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.RunnerStep
 import com.casco.kettle.domain.Session
+import com.casco.kettle.domain.SessionEntry
 import com.casco.kettle.domain.SessionParams
 import com.casco.kettle.domain.Slot
 import com.casco.kettle.domain.SnapshotRead
@@ -291,6 +292,51 @@ class RunnerSessionTest {
         assertEquals(RunnerView.Idle, view)
         assertTrue(written.isEmpty())
         assertEquals(0, loop.scheduled)
+    }
+
+    /** The host stopped the loop with its timers for [ms], as an iPhone does its app's, and it runs again (#776). */
+    private fun RunnerSession.away(ms: Long) {
+        loop.dropPending()
+        loop.now += ms
+        catchUp()
+    }
+
+    @Test
+    fun `told the time after its loop stopped, goes on from where the clock is`() {
+        val session = session(planOf(PULLUPS))
+        session.begin()
+        loop.advanceBy(3000)
+        session.send(RunnerCommand.Advance((view as RunnerView.Running).snapshot.visit))
+        assertTrue(step is RunnerStep.Rest)
+
+        session.away(ms = 60_000)
+        assertTrue(step is RunnerStep.Rest)
+        assertEquals(1, loop.scheduled)
+        session.away(ms = 60_000)
+        assertTrue(step is RunnerStep.Reps)
+        val logged = written.last().entries.single() as SessionEntry.Reps
+        assertEquals(90.0, logged.sets.first().restTakenSec, 0.0)
+    }
+
+    @Test
+    fun `a count-in its loop stopped under starts the session on the way back`() {
+        val session = session()
+        session.begin()
+        loop.advanceBy(1000)
+        session.away(ms = 60_000)
+        assertEquals(isoInstant(loop.now), (view as RunnerView.Running).session.startedAt)
+    }
+
+    @Test
+    fun `told the time once finished, shows nothing again`() {
+        val session = session()
+        session.begin()
+        loop.advanceBy(3000)
+        session.send(RunnerCommand.Finish((view as RunnerView.Running).snapshot.visit))
+        session.backedUp(null)
+        val shown = views.size
+        session.away(ms = 60_000)
+        assertEquals(shown, views.size)
     }
 
     /** The launch's Resume (#307): [plan]'s session, as the service left it at T0, rebuilt [awayMs] later. */

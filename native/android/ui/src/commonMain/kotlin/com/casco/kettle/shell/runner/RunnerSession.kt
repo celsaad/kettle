@@ -172,6 +172,27 @@ class RunnerSession(
             }
         }
 
+    /**
+     * The host stopped this loop while the app was away, and it runs again (#776): the engine is told the time
+     * at once, since a timer set before the phone slept may not have counted the sleep. A count-in left
+     * part way goes on to its start, which is now.
+     */
+    fun catchUp() =
+        loop.post {
+            val current = state
+            when {
+                current == null -> {
+                    timer?.cancel()
+                    countInStep()
+                }
+
+                // Settled again, a finished session would show its completion over the Home Done went to.
+                !current.finished -> {
+                    apply(RunnerCommand.TimeUpdate(current.snapshot.visit))
+                }
+            }
+        }
+
     /** Settings wrote a new idle limit: the deadline is worked out again from it, or dropped for Off. */
     fun limitChanged() =
         loop.post {

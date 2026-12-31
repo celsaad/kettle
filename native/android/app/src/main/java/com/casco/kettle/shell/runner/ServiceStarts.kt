@@ -22,6 +22,10 @@ fun RunnerHost.open(
     anyway: Boolean = false,
 ) = open { ContextCompat.startForegroundService(context, RunnerService.startIntent(context, start, anyway)) }
 
+/** [RunnerControls] whose sessions [context] starts in the service. */
+internal fun runnerControls(context: Context): RunnerControls =
+    HostRunnerControls { start, anyway -> RunnerHost.open(context, start, anyway) }
+
 /** The prompt's Resume, in the service. From the visible prompt, as [open] is from the visible runner. */
 fun LaunchRecovery.resume(context: Context) = resume(Logcat) { context.startResume() }
 

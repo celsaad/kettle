@@ -145,8 +145,9 @@ jobs:
   # stays in the log (no `nowarn`), and an Xcode 27 failure moves this job to Xcode 26.4.1 on `macos-26`.
   ios:
     runs-on: xcode-27
-    # A hung simulator boot shouldn't hold a macOS runner for long.
-    timeout-minutes: 30
+    # A hung simulator boot shouldn't hold a macOS runner for long. Two of them boot here, and a slow Mac has
+    # taken 27 minutes over the first alone.
+    timeout-minutes: 50
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     defaults:
@@ -196,6 +197,18 @@ jobs:
           xcodebuild test -project Kettle.xcodeproj -scheme Kettle -derivedDataPath build
           -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -resultBundlePath build/launch.xcresult
 
+      # The same app, built above, on an iPad (#797): the rest of the UI tests upright, where the tabs are a rail,
+      # and every route on its side, where Library has its pane. One simulator at a time.
+      - name: Open it on an iPad
+        working-directory: native/ios
+        env:
+          TEST_RUNNER_ROUTE_CHECK: '1'
+          TEST_RUNNER_LANDSCAPE: '1'
+        run: |
+          xcrun simctl shutdown all
+          xcodebuild test-without-building -project Kettle.xcodeproj -scheme Kettle -derivedDataPath build \
+            -destination 'platform=iOS Simulator,name=iPad Pro 11-inch (M5)' -resultBundlePath build/ipad.xcresult
+
       - name: Upload reports
         if: failure()
         uses: actions/upload-artifact@v7
@@ -206,3 +219,4 @@ jobs:
             native/android/ui/build/reports/
             native/android/ios/build/reports/
             native/ios/build/launch.xcresult/
+            native/ios/build/ipad.xcresult/

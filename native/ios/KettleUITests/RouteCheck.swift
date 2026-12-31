@@ -1,8 +1,8 @@
 import XCTest
 
 /// `scripts/ios-route-check.sh`'s half in the simulator (#772): every route opened by its link, then left by the
-/// control its screen draws. Stops at the first step that shows another screen. Skipped in every other run, CI's
-/// included, for its length.
+/// control its screen draws. Stops at the first step that shows another screen. Skipped without `ROUTE_CHECK`, for its
+/// length: CI runs it on an iPad alone, on its side, where the panes are (#797).
 ///
 /// The words are English ones and the seed library's, so the app is started in English, and the install has to still
 /// hold the seed. The matrix describes today's routes: when one is added or changes how it presents, update it here
@@ -65,8 +65,13 @@ final class RouteCheck: XCTestCase {
     func testEveryRoute() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["ROUTE_CHECK"] == "1", "scripts/ios-route-check.sh runs it")
         continueAfterFailure = false
+        let landscape = ProcessInfo.processInfo.environment["LANDSCAPE"] == "1"
+        XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
         app.launchArguments = ["-AppleLanguages", "(en)"]
         app.launch()
+        let smallest = ProcessInfo.processInfo.environment["SMALLEST"] == "1" ? PadWindow(app) : nil
+        smallest?.shrink()
         for (index, step) in Self.steps.enumerated() {
             try take(step)
             guard waitUntil(step) else {
@@ -75,6 +80,8 @@ final class RouteCheck: XCTestCase {
             }
             print("STEP \(index + 1)  \(step)")
         }
+        smallest?.fill()
+        XCTAssertEqual(app.frame.width > app.frame.height, landscape, "The window isn't the way up it was asked for")
         print("STEPS \(Self.steps.count)")
     }
 
@@ -106,9 +113,17 @@ final class RouteCheck: XCTestCase {
         switch step {
         case let .open(_, words), let .tap(_, words): screen.has(words)
         // A tab's link closes whatever is over the tabs.
-        case let .tab(_, name): screen.has(name, selected: true) && !screen.has(Self.close)
+        case let .tab(_, name): shows(name, on: screen) && !screen.has(Self.close)
         case let .leave(_, gone, words): !screen.has(gone) && screen.has(words)
         }
+    }
+
+    /// Its tab or section selected. From 600pt wide Progress draws its two sections side by side, with none to select.
+    private func shows(_ name: String, on screen: XCUIElementSnapshot) -> Bool {
+        if screen.frame.width >= 600, ["Overview", "Sessions"].contains(name) {
+            return screen.has(name) && screen.has("Progress", selected: true)
+        }
+        return screen.has(name, selected: true)
     }
 
     /// Every name on screen, for a step that didn't land.

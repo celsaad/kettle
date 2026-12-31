@@ -156,12 +156,13 @@ internal fun TabLayer(
     Inert(covered) {
         CompositionLocalProvider(LocalReachable provides !covered) {
             // The tab screens pad only the status bar: the bar under them took the navigation bar's inset,
-            // so beside the rail the column takes it, or a tablet's taskbar would sit over their foot.
+            // so beside the rail the column takes it, or a tablet's taskbar would sit over their foot. Painted
+            // first: under an iPad's home indicator there is only the window, which is white.
             val foot =
                 if (bar) {
                     Modifier
                 } else {
-                    Modifier.windowInsetsPadding(
+                    Modifier.background(KettleTheme.colors.background).windowInsetsPadding(
                         WindowInsets.navigationBars.only(WindowInsetsSides.Bottom),
                     )
                 }

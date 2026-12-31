@@ -6,7 +6,7 @@
 > [Wayfinder: adaptive layouts for every window size](https://github.com/celsaad/kettle/issues/656),
 > and each section links the ticket that holds its reasoning. Where this file and a ticket disagree,
 > the ticket is the record and this file is the bug; where it and the code disagree, the build PRs
-> under "Build order" carry the reasoning. Its iPad section is M8's to build (#797).
+> under "Build order" carry the reasoning. Its iPad section was built in M8 (#797).
 
 **Why now.** The app targets SDK 37. From Android 16 the system ignores `screenOrientation`,
 `resizeableActivity` and aspect-ratio limits on any display whose shortest side is at least 600dp,
@@ -156,11 +156,14 @@ target iPad from the first TestFlight build, list it at the first App Store rele
 from the same script), declare every orientation on iPad with nothing opting out of resizing, and
 check the smallest window on the iPadOS 26 and 27 simulators.
 
-**Accepted by the M8 map on 2026-12-31**, to be built there:
+**Accepted by the M8 map on 2026-12-31**, and built there:
 [M8 Phase 2: Kettle on iPad, and ready for a foldable iPhone](https://github.com/celsaad/kettle/issues/797).
-The share sheet's popover anchor was already in. M8 adds a foldable iPhone to the same rules: a window
-that changes size as it opens, which the size groups and "A window that changes size" already cover,
-checked on its simulator once Xcode has one.
+The smallest window iPadOS 26 and 27 allow is 375 × 486pt, 6pt too tall for the short group. The shell is a
+phone's there, and the runner's own short room, which goes by what is left for the step, handles it
+(`StepLayout.kt`).
+
+**A foldable iPhone** keeps the same rules: a window that changes size as it opens, which the size groups and
+"A window that changes size" already cover. The iPhone Duo is 466 × 678pt closed and 669 × 951pt open.
 
 ## Build order
 

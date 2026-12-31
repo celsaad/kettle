@@ -318,6 +318,8 @@ class IosRunnerTest {
         runner.controls.send(RunnerCommand.Finish(running.snapshot.visit))
         until { RunnerHost.session == null }
         runner.controls.dismiss()
+        // The finish deletes left-at just after that, on the queue: not the copy put back here.
+        loop.settle()
         kept.forEach { (file, text) -> writeAtomically("$stateDir/$file", text) }
         writeAtomically("${paths.sessions}/$name", open)
 

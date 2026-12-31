@@ -153,10 +153,11 @@ final class RouteCheck: XCTestCase {
         let ask = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Open"].firstMatch
         let deadline = Date().addingTimeInterval(20)
         while Date() < deadline {
+            // iOS asks to notify once ever, over the first workout's count-in, and takes every tap until answered. Looked
+            // for first, since a step can land behind it.
+            if allow.exists { allow.tap() }
             if let screen = try? app.snapshot(), landed(step, on: screen) { return true }
             if ask.exists { ask.tap() }
-            // iOS asks to notify once ever, over the first workout's count-in, and takes every tap until answered.
-            if allow.exists { allow.tap() }
             usleep(200_000)
         }
         return false

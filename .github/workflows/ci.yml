@@ -205,7 +205,8 @@ jobs:
           :ios:compileKotlinIosArm64 :ios:compileKotlinIosSimulatorArm64 :ios:iosSimulatorArm64Test
 
       # Xcode calls Gradle back for the framework (`build-kit.sh`). The simulator is up before a test asks it for
-      # anything: the first one timed out on an iPad still settling.
+      # anything: the first one timed out on an iPad still settling. By its id, the last listed and so the newest
+      # iOS's, since the image has each on two versions and the boot and the tests have to mean the same one.
       - name: Build the app and open it on the simulator
         working-directory: native/ios
         env:
@@ -213,11 +214,12 @@ jobs:
           TEST_RUNNER_ROUTE_CHECK: ${{ matrix.route-check }}
           TEST_RUNNER_LANDSCAPE: ${{ matrix.route-check }}
         run: |
+          id="$(xcrun simctl list devices available | grep -F "    $SIMULATOR (" | grep -oE '[0-9A-F-]{36}' | tail -1)"
           xcodebuild build-for-testing -project Kettle.xcodeproj -scheme Kettle -derivedDataPath build \
-            -destination "platform=iOS Simulator,name=$SIMULATOR"
-          xcrun simctl bootstatus "$SIMULATOR" -b
+            -destination "platform=iOS Simulator,id=$id"
+          xcrun simctl bootstatus "$id" -b
           xcodebuild test-without-building -project Kettle.xcodeproj -scheme Kettle -derivedDataPath build \
-            -destination "platform=iOS Simulator,name=$SIMULATOR" -resultBundlePath build/ui-tests.xcresult
+            -destination "platform=iOS Simulator,id=$id" -resultBundlePath build/ui-tests.xcresult
 
       - name: Upload reports
         if: failure()

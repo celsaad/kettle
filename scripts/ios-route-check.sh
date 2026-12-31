@@ -5,7 +5,8 @@
 # that shows another screen, and says which.
 #
 # Run it by hand after touching navigation: CI runs it on an iPad on its side, and nowhere else. It only builds
-# and tests com.casco.kettle.dev in the simulator, which it shuts down again if it wasn't already running.
+# and tests com.casco.kettle.dev in the simulator, which it shuts down again if it wasn't already running. Each run
+# ends a workout, and so leaves a session in that simulator's log.
 #
 # Usage: scripts/ios-route-check.sh [--device <simulator name or id>] [--landscape] [--smallest]
 # The rail comes from 600pt wide and Library's pane from 840pt, so an iPad Pro 11-inch has one upright and both

@@ -54,34 +54,26 @@ object KettleApp {
         MutableSharedFlow<Tab>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     private val navigator = Navigator(onReselect = { tabReselects.tryEmit(it) })
-    private var restored = false
+    private val backStack = BackStackFile("${cachesDir()}/back-stack")
     private val opened = OpenedFiles(inbox = "${documentsDir()}/Inbox")
     private val sharedOpener = SharedOpener(navigator)
     private val services =
         IosAppServices(ShippedContent(BundleContent), ShareSheet(paths, exports = "${cachesDir()}/exports"), opened)
 
     /**
-     * The whole app: the tabs, what is stacked over them, and Kettle's own sheet (#763). [backStack] is what
-     * [backStack] said before iOS ended the process, or empty; what was typed on those screens is lost, as on
-     * Android.
+     * The whole app: the tabs, what is stacked over them, and Kettle's own sheet (#763).
+     * It opens on the screens iOS ended it on; what was typed there is lost, as on Android.
      */
-    fun viewController(backStack: String): UIViewController {
+    fun viewController(): UIViewController {
         // Before anything composes or reads a string.
         followResolvedLanguage()
         // So the seed and the repair overlap Compose's own start.
         gate.start()
-        // Before the first frame, and once: a second view in one process finds the navigator where it was.
-        if (!restored && backStack.isNotEmpty()) navigator.restore(backStack.split('\n'))
-        restored = true
+        // Before the first frame. A second view in one process finds the navigator where it was, and no file.
+        backStack.take()?.let(navigator::restore)
         sharedOpener.watch(scope)
         return ComposeUIViewController { App() }
     }
-
-    /**
-     * Where the reader is, for iOS to keep while Kettle is in the background. The screens' ids stay behind: they
-     * key what Compose saved for each, and on iOS none of that outlives the process.
-     */
-    fun backStack(): String = navigator.saved().joinToString("\n")
 
     /**
      * What iOS hands Kettle from outside: a file, which opens in Import's preview, held behind a running session
@@ -109,7 +101,9 @@ object KettleApp {
             // The cold start's read, and one on every return, as Android's `rereadOnStart`.
             LifecycleStartEffect(files) {
                 files.reread()
-                onStopOrDispose {}
+                // The screens' ids stay behind: they key what Compose saved for each, and here none of that
+                // outlives the process.
+                onStopOrDispose { backStack.keep(navigator.saved()) }
             }
             PinSystemScheme(files.preferences?.themePreference)
             val dark = rememberPreferredDarkTheme(paths.preferences, files.preferences, reread = navigator.barShown)

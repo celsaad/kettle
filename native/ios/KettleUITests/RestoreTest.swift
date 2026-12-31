@@ -10,7 +10,7 @@ final class RestoreTest: XCTestCase {
         XCTAssertTrue(shows(app, "YAML", within: 60), "Exercise detail didn't open")
         endInBackground(app)
 
-        app.launch()
+        app.activate()
         XCTAssertTrue(shows(app, "YAML", within: 30), "It didn't reopen on Exercise detail")
         endInBackground(app)
 
@@ -20,6 +20,7 @@ final class RestoreTest: XCTestCase {
         XCTAssertTrue(shows(app, "YAML", within: 10), "Settings didn't open over Exercise detail")
     }
 
+    /// Killed as iOS kills it, with no word to the app.
     private func endInBackground(_ app: XCUIApplication) {
         XCUIDevice.shared.press(.home)
         XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10) || app.state == .runningBackgroundSuspended)

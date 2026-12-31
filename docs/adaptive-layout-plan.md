@@ -1,12 +1,12 @@
 # Adaptive layouts — plan
 
-> **Built (map #656, PRs #691–#711); kept for its rationale and its device checks.** Kettle in
-> every window an Android device can give it: a foldable, a tablet in either orientation,
+> **Built (map #656, the PRs under "Build order"); kept for its rationale and its device checks.**
+> Kettle in every window an Android device can give it: a foldable, a tablet in either orientation,
 > split-screen, a desktop window. Every decision here was made on the map
 > [Wayfinder: adaptive layouts for every window size](https://github.com/celsaad/kettle/issues/656),
 > and each section links the ticket that holds its reasoning. Where this file and a ticket disagree,
 > the ticket is the record and this file is the bug; where it and the code disagree, the build PRs
-> under "Build order" carry the reasoning. The iPad section is the one part still open.
+> under "Build order" carry the reasoning. Its iPad section is M8's to build (#797).
 
 **Why now.** The app targets SDK 37. From Android 16 the system ignores `screenOrientation`,
 `resizeableActivity` and aspect-ratio limits on any display whose shortest side is at least 600dp,
@@ -125,16 +125,18 @@ never merged.
 
 ## Testing
 
-- **Robolectric at size qualifiers** (`w600dp`, `w840dp`, `h400dp`): each screen's test asserts the
-  layout it chooses. Each feature ticket brings its own.
-- **One crossing test of each kind:** a detail, an editor sheet, the runner, each asserting nothing
-  is lost when the size changes.
+- **Robolectric at each size group**, by size qualifier (`w600dp`, `w840dp`, `h400dp`) or a window
+  size the test sets: each screen's test asserts the layout it chooses. Each feature ticket brings its
+  own.
+- **A crossing test where the layout changes:** a detail (`ShellPaneTest`), Progress's sections
+  (`ProgressTabTest`) and the runner (`RunnerFitTest`), each asserting nothing is lost when the size
+  changes. Editor sheets have none, since they present the same at every size.
 - **`scripts/route-check.sh` runs at the foldable and tablet sizes** as well as the phone (`--size`).
   The short group is the phone's display cut to a split screen's height, since phones keep the
   portrait lock and never turn on their side (#687).
 - **A committed screenshot script**, `scripts/layout-shots.sh`, drives the `Resizable_API_37` AVD
-  through each size group and builds a contact sheet, from the runner prototype's `prototype-tools/`. Layout stays
-  a device check, as AGENTS.md says; this makes it a repeatable one.
+  through each size group and builds a contact sheet, from the runner prototype's `prototype-tools/`.
+  Layout stays a device check, as AGENTS.md says; this makes it a repeatable one.
 
 ## Store listings
 
@@ -147,17 +149,18 @@ never merged.
 ([How iPadOS 26 windowing treats a portrait-locked app](https://github.com/celsaad/kettle/issues/658),
 [Should Kettle be listed for iPad](https://github.com/celsaad/kettle/issues/662))
 
-Built under [Wayfinder: native M8, iOS to TestFlight](https://github.com/celsaad/kettle/issues/397),
+Owned by [Wayfinder: native M8, iOS to TestFlight](https://github.com/celsaad/kettle/issues/397),
 not here; this plan's layouts are what it inherits. Compose Multiplatform reports the window in points
 as dp with the same breakpoints, so the groups carry over unchanged. Decided, and proposed to that map:
 target iPad from the first TestFlight build, list it at the first App Store release (13" screenshots
 from the same script), declare every orientation on iPad with nothing opting out of resizing, and
 check the smallest window on the iPadOS 26 and 27 simulators.
 
-**Still a proposal.** It was put to the M8 map as a comment on #397 (2026-12-21), for that map to
-accept or reject, and neither has happened. Meanwhile M8 has built an iPhone-only app
-(`TARGETED_DEVICE_FAMILY = 1`, portrait only), and the map's body still lists iPad support as out of
-scope. Until the map decides, this section is #662's decision, not M8's plan.
+**Accepted by the M8 map on 2026-12-31**, to be built there:
+[M8 Phase 2: Kettle on iPad, and ready for a foldable iPhone](https://github.com/celsaad/kettle/issues/797).
+The share sheet's popover anchor was already in. M8 adds a foldable iPhone to the same rules: a window
+that changes size as it opens, which the size groups and "A window that changes size" already cover,
+checked on its simulator once Xcode has one.
 
 ## Build order
 

@@ -155,6 +155,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # A runner's first boot takes minutes, and the UI tests used to wait for all of them with nothing else to
+      # do. This only sets it going: it boots while Gradle compiles, and the step before the tests waits for it.
+      - name: Start booting the simulator
+        run: xcrun simctl boot 'iPhone 18 Pro'
+
       # As the Linux jobs: Gradle runs on 17. 21 is :app's test toolchain, unused by these tasks, kept so a
       # task added here that reaches :app finds it.
       - uses: actions/setup-java@v6
@@ -190,10 +195,20 @@ jobs:
           :ios:compileKotlinIosArm64 :ios:compileKotlinIosSimulatorArm64 :ios:iosSimulatorArm64Test
 
       # Xcode calls Gradle back for the framework (`build-kit.sh`).
-      - name: Build the app and open it on the simulator
+      - name: Build the app
         working-directory: native/ios
         run: >-
-          xcodebuild test -project Kettle.xcodeproj -scheme Kettle -derivedDataPath build
+          xcodebuild build-for-testing -project Kettle.xcodeproj -scheme Kettle -derivedDataPath build
+          -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
+
+      # Its own step, so the log says what the boot still costs.
+      - name: Wait for the simulator
+        run: xcrun simctl bootstatus 'iPhone 18 Pro'
+
+      - name: Run the app's UI tests
+        working-directory: native/ios
+        run: >-
+          xcodebuild test-without-building -project Kettle.xcodeproj -scheme Kettle -derivedDataPath build
           -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -resultBundlePath build/launch.xcresult
 
       - name: Upload reports

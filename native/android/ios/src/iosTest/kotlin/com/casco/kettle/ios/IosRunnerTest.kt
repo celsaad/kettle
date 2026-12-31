@@ -6,11 +6,13 @@ import com.casco.kettle.domain.RunnerStart
 import com.casco.kettle.domain.RunnerStep
 import com.casco.kettle.domain.SessionParams
 import com.casco.kettle.shell.files.StoragePaths
+import com.casco.kettle.shell.runner.AwayAlert
 import com.casco.kettle.shell.runner.LaunchRecovery
 import com.casco.kettle.shell.runner.Leave
 import com.casco.kettle.shell.runner.RecoveryState
 import com.casco.kettle.shell.runner.RunnerHost
 import com.casco.kettle.shell.runner.RunnerView
+import com.casco.kettle.shell.runner.StepEndTitle
 import com.casco.kettle.shell.runner.wallClock
 import com.casco.kettle.storage.listFileNames
 import com.casco.kettle.storage.readText
@@ -37,6 +39,7 @@ class IosRunnerTest {
     private val paths = StoragePaths(root)
     private val stateDir = "$root/runner"
     private val sounds = HeardSounds()
+    private val ahead = KeptAlerts()
 
     /** How much further on the runner's clock is than the queue's, as after a sleep. */
     @Volatile private var skippedMs = 0L
@@ -44,7 +47,7 @@ class IosRunnerTest {
     private val runner = runner()
 
     private fun runner() =
-        IosRunner(paths, stateDir, QueueLoop(), sounds, QueueLoop(), monotonicMs = { wallClock() + skippedMs })
+        IosRunner(paths, stateDir, QueueLoop(), sounds, QueueLoop(), ahead) { wallClock() + skippedMs }
 
     private val running get() = assertIs<RunnerView.Running>(RunnerHost.view.value)
 
@@ -128,7 +131,7 @@ class IosRunnerTest {
         sounds.heard.clear()
 
         runner.left()
-        val file = listFileNames(stateDir).single()
+        val file = listFileNames(stateDir).single { it.endsWith(".json") }
         assertTrue("\"stepIndex\":1" in readText("$stateDir/$file"), "The state file isn't at the rest")
         skippedMs += 600_000
         runner.returned()
@@ -203,7 +206,7 @@ class IosRunnerTest {
         until { running.snapshot.step is RunnerStep.Rest }
         runner.left()
         // As a new process finds it: the files, and nothing running.
-        val file = listFileNames(stateDir).single()
+        val file = listFileNames(stateDir).single { it.endsWith(".json") }
         val state = readText("$stateDir/$file")
         val written = listFileNames(paths.sessions).single()
         val session = readText("${paths.sessions}/$written")
@@ -241,6 +244,68 @@ class IosRunnerTest {
         runner.recoverAtLaunch()
         val values = NSURL.fileURLWithPath(stateDir).resourceValuesForKeys(listOf(NSURLIsExcludedFromBackupKey), null)
         assertEquals(true, values?.get(NSURLIsExcludedFromBackupKey))
+    }
+
+    /** With the limit at its default, 30 minutes. */
+    @Test
+    fun `what is ahead is handed over on leaving and taken back on return`() {
+        start()
+        assertEquals(emptyList(), ahead.waiting)
+        log()
+        until { running.snapshot.step is RunnerStep.Rest }
+        runner.left()
+        assertEquals(listOf(StepEndTitle.REST, null), ahead.waiting.map { it.step?.title })
+        assertEquals(60.0, (ahead.waiting.first().at - ahead.now) / 1000.0, 1.0)
+        assertTrue("left-at" in listFileNames(stateDir))
+        runner.returned()
+        assertEquals(emptyList(), ahead.waiting)
+        until { "left-at" !in listFileNames(stateDir) }
+    }
+
+    @Test
+    fun `a workout left past the limit has ended by the return`() {
+        start()
+        runner.left()
+        skippedMs += 31 * 60_000
+        runner.returned()
+        until { RunnerHost.view.value is RunnerView.Completed }
+        assertTrue("ended_at" in session(), session())
+        until { listFileNames(stateDir).isEmpty() }
+    }
+
+    @Test
+    fun `finishing takes back what is ahead`() {
+        start()
+        val cleared = ahead.cleared
+        runner.controls.send(RunnerCommand.Finish(running.snapshot.visit))
+        until { ahead.cleared > cleared }
+    }
+
+    @Test
+    fun `a launch takes back what a dead process scheduled`() {
+        runner.recoverAtLaunch()
+        assertEquals(1, ahead.cleared)
+    }
+
+    private class KeptAlerts : AheadAlerts {
+        @Volatile var waiting = emptyList<AwayAlert>()
+
+        @Volatile var now = 0L
+
+        @Volatile var cleared = 0
+
+        override fun schedule(
+            alerts: List<AwayAlert>,
+            now: Long,
+        ) {
+            waiting = alerts
+            this.now = now
+        }
+
+        override fun clear() {
+            waiting = emptyList()
+            cleared++
+        }
     }
 
     private fun session() = readText("${paths.sessions}/${listFileNames(paths.sessions).single()}")

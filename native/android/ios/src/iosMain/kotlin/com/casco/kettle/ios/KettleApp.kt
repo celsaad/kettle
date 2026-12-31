@@ -37,11 +37,14 @@ import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSSearchPathDirectory
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSURL
+import platform.Foundation.NSUserDefaults
 import platform.Foundation.NSUserDomainMask
 import platform.UIKit.UIApplicationDidEnterBackgroundNotification
 import platform.UIKit.UIApplicationWillEnterForegroundNotification
 import platform.UIKit.UIUserInterfaceStyle
 import platform.UIKit.UIViewController
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * All that Swift sees of Kettle: the one view controller it shows. The process's one shell, as
@@ -66,8 +69,15 @@ object KettleApp {
     private val sharedOpener = SharedOpener(navigator)
     private val runner =
         QueueLoop().let { soundsLoop ->
-            val sounds = SessionCues(soundsLoop) { DiskFiles(paths).preferences()?.sessionSounds ?: true }
-            IosRunner(paths, "${folder(NSApplicationSupportDirectory)}/runner", QueueLoop(), sounds, soundsLoop)
+            val soundsOn = { DiskFiles(paths).preferences()?.sessionSounds ?: true }
+            IosRunner(
+                paths,
+                "${folder(NSApplicationSupportDirectory)}/runner",
+                QueueLoop(),
+                SessionCues(soundsLoop, soundsOn),
+                soundsLoop,
+                LockedAlerts(soundsOn),
+            )
         }
     private val services =
         IosAppServices(ShippedContent(BundleContent), ShareSheet(paths, exports = "${cachesDir()}/exports"), opened)
@@ -92,6 +102,7 @@ object KettleApp {
         LibraryAdopt.adoptTargetWeight = { id, kg -> DiskFiles(paths).adoptTargetWeight(id, kg) }
         LibraryAdopt.onLibraryWritten = files::libraryWritten
         RunnerHost.onSessionWritten = files::sessionWritten
+        takeCheckLimit()
         runner.recoverAtLaunch()
         listen(UIApplicationDidEnterBackgroundNotification, runner::left)
         listen(UIApplicationWillEnterForegroundNotification, runner::returned)
@@ -153,6 +164,16 @@ private fun PinSystemScheme(preference: ThemePreference?) {
                 ThemePreference.SYSTEM, null -> UIUserInterfaceStyle.UIUserInterfaceStyleUnspecified
             }
     }
+}
+
+/**
+ * `scripts/ios-session-check.sh`'s limit for a forgotten session, in seconds over Settings' minutes, as the
+ * launch argument `-idleSeconds`. In a debug build only, as Android's is (#744).
+ */
+@OptIn(ExperimentalNativeApi::class)
+private fun takeCheckLimit() {
+    val seconds = NSUserDefaults.standardUserDefaults.integerForKey("idleSeconds")
+    if (Platform.isDebugBinary && seconds > 0) RunnerHost.idleLimitOverrideMs = seconds.seconds.inWholeMilliseconds
 }
 
 /** Heard before the call that posts it returns, so there is no app left to freeze before it is dealt with. */

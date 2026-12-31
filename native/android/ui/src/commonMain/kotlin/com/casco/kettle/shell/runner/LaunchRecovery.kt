@@ -36,16 +36,21 @@ object LaunchRecovery {
      * goes up, after [clearAfterDeath] has cleared what the dead process left behind. With a session
      * alive, or a prompt already up or resuming, there's nothing to ask or clear: the runner attaches, or
      * the prompt carries on, and on Android a clear would stop the service doing the work.
+     *
+     * One that [ended] says was over by then isn't asked about: iOS ends a forgotten session here (#777), having
+     * had nothing running to end it.
      */
     fun recoverAtLaunch(
         stateDir: String,
         sessionsDir: String,
         log: ShellLog,
+        ended: (FoundRecovery) -> Boolean = { false },
         clearAfterDeath: () -> Unit,
     ) {
         if (RunnerHost.session != null || RunnerHost.active != null || recoveries.value != null) return
         clearAfterDeath()
-        findRunnerRecovery(stateDir, sessionsDir, log)?.let(::ask)
+        // One ended here is finished, so it isn't found again.
+        generateSequence { findRunnerRecovery(stateDir, sessionsDir, log) }.firstOrNull { !ended(it) }?.let(::ask)
     }
 
     /** Puts up the prompt for [found], which the launch found with no session running. */

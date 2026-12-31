@@ -56,6 +56,9 @@ final class RunnerTest: XCTestCase {
     private func start() throws {
         app.launchArguments = ["-AppleLanguages", "(en)"]
         app.open(try XCTUnwrap(URL(string: "kettle://session?workoutId=foundations-push")))
+        // iOS asks once ever, over the first count-in, and its question takes every tap until it is answered.
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"].firstMatch
+        if allow.waitForExistence(timeout: 5) { allow.tap() }
         // The count-in has an End too, which leaves it unasked.
         XCTAssertTrue(app.buttons["Log set"].firstMatch.waitForExistence(timeout: 60), "The workout didn't start")
     }

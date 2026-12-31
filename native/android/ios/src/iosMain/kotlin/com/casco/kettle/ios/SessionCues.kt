@@ -53,9 +53,11 @@ internal class CuesApart(
 
     override fun play(cue: RunnerCue) {
         val due = monotonicMs()
+        val late = { monotonicMs() - due > LATE_MS }
         loop.post {
-            cues.ready()
-            if (monotonicMs() - due > LATE_MS) logCue(cue, "late") else cues.play(cue)
+            // Before asking for the speaker too, or a backlog would each wait on it in turn.
+            if (!late()) cues.ready()
+            if (late()) logCue(cue, "late") else cues.play(cue)
         }
     }
 }

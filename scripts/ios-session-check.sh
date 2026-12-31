@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs the iPhone runner's repeatable checks in the simulator, unattended (#776): session-check.sh's twin.
 # Leaving the count-in, the cues' cadence, sounds off, process death on a set and on a rest with Resume and
-# with Finish, and a rest that runs out while the app is away. Each check prints PASS or FAIL. The sessions are
+# with Finish, a rest that runs out while the app is away, the alerts iOS shows for a workout left alone, and a
+# forgotten one ending past its limit (seconds, by a debug-only launch argument), the app closed too. Each check prints PASS or FAIL. The sessions are
 # driven, and their files read, by native/ios/KettleUITests/SessionCheck.swift; the cues are read here, from
 # the lines a debug build logs for each.
 #
@@ -10,9 +11,10 @@
 # is shut down again if it wasn't already running.
 #
 # What a simulator can't show is by hand on a phone: it never freezes an app that is off screen, so the time
-# asleep, a call, the ringer on silent and the haptic are not checked here.
+# asleep, a call, the ringer on silent, the haptic and an alert's own sound are not checked here. The alerts need
+# Kettle's permission in that simulator: the run answers iOS's question with Allow, but can't undo an earlier No.
 #
-# About three minutes, most of them the workouts' own time. Nothing heavy alongside: it times the cues.
+# About four minutes, most of them the workouts' own time. Nothing heavy alongside: it times the cues.
 #
 # Usage: scripts/ios-session-check.sh [--device <simulator name>]
 # Not -e: a check that fails says so and the run goes on; the setup's steps exit themselves.

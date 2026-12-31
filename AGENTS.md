@@ -154,7 +154,7 @@ mistake here that cannot be fixed for anyone who has already installed it.
   its settings in `.xcconfig` files and never in the project. Its Swift only opens the app; the rest of iOS's
   side is Kotlin, in `native/android`'s `:ios`, `:app`'s counterpart: the services the screens ask for
   (`IosServices.kt`), the runner's host (`IosRunner.kt`, whose engine stops with the app and catches up on the
-  way back, since iOS lets no workout app run on locked), and the one object Swift sees (`KettleApp`). A build
+  way back, since iOS lets no workout app run on locked, its alerts handed to iOS as the app leaves), and the one object Swift sees (`KettleApp`). A build
   phase runs Gradle for the framework (`build-kit.sh`). A service the platform lacks is a null the screen reads
   (`AppServices.tips`), never a check for iOS. Its UI tests are
   `xcodebuild test -project native/ios/Kettle.xcodeproj -scheme Kettle -destination

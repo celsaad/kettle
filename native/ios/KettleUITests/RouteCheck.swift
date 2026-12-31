@@ -60,6 +60,7 @@ final class RouteCheck: XCTestCase {
         ]
 
     private let app = XCUIApplication()
+    private let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"].firstMatch
 
     func testEveryRoute() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["ROUTE_CHECK"] == "1", "scripts/ios-route-check.sh runs it")
@@ -81,7 +82,10 @@ final class RouteCheck: XCTestCase {
         switch step {
         case let .open(path, _), let .tab(path, _): try follow(path)
         case let .tap(name, _): tap(name)
-        case let .leave(control, _, _): tap(control)
+        case let .leave(control, _, _):
+            // iOS asks to notify once ever, over the first workout's count-in, and takes every tap until answered.
+            if control == "End", allow.waitForExistence(timeout: 2) { allow.tap() }
+            tap(control)
         }
     }
 

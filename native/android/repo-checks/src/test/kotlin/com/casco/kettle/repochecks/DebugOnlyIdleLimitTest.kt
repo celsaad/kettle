@@ -10,6 +10,9 @@ import java.io.File
  * in every build, so a release build ending a user's session after 20 seconds is one stray assignment
  * away. Only `src/debug`, where the RunnerCommandReceiver lives and which no release build compiles, may
  * assign it, and a test may too, as tests never ship. The declaration may start it at null, and only null.
+ *
+ * Kotlin/Native has no debug source set, so `:ios` has one line that may (#777), and only with
+ * `Platform.isDebugBinary`, false in a release framework, asked first on that same line.
  */
 class DebugOnlyIdleLimitTest {
     private val app = File(repoRoot, "native/android/app/src")
@@ -23,10 +26,15 @@ class DebugOnlyIdleLimitTest {
     /** The one write a shipping file may hold: the declaration starting at null. */
     private val declaration = Regex("""var idleLimitOverrideMs: Long\? = null\s*$""")
 
+    /** `:ios`'s, in KettleApp.kt. */
+    private val debugBinaryOnly =
+        Regex("""^\s*if \(Platform\.isDebugBinary && [^|]*\) RunnerHost\.idleLimitOverrideMs = """)
+
     private fun writes(file: File) =
         file.readLines().filter {
             write.containsMatchIn(it) &&
-                !declaration.containsMatchIn(it)
+                !declaration.containsMatchIn(it) &&
+                !(file.name == "KettleApp.kt" && debugBinaryOnly.containsMatchIn(it))
         }
 
     /** `debug`, and the suites: `test`, `androidHostTest`, `iosTest` and their like. */

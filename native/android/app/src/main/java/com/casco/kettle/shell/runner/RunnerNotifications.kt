@@ -12,36 +12,11 @@ import com.casco.kettle.shell.R
 import com.casco.kettle.shell.i18n.Strings
 import com.casco.kettle.ui.res.Res
 import com.casco.kettle.ui.res.session_notification_cuesChannel
-import com.casco.kettle.ui.res.session_notification_holdTitle
-import com.casco.kettle.ui.res.session_notification_idleEndBody
-import com.casco.kettle.ui.res.session_notification_idleEndTitle
-import com.casco.kettle.ui.res.session_notification_intervalTitle
 import com.casco.kettle.ui.res.session_notification_ongoingChannel
-import com.casco.kettle.ui.res.session_notification_restTitle
-import com.casco.kettle.ui.res.session_notification_timeUpTitle
-import com.casco.kettle.ui.res.session_notification_workoutComplete
 
 // The runner's two notifications (#296): the ongoing one the foreground service has to show, and the
 // alert posted when a step ends by itself while the runner isn't on screen. Local only: nothing here
 // transmits (AGENTS.md → "Platform constraints").
-
-fun alertTitle(
-    strings: Strings,
-    title: StepEndTitle,
-): String =
-    strings.getString(
-        when (title) {
-            StepEndTitle.REST -> Res.string.session_notification_restTitle
-            StepEndTitle.HOLD -> Res.string.session_notification_holdTitle
-            StepEndTitle.INTERVAL -> Res.string.session_notification_intervalTitle
-            StepEndTitle.TIME_UP -> Res.string.session_notification_timeUpTitle
-        },
-    )
-
-fun alertBody(
-    strings: Strings,
-    alert: StepEndAlert,
-): String = alert.nextName ?: strings.getString(Res.string.session_notification_workoutComplete)
 
 /** The ongoing notification, built from [content]. Tapping it reopens the runner, attached ([open]). */
 fun ongoingNotification(
@@ -135,10 +110,10 @@ fun idleEndNotification(
         .Builder(context, CUES_CHANNEL)
         .setSmallIcon(R.drawable.notification_icon)
         .setColor(ContextCompat.getColor(context, R.color.notification_icon_color))
-        .setContentTitle(Strings().getString(Res.string.session_notification_idleEndTitle))
-        .setContentText(Strings().getString(Res.string.session_notification_idleEndBody))
+        .setContentTitle(idleEndTitle(Strings()))
+        .setContentText(idleEndBody(Strings()))
         .setStyle(
-            NotificationCompat.BigTextStyle().bigText(Strings().getString(Res.string.session_notification_idleEndBody)),
+            NotificationCompat.BigTextStyle().bigText(idleEndBody(Strings())),
         ).setContentIntent(open)
         .setAutoCancel(true)
         .setSilent(true)

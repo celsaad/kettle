@@ -40,10 +40,10 @@ object RunnerHost {
     @Volatile private var runnerVisible = false
 
     /**
-     * A forgotten session's limit in ms, over Settings' minutes, while set: only the debug build's
-     * RunnerCommandReceiver sets it, for session-check's check of the idle end (#744), so that check takes
-     * seconds rather than a real 15 minutes. Held in memory, so a process death clears it. Null in a
-     * release build, which has no receiver to set it.
+     * A forgotten session's limit in ms, over Settings' minutes, while set: only a debug build
+     * sets it, Android's RunnerCommandReceiver or the iPhone app's `-idleSeconds`, for the session checks'
+     * check of the idle end (#744), so that check takes seconds rather than a real 15 minutes. Held in
+     * memory, so a process death clears it. Null in a release build, where nothing sets it.
      */
     @Volatile var idleLimitOverrideMs: Long? = null
 

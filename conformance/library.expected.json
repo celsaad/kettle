@@ -5988,5 +5988,10 @@
   "aliases-past-limit": {
     "ok": false,
     "kind": "invalidYaml"
+  },
+  "aliases-multiplied-through-known-keys": {
+    "ok": false,
+    "kind": "schemaMismatch",
+    "paths": ["(root)"]
   }
 }

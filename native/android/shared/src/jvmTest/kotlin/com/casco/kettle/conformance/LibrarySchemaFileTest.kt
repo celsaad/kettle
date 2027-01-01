@@ -162,6 +162,7 @@ class LibrarySchemaFileTest {
             "slot-rule-across-programs" to "a day unique within its week looks across the list",
             "override-naming-both-targets" to "exactly one of exercise and block is statable (oneOf), not stated",
             "override-naming-no-target" to "exactly one of exercise and block is statable (oneOf), not stated",
+            "aliases-multiplied-through-known-keys" to "how much aliases stand for is the loader's to count",
         )
 
     /**

@@ -31,7 +31,7 @@ import platform.posix.unlink
  * JVM's `readText` decodes it with replacement characters. [decodeToString] does what the JVM does, so
  * a damaged file reads the same on both and the parser, not the reader, is what refuses it.
  */
-actual fun readText(path: String): String {
+internal actual fun readWhole(path: String): String {
     val fd = open(path, O_RDONLY)
     if (fd < 0) throw refusal(path)
     return try {

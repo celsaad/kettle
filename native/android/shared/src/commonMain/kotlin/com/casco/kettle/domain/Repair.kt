@@ -17,10 +17,13 @@ package com.casco.kettle.domain
  *
  * Null too for a file whose tree is past writing back ([isWritable], [dumpLoadedYaml]), which the caller sets aside.
  */
-fun repairLibrary(text: String): LibraryRepair? {
+fun repairLibrary(text: String): LibraryRepair? =
     // A syntax error, not an out-of-range value, leaves no document to walk.
-    var document = (loadYaml(text) as? YamlLoad.Loaded)?.value
-    val reader = SchemaReader()
+    (loadYaml(text) as? YamlLoad.Loaded)?.let(::repairLoaded)
+
+private fun repairLoaded(loaded: YamlLoad.Loaded): LibraryRepair? {
+    var document = loaded.value
+    val reader = loaded.reader()
     val nothingToRepair = document == null || reader.result(reader.library(document)) is ParseResult.Ok
     // Before the clamps too, not only the dump: each copies the maps on its way down, unknown keys
     // included, so an exercise repaired at every alias to it is a whole copy at each.

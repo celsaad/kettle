@@ -1,7 +1,6 @@
 package com.casco.kettle.storage
 
 import com.casco.kettle.domain.Library
-import com.casco.kettle.domain.MAX_YAML_CODE_POINTS
 import com.casco.kettle.domain.ParseResult
 import com.casco.kettle.domain.Slot
 import com.casco.kettle.domain.isoInstant
@@ -21,8 +20,9 @@ sealed interface PreparedLibrary {
 
     /**
      * Values past the ceilings clamped back, and slots the slot rule refuses labelled (#461), then saved,
-     * keeping everything else. [why] is the refusal. [sessionsMoved] logged sessions followed their
-     * relabelled slot, and [sessionsNotMoved] couldn't be written, keeping their old pair.
+     * keeping everything else. [why] is the refusal, with none of the file's text, since it is logged.
+     * [sessionsMoved] logged sessions followed their relabelled slot, and [sessionsNotMoved] couldn't be
+     * written, keeping their old pair.
      */
     data class Repaired(
         val why: String,
@@ -32,7 +32,7 @@ sealed interface PreparedLibrary {
 
     /**
      * Beyond repair: moved to the path [quarantined] and replaced with the seed. [quarantined] is null
-     * where the rescue itself failed, which doesn't stop the reseed. [why] is the refusal.
+     * where the rescue itself failed, which doesn't stop the reseed. [why] is as in [Repaired].
      */
     data class Reseeded(
         val why: String,
@@ -67,7 +67,7 @@ fun prepareLibrary(
     // A file this large can't be under the parser's cap, since no code point takes more than four bytes,
     // so it is set aside unread: read whole, it could exhaust the heap first, crashing every launch.
     val bytes = fileSize(path)
-    if (bytes > MAX_LIBRARY_BYTES) {
+    if (bytes > MAX_FILE_BYTES) {
         val aside = setAside(path, now())
         writeLibraryFile(path, seed())
         return PreparedLibrary.Reseeded("tooLarge: $bytes bytes", aside)
@@ -138,13 +138,32 @@ private fun carrySessions(
     return moved.size - failed to failed
 }
 
-/** Why the parser refuses [text], as RN's log line spelled it, or null where it reads. */
+/**
+ * Why the parser refuses [text], or null where it reads. For the device's log, so it says what kind of
+ * refusal and where, and quotes nothing: the parser's own message shows the line, a user's notes included.
+ */
 private fun refusalOf(text: String): String? =
     when (val result = parseLibraryYaml(text)) {
         is ParseResult.Ok -> null
-        is ParseResult.InvalidYaml -> "invalidYaml: ${result.detail}"
-        is ParseResult.SchemaMismatch -> "schemaMismatch: ${result.detail}"
+        is ParseResult.InvalidYaml -> "invalidYaml" + placeOf(result)
+        is ParseResult.SchemaMismatch -> "schemaMismatch: ${refusedFields(result.paths)}"
     }
+
+private fun placeOf(refusal: ParseResult.InvalidYaml): String =
+    refusal.at?.let { " at line ${it.line}, column ${it.column}" }.orEmpty()
+
+/**
+ * The first of [paths] and how many more. Every key in a path is the schema's own but an override's, which
+ * is whatever the file spelled, so the path stops before it.
+ */
+private fun refusedFields(paths: List<String>): String {
+    val shown = paths.map { it.replace(OVERRIDE_KEY, "$1") }.distinct()
+    val more = shown.size - LOGGED_PATHS
+    return shown.take(LOGGED_PATHS).joinToString() + if (more > 0) " and $more more" else ""
+}
+
+private val OVERRIDE_KEY = Regex("""^(programs\.\d+\.weeks\.\d+\.overrides\.\d+\.config)\.[\s\S]*""")
+private const val LOGGED_PATHS = 5
 
 /**
  * The file at [path] moved to the quarantine's name, or null where the disk refused, which the reseed
@@ -173,9 +192,6 @@ private fun quarantineName(
     val stamp = isoInstant(at.toEpochMilliseconds()).replace(':', '-').replace('.', '-')
     return path.dropLast(path.substringAfterLast('/').length) + "exercises.invalid-$stamp.yaml"
 }
-
-/** The most bytes a file within [MAX_YAML_CODE_POINTS] can take as UTF-8. */
-private const val MAX_LIBRARY_BYTES = 4L * MAX_YAML_CODE_POINTS
 
 /** [text] beside [path], or null where the disk refused, which the reseed goes on without. */
 private fun quarantine(

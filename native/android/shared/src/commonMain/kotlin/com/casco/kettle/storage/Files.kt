@@ -1,14 +1,27 @@
 package com.casco.kettle.storage
 
+import com.casco.kettle.domain.MAX_YAML_CODE_POINTS
+
 // The file layer's platform side (#368, #767): what the reads and writes in this package need from a
 // disk, over plain `/`-separated `String` paths, so the rest is common code. No Okio: neither it nor
 // kotlinx-io syncs a file on Apple, so the atomic write stays hand-written either way (#402).
 
 /**
  * The file's text as UTF-8, bytes that aren't decoded as replacement characters. Throws [IOException]
- * where it is missing or can't be read.
+ * where it is missing or can't be read, and [FileTooLargeException] past [MAX_FILE_BYTES], unread: whole, it
+ * could exhaust the heap, which iOS can't catch, and a file read at launch would end every launch.
  */
-expect fun readText(path: String): String
+fun readText(path: String): String {
+    val bytes = fileSize(path)
+    if (bytes > MAX_FILE_BYTES) throw FileTooLargeException(path, bytes)
+    return readWhole(path)
+}
+
+/** The most bytes a file the parser takes ([MAX_YAML_CODE_POINTS]) can hold: no code point is more than four. */
+internal const val MAX_FILE_BYTES = 4L * MAX_YAML_CODE_POINTS
+
+/** [readText], whatever the file's size. */
+internal expect fun readWhole(path: String): String
 
 /** [readText], or null where it is missing or can't be read. */
 internal fun readTextOrNull(path: String): String? =

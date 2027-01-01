@@ -21,8 +21,7 @@ fun readSessionLog(dir: String): SessionLog {
     val names = listFileNames(dir).filter { it.endsWith(".yaml") }
     for (name in names.sorted()) {
         // Deleted since the listing: gone from the log, as the next read would find it.
-        val text = readTextOrNull("$dir/$name") ?: continue
-        when (val result = parseSessionYaml(text)) {
+        when (val result = parsedOrNull("$dir/$name", ::parseSessionYaml) ?: continue) {
             is ParseResult.Ok -> read += name to result.value
             is ParseResult.InvalidYaml -> errors += SessionFileError.InvalidYaml.line(name, result.detail)
             is ParseResult.SchemaMismatch -> errors += SessionFileError.SchemaMismatch.line(name, result.detail)
@@ -32,11 +31,38 @@ fun readSessionLog(dir: String): SessionLog {
     return SessionLog(sorted.map { it.second }, errors, sorted.map { it.first })
 }
 
+/**
+ * The file at [path] through [parse]. One past the most a read takes is refused as one past the parser's
+ * cap is, and never read. Throws [IOException] where it is missing or can't be read.
+ */
+private fun <T> parsed(
+    path: String,
+    parse: (String) -> ParseResult<T>,
+): ParseResult<T> {
+    val text =
+        try {
+            readText(path)
+        } catch (tooLarge: FileTooLargeException) {
+            return ParseResult.InvalidYaml("${tooLarge.bytes} bytes is more than Kettle reads")
+        }
+    return parse(text)
+}
+
+/** [parsed], or null where the file is missing or can't be read. */
+private fun <T> parsedOrNull(
+    path: String,
+    parse: (String) -> ParseResult<T>,
+): ParseResult<T>? =
+    try {
+        parsed(path, parse)
+    } catch (_: IOException) {
+        null
+    }
+
 /** The session file at [path] as the recovery at launch reads it (#307), with when it was last written. */
 fun readSessionFile(path: String): SessionFile {
     if (!fileExists(path)) return SessionFile.Absent
-    val parsed = readTextOrNull(path)?.let(::parseSessionYaml)
-    return when (parsed) {
+    return when (val parsed = parsedOrNull(path, ::parseSessionYaml)) {
         null -> SessionFile.Unreadable
         is ParseResult.Ok -> SessionFile.Read(parsed.value, fileModifiedAt(path))
         else -> SessionFile.Corrupt
@@ -48,10 +74,7 @@ fun readSessionFile(path: String): SessionFile {
  * [prepareLibrary] seeds a missing file and repairs or reseeds an unreadable one at launch, so null is
  * rare past it.
  */
-fun readLibrary(path: String): Library? {
-    val text = readTextOrNull(path) ?: return null
-    return (parseLibraryYaml(text) as? ParseResult.Ok)?.value
-}
+fun readLibrary(path: String): Library? = (parsedOrNull(path, ::parseLibraryYaml) as? ParseResult.Ok)?.value
 
 /**
  * The library in the file at [path] for a change to it (#610): null where the file isn't there or
@@ -61,7 +84,7 @@ fun readLibrary(path: String): Library? {
  * older.
  */
 fun readLibraryToChange(path: String): Library? =
-    if (!fileExists(path)) null else (parseLibraryYaml(readText(path)) as? ParseResult.Ok)?.value
+    if (!fileExists(path)) null else (parsed(path, ::parseLibraryYaml) as? ParseResult.Ok)?.value
 
 /**
  * `preferences.json`, or null where there is none or RN would refuse it. RN writes it only once a

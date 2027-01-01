@@ -151,6 +151,24 @@ class PrepareLibraryTest : TempDirTest() {
         assertEquals("exercises: [unclosed", prepared.quarantined?.let(::readText))
     }
 
+    // Logged, and the parser's own message shows the line it stopped at.
+    @Test
+    fun `says why a library was refused without quoting it`() {
+        file.writeText(libraryWith(5, "notes: @my sore knee\n"))
+        assertEquals("invalidYaml at line 9, column 8", (prepare() as PreparedLibrary.Reseeded).why)
+
+        val override = "{ exercise: bench, config: { my sore knee: [] } }"
+        val week = "{ week: 1, workout: w, overrides: [$override, $override] }"
+        file.writeText(
+            "version: 1\nexercises: [1, 2, 3, 4]\nworkouts: []\nprograms: [{ id: p, name: P, weeks: [$week] }]\n",
+        )
+        assertEquals(
+            "schemaMismatch: exercises.0, exercises.1, exercises.2, exercises.3, " +
+                "programs.0.weeks.0.overrides.0.config and 1 more",
+            (prepare() as PreparedLibrary.Reseeded).why,
+        )
+    }
+
     @Test
     fun `still reseeds when the rescue itself fails`() {
         file.writeText("exercises: [unclosed")

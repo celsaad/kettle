@@ -137,11 +137,9 @@ private fun SchemaReader.override(
  * is lost doing it.
  */
 private val overrideConfig: Read<Map<String, OverrideValue>> = { value, path ->
-    if (value !is Map<*, *>) {
-        refuse(path, "expected a mapping")
-    } else {
+    mapping(value, path)?.let { patch ->
         val entries =
-            value.entries.map { (key, item) ->
+            patch.entries.map { (key, item) ->
                 val name = jsKey(key)
                 name to overrideValue(item, path + name)
             }

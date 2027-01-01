@@ -25,6 +25,8 @@ here, next to what it describes.
 - **Closing an editor with unsaved changes asks first**, for exercises, workouts, programs and past
   sessions. The ×, back and dragging the sheet down used to drop what you'd typed without a word. Now you
   can keep editing, with everything as you left it, or discard the changes (#766).
+- **Your notes stay out of the phone's system log.** When Kettle couldn't read your library and set it
+  aside, its log line quoted the part it stopped at. Now it says only where that was (#774).
 
 ---
 

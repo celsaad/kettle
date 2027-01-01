@@ -12,9 +12,14 @@ sealed interface ParseResult<out T> {
         val value: T,
     ) : ParseResult<T>
 
-    /** Not YAML the loader accepts: a syntax error, a duplicate key, too many aliases, no document. */
+    /**
+     * Not YAML the loader accepts: a syntax error, a duplicate key, too many aliases, no document. [detail]
+     * can quote the file, so it is for its owner's screen and never a log, which gets [at], where the
+     * loader knows it.
+     */
     data class InvalidYaml(
         val detail: String,
+        val at: TextPosition? = null,
     ) : ParseResult<Nothing>
 
     /**
@@ -27,6 +32,12 @@ sealed interface ParseResult<out T> {
     ) : ParseResult<Nothing>
 }
 
+/** A place in a file, both counted from 1, as an editor does. */
+data class TextPosition(
+    val line: Int,
+    val column: Int,
+)
+
 /**
  * Loads [text] and hands the tree to [read], the file's schema. The schema reports every refused
  * field rather than stopping at the first, so the paths are the whole list, as zod's are.
@@ -37,11 +48,11 @@ internal fun <T : Any> parseYaml(
 ): ParseResult<T> =
     when (val loaded = loadYaml(text)) {
         is YamlLoad.Invalid -> {
-            ParseResult.InvalidYaml(loaded.detail)
+            ParseResult.InvalidYaml(loaded.detail, loaded.at)
         }
 
         is YamlLoad.Loaded -> {
-            val reader = SchemaReader()
+            val reader = loaded.reader()
             val value = reader.read(loaded.value)
             reader.result(value)
         }

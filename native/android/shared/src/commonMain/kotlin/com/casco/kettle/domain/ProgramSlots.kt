@@ -37,7 +37,7 @@ data class SlotClash(
  */
 fun librarySlotClash(text: String): SlotClash? {
     val loaded = loadYaml(text) as? YamlLoad.Loaded ?: return null
-    val reader = SchemaReader()
+    val reader = loaded.reader()
     reader.library(loaded.value)
     return reader.slotClashes.firstOrNull()?.takeIf { reader.onlySlotClashes }
 }

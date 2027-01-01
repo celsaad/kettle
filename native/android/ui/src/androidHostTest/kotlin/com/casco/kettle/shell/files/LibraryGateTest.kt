@@ -115,7 +115,10 @@ class LibraryGateTest {
         runBlocking { gate().prepared() }
 
         val aside = library.parentFile!!.list()!!.single { it.startsWith("exercises.invalid-") }
-        assertTrue(logged.single(), logged.single().startsWith("warn: exercises.yaml failed to parse (invalidYaml: "))
+        assertTrue(
+            logged.single(),
+            logged.single().startsWith("warn: exercises.yaml failed to parse (invalidYaml at line "),
+        )
         assertTrue(logged.single(), logged.single().endsWith("; reseeded, the old file kept as $aside"))
     }
 

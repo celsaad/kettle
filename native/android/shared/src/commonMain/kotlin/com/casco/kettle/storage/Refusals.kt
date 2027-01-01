@@ -13,6 +13,12 @@ expect open class SecurityException(
     message: String?,
 ) : RuntimeException
 
+/** [readText]'s refusal of the file at [path], too large for the parser whatever it holds. Worded as the disk's are. */
+class FileTooLargeException(
+    path: String,
+    val bytes: Long,
+) : IOException("${path.substringAfterLast('/')} (too large: $bytes bytes)")
+
 /**
  * `writeLibraryFile`'s refusal of a library past the parser's cap. Its own type, unlike a disk's refusal,
  * since the words are ours, not the platform's, and the screens translate it. An [IOException], so a

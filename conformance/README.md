@@ -138,6 +138,10 @@ Every one of these has a case, because each is a default that differs between YA
   that never counts (above). js-yaml 5 refused these as "deficient indentation" once the collection
   was a block node's child.
 - **At most 1000 aliases** per document. The 1001st is a YAML error, raised before the schema runs.
+- **Aliases expand to at most 250,000 values past those the file writes out**, counting every list item
+  and mapping entry the schema reads, each time it reads it. Past that the document is refused at
+  `(root)`. Aliases under a key the schema drops are never read, so they don't count, and neither does
+  anything in a file without aliases.
 - **Repair clamps what the schema reports as past a ceiling, and the top of the safe-integer range
   is one.** `target_reps_min: 1e16` has no ceiling of its own, and still repairs to 2^53 − 1.
 - **Repair labels a slot the slot rule refuses with the next letter free in its whole week**, in slot

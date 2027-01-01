@@ -16,7 +16,9 @@ internal typealias Read<T> = SchemaReader.(value: Any?, path: Path) -> T?
  *
  * Unknown keys are never looked at, which is how they are dropped at every level. And a reader only
  * descends into a value after its type check passes, the property that keeps an alias bomb under an
- * unknown key, or behind one refused element, from ever being walked.
+ * unknown key, or behind one refused element, from ever being walked. One under keys the schema does
+ * know is walked until [maxValues] have been read, and then the reader gives up: nothing more is read or
+ * refused, and the document is refused at the root.
  *
  * A refusal is fatal or not, as zod 4's issues are, and the difference decides which refusals a
  * document reports: a refinement is skipped once anything fatal was refused beneath it ([refined]).
@@ -25,7 +27,17 @@ internal typealias Read<T> = SchemaReader.(value: Any?, path: Path) -> T?
  * failed refinement itself are not. Read off zod, not reasoned out, and `LibraryTest` holds every rule
  * a document can show: an unknown `type` is fatal too, but no refinement sits above one to tell.
  */
-internal class SchemaReader {
+internal class SchemaReader(
+    maxValues: Int = Int.MAX_VALUE,
+) {
+    private var valuesLeft = maxValues
+
+    // A refusal's path can hold a key as long as the file, and aliases can repeat it at every place they
+    // stand, so what the refusals write is limited apart from how many values were read.
+    private var refusalCharsLeft = MAX_YAML_CODE_POINTS
+
+    private val gaveUp get() = valuesLeft < 0 || refusalCharsLeft < 0
+
     private class Issue(
         val at: Path,
         val message: String,
@@ -52,9 +64,10 @@ internal class SchemaReader {
     val slotClashes = mutableListOf<SlotClash>()
 
     /** Whether the slot rule is all that was refused: each clash is one refusal, so the counts say. */
-    val onlySlotClashes: Boolean get() = slotClashes.isNotEmpty() && slotClashes.size == issues.size
+    val onlySlotClashes: Boolean get() = !gaveUp && slotClashes.isNotEmpty() && slotClashes.size == issues.size
 
     fun <T : Any> result(value: T?): ParseResult<T> {
+        if (gaveUp) issues += Issue(ROOT, "too large to read, aliases counted in full", fatal = true, ceiling = null)
         if (issues.isEmpty()) {
             return ParseResult.Ok(checkNotNull(value) { "a schema read returned null without refusing anything" })
         }
@@ -75,7 +88,11 @@ internal class SchemaReader {
         fatal: Boolean = true,
         ceiling: Double? = null,
     ): Nothing? {
-        issues += Issue(path, message, fatal, ceiling)
+        if (!gaveUp) {
+            val issue = Issue(path, message, fatal, ceiling)
+            refusalCharsLeft -= issue.path.length + message.length
+            issues += issue
+        }
         return null
     }
 
@@ -83,7 +100,8 @@ internal class SchemaReader {
      * Reads with [read], then runs [refine] over what was read only if nothing fatal was refused on
      * the way, as zod runs a schema's `.refine` checks. [refine] gets the raw mapping, not the read
      * value: a field refused only for its range reads as null, but the refinement still sees it.
-     * Every field is the right type by the time it runs, which is what lets it cast.
+     * Every field is the right type by the time it runs, which is what lets it cast, so it doesn't run
+     * once the reader gave up, leaving fields unread.
      */
     fun <T : Any> refined(
         fields: Fields,
@@ -92,14 +110,20 @@ internal class SchemaReader {
     ): T? {
         val start = issues.size
         val value = read()
-        if (issues.drop(start).none { it.fatal }) refine(fields)
+        if (!gaveUp && issues.drop(start).none { it.fatal }) refine(fields)
         return value
     }
 
-    fun fields(
+    /** A mapping to walk whole, or as [fields] to read by key, counted towards the most this reads. */
+    fun mapping(
         value: Any?,
         path: Path,
-    ): Fields? = if (value is Map<*, *>) Fields(value, path, this) else refuse(path, "expected a mapping")
+    ): Map<*, *>? = if (value is Map<*, *>) value.takeIf { affords(it.size) } else refuse(path, "expected a mapping")
+
+    private fun affords(values: Int): Boolean {
+        if (!gaveUp) valuesLeft -= values
+        return !gaveUp
+    }
 
     /**
      * [minSize] and [maxSize] are checked whatever the elements did, as zod checks a length even past
@@ -114,8 +138,10 @@ internal class SchemaReader {
     ): List<T>? {
         if (value !is List<*>) return refuse(path, "expected a list")
         // Every element is read, so each refused one is reported, before any is given up on.
-        val elements = value.mapIndexed { index, item -> element(item, path + index) }
+        val items = value.takeIf { affords(it.size) }
+        val elements = items?.mapIndexed { index, item -> element(item, path + index) }
         return when {
+            elements == null -> null
             value.size < minSize -> refuse(path, "expected at least $minSize", fatal = false)
             value.size > maxSize -> refuse(path, "expected at most $maxSize", fatal = false)
             null in elements -> null
@@ -132,12 +158,6 @@ internal class SchemaReader {
         value: Any?,
         path: Path,
     ): Boolean? = value as? Boolean ?: refuse(path, "expected a boolean")
-
-    /** `idSchema`, and `z.string().min(1)` wherever else it's written: a string that isn't empty. */
-    fun nonEmpty(
-        value: Any?,
-        path: Path,
-    ): String? = string(value, path)?.let { if (it.isEmpty()) refuse(path, "must not be empty", fatal = false) else it }
 
     /**
      * zod's `number()`: finite, so `.inf` and `.nan` are refused. An integer too big for a `Long`
@@ -194,6 +214,17 @@ internal class SchemaReader {
         }
     }
 }
+
+/** `idSchema`, and `z.string().min(1)` wherever else it's written: a string that isn't empty. */
+internal fun SchemaReader.nonEmpty(
+    value: Any?,
+    path: Path,
+): String? = string(value, path)?.let { if (it.isEmpty()) refuse(path, "must not be empty", fatal = false) else it }
+
+internal fun SchemaReader.fields(
+    value: Any?,
+    path: Path,
+): Fields? = mapping(value, path)?.let { Fields(it, path, this) }
 
 /** The fields of one mapping. Each accessor is one of zod's presence rules. */
 internal class Fields(

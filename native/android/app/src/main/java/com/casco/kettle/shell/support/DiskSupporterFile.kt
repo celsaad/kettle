@@ -3,6 +3,7 @@ package com.casco.kettle.shell.support
 import com.casco.kettle.domain.SupporterState
 import com.casco.kettle.domain.parseSupporterState
 import com.casco.kettle.domain.serializeSupporterState
+import com.casco.kettle.storage.readText
 import com.casco.kettle.storage.writeAtomically
 import java.io.File
 import java.io.IOException
@@ -16,7 +17,7 @@ class DiskSupporterFile(
 ) : SupporterFile {
     override fun read(): SupporterState =
         try {
-            if (file.exists()) parseSupporterState(file.readText()) else SupporterState.EMPTY
+            if (file.exists()) parseSupporterState(readText(file.path)) else SupporterState.EMPTY
         } catch (_: IOException) {
             SupporterState.EMPTY
         } catch (_: SecurityException) {

@@ -87,7 +87,7 @@ private fun writeBoth(
     // failure still has to be found next time.
     val remembered = loadTargets(targets).toMutableMap()
     try {
-        if (library.exists()) writeChild(folder, children, remembered, LIBRARY_BACKUP_NAME, library.readText())
+        if (library.exists()) writeChild(folder, children, remembered, LIBRARY_BACKUP_NAME, readText(library.path))
         writeChild(folder, children, remembered, HISTORY_BACKUP_NAME, archive)
     } finally {
         saveTargets(targets, remembered)
@@ -119,7 +119,7 @@ private fun writeChild(
 /** A missing or unreadable record is nothing remembered: losing it costs a duplicate, never the backup. */
 private fun loadTargets(file: File): Map<String, String> =
     try {
-        if (file.exists()) parseBackupTargets(file.readText()) else emptyMap()
+        if (file.exists()) parseBackupTargets(readText(file.path)) else emptyMap()
     } catch (_: IOException) {
         emptyMap()
     }

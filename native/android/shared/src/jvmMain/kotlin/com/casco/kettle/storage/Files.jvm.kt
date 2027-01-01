@@ -6,7 +6,7 @@ import java.io.IOException
 import java.nio.channels.FileChannel
 import java.nio.file.StandardOpenOption
 
-actual fun readText(path: String): String = File(path).readText()
+internal actual fun readWhole(path: String): String = File(path).readText()
 
 actual fun listFileNames(dir: String): List<String> =
     File(dir)

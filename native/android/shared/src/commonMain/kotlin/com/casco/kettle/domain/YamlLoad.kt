@@ -17,6 +17,7 @@ import it.krzeminski.snakeyaml.engine.kmp.events.NodeEvent
 import it.krzeminski.snakeyaml.engine.kmp.events.ScalarEvent
 import it.krzeminski.snakeyaml.engine.kmp.exceptions.ConstructorException
 import it.krzeminski.snakeyaml.engine.kmp.exceptions.Mark
+import it.krzeminski.snakeyaml.engine.kmp.exceptions.MarkedYamlEngineException
 import it.krzeminski.snakeyaml.engine.kmp.exceptions.YamlEngineException
 import it.krzeminski.snakeyaml.engine.kmp.nodes.Node
 import it.krzeminski.snakeyaml.engine.kmp.nodes.ScalarNode
@@ -44,12 +45,18 @@ import it.krzeminski.snakeyaml.engine.kmp.tokens.Token
  * js-yaml, not two.
  */
 internal sealed interface YamlLoad {
+    /** [nodes] is how many the file writes out, each alias one however much it stands for. */
     data class Loaded(
         val value: Any?,
-    ) : YamlLoad
+        val nodes: Int,
+    ) : YamlLoad {
+        /** For a schema's read of [value]: whatever the file writes out, and [MAX_ALIASED_VALUES] past it. */
+        fun reader() = SchemaReader(maxValues = nodes + MAX_ALIASED_VALUES)
+    }
 
     data class Invalid(
         val detail: String,
+        val at: TextPosition? = null,
     ) : YamlLoad
 }
 
@@ -58,17 +65,29 @@ internal fun loadYaml(text: String): YamlLoad =
         // Separate passes before anything is built. The events: more than MAX_ALIASES aliases are
         // refused, and depth is counted without the composer's recursion. A bomb under that count
         // loads, as shared references; what keeps it harmless is that the schema readers never walk
-        // a value they refuse or don't know (SchemaReader), so a new whole-tree walk has to ask
-        // [isWritable] first, as [dumpLoadedYaml] does for the repair. The tokens: they alone say where a `-` was, and
-        // how a line was indented (see [checkTokens]).
-        (checkEvents(text) ?: checkTokens(text))?.let(YamlLoad::Invalid)
-            ?: YamlLoad.Loaded(Load(loadSettings).loadOne(text))
+        // a value they refuse or don't know, and give up past a limit in those they do (SchemaReader),
+        // so a new whole-tree walk has to ask [isWritable] first, as [dumpLoadedYaml] does for the
+        // repair. The tokens: they alone say where a `-` was, and how a line was indented (see
+        // [checkTokens]).
+        val events = checkEvents(text)
+        events.refusal ?: checkTokens(text) ?: YamlLoad.Loaded(Load(loadSettings).loadOne(text), events.nodes)
     } catch (error: YamlEngineException) {
-        YamlLoad.Invalid(error.message.orEmpty())
+        YamlLoad.Invalid(error.message.orEmpty(), (error as? MarkedYamlEngineException)?.problemMark?.position())
     }
+
+private fun Mark.position() = TextPosition(line + 1, column + 1)
 
 /** js-yaml's `maxAliases`. The engine's own limit counts only aliases to collections. */
 private const val MAX_ALIASES = 1000
+
+/**
+ * How many values a schema may read through aliases past those the file writes out. Under the limit on
+ * their number, aliases to aliases still multiply: a program listed 500 times over whose week is listed
+ * 500 times is 250,000 weeks, and one more level is more than the heap holds, which iOS can't catch.
+ * Counted past the file's own, so a file without aliases is never refused here for its size, only by the
+ * loader's cap.
+ */
+private const val MAX_ALIASED_VALUES = 250_000
 
 /**
  * js-yaml's `maxDepth: 100` counts its own parse calls, not nodes, so the depth it allows depends on
@@ -79,17 +98,24 @@ private const val MAX_ALIASES = 1000
  */
 internal const val MAX_DEPTH = 100
 
-private fun checkEvents(text: String): String? {
+private class CheckedEvents(
+    val refusal: YamlLoad.Invalid?,
+    val nodes: Int,
+)
+
+private fun checkEvents(text: String): CheckedEvents {
+    var nodes = 0
     var aliases = 0
     var depth = 0
     var deepest = 0
     var sawDocument = false
     val keys = MappingKeys()
-    var keyError: String? = null
+    var keyError: YamlLoad.Invalid? = null
     // The parser is a state machine, not a recursion, so walking every event of a hostile file is
     // linear in its length and needs no early exit.
     for (event in Parse(loadSettings).parse(text)) {
-        keyError = keyError ?: keys.visit(event)
+        keyError = keyError ?: keys.visit(event)?.let { YamlLoad.Invalid(it, event.startMark?.position()) }
+        if (event is NodeEvent) nodes++
         when (event) {
             is DocumentStartEvent -> sawDocument = true
             is AliasEvent -> aliases++
@@ -99,20 +125,28 @@ private fun checkEvents(text: String): String? {
             else -> Unit
         }
     }
-    return when {
-        aliases > MAX_ALIASES -> "aliases exceeded $MAX_ALIASES"
+    return CheckedEvents(refusalOf(aliases, deepest, keyError, sawDocument), nodes)
+}
 
-        deepest > MAX_DEPTH -> "nesting exceeded $MAX_DEPTH"
+private fun refusalOf(
+    aliases: Int,
+    deepest: Int,
+    keyError: YamlLoad.Invalid?,
+    sawDocument: Boolean,
+): YamlLoad.Invalid? =
+    when {
+        aliases > MAX_ALIASES -> YamlLoad.Invalid("aliases exceeded $MAX_ALIASES")
+
+        deepest > MAX_DEPTH -> YamlLoad.Invalid("nesting exceeded $MAX_DEPTH")
 
         keyError != null -> keyError
 
         // js-yaml refuses a stream with no document at all, but loads an explicit empty one (`---`)
         // as null, which the schema then refuses at (root). The engine returns null for both.
-        !sawDocument -> "expected a document, but the input is empty"
+        !sawDocument -> YamlLoad.Invalid("expected a document, but the input is empty")
 
         else -> null
     }
-}
 
 /**
  * js-yaml makes every key a string, as `String(key)` spells it, before it checks for duplicates, so
@@ -209,7 +243,7 @@ private class MappingKeys {
  * sequence (`a:` / `- x`) opens no collection token, and needs none: it sits at its parent's column,
  * so the required indent is the parent's.
  */
-private fun checkTokens(text: String): String? {
+private fun checkTokens(text: String): YamlLoad.Invalid? {
     val indentation = TokenIndentation(text)
     return ScannerImpl(
         loadSettings,
@@ -232,18 +266,18 @@ private class TokenIndentation(
     private val requiredIndent get() = blocks.lastOrNull()?.plus(1) ?: 0
 
     /** The error [token] makes, if any. */
-    fun visit(token: Token): String? = flowLine(token) ?: structure(token)
+    fun visit(token: Token): YamlLoad.Invalid? = flowLine(token) ?: structure(token)
 
     // Inside a flow collection, closing bracket included, a token opening a line opens a continuation
     // line. Read before [structure] moves the depth.
-    private fun flowLine(token: Token): String? {
+    private fun flowLine(token: Token): YamlLoad.Invalid? {
         val line = token.startMark?.line ?: previousLine
         val opensLine = flowDepth > 0 && line > previousLine
         previousLine = token.endMark?.line ?: line
         return line.takeIf { opensLine && deficient(it) }?.let(::deficientIndentation)
     }
 
-    private fun structure(token: Token): String? =
+    private fun structure(token: Token): YamlLoad.Invalid? =
         when (token.tokenId) {
             Token.ID.BlockMappingStart, Token.ID.BlockSequenceStart -> {
                 token.startMark?.let { blocks.addLast(it.column) }
@@ -267,7 +301,11 @@ private class TokenIndentation(
 
             Token.ID.Key, Token.ID.BlockEntry -> {
                 val tabIndented = hasTab && flowDepth == 0 && token.startMark?.let(::tabBefore) == true
-                if (tabIndented) "tab characters must not be used in indentation" else null
+                if (tabIndented) {
+                    YamlLoad.Invalid("tab characters must not be used in indentation", token.startMark?.position())
+                } else {
+                    null
+                }
             }
 
             Token.ID.Scalar -> {
@@ -279,7 +317,7 @@ private class TokenIndentation(
             }
         }
 
-    private fun continuation(scalar: ScalarToken): String? {
+    private fun continuation(scalar: ScalarToken): YamlLoad.Invalid? {
         val first = (scalar.startMark?.line ?: 0) + 1
         val last = scalar.endMark?.line ?: -1
         return (first..last).firstOrNull(::deficient)?.let(::deficientIndentation)
@@ -295,7 +333,8 @@ private class TokenIndentation(
         return text.any { it != ' ' && it != '\t' } && text.takeWhile { it == ' ' }.length < requiredIndent
     }
 
-    private fun deficientIndentation(line: Int) = "deficient indentation at line ${line + 1}"
+    private fun deficientIndentation(line: Int) =
+        YamlLoad.Invalid("deficient indentation at line ${line + 1}", TextPosition(line + 1, column = 1))
 
     /** Whether a TAB comes before [mark] on its line. The engine's columns count code points, not chars. */
     private fun tabBefore(mark: Mark): Boolean {
